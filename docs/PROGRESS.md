@@ -2,13 +2,13 @@
 
 > **Sumber kebenaran status.** Agen wajib memperbarui file ini setiap selesai atau terhenti pada sebuah tugas. Manusia boleh mengedit langsung.
 > Status: `todo` · `doing` · `blocked` · `done` · `human` (pekerjaan manusia; agen hanya membantu menyiapkan) · `paket` (selesai jika semua sub-tugas selesai).
-> Terakhir diperbarui: (isi tanggal) oleh (isi nama/agen)
+> Terakhir diperbarui: 2026-10-10 oleh Yoga (Agent Onboarding)
 
 ## Ringkasan saat ini
 - Milestone aktif: M0 (Fondasi)
 - Minggu ke: 1
 - Tugas sedang dikerjakan: —
-- Hambatan: —
+- Hambatan: Menunggu aksi manusia untuk T-04 (dosen), T-05 (taksonomi), T-58 (GitHub Projects)
 - Keputusan menunggu manusia: —
 
 ## Milestone
@@ -28,8 +28,8 @@
 
 | ID | Judul | Epik | Tipe | Prio | MS | Minggu | Owner (jam) | Depends | Status | Catatan |
 |---|---|---|---|---|---|---|---|---|---|---|
-| T-01 | Inisialisasi repo dan struktur folder | E0 | Campuran | Inti | M0 | 1 | Yoga 1.5j | — | todo |  |
-| T-02 | Aturan repo dan konfigurasi dasar | E0 | Campuran | Inti | M0 | 1 | Yoga 1.5j | T-01 | todo |  |
+| T-01 | Inisialisasi repo dan struktur folder | E0 | Campuran | Inti | M0 | 1 | Yoga 1.5j | — | done | Repo Git lokal diinisialisasi, branch main, struktur terekstrak |
+| T-02 | Aturan repo dan konfigurasi dasar | E0 | Campuran | Inti | M0 | 1 | Yoga 1.5j | T-01 | done | .gitignore aktif, commit awal bersih tanpa .env, onboarding lulus |
 | T-58 | Papan tugas dan tata kerja tim | E0 | Manusia | Penting | M0 | 1 | Yoga 1j | T-01 | human |  |
 | T-03 | Akses API LLM dan uji panggilan | E0 | Campuran | Inti | M0 | 1-2 | Lukman 1.5j | T-02 | todo | Manusia mengisi kunci API sendiri; jangan dibagikan di chat. |
 | T-04 | Konfirmasi ke dosen | E0 | Manusia | Inti | M0 | 1 | Yoga 1j | — | human |  |
@@ -174,6 +174,7 @@
 ## Log sesi
 | Tanggal | Pelaku | Tugas | Hasil ringkas | Commit/cabang |
 |---|---|---|---|---|
+| 2026-10-10 | Yoga / Agen | T-01, T-02 | Inisialisasi git repo lokal, commit awal 62 file, validasi .gitignore dan onboarding selesai | main (70a1db4) |
 
 ## Checkpoint data (diisi manusia mingguan)
 | Minggu | Respons terkumpul | Target | Terlabel | Catatan |
