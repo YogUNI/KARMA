@@ -73,17 +73,17 @@ export function Navbar() {
         <div className="hidden sm:flex items-center gap-3">
           <Link
             to="/status"
-            className="text-xs font-heading font-bold px-4 py-2.5 text-slate-700 hover:text-brand-950 hover:bg-slate-100 rounded-xl transition-all border border-slate-300"
+            className="inline-flex items-center justify-center text-xs font-heading font-bold px-4 py-2.5 text-slate-700 hover:text-brand-950 hover:bg-slate-100 rounded-xl transition-all border border-slate-300 whitespace-nowrap leading-none"
           >
             Lacak Kode Tiket
           </Link>
           <Link
             to="/kirim"
-            className="text-xs font-heading font-bold px-4.5 py-2.5 bg-brand-900 text-white hover:bg-brand-950 rounded-xl transition-all shadow-soft-sm flex items-center gap-2 group"
+            className="inline-flex items-center justify-center gap-2 text-xs font-heading font-bold px-5 py-2.5 bg-brand-900 text-white hover:bg-brand-950 rounded-xl transition-all shadow-soft-sm group whitespace-nowrap leading-none"
           >
             <span>Tulis Keluhan</span>
             <svg
-              className="w-3.5 h-3.5 text-amber-300 transition-transform duration-200 group-hover:translate-x-0.5"
+              className="w-3.5 h-3.5 text-amber-300 transition-transform duration-200 group-hover:translate-x-0.5 shrink-0"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
