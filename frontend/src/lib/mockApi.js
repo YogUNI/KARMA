@@ -1,0 +1,206 @@
+import { SEED_COMPLAINTS } from './mockData';
+
+const STORAGE_KEY = 'karma_mock_complaints';
+
+function getStoredComplaints() {
+  const data = localStorage.getItem(STORAGE_KEY);
+  if (!data) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(SEED_COMPLAINTS));
+    return SEED_COMPLAINTS;
+  }
+  try {
+    return JSON.parse(data);
+  } catch {
+    return SEED_COMPLAINTS;
+  }
+}
+
+function saveComplaints(complaints) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(complaints));
+}
+
+function generateTicketCode() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let result = '';
+  for (let i = 0; i < 8; i++) {
+    result += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return result;
+}
+
+export const mockApi = {
+  // POST /api/complaints
+  async kirimKeluhan({ text, is_anonymous = true, contact = null }) {
+    await new Promise((r) => setTimeout(r, 800)); // simulasi latensi
+
+    if (!text || text.trim().length < 10) {
+      throw new Error('Teks keluhan minimal 10 karakter.');
+    }
+    if (text.length > 3000) {
+      throw new Error('Teks keluhan melebihi batas 3000 karakter.');
+    }
+
+    const complaints = getStoredComplaints();
+    const ticketCode = generateTicketCode();
+
+    // Deteksi sederhana untuk simulasi responsif
+    const isSensitive = /ancam|intimidasi|leceh|takut dibunuh|depresi berat/i.test(text);
+    const category = isSensitive ? 'KSJ' : /dosen|nilai|tugas/i.test(text) ? 'DSN' : /ac|proyektor|lampu|toilet|parkir|kursi/i.test(text) ? 'FAS' : 'AKD';
+    const priority = isSensitive ? 'Tinggi' : /rusak parah|mati total|darurat/i.test(text) ? 'Tinggi' : 'Sedang';
+
+    const newComplaint = {
+      id: Date.now(),
+      ticket_code: ticketCode,
+      text_masked: text, // simulasi masking
+      is_anonymous,
+      contact: is_anonymous ? null : contact,
+      status: 'baru',
+      priority,
+      sensitive: isSensitive,
+      needs_human_review: isSensitive,
+      categories: [category],
+      created_at: new Date().toISOString(),
+      analysis: {
+        provider: 'mock-llm',
+        model_name: 'gemini-1.5-flash-mock',
+        prompt_version: 'v1',
+        confidence: 0.91,
+        emotion: isSensitive ? 'cemas' : 'kecewa',
+        sarcasm: false,
+        priority_reason: isSensitive ? 'Kategori KSJ membutuhkan review manual.' : 'Keluhan operasional reguler.',
+        summary: text.slice(0, 100) + (text.length > 100 ? '...' : ''),
+        issues: [
+          {
+            category,
+            detail: text.slice(0, 60),
+            entities: {},
+            evidence_span: text.slice(0, Math.min(text.length, 50)),
+            evidence_ok: true
+          }
+        ],
+        missing_info: []
+      },
+      similar: [],
+      reply: {
+        draft_text: isSensitive ? null : 'Terima kasih atas laporan Anda. Keluhan Anda sedang ditindaklanjuti oleh unit penanggung jawab.',
+        final_text: null,
+        approved_at: null
+      },
+      overrides: []
+    };
+
+    complaints.unshift(newComplaint);
+    saveComplaints(complaints);
+
+    return { ticket_code: ticketCode };
+  },
+
+  // GET /api/complaints/:ticketCode/status
+  async cekStatus(ticketCode) {
+    await new Promise((r) => setTimeout(r, 500));
+    const complaints = getStoredComplaints();
+    const item = complaints.find((c) => c.ticket_code.toUpperCase() === ticketCode.trim().toUpperCase());
+
+    if (!item) {
+      throw new Error('Tiket dengan kode tersebut tidak ditemukan.');
+    }
+
+    return {
+      ticket_code: item.ticket_code,
+      status: item.status,
+      created_at: item.created_at,
+      reply: item.reply?.final_text ? { final_text: item.reply.final_text, approved_at: item.reply.approved_at } : null
+    };
+  },
+
+  // POST /api/auth/login
+  async login({ email, password }) {
+    await new Promise((r) => setTimeout(r, 600));
+    if (email === 'admin@karma.ac.id' && password === 'admin123') {
+      const token = 'mock-jwt-token-karma-admin';
+      sessionStorage.setItem('karma_admin_token', token);
+      return { access_token: token, token_type: 'bearer', expires_in: 3600 };
+    }
+    throw new Error('Email atau kata sandi salah.');
+  },
+
+  // GET /api/admin/complaints
+  async getComplaints(filter = {}) {
+    await new Promise((r) => setTimeout(r, 400));
+    let items = getStoredComplaints();
+
+    if (filter.status) items = items.filter((c) => c.status === filter.status);
+    if (filter.priority) items = items.filter((c) => c.priority === filter.priority);
+    if (filter.category) items = items.filter((c) => c.categories.includes(filter.category));
+    if (filter.sensitive !== undefined) items = items.filter((c) => c.sensitive === filter.sensitive);
+
+    return {
+      items: items.map((c) => ({
+        id: c.id,
+        ticket_code: c.ticket_code,
+        status: c.status,
+        priority: c.priority,
+        sensitive: c.sensitive,
+        needs_human_review: c.needs_human_review,
+        categories: c.categories,
+        summary: c.analysis?.summary,
+        created_at: c.created_at,
+        similar_count: c.similar?.length || 0
+      })),
+      page: 1,
+      page_size: 20,
+      total: items.length
+    };
+  },
+
+  // GET /api/admin/complaints/:id
+  async getComplaintDetail(id) {
+    await new Promise((r) => setTimeout(r, 300));
+    const items = getStoredComplaints();
+    const item = items.find((c) => c.id === Number(id));
+    if (!item) throw new Error('Data keluhan tidak ditemukan.');
+    return item;
+  },
+
+  // PATCH /api/admin/complaints/:id
+  async updateComplaint(id, updates) {
+    await new Promise((r) => setTimeout(r, 400));
+    const items = getStoredComplaints();
+    const index = items.findIndex((c) => c.id === Number(id));
+    if (index === -1) throw new Error('Data keluhan tidak ditemukan.');
+
+    items[index] = { ...items[index], ...updates };
+    saveComplaints(items);
+    return items[index];
+  },
+
+  // POST /api/admin/complaints/:id/reply
+  async approveReply(id, { final_text }) {
+    await new Promise((r) => setTimeout(r, 400));
+    const items = getStoredComplaints();
+    const index = items.findIndex((c) => c.id === Number(id));
+    if (index === -1) throw new Error('Data keluhan tidak ditemukan.');
+
+    items[index].reply = {
+      ...items[index].reply,
+      final_text,
+      approved_at: new Date().toISOString()
+    };
+    items[index].status = 'diproses';
+    saveComplaints(items);
+    return items[index];
+  },
+
+  // GET /api/admin/stats
+  async getDashboardStats() {
+    await new Promise((r) => setTimeout(r, 300));
+    const items = getStoredComplaints();
+    return {
+      total: items.length,
+      new: items.filter((c) => c.status === 'baru').length,
+      high_priority: items.filter((c) => c.priority === 'Tinggi').length,
+      needs_review: items.filter((c) => c.needs_human_review).length,
+      sensitive: items.filter((c) => c.sensitive).length
+    };
+  }
+};
