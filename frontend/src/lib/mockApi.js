@@ -169,7 +169,24 @@ export const mockApi = {
     const index = items.findIndex((c) => c.id === Number(id));
     if (index === -1) throw new Error('Data keluhan tidak ditemukan.');
 
-    items[index] = { ...items[index], ...updates };
+    const current = items[index];
+    const overrides = current.overrides ? [...current.overrides] : [];
+    const timestamp = new Date().toISOString();
+
+    // Catat log override untuk setiap field yang berubah
+    Object.keys(updates).forEach((field) => {
+      if (JSON.stringify(current[field]) !== JSON.stringify(updates[field])) {
+        overrides.unshift({
+          field,
+          old_value: current[field],
+          new_value: updates[field],
+          updated_at: timestamp,
+          actor: 'admin@karma.ac.id'
+        });
+      }
+    });
+
+    items[index] = { ...current, ...updates, overrides };
     saveComplaints(items);
     return items[index];
   },

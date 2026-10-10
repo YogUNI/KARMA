@@ -2,8 +2,9 @@ import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import AdminLayout from '../components/AdminLayout';
 import Card from '../components/Card';
-import Button from '../components/Button';
 import ComplaintText from '../components/ComplaintText';
+import AdminCorrectionForm from '../components/AdminCorrectionForm';
+import AdminReplyEditor from '../components/AdminReplyEditor';
 import { CategoryBadge, PriorityBadge, StatusPill, SensitiveFlag } from '../components/Badges';
 import { LoadingState, ErrorState } from '../components/States';
 import { EMOTIONS } from '../lib/constants';
@@ -13,7 +14,10 @@ export default function Detail() {
   const { id } = useParams();
   const [complaint, setComplaint] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isUpdating, setIsUpdating] = useState(false);
+  const [isSubmittingReply, setIsSubmittingReply] = useState(false);
   const [error, setError] = useState('');
+  const [notification, setNotification] = useState('');
 
   const loadDetail = async () => {
     setIsLoading(true);
@@ -31,6 +35,41 @@ export default function Detail() {
   useEffect(() => {
     loadDetail();
   }, [id]);
+
+  const showToast = (msg) => {
+    setNotification(msg);
+    setTimeout(() => {
+      setNotification('');
+    }, 3500);
+  };
+
+  // Handler koreksi admin (T-47.2)
+  const handleCorrectionSave = async (updates) => {
+    setIsUpdating(true);
+    try {
+      const updated = await api.updateComplaint(id, updates);
+      setComplaint(updated);
+      showToast('Koreksi keluhan berhasil disimpan.');
+    } catch (err) {
+      alert(err.message || 'Gagal menyimpan koreksi.');
+    } finally {
+      setIsUpdating(false);
+    }
+  };
+
+  // Handler setujui balasan kampus (T-47.3)
+  const handleApproveReply = async (finalText) => {
+    setIsSubmittingReply(true);
+    try {
+      const updated = await api.approveReply(id, { final_text: finalText });
+      setComplaint(updated);
+      showToast('Tanggapan resmi berhasil disetujui & dipublikasikan.');
+    } catch (err) {
+      alert(err.message || 'Gagal menyetujui tanggapan.');
+    } finally {
+      setIsSubmittingReply(false);
+    }
+  };
 
   const formatDate = (isoString) => {
     if (!isoString) return '-';
@@ -70,6 +109,14 @@ export default function Detail() {
   return (
     <AdminLayout>
       <div className="space-y-6">
+        {/* Toast Notifikasi Feedback Sukses */}
+        {notification && (
+          <div className="fixed top-20 right-6 z-50 bg-emerald-800 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-lg flex items-center gap-2 animate-fade-in">
+            <span>✓</span>
+            <span>{notification}</span>
+          </div>
+        )}
+
         {/* Top Back Navigation & Header */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div className="space-y-1">
@@ -107,9 +154,9 @@ export default function Detail() {
 
         {/* 2-Column Responsive Layout (docs/09 §3) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          {/* Kolom Kiri: Teks Keluhan Tersamar + Sorotan Bukti (5 Kolom) */}
+          {/* Kolom Kiri: Teks Keluhan Tersamar + Sorotan Bukti + Deteksi Duplikat (5 Kolom) */}
           <div className="lg:col-span-5 space-y-6">
-            <Card className="p-6 space-y-4 sticky top-24">
+            <Card className="p-6 space-y-4">
               <div className="flex justify-between items-center border-b border-slate-100 pb-3">
                 <span className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
                   <svg className="w-4 h-4 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -131,7 +178,7 @@ export default function Detail() {
                 </p>
               </div>
 
-              {/* Keluhan Mirip / Duplikat (FR-23) */}
+              {/* Deteksi Keluhan Serupa / Duplikat (FR-23) */}
               <div className="pt-4 border-t border-slate-100 space-y-3">
                 <span className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
                   <svg className="w-4 h-4 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -164,9 +211,16 @@ export default function Detail() {
                 )}
               </div>
             </Card>
+
+            {/* Koreksi & Override Klasifikasi Manual oleh Admin (FR-20) */}
+            <AdminCorrectionForm
+              complaint={complaint}
+              onSave={handleCorrectionSave}
+              isSaving={isUpdating}
+            />
           </div>
 
-          {/* Kolom Kanan: Analisis Terstruktur NLP (7 Kolom) */}
+          {/* Kolom Kanan: Analisis Terstruktur NLP + Editor Tanggapan (7 Kolom) */}
           <div className="lg:col-span-7 space-y-6">
             {/* Kartu Ringkasan & Parameter Model */}
             <Card className="p-6 space-y-5">
@@ -184,7 +238,7 @@ export default function Detail() {
 
               {/* Ringkasan Eksekutif */}
               <div className="space-y-1">
-                <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Ringkasan Fakta:</span>
+                <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Ringkasan Masalah:</span>
                 <p className="text-sm font-medium text-slate-900 leading-relaxed bg-slate-50 p-3.5 rounded-xl border border-slate-200/80">
                   {complaint.analysis?.summary || '-'}
                 </p>
@@ -285,39 +339,12 @@ export default function Detail() {
               </div>
             </Card>
 
-            {/* Draf Balasan & Tindak Lanjut (Preview) */}
-            <Card className="p-6 space-y-4">
-              <span className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
-                <svg className="w-4 h-4 text-brand-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
-                </svg>
-                Status Tanggapan Resmi Kampus
-              </span>
-
-              {complaint.sensitive ? (
-                <div className="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-xs space-y-1">
-                  <span className="font-bold block">🚨 Jalur Khusus Kasus Sensitif</span>
-                  <p className="leading-relaxed opacity-90">
-                    Sistem <strong>tidak membuat draf otomatis</strong> untuk kasus sensitif (KSJ) demi etika dan keamanan mahasiswa. Tanggapan wajib ditangani dan ditulis langsung oleh petugas kampus.
-                  </p>
-                </div>
-              ) : complaint.reply?.final_text ? (
-                <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-xs space-y-2">
-                  <span className="font-bold text-emerald-950 block">Balasan Resmi Sudah Disetujui:</span>
-                  <p className="text-slate-800 whitespace-pre-line leading-relaxed">{complaint.reply.final_text}</p>
-                </div>
-              ) : (
-                <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-2">
-                  <span className="font-bold text-slate-800 block">Draf Otomatis AI (Belum Disetujui):</span>
-                  <p className="text-slate-600 italic leading-relaxed">
-                    "{complaint.reply?.draft_text || 'Belum ada draf balasan.'}"
-                  </p>
-                  <p className="text-[11px] text-amber-800">
-                    ⚠️ Draf ini hanya terlihat oleh admin dan belum dikirimkan ke mahasiswa.
-                  </p>
-                </div>
-              )}
-            </Card>
+            {/* Tanggapan Resmi Kampus: Editor & Persetujuan (FR-21 & FR-22) */}
+            <AdminReplyEditor
+              complaint={complaint}
+              onApprove={handleApproveReply}
+              isSubmitting={isSubmittingReply}
+            />
           </div>
         </div>
       </div>

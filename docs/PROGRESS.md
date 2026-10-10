@@ -128,8 +128,8 @@
 | T-76.1 | Integrasi mahasiswa dan login ke API nyata | E5 | Campuran | Inti | M2 | 5 | Yoga 1.5j | T-39, T-40, T-44.2, T-45 | todo |  |
 | **T-47** | **Detail keluhan** | E5 | — | — | — | — | — | — | paket | selesai jika semua sub-tugas selesai |
 | T-47.1 | Detail: teks, sorotan bukti, isu, analisis, mirip | E5 | Agen | Inti | M4 | 6-7 | Yoga 2.5j | T-46 | done | Halaman detail 2-kolom, sorotan bukti evidence_span, multi-isu, deteksi mirip |
-| T-47.2 | Detail: koreksi dan riwayat | E5 | Agen | Inti | M4 | 7 | Yoga 1.5j | T-47.1 | todo |  |
-| T-47.3 | Detail: editor balasan dan persetujuan | E5 | Agen | Inti | M4 | 8 | Yoga 2j | T-47.2, T-41.3 | todo |  |
+| T-47.2 | Detail: koreksi dan riwayat | E5 | Agen | Inti | M4 | 7 | Yoga 1.5j | T-47.1 | done | Form koreksi admin (status, prioritas, sensitif, kategori) + audit log riwayat perubahan |
+| T-47.3 | Detail: editor balasan dan persetujuan | E5 | Agen | Inti | M4 | 8 | Yoga 2j | T-47.2, T-41.3 | done | Editor balasan kampus, modal konfirmasi persetujuan, guard jalur khusus KSJ sensitif |
 | **T-48** | **Dashboard dan cluster (UI)** | E5 | — | — | — | — | — | — | paket | selesai jika semua sub-tugas selesai |
 | T-48.1 | Dashboard: kartu dan grafik tren | E5 | Agen | Penting | M4 | 7-8 | Yoga 2.5j | T-42.1, T-45 | todo |  |
 | T-48.2 | Halaman cluster | E5 | Agen | Penting | M4 | 7 | Yoga 1.5j | T-42.2, T-45 | todo |  |
