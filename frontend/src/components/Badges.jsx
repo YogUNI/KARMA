@@ -4,22 +4,22 @@ export function CategoryBadge({ code, showLabel = true, className = '' }) {
   const cat = CATEGORIES[code] || { code, label: code, color: 'gray' };
 
   const colorStyles = {
-    blue: 'bg-blue-50 text-blue-700 border-blue-200/80',
-    indigo: 'bg-indigo-50 text-indigo-700 border-indigo-200/80',
-    amber: 'bg-amber-50 text-amber-800 border-amber-200/80',
-    emerald: 'bg-emerald-50 text-emerald-800 border-emerald-200/80',
-    cyan: 'bg-cyan-50 text-cyan-800 border-cyan-200/80',
-    purple: 'bg-purple-50 text-purple-700 border-purple-200/80',
-    rose: 'bg-rose-50 text-rose-800 border-rose-200/80',
-    gray: 'bg-slate-100 text-slate-700 border-slate-200',
+    blue: 'bg-blue-50 text-blue-900 border-blue-300',
+    indigo: 'bg-indigo-50 text-indigo-900 border-indigo-300',
+    amber: 'bg-amber-50 text-amber-950 border-amber-300',
+    emerald: 'bg-emerald-50 text-emerald-950 border-emerald-300',
+    cyan: 'bg-cyan-50 text-cyan-950 border-cyan-300',
+    purple: 'bg-purple-50 text-purple-950 border-purple-300',
+    rose: 'bg-rose-50 text-rose-950 border-rose-300',
+    gray: 'bg-slate-100 text-slate-800 border-slate-300',
   };
 
   return (
-    <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold border ${colorStyles[cat.color] || colorStyles.gray} ${className}`}>
+    <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-xs font-semibold border ${colorStyles[cat.color] || colorStyles.gray} ${className}`}>
       <span className="font-mono tracking-wider">{cat.code}</span>
       {showLabel && cat.label && <span className="font-normal opacity-90">• {cat.label}</span>}
       {cat.sensitive && (
-        <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-ping ml-0.5" title="Sensitif"></span>
+        <span className="w-1.5 h-1.5 rounded-full bg-rose-600 ml-0.5" title="Sensitif"></span>
       )}
     </span>
   );

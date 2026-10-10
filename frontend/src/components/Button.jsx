@@ -9,20 +9,20 @@ export default function Button({
   onClick,
   ...props
 }) {
-  const baseStyles = 'inline-flex items-center justify-center font-medium rounded-xl transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none select-none';
+  const baseStyles = 'inline-flex items-center justify-center font-medium rounded-lg transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none select-none';
 
   const variants = {
-    primary: 'bg-brand-600 hover:bg-brand-700 text-white shadow-soft-sm shadow-brand-500/20 focus:ring-brand-500 border border-transparent',
-    secondary: 'bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 shadow-soft-sm focus:ring-slate-300',
-    outline: 'bg-transparent hover:bg-brand-50 text-brand-700 border border-brand-300 focus:ring-brand-400',
-    ghost: 'bg-transparent hover:bg-slate-100 text-slate-600 hover:text-slate-900 border border-transparent focus:ring-slate-200',
-    danger: 'bg-rose-600 hover:bg-rose-700 text-white shadow-soft-sm shadow-rose-500/20 focus:ring-rose-500 border border-transparent',
+    primary: 'bg-brand-900 hover:bg-brand-950 text-white shadow-soft-xs focus:ring-brand-900 border border-transparent',
+    secondary: 'bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 shadow-soft-xs focus:ring-slate-400',
+    outline: 'bg-transparent hover:bg-slate-100 text-brand-900 border border-brand-900 focus:ring-brand-900',
+    ghost: 'bg-transparent hover:bg-slate-100 text-slate-700 hover:text-slate-900 border border-transparent focus:ring-slate-300',
+    danger: 'bg-rose-700 hover:bg-rose-800 text-white shadow-soft-xs focus:ring-rose-700 border border-transparent',
   };
 
   const sizes = {
     sm: 'text-xs px-3 py-1.5 gap-1.5',
     md: 'text-sm px-4 py-2.5 gap-2',
-    lg: 'text-base px-6 py-3.5 gap-2.5',
+    lg: 'text-base px-5 py-3 gap-2',
   };
 
   return (
