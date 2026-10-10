@@ -119,9 +119,9 @@
 | T-16 | Scaffold frontend | E5 | Agen | Inti | M2 | 2 | Yoga 2j | T-02 | done | Vite + React + Tailwind + react-router + constants.js + api.js siap |
 | T-74 | Design tokens, layout, dan komponen dasar | E5 | Agen | Inti | M2 | 3 | Yoga 2.5j | T-16 | done | Button, Input, Textarea, Card, Badges, TicketBadge, States, Navbar, Layout |
 | T-75 | Mock API berdasarkan kontrak | E5 | Agen | Inti | M2 | 3 | Yoga 1.5j | T-16 | done | Mock handler & seed data selesai, terintegrasi di lib/api.js |
-| **T-44** | **Halaman mahasiswa** | E5 | — | — | — | — | — | — | paket | selesai jika semua sub-tugas selesai |
+| **T-44** | **Halaman mahasiswa** | E5 | — | — | — | — | — | — | done | Halaman kirim, sukses, dan cek status tiket selesai |
 | T-44.1 | `/kirim` dan `/sukses` | E5 | Agen | Inti | M2 | 3-4 | Yoga 2.5j | T-74, T-75 | done | Form keluhan bebas counter min 10-max 3000, privasi, anonim, halaman sukses tiket |
-| T-44.2 | `/status` dan beranda | E5 | Agen | Inti | M2 | 4 | Yoga 1.5j | T-74, T-75 | todo |  |
+| T-44.2 | `/status` dan beranda | E5 | Agen | Inti | M2 | 4 | Yoga 1.5j | T-74, T-75 | done | Cek status tiket, status pill, balasan disetujui, penanganan 404 generik |
 | T-45 | Login admin, layout, dan penjaga rute | E5 | Agen | Inti | M2 | 4-5 | Yoga 2j | T-74, T-75 | todo |  |
 | T-46 | Inbox | E5 | Agen | Inti | M2 | 6 | Yoga 3j | T-45 | todo |  |
 | **T-76** | **Integrasi frontend ke API nyata** | E5 | — | — | — | — | — | — | paket | selesai jika semua sub-tugas selesai |
@@ -179,6 +179,7 @@
 | 2026-10-10 | Yoga / Agen | T-74 | Design tokens, Plus Jakarta Sans, Layout, Navbar, Button, Input, Textarea, Card, Badges, TicketBadge, States | main |
 | 2026-10-10 | Yoga / Agen | T-75 | Mock API handler (mockData.js & mockApi.js) sesuai kontrak docs/05 + terintegrasi di lib/api.js | main |
 | 2026-10-10 | Yoga / Agen | T-44.1 | Halaman form keluhan /kirim (counter, anonim, kontak, privasi) & /sukses (tiket badge 1-click copy) | main |
+| 2026-10-10 | Yoga / Agen | T-44.2 | Halaman cek status /status (input uppercase, status pill, tampilan balasan resmi disetujui admin) | main |
 
 ## Checkpoint data (diisi manusia mingguan)
 | Minggu | Respons terkumpul | Target | Terlabel | Catatan |
