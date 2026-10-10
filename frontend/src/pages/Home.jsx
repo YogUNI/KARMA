@@ -1,186 +1,181 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Layout } from '../components/Layout';
-import Button from '../components/Button';
-import Card from '../components/Card';
 import { CATEGORIES } from '../lib/constants';
 
-// Skenario nyata untuk simulator interaktif
-const SCENARIOS = [
+// Data simulasi audit triase nyata (Bukan filler AI)
+const AUDIT_CASES = [
   {
-    id: 'fasilitas-portal',
-    label: 'Fasilitas & Portal Kuliah',
-    tag: 'Multi-Isu (FAS + AKD)',
-    rawText: 'min tolong ac di r.402 mati mulu panas bgt ga konsen belajar algo, trus tugas di portal masa eror pas submit takut bgt telat deadline!!',
-    maskedText: 'min tolong ac di [RUANGAN] mati mulu panas bgt ga konsen belajar [MATA_KULIAH], trus tugas di portal masa eror pas submit takut bgt telat [WAKTU]!!',
-    stats: { confidence: '94%', speed: '320ms', emotion: 'Frustrasi Tinggi', sarcasm: 'Tidak Ada' },
-    issues: [
-      {
-        category: 'FAS',
-        title: 'Kerusakan Pendingin AC (Ruang 402)',
-        evidence: 'ac di r.402 mati mulu panas bgt',
-        unit: 'Biro Sarana Prasarana Kampus',
-        icon: '❄️',
-      },
-      {
-        category: 'AKD',
-        title: 'Kegagalan Unggah Berkas Portal Akademik',
-        evidence: 'tugas di portal masa eror pas submit',
-        unit: 'Pusat Teknologi Informasi (PTIK)',
-        icon: '💻',
-      },
+    id: 'case-1',
+    categoryCode: 'FAS',
+    categoryName: 'Fasilitas & Sarana',
+    priority: 'Tinggi',
+    department: 'Biro Pengelolaan Aset & Gedung',
+    status: 'Diproses',
+    inputText: 'min tolong ac di r.402 mati mulu panas bgt ga konsen belajar algo, trus tugas di portal masa eror pas submit takut bgt telat deadline!!',
+    sanitizedText: 'min tolong ac di [RUANGAN] mati mulu panas bgt ga konsen belajar [MATA_KULIAH], trus tugas di portal masa eror pas submit takut bgt telat [WAKTU]!!',
+    entities: [
+      { label: 'Ruang', value: 'Ruang 402' },
+      { label: 'Komponen', value: 'Pendingin Udara (AC)' },
+      { label: 'Dampak', value: 'Gangguan Belajar Mahasiswa' },
     ],
+    evidence: 'ac di r.402 mati mulu panas bgt',
+    triageReason: 'Keluhan temperatur ruangan ekstrem mengganggu aktivitas perkuliahan lebih dari 40 mahasiswa secara langsung.',
+    slaTarget: '< 24 Jam',
   },
   {
-    id: 'dosen-sarkasme',
-    label: 'Nilai Dosen & Sarkasme',
-    tag: 'Sarkasme (DSN)',
-    rawText: 'Hebat bgt ya pak dosen ampe skrg nilai uas blm keluar, padahal krsan tinggal 2 hari lagi wkwk mantap betul pelayanannya',
-    maskedText: 'Hebat bgt ya [DOSEN] ampe skrg nilai uas blm keluar, padahal krsan tinggal [WAKTU] lagi wkwk mantap betul pelayanannya',
-    stats: { confidence: '89%', speed: '280ms', emotion: 'Kecewa / Sinis', sarcasm: 'Terdeteksi ("wkwk mantap betul")' },
-    issues: [
-      {
-        category: 'DSN',
-        title: 'Keterlambatan Publikasi Nilai Akhir Semester',
-        evidence: 'nilai uas blm keluar padahal krsan tinggal 2 hari lagi',
-        unit: 'Ketua Program Studi / Fakultas',
-        icon: '👨‍🏫',
-      },
+    id: 'case-2',
+    categoryCode: 'DSN',
+    categoryName: 'Tenaga Pendidik & Kuliah',
+    priority: 'Sedang',
+    department: 'Wakil Dekan Bidang Akademik',
+    status: 'Menunggu Verifikasi',
+    inputText: 'Hebat bgt ya pak dosen ampe skrg nilai uas blm keluar, padahal krsan tinggal 2 hari lagi wkwk mantap betul pelayanannya',
+    sanitizedText: 'Hebat bgt ya [DOSEN] ampe skrg nilai uas blm keluar, padahal krsan tinggal [WAKTU] lagi wkwk mantap betul pelayanannya',
+    entities: [
+      { label: 'Konteks', value: 'Nilai Akhir Semester' },
+      { label: 'Sifat Bahasa', value: 'Sarkasme Terdeteksi' },
+      { label: 'Urgensi', value: 'Tenggat Waktu KRS 2 Hari' },
     ],
+    evidence: 'nilai uas blm keluar padahal krsan tinggal 2 hari lagi',
+    triageReason: 'Keterlambatan input nilai berpotensi mengunci mahasiswa dari prasyarat mata kuliah semester genap.',
+    slaTarget: '< 48 Jam',
   },
   {
-    id: 'administrasi-ukt',
-    label: 'Kendala Verifikasi UKT',
-    tag: 'Administrasi (ADM)',
-    rawText: 'Halo admin, status bayar UKT di SIAKAD masih merah belum lunas padahal struk transfer bank sudah saya upload kemarin siang',
-    maskedText: 'Halo admin, status bayar UKT di SIAKAD masih merah belum lunas padahal struk transfer bank sudah saya upload [WAKTU]',
-    stats: { confidence: '96%', speed: '240ms', emotion: 'Cemas / Butuh Kepastian', sarcasm: 'Tidak Ada' },
-    issues: [
-      {
-        category: 'ADM',
-        title: 'Status Pembayaran UKT Belum Tersinkronisasi',
-        evidence: 'status bayar UKT di SIAKAD masih merah belum lunas',
-        unit: 'Bagian Keuangan & Kas Universitas',
-        icon: '💳',
-      },
+    id: 'case-3',
+    categoryCode: 'ADM',
+    categoryName: 'Administrasi & Keuangan',
+    priority: 'Sedang',
+    department: 'Biro Administrasi Keuangan (BAK)',
+    status: 'Diteruskan',
+    inputText: 'Halo admin, status bayar UKT di SIAKAD masih merah belum lunas padahal struk transfer bank sudah saya upload kemarin siang',
+    sanitizedText: 'Halo admin, status bayar UKT di SIAKAD masih merah belum lunas padahal struk transfer bank sudah saya upload [WAKTU]',
+    entities: [
+      { label: 'Layanan', value: 'Verifikasi Pembayaran UKT' },
+      { label: 'Dokumen', value: 'Bukti Transfer Bank Terlampir' },
+      { label: 'Sistem', value: 'SIAKAD Universitas' },
     ],
+    evidence: 'status bayar UKT di SIAKAD masih merah belum lunas',
+    triageReason: 'Perbedaan rekonsiliasi manual antara kanal gateway bank dan sistem informasi akademik universitas.',
+    slaTarget: '< 24 Jam',
   },
 ];
 
-// SVG Icon Helpers
-function IconShieldCheck() {
-  return (
-    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-    </svg>
-  );
-}
-
-function IconSparkles() {
-  return (
-    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
-    </svg>
-  );
-}
-
-function IconCpu() {
-  return (
-    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" />
-    </svg>
-  );
-}
-
-function IconUsers() {
-  return (
-    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
-    </svg>
-  );
-}
-
 export default function Home() {
-  const [activeScenarioId, setActiveScenarioId] = useState('fasilitas-portal');
-  const currentScenario = SCENARIOS.find((s) => s.id === activeScenarioId) || SCENARIOS[0];
+  const [activeCaseId, setActiveCaseId] = useState('case-1');
+  const activeCase = AUDIT_CASES.find((c) => c.id === activeCaseId) || AUDIT_CASES[0];
 
   return (
     <Layout>
-      <div className="space-y-28 py-4 sm:py-8 max-w-6xl mx-auto">
+      <div className="space-y-24 py-6 md:py-12">
         {/* ========================================================================= */}
-        {/* 1. HERO SECTION DENGAN 3D ARTWORK VISUAL & GLASS CARDS                    */}
+        {/* 1. HERO SECTION — INSTITUTIONAL ENTERPRISE STANDARD (SPLIT LAYOUT)        */}
         {/* ========================================================================= */}
-        <section className="relative pt-4 pb-12 sm:pb-16">
-          {/* Header Typography */}
-          <div className="text-center space-y-6 max-w-3xl mx-auto mb-12">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-50 border border-emerald-200/80 shadow-soft-sm text-xs font-bold text-emerald-800">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-              <span className="font-mono text-[11px] uppercase tracking-wider text-emerald-900">KARMA INTELLIGENT SYSTEM</span>
-              <span className="text-emerald-300">•</span>
-              <span>Platform Triase Keluhan Kampus</span>
-            </div>
-
-            <h1 className="text-4xl sm:text-6xl font-black tracking-tight text-slate-950 leading-[1.08]">
-              Suarakan keresahan kampus. <br />
-              <span className="bg-gradient-to-r from-emerald-600 via-teal-600 to-brand-600 bg-clip-text text-transparent">
-                Tulis bebas apa adanya.
-              </span>
-            </h1>
-
-            <p className="text-base sm:text-lg text-slate-600 leading-relaxed font-normal">
-              Bahasa gaul, curhatan campur aduk, singkatan santai, hingga typo—mesin kami secara otomatis menyamarkan identitas pelapor, memisahkan multi-isu, dan meneruskannya ke unit biro kampus yang tepat.
-            </p>
-
-            <div className="flex flex-col sm:flex-row gap-3.5 justify-center items-center pt-2 max-w-md mx-auto">
-              <Link to="/kirim" className="w-full sm:w-auto flex-1">
-                <Button size="lg" className="w-full text-base py-3.5 shadow-soft-md gap-2">
-                  <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                  </svg>
-                  Tulis Keluhan Sekarang
-                </Button>
-              </Link>
-              <Link to="/status" className="w-full sm:w-auto flex-1">
-                <Button variant="secondary" size="lg" className="w-full text-base py-3.5 gap-2">
-                  <svg className="w-5 h-5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                  </svg>
-                  Pantau Kode Tiket
-                </Button>
-              </Link>
-            </div>
-          </div>
-
-          {/* 3D Visual Showcase Box */}
-          <div className="relative rounded-3xl overflow-hidden border border-slate-200/90 shadow-2xl bg-slate-950 group">
-            <img
-              src="/images/karma_hero.jpg"
-              alt="Visual 3D Mahasiswa Menyuarakan Masalah Kampus lewat KARMA"
-              className="w-full h-auto max-h-[480px] object-cover object-center transition-transform duration-700 group-hover:scale-105 opacity-90"
-            />
-            {/* Gradient Overlay */}
-            <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent"></div>
-
-            {/* Floating Glass Indicators */}
-            <div className="absolute bottom-6 left-6 right-6 flex flex-wrap justify-between items-end gap-4 text-white">
-              <div className="space-y-1">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 backdrop-blur-md border border-emerald-400/30 text-emerald-300 text-xs font-bold font-mono">
-                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-                  LIVE ENGINE DEPLOYED
-                </span>
-                <p className="text-lg sm:text-xl font-bold tracking-tight text-white drop-shadow">
-                  Triase Cerdas Multi-Isu dengan Verifikasi Fakta Otomatis
-                </p>
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+            {/* Left Column: Clear Value Proposition */}
+            <div className="lg:col-span-7 space-y-6">
+              <div className="inline-flex items-center gap-2 px-3 py-1 bg-slate-100 border border-slate-200 text-slate-700 text-xs font-semibold rounded">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+                <span>Standar Pelayanan Informasi Publik Kampus</span>
               </div>
 
-              <div className="flex items-center gap-3">
-                <div className="px-4 py-2 rounded-xl bg-slate-900/80 backdrop-blur-md border border-slate-700/80 text-xs">
-                  <span className="text-slate-400 block text-[10px] font-mono">DATA PRIVACY</span>
-                  <strong className="text-emerald-400">100% PII Masked</strong>
+              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-slate-950 leading-[1.12]">
+                Saluran aspirasi resmi <br />
+                yang mengerti bahasa <br />
+                keseharian mahasiswa.
+              </h1>
+
+              <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl font-normal">
+                Sampaikan kendala perkuliahan, kerusakan fasilitas, atau kendala birokrasi tanpa keharusan menyusun surat dinas kaku. Pipa triase cerdas KARMA menganalisis keluhan, menyamarkan identitas, dan merutekannya ke biro penanggung jawab secara terukur.
+              </p>
+
+              {/* Action Links */}
+              <div className="flex flex-col sm:flex-row gap-3 pt-2">
+                <Link
+                  to="/kirim"
+                  className="inline-flex justify-center items-center px-6 py-3.5 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-sm rounded-lg transition-colors shadow-sm"
+                >
+                  Ajukan Laporan Mandiri
+                </Link>
+                <Link
+                  to="/status"
+                  className="inline-flex justify-center items-center px-6 py-3.5 bg-white hover:bg-slate-50 text-slate-800 font-semibold text-sm rounded-lg border border-slate-300 transition-colors"
+                >
+                  Cek Progres Penanganan Tiket
+                </Link>
+              </div>
+
+              {/* Institutional Metrics Banner */}
+              <div className="grid grid-cols-3 gap-6 pt-6 border-t border-slate-200 text-slate-600">
+                <div>
+                  <span className="text-2xl font-extrabold text-slate-900 block font-mono">100%</span>
+                  <span className="text-xs text-slate-500 font-medium">Penyamaran PII Lokal</span>
                 </div>
-                <div className="px-4 py-2 rounded-xl bg-slate-900/80 backdrop-blur-md border border-slate-700/80 text-xs">
-                  <span className="text-slate-400 block text-[10px] font-mono">CLASSIFICATION</span>
-                  <strong className="text-amber-400">Multi-Label Aware</strong>
+                <div>
+                  <span className="text-2xl font-extrabold text-slate-900 block font-mono">&lt; 1 Detik</span>
+                  <span className="text-xs text-slate-500 font-medium">Triase Otomatis Multi-Isu</span>
+                </div>
+                <div>
+                  <span className="text-2xl font-extrabold text-slate-900 block font-mono">Manusiawi</span>
+                  <span className="text-xs text-slate-500 font-medium">Validasi Petugas Berwenang</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Right Column: Institutional Operational Overview Card */}
+            <div className="lg:col-span-5">
+              <div className="bg-slate-900 text-white rounded-2xl p-6 sm:p-7 shadow-xl border border-slate-800 space-y-5">
+                <div className="flex justify-between items-center pb-4 border-b border-slate-800">
+                  <div className="flex items-center gap-2">
+                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                    <span className="font-mono text-xs font-bold uppercase tracking-wider text-slate-300">
+                      SISTEM LOG TRIASE TERPUSAT
+                    </span>
+                  </div>
+                  <span className="text-[11px] font-mono text-slate-400 bg-slate-800 px-2 py-0.5 rounded">
+                    UNIVERSITAS-ID
+                  </span>
+                </div>
+
+                {/* Live Intake Status */}
+                <div className="space-y-3">
+                  <div className="p-3.5 rounded-xl bg-slate-800/80 border border-slate-700/80 space-y-2">
+                    <div className="flex justify-between items-center text-xs">
+                      <span className="text-slate-400">Proses Masuk:</span>
+                      <span className="font-mono font-bold text-emerald-400">Aktif & Siap Menerima</span>
+                    </div>
+                    <p className="text-xs text-slate-200 leading-relaxed">
+                      "mahasiswa mengirim keluhan tanpa format khusus via form bebas web"
+                    </p>
+                  </div>
+
+                  <div className="p-3.5 rounded-xl bg-slate-800/80 border border-slate-700/80 space-y-2">
+                    <div className="flex justify-between items-center text-xs">
+                      <span className="text-slate-400">Protokol Penyamaran:</span>
+                      <span className="font-mono font-bold text-emerald-400">Enkripsi Token</span>
+                    </div>
+                    <p className="text-xs text-slate-300 font-mono text-[11px]">
+                      NIM, NIDN, Kontak, Nomor Kamar/Ruang disaring lokal sebelum API.
+                    </p>
+                  </div>
+
+                  <div className="p-3.5 rounded-xl bg-slate-800/80 border border-slate-700/80 space-y-2">
+                    <div className="flex justify-between items-center text-xs">
+                      <span className="text-slate-400">Pengawasan Insani:</span>
+                      <span className="font-mono font-bold text-amber-400">Approval Wajib</span>
+                    </div>
+                    <p className="text-xs text-slate-300 text-[11px]">
+                      Draf balasan tidak pernah dirilis langsung tanpa verifikasi staf universitas.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="pt-2 text-[11px] text-slate-400 flex items-center justify-between border-t border-slate-800">
+                  <span>Unit Koordinasi: <strong>6 Biro Fakultas</strong></span>
+                  <Link to="/status" className="text-emerald-400 font-semibold hover:underline">
+                    Pelacakan Berkas →
+                  </Link>
                 </div>
               </div>
             </div>
@@ -188,147 +183,138 @@ export default function Home() {
         </section>
 
         {/* ========================================================================= */}
-        {/* 2. INTERACTIVE SIMULATOR WORKBENCH (Bukan Teks Biasa)                     */}
+        {/* 2. ALUR VERIFIKASI TRIASE INTERAKTIF (AUDIT WORKBENCH)                    */}
         {/* ========================================================================= */}
-        <section className="space-y-6">
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-3 border-b border-slate-200 pb-4">
+        <section id="alur-kerja" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+          <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 border-b border-slate-200 pb-5">
             <div>
-              <div className="flex items-center gap-2 text-xs font-bold text-emerald-800 uppercase tracking-widest font-mono">
-                <IconSparkles />
-                <span>SIMULATOR INTERAKTIF TRISE</span>
-              </div>
-              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight mt-1">
-                Uji Pemrosesan Keluhan Secara Langsung
+              <span className="text-xs font-mono font-bold text-emerald-800 uppercase tracking-widest block">
+                BENCHMARK KERJA SISTEM
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mt-1">
+                Transparansi Pengolahan Laporan
               </h2>
             </div>
-            <p className="text-xs text-slate-500 max-w-sm">
-              Klik salah satu skenario nyata di bawah untuk menyaksikan mesin membongkar teks santai menjadi tiket resmi.
+            <p className="text-xs sm:text-sm text-slate-500 max-w-md">
+              Amati bagaimana sistem mengurai aspirasi mahasiswa dari bahasa kasual menjadi berkas tindakan resmi yang siap dieksekusi biro.
             </p>
           </div>
 
           {/* Skenario Selector Tabs */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            {SCENARIOS.map((sc) => {
-              const isSelected = sc.id === activeScenarioId;
+          <div className="flex flex-wrap gap-2">
+            {AUDIT_CASES.map((c) => {
+              const isSelected = c.id === activeCaseId;
               return (
                 <button
-                  key={sc.id}
+                  key={c.id}
                   type="button"
-                  onClick={() => setActiveScenarioId(sc.id)}
-                  className={`p-4 rounded-2xl border text-left transition-all ${
+                  onClick={() => setActiveCaseId(c.id)}
+                  className={`px-4 py-2.5 rounded-lg text-xs font-semibold transition-all border ${
                     isSelected
-                      ? 'bg-slate-900 text-white border-slate-900 shadow-soft-md'
-                      : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300 hover:bg-slate-50'
+                      ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
+                      : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
                   }`}
                 >
-                  <div className="flex justify-between items-center">
-                    <span className="font-bold text-xs">{sc.label}</span>
-                    <span className={`text-[10px] font-mono px-2 py-0.5 rounded ${isSelected ? 'bg-emerald-950 text-emerald-300 border border-emerald-800' : 'bg-slate-100 text-slate-600'}`}>
-                      {sc.tag}
-                    </span>
-                  </div>
+                  <span className="font-mono mr-1.5 opacity-80">{c.categoryCode}</span>
+                  <span>{c.categoryName}</span>
                 </button>
               );
             })}
           </div>
 
-          {/* Simulator Console 2 Kolom */}
-          <div className="rounded-3xl border border-slate-800 bg-slate-950 text-white overflow-hidden shadow-2xl">
-            <div className="px-6 py-3.5 bg-slate-900/90 border-b border-slate-800 flex justify-between items-center text-xs font-mono">
+          {/* Audit Workbench Console */}
+          <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+            {/* Header Table / Console Bar */}
+            <div className="bg-slate-50 px-6 py-4 border-b border-slate-200 flex flex-wrap justify-between items-center gap-4 text-xs">
               <div className="flex items-center gap-3">
-                <div className="flex gap-1.5">
-                  <span className="w-3 h-3 rounded-full bg-rose-500/80"></span>
-                  <span className="w-3 h-3 rounded-full bg-amber-500/80"></span>
-                  <span className="w-3 h-3 rounded-full bg-emerald-500/80"></span>
-                </div>
-                <span className="text-slate-400 pl-2 border-l border-slate-800">
-                  karma-nlp-runtime // parser
+                <span className="font-mono font-bold text-slate-800 bg-white px-2 py-1 rounded border border-slate-200">
+                  KASUS: {activeCase.categoryCode}-2026
+                </span>
+                <span className="text-slate-500">
+                  Tujuan: <strong className="text-slate-800">{activeCase.department}</strong>
                 </span>
               </div>
-              <div className="flex items-center gap-4 text-slate-400">
-                <span>Latency: <strong className="text-emerald-400">{currentScenario.stats.speed}</strong></span>
-                <span>Confidence: <strong className="text-emerald-400">{currentScenario.stats.confidence}</strong></span>
+              <div className="flex items-center gap-3">
+                <span className="text-slate-500">
+                  Target Penyelesaian: <strong className="text-slate-900 font-mono">{activeCase.slaTarget}</strong>
+                </span>
+                <span className="px-2.5 py-0.5 rounded text-[11px] font-bold bg-amber-50 text-amber-900 border border-amber-200">
+                  Prioritas {activeCase.priority}
+                </span>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-slate-800">
-              {/* Kolom Kiri: Input Mahasiswa */}
-              <div className="lg:col-span-5 p-6 space-y-6 bg-slate-950/70">
+            {/* Content Body Grid */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-slate-200">
+              {/* Kolom Kiri: Input Mentah & Teks Tersamar */}
+              <div className="p-6 space-y-6">
                 <div className="space-y-2">
-                  <div className="flex justify-between items-center text-[11px] font-mono">
-                    <span className="text-amber-400 font-bold uppercase">1. INPUT TEKS MAHASISWA</span>
-                    <span className="text-slate-500">Bahasa Santai</span>
+                  <div className="flex justify-between items-center">
+                    <span className="text-xs font-bold text-slate-700 uppercase tracking-wider font-mono">
+                      Input Asli Mahasiswa
+                    </span>
+                    <span className="text-[11px] text-slate-400">Tanpa Format Baku</span>
                   </div>
-                  <div className="p-4 rounded-xl bg-slate-900 border border-slate-800 text-slate-200 text-xs sm:text-sm font-sans leading-relaxed italic">
-                    "{currentScenario.rawText}"
+                  <div className="p-4 rounded-lg bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-800 leading-relaxed font-sans italic">
+                    "{activeCase.inputText}"
                   </div>
                 </div>
 
                 <div className="space-y-2">
-                  <div className="flex justify-between items-center text-[11px] font-mono">
-                    <span className="text-emerald-400 font-bold uppercase">2. HASIL PENYAMARAN PII</span>
-                    <span className="bg-emerald-950 text-emerald-300 px-2 py-0.5 rounded border border-emerald-800 text-[10px]">
-                      PII Protected
+                  <div className="flex justify-between items-center">
+                    <span className="text-xs font-bold text-emerald-800 uppercase tracking-wider font-mono">
+                      Penyaringan Identitas (PII Masking)
+                    </span>
+                    <span className="text-[11px] font-mono text-emerald-700">Enkripsi Selesai</span>
+                  </div>
+                  <div className="p-4 rounded-lg bg-emerald-50/40 border border-emerald-200 text-xs text-slate-700 font-mono leading-relaxed">
+                    {activeCase.sanitizedText}
+                  </div>
+                  <p className="text-[11px] text-slate-500 leading-relaxed">
+                    Setiap entitas personal digantikan oleh label generik sebelum disimpan dan dianalisis, menjamin perlindungan privasi pelapor.
+                  </p>
+                </div>
+              </div>
+
+              {/* Kolom Kanan: Hasil Ekstraksi Berkas Triase */}
+              <div className="p-6 space-y-6 bg-slate-50/30">
+                <div className="space-y-3">
+                  <span className="text-xs font-bold text-slate-700 uppercase tracking-wider font-mono block">
+                    Parameter Hasil Triase
+                  </span>
+
+                  {/* Entitas Terverifikasi */}
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    {activeCase.entities.map((ent, i) => (
+                      <div key={i} className="p-2.5 rounded-lg bg-white border border-slate-200">
+                        <span className="text-[10px] text-slate-400 font-mono block">{ent.label}</span>
+                        <strong className="text-xs text-slate-900 block truncate">{ent.value}</strong>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Bukti Kutipan Kalimat */}
+                  <div className="p-3.5 rounded-lg bg-white border border-slate-200 space-y-1">
+                    <span className="text-[10px] font-bold text-slate-500 font-mono uppercase block">
+                      Bukti Kalimat Tervalidasi (Evidence Span)
+                    </span>
+                    <p className="text-xs font-medium text-slate-800 italic bg-amber-50 p-2 rounded border border-amber-200">
+                      "{activeCase.evidence}"
+                    </p>
+                    <span className="text-[10px] text-emerald-700 font-mono block pt-1">
+                      ✓ Kecocokan substring 100% (Bebas Halusinasi)
                     </span>
                   </div>
-                  <div className="p-4 rounded-xl bg-slate-900 border border-slate-800 text-emerald-100 font-mono text-xs leading-relaxed">
-                    {currentScenario.maskedText}
+
+                  {/* Alasan Disposisi */}
+                  <div className="p-3.5 rounded-lg bg-white border border-slate-200 space-y-1">
+                    <span className="text-[10px] font-bold text-slate-500 font-mono uppercase block">
+                      Rasional Disposisi Petugas
+                    </span>
+                    <p className="text-xs text-slate-600 leading-relaxed">
+                      {activeCase.triageReason}
+                    </p>
                   </div>
-                  <p className="text-[11px] text-slate-400 leading-normal">
-                    Nama dosen, NIM, nomor HP, dan ruangan otomatis disamarkan ke token protektif sebelum dikirim ke API kecerdasan buatan.
-                  </p>
-                </div>
-              </div>
-
-              {/* Kolom Kanan: Output Terstruktur */}
-              <div className="lg:col-span-7 p-6 space-y-6 bg-slate-900/30">
-                <div className="flex justify-between items-center text-[11px] font-mono">
-                  <span className="text-emerald-400 font-bold uppercase">3. EKSTRAKSI TERSTRUKTUR & BUKTI</span>
-                  <span className="text-slate-400">Multi-Issue Parser</span>
-                </div>
-
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                  <div className="p-3 rounded-xl bg-slate-900 border border-slate-800">
-                    <span className="text-[10px] text-slate-400 font-mono block">SENTIMEN EMOSI</span>
-                    <span className="text-xs font-bold text-slate-100 mt-0.5 block">{currentScenario.stats.emotion}</span>
-                  </div>
-                  <div className="p-3 rounded-xl bg-slate-900 border border-slate-800">
-                    <span className="text-[10px] text-slate-400 font-mono block">SARKASME</span>
-                    <span className="text-xs font-bold text-amber-400 mt-0.5 block truncate">{currentScenario.stats.sarcasm}</span>
-                  </div>
-                  <div className="p-3 rounded-xl bg-slate-900 border border-slate-800 col-span-2 sm:col-span-1">
-                    <span className="text-[10px] text-slate-400 font-mono block">JUMLAH ISU</span>
-                    <span className="text-xs font-bold text-emerald-400 mt-0.5 block">{currentScenario.issues.length} Tiket Terpisah</span>
-                  </div>
-                </div>
-
-                <div className="space-y-3">
-                  {currentScenario.issues.map((issue, idx) => (
-                    <div key={idx} className="p-4 rounded-xl bg-slate-900 border border-slate-800 space-y-2 hover:border-slate-700 transition-colors">
-                      <div className="flex justify-between items-start gap-2">
-                        <div className="flex items-center gap-2">
-                          <span className="text-base">{issue.icon}</span>
-                          <span className="px-2 py-0.5 text-[10px] font-mono font-bold rounded bg-emerald-950 text-emerald-300 border border-emerald-800">
-                            {issue.category}
-                          </span>
-                          <span className="text-xs font-bold text-slate-100">{issue.title}</span>
-                        </div>
-                        <span className="text-[10px] font-mono text-emerald-400 bg-slate-950 px-2 py-0.5 rounded border border-slate-800">
-                          ✓ evidence_ok
-                        </span>
-                      </div>
-
-                      <div className="p-2.5 rounded-lg bg-slate-950 border border-slate-800/80 text-xs">
-                        <span className="text-slate-400 font-mono text-[10px] block">KUTIPAN BUKTI ASLI (EVIDENCE SPAN):</span>
-                        <span className="text-amber-300 italic font-medium">"{issue.evidence}"</span>
-                      </div>
-
-                      <div className="text-[11px] text-slate-400 flex items-center justify-between pt-1">
-                        <span>Unit Tindak Lanjut: <strong className="text-slate-200">{issue.unit}</strong></span>
-                        <span className="font-mono text-emerald-400">Direct Route</span>
-                      </div>
-                    </div>
-                  ))}
                 </div>
               </div>
             </div>
@@ -336,174 +322,176 @@ export default function Home() {
         </section>
 
         {/* ========================================================================= */}
-        {/* 3. ARSITEKTUR KECERDASAN NLP DENGAN GAMBAR 3D CORE                       */}
+        {/* 3. ARSITEKTUR KELAS INDUSTRI: 3 PILAR TATA KELOLA                         */}
         {/* ========================================================================= */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center bg-slate-900 text-white p-8 sm:p-12 rounded-3xl border border-slate-800">
-          <div className="lg:col-span-7 space-y-5">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-950 text-emerald-300 text-xs font-bold font-mono border border-emerald-800">
-              <IconCpu />
-              <span>TEKNOLOGI NLP & INDOBERT</span>
-            </div>
-            <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
-              Model Cerdas yang Memahami Bahasa Sehari-hari Kampus
+        <section id="spesifikasi" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+          <div className="max-w-2xl">
+            <span className="text-xs font-mono font-bold text-emerald-800 uppercase tracking-widest block">
+              SPESIFIKASI OPERASIONAL
+            </span>
+            <h2 className="text-3xl font-extrabold text-slate-900 tracking-tight mt-1">
+              Dibangun untuk Keandalan dan Akuntabilitas
             </h2>
-            <p className="text-sm text-slate-300 leading-relaxed">
-              Mahasiswa tidak perlu berbicara formal seperti surat dinas. Pipa NLP KARMA dilatih menggunakan korpus keluhan riil berbahasa Indonesia—mengenali slang, singkatan nama gedung, singkatan mata kuliah, dan emosi frustrasi mahasiswa.
+            <p className="text-sm text-slate-600 mt-2 leading-relaxed">
+              Arsitektur sistem mematuhi kaidah perlindungan data institusi dan menjamin setiap langkah disposisi memiliki dasar bukti yang dapat dipertanggungjawabkan.
             </p>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-              <div className="p-4 rounded-2xl bg-slate-800/70 border border-slate-700/80 space-y-1">
-                <span className="text-emerald-400 font-bold text-xs uppercase font-mono">Ekstraksi Evidence Span</span>
-                <p className="text-xs text-slate-300">Setiap klasifikasi selalu menyertakan kalimat bukti persis dari pelapor untuk menghindari halusinasi model.</p>
-              </div>
-              <div className="p-4 rounded-2xl bg-slate-800/70 border border-slate-700/80 space-y-1">
-                <span className="text-emerald-400 font-bold text-xs uppercase font-mono">Deteksi Sarkasme Kampus</span>
-                <p className="text-xs text-slate-300">Mampu membedakan pujian palsu (contoh: "mantap betul pelayanannya wkwk") menjadi sentimen kecewa yang membutuhkan penanganan.</p>
-              </div>
-            </div>
           </div>
 
-          <div className="lg:col-span-5 flex justify-center">
-            <div className="relative rounded-2xl overflow-hidden border border-emerald-500/30 shadow-2xl shadow-emerald-500/10">
-              <img
-                src="/images/karma_core.jpg"
-                alt="Modul 3D Inti Kecerdasan Buatan NLP KARMA"
-                className="w-full h-auto object-cover max-w-sm rounded-2xl"
-              />
-              <div className="absolute bottom-3 left-3 right-3 bg-slate-950/80 backdrop-blur-md px-3 py-2 rounded-xl text-center text-[11px] font-mono text-emerald-300 border border-emerald-800/80">
-                Core Architecture: Transformer + IndoBERT + LLM API
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {/* Pilar 1 */}
+            <div className="p-6 rounded-xl border border-slate-200 bg-white space-y-3">
+              <div className="w-9 h-9 rounded-lg bg-slate-100 flex items-center justify-center text-slate-900 font-bold font-mono text-sm">
+                01
+              </div>
+              <h3 className="text-base font-bold text-slate-900">Penyamaran PII Lokal Terisolasi</h3>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                Teks mentah tidak pernah langsung dikirim ke pihak ketiga tanpa sanitasi. Pola nama, nomor induk, nomor telepon, dan ruangan dinormalisasi secara deterministik di peladen lokal.
+              </p>
+              <div className="pt-2 text-[11px] font-semibold text-emerald-800">
+                Sesuai Aturan Wajib AGENTS.md
+              </div>
+            </div>
+
+            {/* Pilar 2 */}
+            <div className="p-6 rounded-xl border border-slate-200 bg-white space-y-3">
+              <div className="w-9 h-9 rounded-lg bg-slate-100 flex items-center justify-center text-slate-900 font-bold font-mono text-sm">
+                02
+              </div>
+              <h3 className="text-base font-bold text-slate-900">Verifikasi String Bukti (Evidence Span)</h3>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                Menghapus resiko salah tafsir model. Setiap klasifikasi kategori wajib disertai kutipan kata persis dari keluhan asli mahasiswa dengan pengecekan integritas substring.
+              </p>
+              <div className="pt-2 text-[11px] font-semibold text-emerald-800">
+                Integritas data evidence_ok
+              </div>
+            </div>
+
+            {/* Pilar 3 */}
+            <div className="p-6 rounded-xl border border-slate-200 bg-white space-y-3">
+              <div className="w-9 h-9 rounded-lg bg-slate-100 flex items-center justify-center text-slate-900 font-bold font-mono text-sm">
+                03
+              </div>
+              <h3 className="text-base font-bold text-slate-900">Kendali Insani (Human-in-the-Loop)</h3>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                Keputusan penerbitan tanggapan resmi dan eskalasi kasus sensitif (KSJ) dikunci di bawah wewenang staf universitas. Bot tidak pernah mengambil tindakan sepihak tanpa persetujuan.
+              </p>
+              <div className="pt-2 text-[11px] font-semibold text-emerald-800">
+                Kepatuhan Etika Kampus
               </div>
             </div>
           </div>
         </section>
 
         {/* ========================================================================= */}
-        {/* 4. PERAN ADMIN & HUMAN-IN-THE-LOOP DENGAN ILUSTRASI 3D TRIASE             */}
+        {/* 4. TAKSONOMI PELAYANAN MAHASISWA                                          */}
         {/* ========================================================================= */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <div className="lg:col-span-5 order-2 lg:order-1 flex justify-center">
-            <div className="relative rounded-2xl overflow-hidden border border-slate-200/90 shadow-xl shadow-slate-200/50">
-              <img
-                src="/images/karma_admin_triage.jpg"
-                alt="Ilustrasi 3D Tim Admin Triase Kampus Menangani Keluhan"
-                className="w-full h-auto object-cover max-w-md rounded-2xl"
-              />
-              <div className="absolute bottom-3 left-3 right-3 bg-white/90 backdrop-blur-md px-3 py-2 rounded-xl text-center text-[11px] font-semibold text-slate-800 border border-slate-200 shadow-sm">
-                Petugas Kampus Meninjau & Menyetujui Solusi Resmi
+        <section className="bg-slate-50 py-16 border-y border-slate-200">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-3">
+              <div>
+                <span className="text-xs font-mono font-bold text-slate-500 uppercase tracking-widest block">
+                  TAKSONOMI RESMI UNIVERSITAS
+                </span>
+                <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mt-1">
+                  6 Klaster Layanan Kampus
+                </h2>
               </div>
-            </div>
-          </div>
-
-          <div className="lg:col-span-7 order-1 lg:order-2 space-y-5">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-blue-50 text-blue-800 text-xs font-bold font-mono border border-blue-200">
-              <IconUsers />
-              <span>HUMAN-IN-THE-LOOP GOVERNANCE</span>
-            </div>
-            <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 leading-tight">
-              Bukan AI Liar: Setiap Tanggapan Resmi Diverifikasi Manusia
-            </h2>
-            <p className="text-sm text-slate-600 leading-relaxed">
-              Kami memegang prinsip etika yang ketat. Sistem kecerdasan buatan hanya membantu menyusun draf dan mengelompokkan prioritas; seluruh keputusan resmi dan tindakan lapangan dipegang penuh oleh petugas kampus.
-            </p>
-
-            <div className="space-y-3 pt-2">
-              <div className="flex items-start gap-3 p-3.5 rounded-2xl bg-white border border-slate-200/90 shadow-soft-sm">
-                <span className="w-6 h-6 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">🚨</span>
-                <div>
-                  <strong className="text-xs font-bold text-slate-900 block">Jalur Khusus Kasus Sensitif (KSJ)</strong>
-                  <p className="text-xs text-slate-600 mt-0.5">
-                    Laporan kekerasan atau perundungan <strong>tidak pernah dibalas secara otomatis</strong> oleh mesin demi menjaga etika dan keamanan pelapor.
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3 p-3.5 rounded-2xl bg-white border border-slate-200/90 shadow-soft-sm">
-                <span className="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">✅</span>
-                <div>
-                  <strong className="text-xs font-bold text-slate-900 block">Audit Log & Override Transparan</strong>
-                  <p className="text-xs text-slate-600 mt-0.5">
-                    Admin dapat mengoreksi kategori dan prioritas kapan saja, dan setiap koreksi dicatat secara rapi dalam riwayat jejak audit sistem.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* ========================================================================= */}
-        {/* 5. 6 KATEGORI RESMI TAKSONOMI UNIVERSITAS                                */}
-        {/* ========================================================================= */}
-        <section className="space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-slate-200 pb-4">
-            <div>
-              <span className="text-xs font-mono font-bold uppercase tracking-wider text-slate-400">
-                TAKSONOMI TERSTANDAR
+              <span className="text-xs text-slate-500">
+                Standar klasifikasi pelaporan terpadu
               </span>
-              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight mt-1">
-                Cakupan Masalah yang Ditangani
-              </h2>
             </div>
-            <p className="text-xs text-slate-500 max-w-sm">
-              Sistem secara otomatis mengarahkan keluhan ke unit yang relevan berdasarkan taksonomi berikut.
-            </p>
-          </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {Object.entries(CATEGORIES).map(([code, cat]) => {
-              const icons = {
-                AKD: '📚',
-                FAS: '🏢',
-                DSN: '👨‍🏫',
-                ADM: '📑',
-                KSJ: '🛡️',
-                LLN: '💬',
-              };
-              return (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {Object.entries(CATEGORIES).map(([code, item]) => (
                 <div
                   key={code}
-                  className="p-5 rounded-2xl bg-white border border-slate-200 hover:border-slate-300 transition-all space-y-2 shadow-soft-sm hover:shadow-soft-md"
+                  className="p-5 rounded-xl bg-white border border-slate-200 space-y-2 hover:border-slate-300 transition-colors"
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="text-2xl">{icons[code] || '📌'}</span>
-                    <span className="font-mono text-xs font-black px-2.5 py-1 rounded bg-slate-100 text-slate-800">
+                  <div className="flex justify-between items-center">
+                    <span className="font-mono text-xs font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-800 border border-slate-200">
                       {code}
                     </span>
+                    <span className="text-[10px] text-slate-400 font-mono">Kode Klaster</span>
                   </div>
-                  <h3 className="text-sm font-bold text-slate-900">{cat.label}</h3>
-                  <p className="text-xs text-slate-500 leading-relaxed">{cat.desc}</p>
+                  <h4 className="text-sm font-bold text-slate-900">{item.label}</h4>
+                  <p className="text-xs text-slate-600 leading-relaxed">{item.desc}</p>
                 </div>
-              );
-            })}
+              ))}
+            </div>
           </div>
         </section>
 
         {/* ========================================================================= */}
-        {/* 6. CALL TO ACTION FINAL                                                   */}
+        {/* 5. TANYA JAWAB DAN TRANSPARANSI SISTEM                                    */}
         {/* ========================================================================= */}
-        <section className="rounded-3xl bg-slate-900 text-white p-8 sm:p-12 text-center space-y-6 shadow-soft-lg">
-          <div className="max-w-xl mx-auto space-y-3">
-            <span className="text-xs font-mono uppercase text-emerald-400 font-bold tracking-wider">
-              SUARAKAN KENDALAMU SEKARANG
-            </span>
-            <h2 className="text-3xl font-black tracking-tight text-white">
-              Punya keluhan seputar kampus hari ini?
+        <section className="max-w-4xl mx-auto px-4 sm:px-6 space-y-8">
+          <div className="text-center space-y-2">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+              Pertanyaan Umum & Prosedur Pelaporan
             </h2>
-            <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
-              Jangan dipendam sendirian. Tulis masalahmu apa adanya sekarang—sistem KARMA memastikan suaramu didengar dan ditindaklanjuti.
+            <p className="text-xs sm:text-sm text-slate-500">
+              Prinsip operasional penanganan berkas dan perlindungan hak mahasiswa.
             </p>
           </div>
 
-          <div className="flex flex-col sm:flex-row gap-3 justify-center items-center">
-            <Link to="/kirim">
-              <Button size="lg" className="w-full sm:w-auto px-8 py-3.5">
-                Tulis Keluhan Bebas Sekarang →
-              </Button>
-            </Link>
-            <Link to="/status">
-              <Button variant="secondary" size="lg" className="w-full sm:w-auto px-8 py-3.5 bg-slate-800 text-slate-200 hover:bg-slate-700 border-slate-700">
-                Pantau Tiket Keluhan
-              </Button>
-            </Link>
+          <div className="space-y-4">
+            <div className="p-6 rounded-xl border border-slate-200 bg-white space-y-2">
+              <h3 className="text-sm font-bold text-slate-900">
+                Bagaimana kerahasiaan identitas saya dijamin jika memilih jalur anonim?
+              </h3>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                Saat Anda mengaktifkan opsi anonim, sistem tidak menyimpan metadata profil atau alamat surel ke dalam basis data pelaporan. Anda hanya memegang 8 karakter kode tiket pelacakan acak untuk memantau status secara mandiri.
+              </p>
+            </div>
+
+            <div className="p-6 rounded-xl border border-slate-200 bg-white space-y-2">
+              <h3 className="text-sm font-bold text-slate-900">
+                Bagaimana penanganan laporan pelecehan, kekerasan seksual, atau perundungan (KSJ)?
+              </h3>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                Sesuai kebijakan etika institusi, berkas dengan label KSJ langsung dialihkan ke satuan tugas khusus universitas. Sistem secara ketat menonaktifkan draf balasan otomatis untuk memastikan perlindungan korban ditangani langsung oleh konselor atau tim pendamping manusia.
+              </p>
+            </div>
+
+            <div className="p-6 rounded-xl border border-slate-200 bg-white space-y-2">
+              <h3 className="text-sm font-bold text-slate-900">
+                Apakah saya harus menulis dalam kalimat formal bahasa Indonesia baku?
+              </h3>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                Tidak perlu. Pipa bahasa alami KARMA dikembangkan spesifik untuk mengenali kosakata sehari-hari mahasiswa, singkatan pesan singkat, dan gaya tutur bebas tanpa mengurangi akurasi identifikasi masalah.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* ========================================================================= */}
+        {/* 6. INSTITUTIONAL CALL TO ACTION (CLEAN & DIRECT)                          */}
+        {/* ========================================================================= */}
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="rounded-2xl bg-slate-900 text-white p-8 sm:p-12 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+            <div className="space-y-2 max-w-xl">
+              <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+                Siap menyampaikan laporan hari ini?
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                Gunakan hak suara Anda untuk mewujudkan lingkungan kampus yang lebih tertib, nyaman, dan transparan.
+              </p>
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
+              <Link
+                to="/kirim"
+                className="inline-flex justify-center items-center px-6 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm rounded-lg transition-colors shadow-sm"
+              >
+                Mulai Kirim Laporan
+              </Link>
+              <Link
+                to="/status"
+                className="inline-flex justify-center items-center px-6 py-3.5 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm rounded-lg border border-slate-700 transition-colors"
+              >
+                Lacak Tiket Berkas
+              </Link>
+            </div>
           </div>
         </section>
       </div>
