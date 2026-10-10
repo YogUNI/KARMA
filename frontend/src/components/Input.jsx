@@ -18,10 +18,10 @@ export default function Input({
       )}
       <input
         id={inputId}
-        className={`w-full px-4 py-2.5 rounded-xl border bg-white text-slate-900 placeholder:text-slate-400 text-sm transition-all duration-200 outline-none
+        className={`w-full px-3.5 py-2.5 rounded-lg border bg-white text-slate-900 placeholder:text-slate-400 text-sm transition-colors outline-none
           ${error 
-            ? 'border-rose-300 focus:border-rose-500 focus:ring-4 focus:ring-rose-500/10' 
-            : 'border-slate-200 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 hover:border-slate-300'
+            ? 'border-rose-400 focus:border-rose-600 focus:ring-1 focus:ring-rose-600' 
+            : 'border-slate-300 focus:border-brand-900 focus:ring-1 focus:ring-brand-900 hover:border-slate-400'
           } ${className}`}
         {...props}
       />
