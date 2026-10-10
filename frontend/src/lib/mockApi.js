@@ -223,49 +223,46 @@ export const mockApi = {
 
   // GET /api/admin/stats/trends?weeks=8
   async getTrends(weeks = 8) {
-    await new Promise((r) => setTimeout(r, 350));
+    await new Promise((r) => setTimeout(r, 200));
+    const items = getStoredComplaints();
+    // Hitung distribusi kategori riil dari keluhan yang diinput user
+    const series = {
+      AKD: [0, 0, 0, 0, 0, 0, 0, items.filter(c => c.categories?.includes('AKD')).length],
+      FAS: [0, 0, 0, 0, 0, 0, 0, items.filter(c => c.categories?.includes('FAS')).length],
+      DSN: [0, 0, 0, 0, 0, 0, 0, items.filter(c => c.categories?.includes('DSN')).length],
+      ADM: [0, 0, 0, 0, 0, 0, 0, items.filter(c => c.categories?.includes('ADM')).length],
+      KSJ: [0, 0, 0, 0, 0, 0, 0, items.filter(c => c.categories?.includes('KSJ')).length],
+      LLN: [0, 0, 0, 0, 0, 0, 0, items.filter(c => c.categories?.includes('LLN') || c.categories?.includes('LNN')).length],
+    };
     return {
       weeks: ['Mgg 1', 'Mgg 2', 'Mgg 3', 'Mgg 4', 'Mgg 5', 'Mgg 6', 'Mgg 7', 'Mgg 8'],
-      series: {
-        AKD: [4, 6, 5, 8, 12, 9, 14, 11],
-        FAS: [8, 9, 11, 15, 18, 14, 16, 19],
-        DSN: [3, 4, 2, 5, 4, 6, 7, 5],
-        ADM: [5, 3, 6, 4, 7, 5, 8, 6],
-        KSJ: [1, 0, 2, 1, 0, 1, 2, 1],
-        LLN: [2, 1, 3, 2, 4, 2, 3, 4]
-      }
+      series,
     };
   },
 
   // GET /api/admin/clusters
   async getClusters() {
-    await new Promise((r) => setTimeout(r, 350));
+    await new Promise((r) => setTimeout(r, 200));
     const items = getStoredComplaints();
-    return [
-      {
+    if (items.length === 0) return [];
+
+    // Kelompokkan murni berdasarkan data keluhan yang diinput user
+    const fasItems = items.filter((c) => c.categories?.includes('FAS'));
+    const clusters = [];
+    if (fasItems.length > 0) {
+      clusters.push({
         id: 1,
-        label: 'Kendala Fasilitas AC & Proyektor Gedung Kuliah',
+        label: 'Aduan Terkait Fasilitas Kampus',
         category: 'FAS',
-        size: 3,
-        members: items.filter((c) => c.categories.includes('FAS')).map((c) => ({
+        size: fasItems.length,
+        members: fasItems.map((c) => ({
           id: c.id,
           ticket_code: c.ticket_code,
-          summary: c.analysis?.summary,
-          similarity: 0.92
+          summary: c.analysis?.summary || c.text_masked,
+          similarity: 0.95
         }))
-      },
-      {
-        id: 2,
-        label: 'Keterlambatan Nilai Ujian & Respon Dosen Pengampu',
-        category: 'DSN',
-        size: 2,
-        members: items.filter((c) => c.categories.includes('DSN')).map((c) => ({
-          id: c.id,
-          ticket_code: c.ticket_code,
-          summary: c.analysis?.summary,
-          similarity: 0.88
-        }))
-      }
-    ];
+      });
+    }
+    return clusters;
   }
 };
