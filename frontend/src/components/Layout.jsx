@@ -1,10 +1,39 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 
 export function Navbar() {
   const location = useLocation();
-  const isAdmin = location.pathname.startsWith('/admin');
+  const isHomePage = location.pathname === '/';
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState('hero');
+
+  useEffect(() => {
+    if (!isHomePage) return;
+
+    const sections = ['hero', 'klaster', 'cara-kerja', 'keamanan', 'faq'];
+    const handleScroll = () => {
+      const scrollPosition = window.scrollY + 120;
+      for (const sectionId of [...sections].reverse()) {
+        const el = document.getElementById(sectionId);
+        if (el && el.offsetTop <= scrollPosition) {
+          setActiveSection(sectionId);
+          break;
+        }
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    handleScroll();
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [isHomePage]);
+
+  const navItems = [
+    { label: 'Beranda', id: 'hero', href: '/#hero' },
+    { label: 'Mading Kategori', id: 'klaster', href: '/#klaster' },
+    { label: 'Alur Penanganan', id: 'cara-kerja', href: '/#cara-kerja' },
+    { label: 'Privasi & KSJ', id: 'keamanan', href: '/#keamanan' },
+    { label: 'Tanya Jawab', id: 'faq', href: '/#faq' },
+  ];
 
   return (
     <header className="sticky top-0 z-50 w-full bg-white/95 backdrop-blur-md border-b border-slate-200/90 shadow-soft-xs">
@@ -33,39 +62,57 @@ export function Navbar() {
           </Link>
 
           {/* Institutional Nav Links (Desktop) */}
-          <nav className="hidden lg:flex items-center gap-1.5 text-sm font-medium text-slate-600">
-            <Link
-              to="/kirim"
-              className={`px-3.5 py-2 rounded-lg transition-all ${
-                location.pathname === '/kirim'
-                  ? 'bg-slate-100 text-brand-950 font-bold'
-                  : 'hover:text-brand-950 hover:bg-slate-50'
-              }`}
-            >
-              Kirim Aspirasi
-            </Link>
-            <Link
-              to="/status"
-              className={`px-3.5 py-2 rounded-lg transition-all ${
-                location.pathname === '/status'
-                  ? 'bg-slate-100 text-brand-950 font-bold'
-                  : 'hover:text-brand-950 hover:bg-slate-50'
-              }`}
-            >
-              Pantau Berkas
-            </Link>
-            <a
-              href="#cara-kerja"
-              className="px-3.5 py-2 rounded-lg transition-all hover:text-brand-950 hover:bg-slate-50"
-            >
-              Alur Perlindungan
-            </a>
-            <a
-              href="#klaster"
-              className="px-3.5 py-2 rounded-lg transition-all hover:text-brand-950 hover:bg-slate-50"
-            >
-              Mading Kategori
-            </a>
+          <nav className="hidden lg:flex items-center gap-1 text-sm font-medium">
+            {isHomePage ? (
+              navItems.map((item) => {
+                const isActive = activeSection === item.id;
+                return (
+                  <a
+                    key={item.id}
+                    href={`#${item.id}`}
+                    className={`relative px-3 py-2 rounded-lg transition-all duration-200 ${
+                      isActive
+                        ? 'text-brand-950 font-bold bg-amber-50/80 shadow-xs ring-1 ring-amber-200/60'
+                        : 'text-slate-600 hover:text-brand-950 hover:bg-slate-100/70'
+                    }`}
+                  >
+                    <span>{item.label}</span>
+                    {isActive && (
+                      <span className="absolute bottom-1 left-3 right-3 h-0.5 bg-brand-900 rounded-full" />
+                    )}
+                  </a>
+                );
+              })
+            ) : (
+              <>
+                <Link
+                  to="/"
+                  className="px-3 py-2 rounded-lg text-slate-600 hover:text-brand-950 hover:bg-slate-100/70 transition-all"
+                >
+                  ← Kembali ke Beranda
+                </Link>
+                <Link
+                  to="/kirim"
+                  className={`px-3 py-2 rounded-lg transition-all ${
+                    location.pathname === '/kirim'
+                      ? 'bg-slate-100 text-brand-950 font-bold'
+                      : 'text-slate-600 hover:text-brand-950 hover:bg-slate-50'
+                  }`}
+                >
+                  Kirim Aspirasi
+                </Link>
+                <Link
+                  to="/status"
+                  className={`px-3 py-2 rounded-lg transition-all ${
+                    location.pathname === '/status'
+                      ? 'bg-slate-100 text-brand-950 font-bold'
+                      : 'text-slate-600 hover:text-brand-950 hover:bg-slate-50'
+                  }`}
+                >
+                  Pantau Berkas
+                </Link>
+              </>
+            )}
           </nav>
         </div>
 
@@ -121,37 +168,54 @@ export function Navbar() {
 
       {/* Mobile Drawer Navigation */}
       {mobileMenuOpen && (
-        <div className="sm:hidden border-t border-slate-200 bg-white px-5 py-5 space-y-3.5 shadow-lg animate-in fade-in duration-150">
-          <Link
-            to="/kirim"
-            onClick={() => setMobileMenuOpen(false)}
-            className="flex items-center justify-between text-sm font-heading font-bold text-slate-900 py-2 border-b border-slate-100"
-          >
-            <span>Kirim Aspirasi Mahasiswa</span>
-            <span className="text-brand-900">→</span>
-          </Link>
-          <Link
-            to="/status"
-            onClick={() => setMobileMenuOpen(false)}
-            className="flex items-center justify-between text-sm font-heading font-bold text-slate-900 py-2 border-b border-slate-100"
-          >
-            <span>Pantau Status Berkas Tiket</span>
-            <span className="text-brand-900">→</span>
-          </Link>
-          <a
-            href="#cara-kerja"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block text-sm font-medium text-slate-600 py-1.5"
-          >
-            Alur Penanganan Laporan
-          </a>
-          <a
-            href="#klaster"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block text-sm font-medium text-slate-600 py-1.5"
-          >
-            Mading Kategori Kampus
-          </a>
+        <div className="sm:hidden border-t border-slate-200 bg-white px-5 py-5 space-y-2 shadow-lg animate-in fade-in duration-150">
+          {isHomePage ? (
+            navItems.map((item) => {
+              const isActive = activeSection === item.id;
+              return (
+                <a
+                  key={item.id}
+                  href={`#${item.id}`}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={`flex items-center justify-between text-sm py-2 px-3 rounded-lg transition-all ${
+                    isActive
+                      ? 'bg-amber-100/70 text-brand-950 font-bold'
+                      : 'text-slate-700 hover:bg-slate-100 hover:text-brand-950'
+                  }`}
+                >
+                  <span>{item.label}</span>
+                  {isActive && <span className="text-xs text-brand-900">●</span>}
+                </a>
+              );
+            })
+          ) : (
+            <Link
+              to="/"
+              onClick={() => setMobileMenuOpen(false)}
+              className="block text-sm font-semibold text-brand-950 py-2 border-b border-slate-100"
+            >
+              ← Kembali ke Beranda
+            </Link>
+          )}
+
+          <div className="pt-3 border-t border-slate-100 space-y-2">
+            <Link
+              to="/kirim"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex items-center justify-between text-sm font-heading font-bold text-brand-950 py-1.5"
+            >
+              <span>Tulis Aspirasi Baru</span>
+              <span>→</span>
+            </Link>
+            <Link
+              to="/status"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex items-center justify-between text-sm font-medium text-slate-700 py-1.5"
+            >
+              <span>Lacak Status Tiket</span>
+              <span>→</span>
+            </Link>
+          </div>
         </div>
       )}
     </header>

@@ -112,7 +112,7 @@ export default function Home() {
   return (
     <Layout>
       {/* ================= HERO ================= */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-brand-50 via-white to-white">
+      <section id="hero" className="relative overflow-hidden bg-gradient-to-b from-brand-50 via-white to-white scroll-mt-24">
         {/* Bentuk gelembung chat dari logo sebagai motif */}
         <div className="pointer-events-none absolute -top-16 -right-16 w-72 h-72 rounded-full bg-amber-200/50"></div>
         <div className="pointer-events-none absolute top-40 -left-20 w-56 h-56 rounded-full bg-sky-200/40"></div>
@@ -168,7 +168,7 @@ export default function Home() {
       </section>
 
       {/* ================= MADING KATEGORI ================= */}
-      <section id="klaster" className="bg-[#f3ede2] border-y border-[#e6dccb]">
+      <section id="klaster" className="bg-[#f3ede2] border-y border-[#e6dccb] scroll-mt-20">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 space-y-10">
           <div className="max-w-2xl">
             <h2 className="font-heading text-3xl sm:text-4xl font-extrabold text-brand-950 tracking-tight">
@@ -199,7 +199,7 @@ export default function Home() {
       </section>
 
       {/* ================= ALUR (TIMELINE) ================= */}
-      <section id="cara-kerja" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
+      <section id="cara-kerja" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 scroll-mt-20">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
           <div className="lg:col-span-4">
             <h2 className="font-heading text-3xl sm:text-4xl font-extrabold text-brand-950 tracking-tight">
@@ -227,7 +227,7 @@ export default function Home() {
       </section>
 
       {/* ================= KSJ (TENANG) ================= */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section id="keamanan" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 scroll-mt-24">
         <div className="rounded-3xl bg-brand-950 text-white p-7 sm:p-10 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
           <div className="md:col-span-8 space-y-3">
             <h2 className="font-heading text-2xl sm:text-3xl font-extrabold tracking-tight">
@@ -250,7 +250,7 @@ export default function Home() {
       </section>
 
       {/* ================= FAQ (ACCORDION) ================= */}
-      <section className="max-w-3xl mx-auto px-4 sm:px-6 py-16 sm:py-24">
+      <section id="faq" className="max-w-3xl mx-auto px-4 sm:px-6 py-16 sm:py-24 scroll-mt-24">
         <h2 className="font-heading text-3xl font-extrabold text-brand-950 tracking-tight text-center">
           Masih ragu?
         </h2>
