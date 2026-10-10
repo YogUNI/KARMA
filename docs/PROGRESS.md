@@ -116,7 +116,7 @@
 | T-32.3 | Variasi LLM 3 kali | E4 | Campuran | Inti | M5 | 8 | Haikal 1j | T-32.2 | todo |  |
 | T-33 | Analisis kesalahan | E4 | Manusia | Inti | M5 | 9 | Yoga 2j, Haikal 2j, Lukman 2j | T-32.3 | human |  |
 | T-37 | Penilaian manusia atas ringkasan dan balasan | E4 | Manusia | Penting | M5 | 8-9 | Yoga 1.5j, Haikal 1.5j, Lukman 1.5j | T-36.1, T-32.2 | human |  |
-| T-16 | Scaffold frontend | E5 | Agen | Inti | M2 | 2 | Yoga 2j | T-02 | todo |  |
+| T-16 | Scaffold frontend | E5 | Agen | Inti | M2 | 2 | Yoga 2j | T-02 | done | Vite + React + Tailwind + react-router + constants.js + api.js siap |
 | T-74 | Design tokens, layout, dan komponen dasar | E5 | Agen | Inti | M2 | 3 | Yoga 2.5j | T-16 | todo |  |
 | T-75 | Mock API berdasarkan kontrak | E5 | Agen | Inti | M2 | 3 | Yoga 1.5j | T-16 | todo |  |
 | **T-44** | **Halaman mahasiswa** | E5 | — | — | — | — | — | — | paket | selesai jika semua sub-tugas selesai |
@@ -175,6 +175,7 @@
 | Tanggal | Pelaku | Tugas | Hasil ringkas | Commit/cabang |
 |---|---|---|---|---|
 | 2026-10-10 | Yoga / Agen | T-01, T-02 | Inisialisasi git repo lokal, commit awal 62 file, validasi .gitignore dan onboarding selesai | main (70a1db4) |
+| 2026-10-10 | Yoga / Agen | T-16 | Scaffold frontend React (Vite) + Tailwind + react-router + constants.js + api.js | main |
 
 ## Checkpoint data (diisi manusia mingguan)
 | Minggu | Respons terkumpul | Target | Terlabel | Catatan |
