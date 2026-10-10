@@ -79,18 +79,18 @@ export function Navbar() {
           </Link>
           <Link
             to="/kirim"
-            className="text-xs font-heading font-bold px-4.5 py-2.5 bg-brand-900 text-white hover:bg-brand-950 rounded-xl transition-all shadow-soft-sm flex items-center gap-2"
+            className="text-xs font-heading font-bold px-4.5 py-2.5 bg-brand-900 text-white hover:bg-brand-950 rounded-xl transition-all shadow-soft-sm flex items-center gap-2 group"
           >
             <span>Tulis Keluhan</span>
-            <span className="text-amber-300">✍️</span>
-          </Link>
-          <div className="h-5 w-px bg-slate-200 mx-1"></div>
-          <Link
-            to="/admin/login"
-            className="text-xs font-medium text-slate-500 hover:text-brand-950 px-2.5 py-1.5 rounded-lg hover:bg-slate-100 transition-all"
-            title="Masuk ke portal biro / admin kampus"
-          >
-            Portal Petugas
+            <svg
+              className="w-3.5 h-3.5 text-amber-300 transition-transform duration-200 group-hover:translate-x-0.5"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth="2.5"
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+            </svg>
           </Link>
         </div>
 
@@ -152,15 +152,6 @@ export function Navbar() {
           >
             Mading Kategori Kampus
           </a>
-          <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
-            <Link
-              to="/admin/login"
-              onClick={() => setMobileMenuOpen(false)}
-              className="text-xs text-brand-900 font-bold"
-            >
-              Masuk Portal Petugas Admin →
-            </Link>
-          </div>
         </div>
       )}
     </header>
@@ -195,7 +186,6 @@ export function Footer() {
             <ul className="space-y-1.5 text-slate-500">
               <li><Link to="/kirim" className="hover:text-slate-900">Formulir Bebas Mahasiswa</Link></li>
               <li><Link to="/status" className="hover:text-slate-900">Lacak Tiket Berkas</Link></li>
-              <li><Link to="/admin/login" className="hover:text-slate-900">Portal Petugas Triase</Link></li>
             </ul>
           </div>
 
