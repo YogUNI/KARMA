@@ -56,51 +56,117 @@ const FAQS = [
   },
 ];
 
-function PhoneMockup() {
+function HeroVisual() {
   return (
-    <div className="relative mx-auto w-[260px] sm:w-[280px]">
-      {/* Sticky note dekoratif di belakang HP */}
-      <div className="absolute -left-10 top-10 hidden sm:block w-28 p-3 bg-amber-200 text-slate-900 text-[11px] font-heading font-semibold leading-snug rotate-[-8deg] shadow-soft-md">
-        "AC 402 mati lagi, panas bgt"
-      </div>
-      <div className="absolute -right-8 bottom-16 hidden sm:block w-28 p-3 bg-sky-200 text-slate-900 text-[11px] font-heading font-semibold leading-snug rotate-[6deg] shadow-soft-md">
-        "nilai UAS kapan keluar pak?"
+    <div className="relative mx-auto w-full max-w-[340px] sm:max-w-[380px] pt-6 pb-2">
+      {/* Sticky Note 1: Keluhan Nyata Mahasiswa (Mading Memo Kuning) */}
+      <div className="absolute -left-6 sm:-left-12 -top-2 z-20 w-36 sm:w-40 p-3 sm:p-3.5 bg-amber-200 text-slate-900 rounded-sm shadow-soft-md -rotate-6 border-t-4 border-amber-300">
+        <div className="w-2.5 h-2.5 rounded-full bg-rose-500 mx-auto -mt-4 mb-2 shadow-xs ring-1 ring-white"></div>
+        <p className="font-mono text-[9px] font-bold text-amber-900 uppercase tracking-wider">#FASILITAS</p>
+        <p className="font-heading font-semibold text-xs leading-snug mt-1">
+          "AC ruang 402 bocor parah pas lagi ujian pak..."
+        </p>
       </div>
 
-      {/* Bingkai HP */}
-      <div className="relative rounded-[2.2rem] bg-brand-950 p-2.5 shadow-soft-lg">
-        <div className="rounded-[1.7rem] bg-slate-50 overflow-hidden">
-          <div className="h-6 flex justify-center items-end">
-            <span className="w-16 h-1.5 rounded-full bg-slate-300"></span>
+      {/* Sticky Note 2: Keluhan Akademik (Mading Memo Biru) */}
+      <div className="absolute -right-4 sm:-right-8 top-28 z-20 w-36 sm:w-40 p-3 sm:p-3.5 bg-sky-200 text-slate-900 rounded-sm shadow-soft-md rotate-6 border-t-4 border-sky-300">
+        <div className="w-2.5 h-2.5 rounded-full bg-brand-900 mx-auto -mt-4 mb-2 shadow-xs ring-1 ring-white"></div>
+        <p className="font-mono text-[9px] font-bold text-sky-900 uppercase tracking-wider">#AKADEMIK</p>
+        <p className="font-heading font-semibold text-xs leading-snug mt-1">
+          "Jadwal bentrok sama matkul wajib semester 5"
+        </p>
+      </div>
+
+      {/* Floating Badge: Perlindungan Identitas PII */}
+      <div className="absolute -left-4 sm:-left-8 bottom-6 z-20 bg-white/95 backdrop-blur-md rounded-2xl p-3 border border-slate-200/90 shadow-soft-lg flex items-center gap-3">
+        <div className="w-8 h-8 rounded-xl bg-emerald-100 border border-emerald-200 flex items-center justify-center text-emerald-800 shrink-0">
+          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+        </div>
+        <div>
+          <p className="text-[11px] font-heading font-extrabold text-slate-900 leading-tight">Privasi Aman 100%</p>
+          <p className="text-[9px] text-slate-500 font-medium">NIM & Nama Tersamar Otomatis</p>
+        </div>
+      </div>
+
+      {/* Mockup Smartphone Interaktif */}
+      <div className="relative rounded-[2.5rem] bg-gradient-to-b from-brand-950 via-slate-900 to-brand-950 p-3 shadow-[0_20px_50px_rgba(15,23,42,0.25)] border border-slate-800">
+        {/* Notch / Speaker */}
+        <div className="rounded-[2rem] bg-white overflow-hidden border border-slate-200/60 shadow-inner">
+          <div className="h-6 bg-slate-100 flex justify-center items-center gap-1.5 border-b border-slate-200/80">
+            <span className="w-2 h-2 rounded-full bg-slate-300"></span>
+            <span className="w-10 h-1.5 rounded-full bg-slate-300"></span>
           </div>
-          <div className="px-4 pb-5 pt-3 space-y-3">
-            <p className="text-[10px] text-slate-500">Pantau berkas</p>
-            <div className="rounded-xl bg-brand-900 text-white p-3">
-              <p className="text-[9px] text-brand-200">Kode tiket</p>
-              <p className="font-mono font-bold tracking-widest text-sm">B4N8K19L</p>
+
+          {/* Konten Layar HP */}
+          <div className="p-4 sm:p-4.5 space-y-3.5 bg-slate-50/60">
+            {/* Header Mini */}
+            <div className="flex items-center justify-between">
+              <span className="text-[10px] font-mono font-bold tracking-wider text-slate-400 uppercase">
+                Status Pelacakan
+              </span>
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 border border-emerald-200 text-emerald-800 text-[9px] font-semibold">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                Terverifikasi
+              </span>
             </div>
-            <div className="space-y-1.5">
+
+            {/* Kartu Tiket Mini */}
+            <div className="rounded-xl bg-gradient-to-br from-brand-950 to-brand-900 text-white p-3.5 shadow-sm space-y-1">
+              <div className="flex justify-between items-center text-[10px] text-brand-200 font-medium">
+                <span>KODE TIKET RESMI</span>
+                <span className="text-amber-300 font-mono text-[9px]">DIJAMIN ANONIM</span>
+              </div>
+              <p className="font-mono font-extrabold text-base tracking-widest text-amber-300">
+                B4N8K19L
+              </p>
+            </div>
+
+            {/* Stepper Progres Mini */}
+            <div className="space-y-2 py-1 px-1">
               {[
-                ['Diterima & disamarkan', 'bg-emerald-500', true],
-                ['Ditinjau biro fasilitas', 'bg-amber-400', true],
-                ['Selesai', 'bg-slate-300', false],
-              ].map(([label, dot, done]) => (
-                <div key={label} className="flex items-center gap-2 text-[11px]">
-                  <span className={`w-2.5 h-2.5 rounded-full ${dot}`}></span>
-                  <span className={done ? 'text-slate-800 font-medium' : 'text-slate-400'}>{label}</span>
+                { label: 'Keluhan Diterima & Disamarkan', state: 'done' },
+                { label: 'Ditinjau Biro Fasilitas Kampus', state: 'current' },
+                { label: 'Tindakan Perbaikan Lapangan', state: 'pending' },
+              ].map((step, idx) => (
+                <div key={idx} className="flex items-center gap-2.5 text-[11px]">
+                  {step.state === 'done' ? (
+                    <span className="w-4 h-4 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[9px] font-bold">
+                      ✓
+                    </span>
+                  ) : step.state === 'current' ? (
+                    <span className="w-4 h-4 rounded-full bg-amber-400 ring-4 ring-amber-100 flex items-center justify-center text-[9px] font-bold text-brand-950">
+                      •
+                    </span>
+                  ) : (
+                    <span className="w-4 h-4 rounded-full bg-slate-200 border border-slate-300"></span>
+                  )}
+                  <span className={step.state === 'pending' ? 'text-slate-400 text-[10px]' : 'text-slate-800 font-medium text-[10px]'}>
+                    {step.label}
+                  </span>
                 </div>
               ))}
             </div>
-            <div className="rounded-xl bg-white border border-slate-200 p-3 space-y-1">
-              <p className="text-[9px] font-semibold text-emerald-700">Balasan resmi kampus</p>
-              <p className="text-[11px] text-slate-700 leading-snug">
-                Terima kasih laporannya. Teknisi dijadwalkan memeriksa AC ruang 402 besok pagi.
+
+            {/* Balasan Resmi Box */}
+            <div className="rounded-xl bg-white border border-slate-200/80 p-3 shadow-2xs space-y-1">
+              <div className="flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-brand-900"></span>
+                <p className="text-[10px] font-heading font-bold text-brand-950">
+                  Respons Resmi Biro Sarpras
+                </p>
+              </div>
+              <p className="text-[10px] text-slate-600 leading-relaxed">
+                "Teknisi sudah diperintahkan melakukan perbaikan AC ruang 402 pada pergantian jam kuliah siang ini."
               </p>
             </div>
           </div>
         </div>
       </div>
-      <p className="mt-3 text-center text-[11px] text-slate-500">Contoh tampilan halaman status</p>
+      <p className="mt-3 text-center text-[11px] font-medium text-slate-500">
+        Pratinjau pelacakan real-time tanpa login
+      </p>
     </div>
   );
 }
@@ -112,57 +178,87 @@ export default function Home() {
   return (
     <Layout>
       {/* ================= HERO ================= */}
-      <section id="hero" className="relative overflow-hidden bg-gradient-to-b from-brand-50 via-white to-white scroll-mt-24">
-        {/* Bentuk gelembung chat dari logo sebagai motif */}
-        <div className="pointer-events-none absolute -top-16 -right-16 w-72 h-72 rounded-full bg-amber-200/50"></div>
-        <div className="pointer-events-none absolute top-40 -left-20 w-56 h-56 rounded-full bg-sky-200/40"></div>
+      <section id="hero" className="relative overflow-hidden bg-gradient-to-b from-brand-50/70 via-slate-50/40 to-white scroll-mt-24 pt-4 sm:pt-8">
+        {/* Dekorasi Grid Blueprint Kampus Halus */}
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] [background-size:24px_24px] opacity-40"></div>
+        <div className="pointer-events-none absolute -top-24 -right-24 w-96 h-96 rounded-full bg-amber-200/35 blur-3xl"></div>
+        <div className="pointer-events-none absolute top-32 -left-20 w-80 h-80 rounded-full bg-sky-200/30 blur-3xl"></div>
 
-        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-16 sm:pt-16 sm:pb-24 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-16 sm:pt-12 sm:pb-24 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+          {/* Kolom Kiri: Pesan & CTA */}
           <div className="lg:col-span-7 space-y-6">
-            <h1 className="font-heading text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-brand-950 leading-[1.1]">
+            {/* Pill Eyebrow Resmi */}
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 border border-slate-200/90 shadow-2xs backdrop-blur-sm">
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+              </span>
+              <span className="font-heading font-bold text-xs text-brand-950 tracking-tight">
+                Portal Aspirasi Bebas Hambatan Mahasiswa
+              </span>
+            </div>
+
+            {/* Headline Utama */}
+            <h1 className="font-heading text-4xl sm:text-5xl lg:text-[3.5rem] font-extrabold tracking-tight text-brand-950 leading-[1.12]">
               Kampusmu bisa lebih baik,{' '}
-              <span className="relative inline-block">
+              <span className="relative inline-block whitespace-nowrap">
                 <span className="relative z-10">kalau kamu bersuara.</span>
-                <span className="absolute left-0 right-0 bottom-1 h-3 sm:h-4 bg-amber-300 -z-0 rounded-sm"></span>
+                <span className="absolute left-0 right-0 bottom-1.5 h-3.5 sm:h-4 bg-amber-300/80 -z-0 rounded-sm"></span>
               </span>
             </h1>
 
-            <p className="text-base sm:text-lg text-slate-700 leading-relaxed max-w-xl">
-              AC kelas mati, nilai belum keluar, UKT belum terverifikasi? Tulis keluhanmu seperti chat biasa. KARMA merapikannya,
-              menyamarkan identitasmu, lalu meneruskannya ke unit kampus yang tepat.
+            {/* Paragraf Pengantar */}
+            <p className="text-base sm:text-lg text-slate-700 leading-relaxed max-w-xl font-normal">
+              AC kelas mati, nilai belum keluar, atau UKT salah tagihan? Tulis aduanmu dengan bahasa santai sehari-hari. KARMA merapikan keluhan, menyamarkan identitasmu, dan menyampaikannya langsung ke biro terkait.
             </p>
 
-            <div className="flex flex-col sm:flex-row gap-3">
+            {/* Tombol CTA Berpasangan */}
+            <div className="flex flex-col sm:flex-row gap-3.5 pt-1">
               <Link
                 to="/kirim"
-                className="inline-flex justify-center items-center px-6 py-3.5 rounded-xl bg-brand-900 hover:bg-brand-950 text-white font-heading font-bold text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-900"
+                className="inline-flex justify-center items-center gap-2.5 px-6 py-3.5 rounded-xl bg-brand-900 hover:bg-brand-950 text-white font-heading font-bold text-sm transition-all duration-200 shadow-soft-md hover:shadow-soft-lg hover:-translate-y-0.5 group"
               >
-                Tulis keluhan sekarang
+                <span>Tulis Keluhan Sekarang</span>
+                <svg
+                  className="w-4 h-4 text-amber-300 transition-transform duration-200 group-hover:translate-x-1"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                >
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                </svg>
               </Link>
               <Link
                 to="/status"
-                className="inline-flex justify-center items-center px-6 py-3.5 rounded-xl bg-amber-300 hover:bg-amber-400 text-brand-950 font-heading font-bold text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-amber-500"
+                className="inline-flex justify-center items-center px-6 py-3.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 font-heading font-bold text-sm transition-all duration-200 border border-slate-300/90 shadow-2xs hover:shadow-xs"
               >
-                Cek kode tiket
+                Cek Kode Tiket
               </Link>
             </div>
 
-            <ul className="flex flex-wrap gap-2 pt-1">
-              {['Bisa anonim', 'Tanpa login', 'Bahasa santai oke', 'Dibalas petugas, bukan bot'].map((t, i) => (
-                <li
-                  key={t}
-                  className={`px-3 py-1.5 rounded-full text-xs font-semibold text-slate-800 border border-slate-200 ${
-                    ['bg-white', 'bg-sky-50', 'bg-violet-50', 'bg-emerald-50'][i]
-                  }`}
+            {/* Fitur Kepercayaan Mikro */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2">
+              {[
+                { title: 'Bisa Anonim', desc: 'Tanpa data pribadi' },
+                { title: 'Tanpa Login', desc: 'Cukup kode tiket' },
+                { title: 'Bahasa Bebas', desc: 'Slang & typo dimengerti' },
+                { title: 'Pasti Ditinjau', desc: 'Diverifikasi petugas' },
+              ].map((item) => (
+                <div
+                  key={item.title}
+                  className="p-2.5 rounded-xl bg-white/70 border border-slate-200/80 shadow-2xs text-left"
                 >
-                  {t}
-                </li>
+                  <p className="font-heading font-bold text-xs text-brand-950 leading-tight">{item.title}</p>
+                  <p className="text-[10px] text-slate-500 mt-0.5 font-medium leading-tight">{item.desc}</p>
+                </div>
               ))}
-            </ul>
+            </div>
           </div>
 
+          {/* Kolom Kanan: Visual Mockup Dinamis */}
           <div className="lg:col-span-5">
-            <PhoneMockup />
+            <HeroVisual />
           </div>
         </div>
       </section>
