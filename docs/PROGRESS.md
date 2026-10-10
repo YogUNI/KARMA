@@ -122,7 +122,7 @@
 | **T-44** | **Halaman mahasiswa** | E5 | — | — | — | — | — | — | done | Halaman kirim, sukses, dan cek status tiket selesai |
 | T-44.1 | `/kirim` dan `/sukses` | E5 | Agen | Inti | M2 | 3-4 | Yoga 2.5j | T-74, T-75 | done | Form keluhan bebas counter min 10-max 3000, privasi, anonim, halaman sukses tiket |
 | T-44.2 | `/status` dan beranda | E5 | Agen | Inti | M2 | 4 | Yoga 1.5j | T-74, T-75 | done | Cek status tiket, status pill, balasan disetujui, penanganan 404 generik |
-| T-45 | Login admin, layout, dan penjaga rute | E5 | Agen | Inti | M2 | 4-5 | Yoga 2j | T-74, T-75 | todo |  |
+| T-45 | Login admin, layout, dan penjaga rute | E5 | Agen | Inti | M2 | 4-5 | Yoga 2j | T-74, T-75 | done | AuthContext, ProtectedRoute, AdminLayout, /admin/login presetted, redirect 401 |
 | T-46 | Inbox | E5 | Agen | Inti | M2 | 6 | Yoga 3j | T-45 | todo |  |
 | **T-76** | **Integrasi frontend ke API nyata** | E5 | — | — | — | — | — | — | paket | selesai jika semua sub-tugas selesai |
 | T-76.1 | Integrasi mahasiswa dan login ke API nyata | E5 | Campuran | Inti | M2 | 5 | Yoga 1.5j | T-39, T-40, T-44.2, T-45 | todo |  |
@@ -180,6 +180,7 @@
 | 2026-10-10 | Yoga / Agen | T-75 | Mock API handler (mockData.js & mockApi.js) sesuai kontrak docs/05 + terintegrasi di lib/api.js | main |
 | 2026-10-10 | Yoga / Agen | T-44.1 | Halaman form keluhan /kirim (counter, anonim, kontak, privasi) & /sukses (tiket badge 1-click copy) | main |
 | 2026-10-10 | Yoga / Agen | T-44.2 | Halaman cek status /status (input uppercase, status pill, tampilan balasan resmi disetujui admin) | main |
+| 2026-10-10 | Yoga / Agen | T-45 | Login admin /admin/login, AuthContext, ProtectedRoute, dan AdminLayout terproteksi | main |
 
 ## Checkpoint data (diisi manusia mingguan)
 | Minggu | Respons terkumpul | Target | Terlabel | Catatan |
