@@ -51,4 +51,6 @@ export const api = {
   updateComplaint: (id, payload) => (USE_MOCK ? mockApi.updateComplaint(id, payload) : realRequest(`/admin/complaints/${id}`, { method: 'PATCH', body: JSON.stringify(payload) })),
   approveReply: (id, payload) => (USE_MOCK ? mockApi.approveReply(id, payload) : realRequest(`/admin/complaints/${id}/reply`, { method: 'POST', body: JSON.stringify(payload) })),
   getDashboardStats: () => (USE_MOCK ? mockApi.getDashboardStats() : realRequest('/admin/stats/summary')),
+  getTrends: (weeks) => (USE_MOCK ? mockApi.getTrends(weeks) : realRequest(`/admin/stats/trends?weeks=${weeks || 8}`)),
+  getClusters: () => (USE_MOCK ? mockApi.getClusters() : realRequest('/admin/clusters')),
 };

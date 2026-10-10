@@ -219,5 +219,53 @@ export const mockApi = {
       needs_review: items.filter((c) => c.needs_human_review).length,
       sensitive: items.filter((c) => c.sensitive).length
     };
+  },
+
+  // GET /api/admin/stats/trends?weeks=8
+  async getTrends(weeks = 8) {
+    await new Promise((r) => setTimeout(r, 350));
+    return {
+      weeks: ['Mgg 1', 'Mgg 2', 'Mgg 3', 'Mgg 4', 'Mgg 5', 'Mgg 6', 'Mgg 7', 'Mgg 8'],
+      series: {
+        AKD: [4, 6, 5, 8, 12, 9, 14, 11],
+        FAS: [8, 9, 11, 15, 18, 14, 16, 19],
+        DSN: [3, 4, 2, 5, 4, 6, 7, 5],
+        ADM: [5, 3, 6, 4, 7, 5, 8, 6],
+        KSJ: [1, 0, 2, 1, 0, 1, 2, 1],
+        LLN: [2, 1, 3, 2, 4, 2, 3, 4]
+      }
+    };
+  },
+
+  // GET /api/admin/clusters
+  async getClusters() {
+    await new Promise((r) => setTimeout(r, 350));
+    const items = getStoredComplaints();
+    return [
+      {
+        id: 1,
+        label: 'Kendala Fasilitas AC & Proyektor Gedung Kuliah',
+        category: 'FAS',
+        size: 3,
+        members: items.filter((c) => c.categories.includes('FAS')).map((c) => ({
+          id: c.id,
+          ticket_code: c.ticket_code,
+          summary: c.analysis?.summary,
+          similarity: 0.92
+        }))
+      },
+      {
+        id: 2,
+        label: 'Keterlambatan Nilai Ujian & Respon Dosen Pengampu',
+        category: 'DSN',
+        size: 2,
+        members: items.filter((c) => c.categories.includes('DSN')).map((c) => ({
+          id: c.id,
+          ticket_code: c.ticket_code,
+          summary: c.analysis?.summary,
+          similarity: 0.88
+        }))
+      }
+    ];
   }
 };

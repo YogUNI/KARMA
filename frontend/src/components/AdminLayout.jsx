@@ -14,6 +14,7 @@ export default function AdminLayout({ children }) {
   const navItems = [
     { label: 'Inbox Triase', path: '/admin/inbox' },
     { label: 'Dashboard Statistik', path: '/admin' },
+    { label: 'Klaster Topik', path: '/admin/clusters' },
   ];
 
   return (

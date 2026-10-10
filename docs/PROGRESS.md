@@ -131,8 +131,8 @@
 | T-47.2 | Detail: koreksi dan riwayat | E5 | Agen | Inti | M4 | 7 | Yoga 1.5j | T-47.1 | done | Form koreksi admin (status, prioritas, sensitif, kategori) + audit log riwayat perubahan |
 | T-47.3 | Detail: editor balasan dan persetujuan | E5 | Agen | Inti | M4 | 8 | Yoga 2j | T-47.2, T-41.3 | done | Editor balasan kampus, modal konfirmasi persetujuan, guard jalur khusus KSJ sensitif |
 | **T-48** | **Dashboard dan cluster (UI)** | E5 | — | — | — | — | — | — | paket | selesai jika semua sub-tugas selesai |
-| T-48.1 | Dashboard: kartu dan grafik tren | E5 | Agen | Penting | M4 | 7-8 | Yoga 2.5j | T-42.1, T-45 | todo |  |
-| T-48.2 | Halaman cluster | E5 | Agen | Penting | M4 | 7 | Yoga 1.5j | T-42.2, T-45 | todo |  |
+| T-48.1 | Dashboard: kartu dan grafik tren | E5 | Agen | Penting | M4 | 7-8 | Yoga 2.5j | T-42.1, T-45 | done | Dashboard ringkasan 5 metrik, AreaChart tren mingguan per kategori via Recharts |
+| T-48.2 | Halaman cluster | E5 | Agen | Penting | M4 | 7 | Yoga 1.5j | T-42.2, T-45 | done | Halaman klaster keluhan semantik, daftar anggota tiket, skor kemiripan |
 | T-76.2 | Integrasi admin ke API nyata | E5 | Campuran | Inti | M4 | 7-8 | Yoga 2j | T-41.1, T-41.2, T-46 | todo |  |
 | T-77 | Responsif, aksesibilitas, dan polesan teks | E5 | Campuran | Inti | M6 | 8-9 | Yoga 2j | T-47.3, T-48.1 | todo |  |
 | T-49 | Halaman evaluasi (opsional) | E5 | Agen | Opsional | M6 | 9 | Yoga 2j | T-32.3 | todo |  |

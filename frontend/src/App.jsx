@@ -9,6 +9,8 @@ import Status from './pages/Status';
 import AdminLogin from './pages/AdminLogin';
 import Inbox from './pages/Inbox';
 import Detail from './pages/Detail';
+import Dashboard from './pages/Dashboard';
+import Clusters from './pages/Clusters';
 
 export default function App() {
   return (
@@ -28,7 +30,7 @@ export default function App() {
           path="/admin"
           element={
             <ProtectedRoute>
-              <Navigate to="/admin/inbox" replace />
+              <Dashboard />
             </ProtectedRoute>
           }
         />
@@ -37,6 +39,14 @@ export default function App() {
           element={
             <ProtectedRoute>
               <Inbox />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/clusters"
+          element={
+            <ProtectedRoute>
+              <Clusters />
             </ProtectedRoute>
           }
         />
