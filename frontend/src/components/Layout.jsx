@@ -7,55 +7,64 @@ export function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-50 w-full bg-white border-b border-slate-200">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+    <header className="sticky top-0 z-50 w-full bg-white/95 backdrop-blur-md border-b border-slate-200/90 shadow-soft-xs">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
         {/* Brand Identity */}
-        <div className="flex items-center gap-6">
-          <Link to="/" className="flex items-center gap-2.5">
+        <div className="flex items-center gap-8 lg:gap-10">
+          <Link to="/" className="flex items-center gap-3.5 group">
             <img
               src="/logo.png"
               alt="Logo KARMA"
-              className="w-9 h-9 object-contain shrink-0"
+              className="w-11 h-11 object-contain shrink-0 transition-transform duration-200 group-hover:scale-105"
             />
             <div className="flex flex-col">
-              <span className="font-heading font-extrabold text-base tracking-tight text-slate-900 leading-none">
-                KARMA
-              </span>
-              <span className="text-[10px] text-slate-500 font-medium tracking-normal mt-0.5">
-                Portal Aspirasi Kampus
+              <div className="flex items-center gap-2">
+                <span className="font-heading font-extrabold text-xl tracking-tight text-brand-950 leading-none">
+                  KARMA
+                </span>
+                <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-200 hidden sm:inline-block">
+                  Aspirasi Kampus
+                </span>
+              </div>
+              <span className="text-xs text-slate-500 font-medium tracking-normal mt-1">
+                Sistem Respon & Triase Mahasiswa
               </span>
             </div>
           </Link>
 
           {/* Institutional Nav Links (Desktop) */}
-          <nav className="hidden md:flex items-center gap-5 text-sm font-medium text-slate-600">
+          <nav className="hidden lg:flex items-center gap-1.5 text-sm font-medium text-slate-600">
             <Link
               to="/kirim"
-              className={`transition-colors hover:text-slate-900 py-1 ${
-                location.pathname === '/kirim' ? 'text-brand-900 font-semibold border-b-2 border-brand-900' : ''
+              className={`px-3.5 py-2 rounded-lg transition-all ${
+                location.pathname === '/kirim'
+                  ? 'bg-slate-100 text-brand-950 font-bold'
+                  : 'hover:text-brand-950 hover:bg-slate-50'
               }`}
             >
               Kirim Aspirasi
             </Link>
             <Link
               to="/status"
-              className={`transition-colors hover:text-slate-900 py-1 ${
-                location.pathname === '/status' ? 'text-brand-900 font-semibold border-b-2 border-brand-900' : ''
+              className={`px-3.5 py-2 rounded-lg transition-all ${
+                location.pathname === '/status'
+                  ? 'bg-slate-100 text-brand-950 font-bold'
+                  : 'hover:text-brand-950 hover:bg-slate-50'
               }`}
             >
               Pantau Berkas
             </Link>
             <a
               href="#cara-kerja"
-              className="transition-colors hover:text-slate-900 py-1"
+              className="px-3.5 py-2 rounded-lg transition-all hover:text-brand-950 hover:bg-slate-50"
             >
               Alur Perlindungan
             </a>
             <a
               href="#klaster"
-              className="transition-colors hover:text-slate-900 py-1"
+              className="px-3.5 py-2 rounded-lg transition-all hover:text-brand-950 hover:bg-slate-50"
             >
-              Kategori Layanan
+              Mading Kategori
             </a>
           </nav>
         </div>
@@ -64,20 +73,22 @@ export function Navbar() {
         <div className="hidden sm:flex items-center gap-3">
           <Link
             to="/status"
-            className="text-xs font-semibold px-3 py-2 text-slate-700 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors border border-slate-300"
+            className="text-xs font-heading font-bold px-4 py-2.5 text-slate-700 hover:text-brand-950 hover:bg-slate-100 rounded-xl transition-all border border-slate-300"
           >
             Lacak Kode Tiket
           </Link>
           <Link
             to="/kirim"
-            className="text-xs font-semibold px-4 py-2 bg-brand-900 text-white hover:bg-brand-950 rounded-lg transition-colors shadow-soft-xs"
+            className="text-xs font-heading font-bold px-4.5 py-2.5 bg-brand-900 text-white hover:bg-brand-950 rounded-xl transition-all shadow-soft-sm flex items-center gap-2"
           >
-            Tulis Aspirasi Bebas
+            <span>Tulis Keluhan</span>
+            <span className="text-amber-300">✍️</span>
           </Link>
-          <div className="h-4 w-px bg-slate-200 mx-1"></div>
+          <div className="h-5 w-px bg-slate-200 mx-1"></div>
           <Link
             to="/admin/login"
-            className="text-xs font-medium text-slate-500 hover:text-slate-900 px-2 py-1 transition-colors"
+            className="text-xs font-medium text-slate-500 hover:text-brand-950 px-2.5 py-1.5 rounded-lg hover:bg-slate-100 transition-all"
+            title="Masuk ke portal biro / admin kampus"
           >
             Portal Petugas
           </Link>
@@ -87,21 +98,21 @@ export function Navbar() {
         <div className="flex sm:hidden items-center gap-2">
           <Link
             to="/kirim"
-            className="text-xs font-semibold px-3 py-1.5 bg-brand-900 text-white rounded-lg"
+            className="text-xs font-heading font-bold px-3 py-2 bg-brand-900 text-white rounded-lg shadow-soft-xs"
           >
-            Tulis
+            Tulis Keluhan
           </Link>
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="p-2 text-slate-600 hover:text-slate-900 rounded-lg hover:bg-slate-100 focus:outline-none"
+            className="p-2.5 text-slate-700 hover:text-brand-950 rounded-xl hover:bg-slate-100 focus:outline-none border border-slate-200"
             aria-label="Toggle menu"
           >
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               {mobileMenuOpen ? (
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M6 18L18 6M6 6l12 12" />
               ) : (
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h16" />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M4 6h16M4 12h16M4 18h16" />
               )}
             </svg>
           </button>
@@ -110,40 +121,42 @@ export function Navbar() {
 
       {/* Mobile Drawer Navigation */}
       {mobileMenuOpen && (
-        <div className="sm:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-3">
+        <div className="sm:hidden border-t border-slate-200 bg-white px-5 py-5 space-y-3.5 shadow-lg animate-in fade-in duration-150">
           <Link
             to="/kirim"
             onClick={() => setMobileMenuOpen(false)}
-            className="block text-sm font-semibold text-slate-800 py-1.5"
+            className="flex items-center justify-between text-sm font-heading font-bold text-slate-900 py-2 border-b border-slate-100"
           >
-            Kirim Aspirasi Mahasiswa
+            <span>Kirim Aspirasi Mahasiswa</span>
+            <span className="text-brand-900">→</span>
           </Link>
           <Link
             to="/status"
             onClick={() => setMobileMenuOpen(false)}
-            className="block text-sm font-semibold text-slate-800 py-1.5"
+            className="flex items-center justify-between text-sm font-heading font-bold text-slate-900 py-2 border-b border-slate-100"
           >
-            Pantau Status Tiket
+            <span>Pantau Status Berkas Tiket</span>
+            <span className="text-brand-900">→</span>
           </Link>
           <a
             href="#cara-kerja"
             onClick={() => setMobileMenuOpen(false)}
             className="block text-sm font-medium text-slate-600 py-1.5"
           >
-            Alur Perlindungan Privasi
+            Alur Penanganan Laporan
           </a>
           <a
             href="#klaster"
             onClick={() => setMobileMenuOpen(false)}
             className="block text-sm font-medium text-slate-600 py-1.5"
           >
-            Kategori Klaster Layanan
+            Mading Kategori Kampus
           </a>
-          <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
+          <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
             <Link
               to="/admin/login"
               onClick={() => setMobileMenuOpen(false)}
-              className="text-xs text-slate-500 font-medium"
+              className="text-xs text-brand-900 font-bold"
             >
               Masuk Portal Petugas Admin →
             </Link>
