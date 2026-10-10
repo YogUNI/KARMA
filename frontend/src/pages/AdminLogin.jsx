@@ -40,9 +40,11 @@ export default function AdminLogin() {
       <div className="max-w-md w-full space-y-8 animate-in fade-in duration-300">
         {/* Brand Header */}
         <div className="text-center space-y-2">
-          <div className="w-12 h-12 bg-emerald-500 text-slate-950 font-black rounded-2xl flex items-center justify-center mx-auto text-xl shadow-lg shadow-emerald-500/20">
-            K
-          </div>
+          <img
+            src="/logo.png"
+            alt="Logo KARMA"
+            className="w-16 h-16 object-contain mx-auto"
+          />
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
             Portal Admin KARMA
           </h1>

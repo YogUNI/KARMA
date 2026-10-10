@@ -24,9 +24,11 @@ export default function AdminLayout({ children }) {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-6">
             <Link to="/admin/inbox" className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-emerald-500 text-slate-950 font-black flex items-center justify-center text-sm shadow-soft-sm">
-                K
-              </div>
+              <img
+                src="/logo.png"
+                alt="Logo KARMA"
+                className="w-8 h-8 object-contain"
+              />
               <div className="flex items-baseline gap-2">
                 <span className="font-extrabold tracking-tight text-white text-base">KARMA</span>
                 <span className="text-[11px] font-bold text-emerald-400 bg-emerald-950/80 px-2 py-0.5 rounded border border-emerald-800/80 uppercase tracking-widest">

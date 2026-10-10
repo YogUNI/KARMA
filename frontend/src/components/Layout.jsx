@@ -12,9 +12,11 @@ export function Navbar() {
         {/* Brand Identity */}
         <div className="flex items-center gap-6">
           <Link to="/" className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-brand-900 flex items-center justify-center text-white font-heading font-bold text-sm tracking-tight shadow-soft-xs">
-              K
-            </div>
+            <img
+              src="/logo.png"
+              alt="Logo KARMA"
+              className="w-9 h-9 object-contain shrink-0"
+            />
             <div className="flex flex-col">
               <span className="font-heading font-extrabold text-base tracking-tight text-slate-900 leading-none">
                 KARMA
@@ -159,9 +161,11 @@ export function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8 pb-8 border-b border-slate-200">
           <div className="md:col-span-2 space-y-3">
             <div className="flex items-center gap-2">
-              <div className="w-5 h-5 rounded bg-brand-900 text-white flex items-center justify-center font-heading font-bold text-[11px]">
-                K
-              </div>
+              <img
+                src="/logo.png"
+                alt="Logo KARMA"
+                className="w-5 h-5 object-contain shrink-0"
+              />
               <span className="font-heading font-bold text-sm text-slate-900">
                 KARMA • Sistem Aspirasi Akademik
               </span>
