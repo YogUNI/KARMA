@@ -10,7 +10,7 @@ export default defineConfig({
     setupFiles: './src/test/setup.js',
   },
   server: {
-    port: 3000,
+    port: 4040,
     proxy: {
       '/api': {
         target: 'http://localhost:8000',
