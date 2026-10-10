@@ -1,0 +1,5 @@
+{
+  "version": "v1",
+  "note": "Isi dengan 5-10 contoh DARI DATA TRAIN SAJA (bukan val/test). Format tiap contoh: input (teks tersamar) dan output (JSON sesuai skema). Pilih beragam kategori dan gaya bahasa (gaul, typo, campur kode, multi-isu, sarkastik).",
+  "examples": []
+}

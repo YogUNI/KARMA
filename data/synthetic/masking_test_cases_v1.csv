@@ -1,0 +1,151 @@
+case_id,kind,raw_text,expected_masked,note
+MASK-0001,dosen,Wifi di gedung A lemot banget Bu Dewi Lestari tidak masuk 3 minggu.,Wifi di gedung A lemot banget Bu DOSEN_1 tidak masuk 3 minggu.,
+MASK-0002,multi,"NIM 0048-5730-798, hp 08000716962, email mhs851.contoh@example.com. Nilai Etika Profesi saya belum keluar sudah 1 bulan.","NIM [NIM], hp [TELP], email [EMAIL]. Nilai Etika Profesi saya belum keluar sudah 1 bulan.",
+MASK-0003,url,"Nilai Bahasa Inggris saya belum keluar sudah seminggu, lihat https://example.com/form/99.","Nilai Bahasa Inggris saya belum keluar sudah seminggu, lihat [URL].",
+MASK-0004,phone,Tagihan UKT saya dobel. Hubungi saya di 62800750416 ya.,Tagihan UKT saya dobel. Hubungi saya di [TELP] ya.,
+MASK-0005,nim,NPM 00207217115. Nilai Algoritma dan Pemrograman saya belum keluar sudah 2 minggu.,NPM [NIM]. Nilai Algoritma dan Pemrograman saya belum keluar sudah 2 minggu.,
+MASK-0006,tricky,UKT saya Rp 12.500.000 dan jadwalnya kelas 3.2. Nilai Analisis Sistem saya belum keluar sudah 3 minggu.,UKT saya Rp 12.500.000 dan jadwalnya kelas 3.2. Nilai Analisis Sistem saya belum keluar sudah 3 minggu.,angka nominal/tanggal bukan NIM atau telepon; harus tidak berubah
+MASK-0007,multi,"NIM 00324805076, hp 62800610319, email mhs462.contoh@example.com. Mohon dibantu soal jadwal Kalkulus.","NIM [NIM], hp [TELP], email [EMAIL]. Mohon dibantu soal jadwal Kalkulus.",
+MASK-0008,phone,Tagihan UKT saya dobel. Hubungi saya di 62800920333 ya.,Tagihan UKT saya dobel. Hubungi saya di [TELP] ya.,
+MASK-0009,email,"Nilai Sistem Operasi saya belum keluar sudah hampir 2 bulan, kirim balasan ke mhs455.contoh@example.com.","Nilai Sistem Operasi saya belum keluar sudah hampir 2 bulan, kirim balasan ke [EMAIL].",
+MASK-0010,none,Nilai Etika Profesi saya belum keluar sudah hampir 2 bulan.,Nilai Etika Profesi saya belum keluar sudah hampir 2 bulan.,tidak ada data pribadi; harus tidak berubah
+MASK-0011,phone,Nilai Kalkulus saya belum keluar sudah 1 bulan. Hubungi saya di 08000483130 ya.,Nilai Kalkulus saya belum keluar sudah 1 bulan. Hubungi saya di [TELP] ya.,
+MASK-0012,email,"Nilai Interaksi Manusia dan Komputer saya belum keluar sudah 4 hari, kirim balasan ke mhs695.contoh@example.com.","Nilai Interaksi Manusia dan Komputer saya belum keluar sudah 4 hari, kirim balasan ke [EMAIL].",
+MASK-0013,nama,Nama saya Nadia Putri. Nilai Kecerdasan Buatan saya belum keluar sudah seminggu.,Nama saya [NAMA]. Nilai Kecerdasan Buatan saya belum keluar sudah seminggu.,
+MASK-0014,email,"Tagihan UKT saya dobel, kirim balasan ke mhs624.contoh@example.com.","Tagihan UKT saya dobel, kirim balasan ke [EMAIL].",
+MASK-0015,none,Tagihan UKT saya dobel.,Tagihan UKT saya dobel.,tidak ada data pribadi; harus tidak berubah
+MASK-0016,multi,"NIM 0010 0272 561, hp 62800889596, email mhs534.contoh@example.com. Nilai Keamanan Informasi saya belum keluar sudah 3 minggu.","NIM [NIM], hp [TELP], email [EMAIL]. Nilai Keamanan Informasi saya belum keluar sudah 3 minggu.",
+MASK-0017,phone,Mohon dibantu soal jadwal Kalkulus. Hubungi saya di 08000495513 ya.,Mohon dibantu soal jadwal Kalkulus. Hubungi saya di [TELP] ya.,
+MASK-0018,multi,"NIM 00540819454, hp 62800530875, email mhs15.contoh@example.com. Nilai Basis Data saya belum keluar sudah 4 hari.","NIM [NIM], hp [TELP], email [EMAIL]. Nilai Basis Data saya belum keluar sudah 4 hari.",
+MASK-0019,dosen_multi,Bu Andi Kurniawan dan Dr. Siti Rahayu sama-sama jarang masuk. Bu Andi Kurniawan juga telat.,Bu DOSEN_1 dan Dr. DOSEN_2 sama-sama jarang masuk. Bu DOSEN_1 juga telat.,nama yang sama harus mendapat indeks yang sama
+MASK-0020,phone,Tagihan UKT saya dobel. Hubungi saya di 62800748977 ya.,Tagihan UKT saya dobel. Hubungi saya di [TELP] ya.,
+MASK-0021,tricky,UKT saya Rp 3.250.000 dan jadwalnya tahun 2026. Tagihan UKT saya dobel.,UKT saya Rp 3.250.000 dan jadwalnya tahun 2026. Tagihan UKT saya dobel.,angka nominal/tanggal bukan NIM atau telepon; harus tidak berubah
+MASK-0022,nim,NPM 0056-0311-885. Mohon dibantu soal jadwal Basis Data.,NPM [NIM]. Mohon dibantu soal jadwal Basis Data.,
+MASK-0023,url,"Tagihan UKT saya dobel, lihat www.contoh-kampus.example/info.","Tagihan UKT saya dobel, lihat [URL].",
+MASK-0024,phone,Nilai Matematika Diskrit saya belum keluar sudah 2 minggu. Hubungi saya di 0800-0546-6261 ya.,Nilai Matematika Diskrit saya belum keluar sudah 2 minggu. Hubungi saya di [TELP] ya.,
+MASK-0025,nama,Nama saya Ahmad Fauzi. Nilai Kecerdasan Buatan saya belum keluar sudah 1 bulan.,Nama saya [NAMA]. Nilai Kecerdasan Buatan saya belum keluar sudah 1 bulan.,
+MASK-0026,tricky,UKT saya Rp 7.500.000 dan jadwalnya tahun 2026. Mohon dibantu soal jadwal Analisis Sistem.,UKT saya Rp 7.500.000 dan jadwalnya tahun 2026. Mohon dibantu soal jadwal Analisis Sistem.,angka nominal/tanggal bukan NIM atau telepon; harus tidak berubah
+MASK-0027,email,"Mohon dibantu soal jadwal Pemrograman Berorientasi Objek, kirim balasan ke mhs141.contoh@example.com.","Mohon dibantu soal jadwal Pemrograman Berorientasi Objek, kirim balasan ke [EMAIL].",
+MASK-0028,email,"Mohon dibantu soal jadwal Keamanan Informasi, kirim balasan ke mhs447.contoh@example.com.","Mohon dibantu soal jadwal Keamanan Informasi, kirim balasan ke [EMAIL].",
+MASK-0029,nama,Nama saya Ahmad Fauzi. Wifi di gedung D lemot banget.,Nama saya [NAMA]. Wifi di gedung D lemot banget.,
+MASK-0030,phone,Nilai Matematika Diskrit saya belum keluar sudah seminggu. Hubungi saya di +62 800 0350 583 ya.,Nilai Matematika Diskrit saya belum keluar sudah seminggu. Hubungi saya di [TELP] ya.,
+MASK-0031,dosen_multi,Dr. Dewi Lestari dan Bu Siti Rahayu sama-sama jarang masuk. Dr. Dewi Lestari juga telat.,Dr. DOSEN_1 dan Bu DOSEN_2 sama-sama jarang masuk. Dr. DOSEN_1 juga telat.,nama yang sama harus mendapat indeks yang sama
+MASK-0032,phone,Wifi di gedung D lemot banget. Hubungi saya di 0800-0621-4531 ya.,Wifi di gedung D lemot banget. Hubungi saya di [TELP] ya.,
+MASK-0033,tricky,UKT saya Rp 12.500.000 dan jadwalnya tahun 2026. Nilai Struktur Data saya belum keluar sudah 10 hari.,UKT saya Rp 12.500.000 dan jadwalnya tahun 2026. Nilai Struktur Data saya belum keluar sudah 10 hari.,angka nominal/tanggal bukan NIM atau telepon; harus tidak berubah
+MASK-0034,none,Mohon dibantu soal jadwal Sistem Operasi.,Mohon dibantu soal jadwal Sistem Operasi.,tidak ada data pribadi; harus tidak berubah
+MASK-0035,email,"Mohon dibantu soal jadwal Algoritma dan Pemrograman, kirim balasan ke mhs943.contoh@example.com.","Mohon dibantu soal jadwal Algoritma dan Pemrograman, kirim balasan ke [EMAIL].",
+MASK-0036,none,Wifi di gedung D lemot banget.,Wifi di gedung D lemot banget.,tidak ada data pribadi; harus tidak berubah
+MASK-0037,url,"Tagihan UKT saya dobel, lihat https://example.com/form/91.","Tagihan UKT saya dobel, lihat [URL].",
+MASK-0038,nama,Nama saya Nadia Putri. Wifi di gedung D lemot banget.,Nama saya [NAMA]. Wifi di gedung D lemot banget.,
+MASK-0039,none,Tagihan UKT saya dobel.,Tagihan UKT saya dobel.,tidak ada data pribadi; harus tidak berubah
+MASK-0040,nim,nim 0014-5213-045. Tagihan UKT saya dobel.,nim [NIM]. Tagihan UKT saya dobel.,
+MASK-0041,nim,NPM 0035 7615 141. Tagihan UKT saya dobel.,NPM [NIM]. Tagihan UKT saya dobel.,
+MASK-0042,nim,NPM 0084 9229 327. Wifi di gedung A lemot banget.,NPM [NIM]. Wifi di gedung A lemot banget.,
+MASK-0043,dosen,Tagihan UKT saya dobel Dr. Rina Kartika tidak masuk 3 minggu.,Tagihan UKT saya dobel Dr. DOSEN_1 tidak masuk 3 minggu.,
+MASK-0044,dosen_multi,Dr. Lestari Wulandari dan Prof. Eko Nugroho sama-sama jarang masuk. Dr. Lestari Wulandari juga telat.,Dr. DOSEN_1 dan Prof. DOSEN_2 sama-sama jarang masuk. Dr. DOSEN_1 juga telat.,nama yang sama harus mendapat indeks yang sama
+MASK-0045,dosen,Mohon dibantu soal jadwal Kalkulus Bu Agus Prasetyo tidak masuk 3 minggu.,Mohon dibantu soal jadwal Kalkulus Bu DOSEN_1 tidak masuk 3 minggu.,
+MASK-0046,phone,Tagihan UKT saya dobel. Hubungi saya di +62 800 0191 446 ya.,Tagihan UKT saya dobel. Hubungi saya di [TELP] ya.,
+MASK-0047,url,"Wifi di gedung A lemot banget, lihat https://example.com/form/65.","Wifi di gedung A lemot banget, lihat [URL].",
+MASK-0048,url,"Wifi di gedung B lemot banget, lihat www.contoh-kampus.example/info.","Wifi di gedung B lemot banget, lihat [URL].",
+MASK-0049,nim,NPM 00953185137. Mohon dibantu soal jadwal Pemrograman Web.,NPM [NIM]. Mohon dibantu soal jadwal Pemrograman Web.,
+MASK-0050,url,"Tagihan UKT saya dobel, lihat www.contoh-kampus.example/info.","Tagihan UKT saya dobel, lihat [URL].",
+MASK-0051,url,"Tagihan UKT saya dobel, lihat https://example.com/form/88.","Tagihan UKT saya dobel, lihat [URL].",
+MASK-0052,phone,Wifi di gedung B lemot banget. Hubungi saya di 0800-0335-0401 ya.,Wifi di gedung B lemot banget. Hubungi saya di [TELP] ya.,
+MASK-0053,url,"Mohon dibantu soal jadwal Bahasa Inggris, lihat www.contoh-kampus.example/info.","Mohon dibantu soal jadwal Bahasa Inggris, lihat [URL].",
+MASK-0054,multi,"NIM 0074-3671-713, hp 62800674378, email mhs748.contoh@example.com. Tagihan UKT saya dobel.","NIM [NIM], hp [TELP], email [EMAIL]. Tagihan UKT saya dobel.",
+MASK-0055,none,Wifi di gedung A lemot banget.,Wifi di gedung A lemot banget.,tidak ada data pribadi; harus tidak berubah
+MASK-0056,dosen_multi,Bu Maya Puspita dan Pak Eko Nugroho sama-sama jarang masuk. Bu Maya Puspita juga telat.,Bu DOSEN_1 dan Pak DOSEN_2 sama-sama jarang masuk. Bu DOSEN_1 juga telat.,nama yang sama harus mendapat indeks yang sama
+MASK-0057,nim,NIM saya 0087 6862 426. Mohon dibantu soal jadwal Machine Learning.,NIM saya [NIM]. Mohon dibantu soal jadwal Machine Learning.,
+MASK-0058,nim,NPM 0078-0346-716. Tagihan UKT saya dobel.,NPM [NIM]. Tagihan UKT saya dobel.,
+MASK-0059,nim,NIM saya 00536448030. Mohon dibantu soal jadwal Sistem Operasi.,NIM saya [NIM]. Mohon dibantu soal jadwal Sistem Operasi.,
+MASK-0060,nim,NIM saya 00887549674. Tagihan UKT saya dobel.,NIM saya [NIM]. Tagihan UKT saya dobel.,
+MASK-0061,url,"Wifi di gedung A lemot banget, lihat www.contoh-kampus.example/info.","Wifi di gedung A lemot banget, lihat [URL].",
+MASK-0062,none,Mohon dibantu soal jadwal Keamanan Informasi.,Mohon dibantu soal jadwal Keamanan Informasi.,tidak ada data pribadi; harus tidak berubah
+MASK-0063,email,"Mohon dibantu soal jadwal Aljabar Linear, kirim balasan ke mhs372.contoh@example.com.","Mohon dibantu soal jadwal Aljabar Linear, kirim balasan ke [EMAIL].",
+MASK-0064,dosen_multi,Pak Maya Puspita dan Prof. Rina Kartika sama-sama jarang masuk. Pak Maya Puspita juga telat.,Pak DOSEN_1 dan Prof. DOSEN_2 sama-sama jarang masuk. Pak DOSEN_1 juga telat.,nama yang sama harus mendapat indeks yang sama
+MASK-0065,dosen_multi,Prof. Maya Puspita dan Bu Dewi Lestari sama-sama jarang masuk. Prof. Maya Puspita juga telat.,Prof. DOSEN_1 dan Bu DOSEN_2 sama-sama jarang masuk. Prof. DOSEN_1 juga telat.,nama yang sama harus mendapat indeks yang sama
+MASK-0066,tricky,"UKT saya Rp 3.250.000 dan jadwalnya nilai 3,75. Tagihan UKT saya dobel.","UKT saya Rp 3.250.000 dan jadwalnya nilai 3,75. Tagihan UKT saya dobel.",angka nominal/tanggal bukan NIM atau telepon; harus tidak berubah
+MASK-0067,dosen_multi,Prof. Rina Kartika dan Pak Hendra Wijaya sama-sama jarang masuk. Prof. Rina Kartika juga telat.,Prof. DOSEN_1 dan Pak DOSEN_2 sama-sama jarang masuk. Prof. DOSEN_1 juga telat.,nama yang sama harus mendapat indeks yang sama
+MASK-0068,dosen,Tagihan UKT saya dobel Bu Budi Santoso tidak masuk 3 minggu.,Tagihan UKT saya dobel Bu DOSEN_1 tidak masuk 3 minggu.,
+MASK-0069,url,"Nilai Kalkulus saya belum keluar sudah 10 hari, lihat www.contoh-kampus.example/info.","Nilai Kalkulus saya belum keluar sudah 10 hari, lihat [URL].",
+MASK-0070,nim,nim 00077574178. Tagihan UKT saya dobel.,nim [NIM]. Tagihan UKT saya dobel.,
+MASK-0071,email,"Wifi di gedung C lemot banget, kirim balasan ke mhs962.contoh@example.com.","Wifi di gedung C lemot banget, kirim balasan ke [EMAIL].",
+MASK-0072,dosen,Wifi di gedung B lemot banget Bu Agus Prasetyo tidak masuk 3 minggu.,Wifi di gedung B lemot banget Bu DOSEN_1 tidak masuk 3 minggu.,
+MASK-0073,dosen,Tagihan UKT saya dobel Bu Agus Prasetyo tidak masuk 3 minggu.,Tagihan UKT saya dobel Bu DOSEN_1 tidak masuk 3 minggu.,
+MASK-0074,none,Wifi di gedung B lemot banget.,Wifi di gedung B lemot banget.,tidak ada data pribadi; harus tidak berubah
+MASK-0075,none,Tagihan UKT saya dobel.,Tagihan UKT saya dobel.,tidak ada data pribadi; harus tidak berubah
+MASK-0076,url,"Tagihan UKT saya dobel, lihat www.contoh-kampus.example/info.","Tagihan UKT saya dobel, lihat [URL].",
+MASK-0077,dosen,Mohon dibantu soal jadwal Pemrograman Mobile Prof. Hendra Wijaya tidak masuk 3 minggu.,Mohon dibantu soal jadwal Pemrograman Mobile Prof. DOSEN_1 tidak masuk 3 minggu.,
+MASK-0078,dosen_multi,Dr. Siti Rahayu dan Bu Agus Prasetyo sama-sama jarang masuk. Dr. Siti Rahayu juga telat.,Dr. DOSEN_1 dan Bu DOSEN_2 sama-sama jarang masuk. Dr. DOSEN_1 juga telat.,nama yang sama harus mendapat indeks yang sama
+MASK-0079,multi,"NIM 0020-1770-316, hp 62800672634, email mhs982.contoh@example.com. Tagihan UKT saya dobel.","NIM [NIM], hp [TELP], email [EMAIL]. Tagihan UKT saya dobel.",
+MASK-0080,none,Mohon dibantu soal jadwal Etika Profesi.,Mohon dibantu soal jadwal Etika Profesi.,tidak ada data pribadi; harus tidak berubah
+MASK-0081,dosen_multi,Pak Eko Nugroho dan Bu Agus Prasetyo sama-sama jarang masuk. Pak Eko Nugroho juga telat.,Pak DOSEN_1 dan Bu DOSEN_2 sama-sama jarang masuk. Pak DOSEN_1 juga telat.,nama yang sama harus mendapat indeks yang sama
+MASK-0082,dosen_multi,Prof. Lestari Wulandari dan Pak Andi Kurniawan sama-sama jarang masuk. Prof. Lestari Wulandari juga telat.,Prof. DOSEN_1 dan Pak DOSEN_2 sama-sama jarang masuk. Prof. DOSEN_1 juga telat.,nama yang sama harus mendapat indeks yang sama
+MASK-0083,dosen_multi,Pak Agus Prasetyo dan Bu Dewi Lestari sama-sama jarang masuk. Pak Agus Prasetyo juga telat.,Pak DOSEN_1 dan Bu DOSEN_2 sama-sama jarang masuk. Pak DOSEN_1 juga telat.,nama yang sama harus mendapat indeks yang sama
+MASK-0084,nim,NIM saya 00736177977. Mohon dibantu soal jadwal Bahasa Inggris.,NIM saya [NIM]. Mohon dibantu soal jadwal Bahasa Inggris.,
+MASK-0085,nim,nim 00950395205. Mohon dibantu soal jadwal Kecerdasan Buatan.,nim [NIM]. Mohon dibantu soal jadwal Kecerdasan Buatan.,
+MASK-0086,multi,"NIM 0018-3631-475, hp 62800309737, email mhs460.contoh@example.com. Wifi di gedung A lemot banget.","NIM [NIM], hp [TELP], email [EMAIL]. Wifi di gedung A lemot banget.",
+MASK-0087,phone,Mohon dibantu soal jadwal Struktur Data. Hubungi saya di 08000040164 ya.,Mohon dibantu soal jadwal Struktur Data. Hubungi saya di [TELP] ya.,
+MASK-0088,dosen_multi,Dr. Rina Kartika dan Pak Agus Prasetyo sama-sama jarang masuk. Dr. Rina Kartika juga telat.,Dr. DOSEN_1 dan Pak DOSEN_2 sama-sama jarang masuk. Dr. DOSEN_1 juga telat.,nama yang sama harus mendapat indeks yang sama
+MASK-0089,none,Wifi di gedung B lemot banget.,Wifi di gedung B lemot banget.,tidak ada data pribadi; harus tidak berubah
+MASK-0090,nama,Nama saya Ahmad Fauzi. Mohon dibantu soal jadwal Pemrograman Web.,Nama saya [NAMA]. Mohon dibantu soal jadwal Pemrograman Web.,
+MASK-0091,none,Mohon dibantu soal jadwal Statistika.,Mohon dibantu soal jadwal Statistika.,tidak ada data pribadi; harus tidak berubah
+MASK-0092,nim,NPM 00084144646. Nilai Algoritma dan Pemrograman saya belum keluar sudah hampir 2 bulan.,NPM [NIM]. Nilai Algoritma dan Pemrograman saya belum keluar sudah hampir 2 bulan.,
+MASK-0093,url,"Wifi di gedung C lemot banget, lihat www.contoh-kampus.example/info.","Wifi di gedung C lemot banget, lihat [URL].",
+MASK-0094,tricky,UKT saya Rp 7.500.000 dan jadwalnya sejak 12/10/2026. Wifi di gedung B lemot banget.,UKT saya Rp 7.500.000 dan jadwalnya sejak 12/10/2026. Wifi di gedung B lemot banget.,angka nominal/tanggal bukan NIM atau telepon; harus tidak berubah
+MASK-0095,multi,"NIM 0020 6991 871, hp 08000569789, email mhs465.contoh@example.com. Nilai Sistem Operasi saya belum keluar sudah 3 minggu.","NIM [NIM], hp [TELP], email [EMAIL]. Nilai Sistem Operasi saya belum keluar sudah 3 minggu.",
+MASK-0096,dosen,Nilai Keamanan Informasi saya belum keluar sudah 1 bulan Dr. Andi Kurniawan tidak masuk 3 minggu.,Nilai Keamanan Informasi saya belum keluar sudah 1 bulan Dr. DOSEN_1 tidak masuk 3 minggu.,
+MASK-0097,email,"Tagihan UKT saya dobel, kirim balasan ke mhs545.contoh@example.com.","Tagihan UKT saya dobel, kirim balasan ke [EMAIL].",
+MASK-0098,dosen,Tagihan UKT saya dobel Dr. Dewi Lestari tidak masuk 3 minggu.,Tagihan UKT saya dobel Dr. DOSEN_1 tidak masuk 3 minggu.,
+MASK-0099,email,"Tagihan UKT saya dobel, kirim balasan ke mhs499.contoh@example.com.","Tagihan UKT saya dobel, kirim balasan ke [EMAIL].",
+MASK-0100,dosen_multi,Pak Agus Prasetyo dan Prof. Eko Nugroho sama-sama jarang masuk. Pak Agus Prasetyo juga telat.,Pak DOSEN_1 dan Prof. DOSEN_2 sama-sama jarang masuk. Pak DOSEN_1 juga telat.,nama yang sama harus mendapat indeks yang sama
+MASK-0101,phone,Nilai Pemrograman Web saya belum keluar sudah 2 minggu. Hubungi saya di 62800891534 ya.,Nilai Pemrograman Web saya belum keluar sudah 2 minggu. Hubungi saya di [TELP] ya.,
+MASK-0102,dosen,Nilai Pemrograman Mobile saya belum keluar sudah 1 bulan Bu Lestari Wulandari tidak masuk 3 minggu.,Nilai Pemrograman Mobile saya belum keluar sudah 1 bulan Bu DOSEN_1 tidak masuk 3 minggu.,
+MASK-0103,multi,"NIM 00051859724, hp +62 800 0588 284, email mhs734.contoh@example.com. Wifi di gedung C lemot banget.","NIM [NIM], hp [TELP], email [EMAIL]. Wifi di gedung C lemot banget.",
+MASK-0104,email,"Nilai Sistem Operasi saya belum keluar sudah 1 bulan, kirim balasan ke mhs733.contoh@example.com.","Nilai Sistem Operasi saya belum keluar sudah 1 bulan, kirim balasan ke [EMAIL].",
+MASK-0105,tricky,UKT saya Rp 12.500.000 dan jadwalnya sejak 12/10/2026. Nilai Interaksi Manusia dan Komputer saya belum keluar sudah 10 hari.,UKT saya Rp 12.500.000 dan jadwalnya sejak 12/10/2026. Nilai Interaksi Manusia dan Komputer saya belum keluar sudah 10 hari.,angka nominal/tanggal bukan NIM atau telepon; harus tidak berubah
+MASK-0106,tricky,UKT saya Rp 12.500.000 dan jadwalnya semester 5. Mohon dibantu soal jadwal Aljabar Linear.,UKT saya Rp 12.500.000 dan jadwalnya semester 5. Mohon dibantu soal jadwal Aljabar Linear.,angka nominal/tanggal bukan NIM atau telepon; harus tidak berubah
+MASK-0107,none,Wifi di gedung C lemot banget.,Wifi di gedung C lemot banget.,tidak ada data pribadi; harus tidak berubah
+MASK-0108,none,Mohon dibantu soal jadwal Basis Data.,Mohon dibantu soal jadwal Basis Data.,tidak ada data pribadi; harus tidak berubah
+MASK-0109,none,Tagihan UKT saya dobel.,Tagihan UKT saya dobel.,tidak ada data pribadi; harus tidak berubah
+MASK-0110,dosen,Mohon dibantu soal jadwal Aljabar Linear Pak Dewi Lestari tidak masuk 3 minggu.,Mohon dibantu soal jadwal Aljabar Linear Pak DOSEN_1 tidak masuk 3 minggu.,
+MASK-0111,tricky,"UKT saya Rp 3.250.000 dan jadwalnya nilai 3,75. Nilai Pemrograman Berorientasi Objek saya belum keluar sudah 1 bulan.","UKT saya Rp 3.250.000 dan jadwalnya nilai 3,75. Nilai Pemrograman Berorientasi Objek saya belum keluar sudah 1 bulan.",angka nominal/tanggal bukan NIM atau telepon; harus tidak berubah
+MASK-0112,nama,Nama saya Nadia Putri. Mohon dibantu soal jadwal Algoritma dan Pemrograman.,Nama saya [NAMA]. Mohon dibantu soal jadwal Algoritma dan Pemrograman.,
+MASK-0113,dosen,Nilai Etika Profesi saya belum keluar sudah 2 minggu Dr. Hendra Wijaya tidak masuk 3 minggu.,Nilai Etika Profesi saya belum keluar sudah 2 minggu Dr. DOSEN_1 tidak masuk 3 minggu.,
+MASK-0114,dosen,Mohon dibantu soal jadwal Sistem Operasi Bu Eko Nugroho tidak masuk 3 minggu.,Mohon dibantu soal jadwal Sistem Operasi Bu DOSEN_1 tidak masuk 3 minggu.,
+MASK-0115,url,"Wifi di gedung C lemot banget, lihat www.contoh-kampus.example/info.","Wifi di gedung C lemot banget, lihat [URL].",
+MASK-0116,phone,Tagihan UKT saya dobel. Hubungi saya di 0800-0979-7881 ya.,Tagihan UKT saya dobel. Hubungi saya di [TELP] ya.,
+MASK-0117,multi,"NIM 0000-7087-345, hp 08000295419, email mhs414.contoh@example.com. Mohon dibantu soal jadwal Pemrograman Web.","NIM [NIM], hp [TELP], email [EMAIL]. Mohon dibantu soal jadwal Pemrograman Web.",
+MASK-0118,none,Tagihan UKT saya dobel.,Tagihan UKT saya dobel.,tidak ada data pribadi; harus tidak berubah
+MASK-0119,dosen_multi,Pak Lestari Wulandari dan Bu Hendra Wijaya sama-sama jarang masuk. Pak Lestari Wulandari juga telat.,Pak DOSEN_1 dan Bu DOSEN_2 sama-sama jarang masuk. Pak DOSEN_1 juga telat.,nama yang sama harus mendapat indeks yang sama
+MASK-0120,multi,"NIM 0010 2944 069, hp +62 800 0451 466, email mhs544.contoh@example.com. Nilai Pemrograman Mobile saya belum keluar sudah 10 hari.","NIM [NIM], hp [TELP], email [EMAIL]. Nilai Pemrograman Mobile saya belum keluar sudah 10 hari.",
+MASK-0121,email,"Nilai Struktur Data saya belum keluar sudah seminggu, kirim balasan ke mhs326.contoh@example.com.","Nilai Struktur Data saya belum keluar sudah seminggu, kirim balasan ke [EMAIL].",
+MASK-0122,dosen,Mohon dibantu soal jadwal Pemrograman Mobile Dr. Agus Prasetyo tidak masuk 3 minggu.,Mohon dibantu soal jadwal Pemrograman Mobile Dr. DOSEN_1 tidak masuk 3 minggu.,
+MASK-0123,dosen_multi,Bu Eko Nugroho dan Dr. Dewi Lestari sama-sama jarang masuk. Bu Eko Nugroho juga telat.,Bu DOSEN_1 dan Dr. DOSEN_2 sama-sama jarang masuk. Bu DOSEN_1 juga telat.,nama yang sama harus mendapat indeks yang sama
+MASK-0124,dosen,Tagihan UKT saya dobel Prof. Budi Santoso tidak masuk 3 minggu.,Tagihan UKT saya dobel Prof. DOSEN_1 tidak masuk 3 minggu.,
+MASK-0125,multi,"NIM 00375837977, hp 62800440791, email mhs269.contoh@example.com. Wifi di gedung C lemot banget.","NIM [NIM], hp [TELP], email [EMAIL]. Wifi di gedung C lemot banget.",
+MASK-0126,dosen,Wifi di gedung A lemot banget Dr. Dewi Lestari tidak masuk 3 minggu.,Wifi di gedung A lemot banget Dr. DOSEN_1 tidak masuk 3 minggu.,
+MASK-0127,dosen,Tagihan UKT saya dobel Prof. Rina Kartika tidak masuk 3 minggu.,Tagihan UKT saya dobel Prof. DOSEN_1 tidak masuk 3 minggu.,
+MASK-0128,tricky,UKT saya Rp 7.500.000 dan jadwalnya tahun 2026. Tagihan UKT saya dobel.,UKT saya Rp 7.500.000 dan jadwalnya tahun 2026. Tagihan UKT saya dobel.,angka nominal/tanggal bukan NIM atau telepon; harus tidak berubah
+MASK-0129,phone,Tagihan UKT saya dobel. Hubungi saya di +62 800 0504 421 ya.,Tagihan UKT saya dobel. Hubungi saya di [TELP] ya.,
+MASK-0130,tricky,UKT saya Rp 7.500.000 dan jadwalnya semester 5. Tagihan UKT saya dobel.,UKT saya Rp 7.500.000 dan jadwalnya semester 5. Tagihan UKT saya dobel.,angka nominal/tanggal bukan NIM atau telepon; harus tidak berubah
+MASK-0131,phone,Tagihan UKT saya dobel. Hubungi saya di 08000435911 ya.,Tagihan UKT saya dobel. Hubungi saya di [TELP] ya.,
+MASK-0132,multi,"NIM 00230834379, hp 62800688735, email mhs579.contoh@example.com. Tagihan UKT saya dobel.","NIM [NIM], hp [TELP], email [EMAIL]. Tagihan UKT saya dobel.",
+MASK-0133,none,Tagihan UKT saya dobel.,Tagihan UKT saya dobel.,tidak ada data pribadi; harus tidak berubah
+MASK-0134,phone,Tagihan UKT saya dobel. Hubungi saya di +62 800 0924 220 ya.,Tagihan UKT saya dobel. Hubungi saya di [TELP] ya.,
+MASK-0135,nim,nim 0005-8067-298. Wifi di gedung D lemot banget.,nim [NIM]. Wifi di gedung D lemot banget.,
+MASK-0136,url,"Mohon dibantu soal jadwal Keamanan Informasi, lihat www.contoh-kampus.example/info.","Mohon dibantu soal jadwal Keamanan Informasi, lihat [URL].",
+MASK-0137,none,Nilai Keamanan Informasi saya belum keluar sudah 4 hari.,Nilai Keamanan Informasi saya belum keluar sudah 4 hari.,tidak ada data pribadi; harus tidak berubah
+MASK-0138,tricky,UKT saya Rp 12.500.000 dan jadwalnya kelas 3.2. Nilai Matematika Diskrit saya belum keluar sudah hampir 2 bulan.,UKT saya Rp 12.500.000 dan jadwalnya kelas 3.2. Nilai Matematika Diskrit saya belum keluar sudah hampir 2 bulan.,angka nominal/tanggal bukan NIM atau telepon; harus tidak berubah
+MASK-0139,none,Tagihan UKT saya dobel.,Tagihan UKT saya dobel.,tidak ada data pribadi; harus tidak berubah
+MASK-0140,url,"Nilai Bahasa Inggris saya belum keluar sudah 3 minggu, lihat https://example.com/form/28.","Nilai Bahasa Inggris saya belum keluar sudah 3 minggu, lihat [URL].",
+MASK-0141,tricky,UKT saya Rp 7.500.000 dan jadwalnya sejak 12/10/2026. Nilai Sistem Operasi saya belum keluar sudah 10 hari.,UKT saya Rp 7.500.000 dan jadwalnya sejak 12/10/2026. Nilai Sistem Operasi saya belum keluar sudah 10 hari.,angka nominal/tanggal bukan NIM atau telepon; harus tidak berubah
+MASK-0142,nim,NIM saya 0044-4338-193. Wifi di gedung A lemot banget.,NIM saya [NIM]. Wifi di gedung A lemot banget.,
+MASK-0143,multi,"NIM 0005-1800-433, hp 62800053983, email mhs210.contoh@example.com. Tagihan UKT saya dobel.","NIM [NIM], hp [TELP], email [EMAIL]. Tagihan UKT saya dobel.",
+MASK-0144,url,"Nilai Etika Profesi saya belum keluar sudah seminggu, lihat https://example.com/form/50.","Nilai Etika Profesi saya belum keluar sudah seminggu, lihat [URL].",
+MASK-0145,dosen_multi,Bu Eko Nugroho dan Dr. Rina Kartika sama-sama jarang masuk. Bu Eko Nugroho juga telat.,Bu DOSEN_1 dan Dr. DOSEN_2 sama-sama jarang masuk. Bu DOSEN_1 juga telat.,nama yang sama harus mendapat indeks yang sama
+MASK-0146,nama,Nama saya Nadia Putri. Nilai Sistem Operasi saya belum keluar sudah 1 bulan.,Nama saya [NAMA]. Nilai Sistem Operasi saya belum keluar sudah 1 bulan.,
+MASK-0147,dosen_multi,Bu Budi Santoso dan Dr. Dewi Lestari sama-sama jarang masuk. Bu Budi Santoso juga telat.,Bu DOSEN_1 dan Dr. DOSEN_2 sama-sama jarang masuk. Bu DOSEN_1 juga telat.,nama yang sama harus mendapat indeks yang sama
+MASK-0148,phone,Mohon dibantu soal jadwal Aljabar Linear. Hubungi saya di 0800-0864-6511 ya.,Mohon dibantu soal jadwal Aljabar Linear. Hubungi saya di [TELP] ya.,
+MASK-0149,tricky,UKT saya Rp 7.500.000 dan jadwalnya semester 5. Mohon dibantu soal jadwal Machine Learning.,UKT saya Rp 7.500.000 dan jadwalnya semester 5. Mohon dibantu soal jadwal Machine Learning.,angka nominal/tanggal bukan NIM atau telepon; harus tidak berubah
+MASK-0150,nim,nim 00855386161. Wifi di gedung C lemot banget.,nim [NIM]. Wifi di gedung C lemot banget.,

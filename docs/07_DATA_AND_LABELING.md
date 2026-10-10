@@ -1,0 +1,125 @@
+# 07 — Data dan Pelabelan
+
+## 1. Prinsip
+
+1. Data uji = hanya tulisan manusia asli (`source=real`), dikunci, dipakai sekali.
+2. Data sintetis boleh menambah data latih saja.
+3. Tidak ada data pribadi di `data/labeled/` maupun `data/splits/`.
+4. Label dibuat berdasarkan panduan tertulis; sebagian data dilabeli dua orang untuk kappa.
+
+## 2. Sumber data
+
+| Sumber | Peran | Catatan |
+|---|---|---|
+| Google Form anonim ke mahasiswa | Data utama (target 300-500) | Persetujuan + keterangan privasi di formulir |
+| Dataset publik Indonesia yang relevan | Pendukung/eksperimen tambahan | Cek lisensi dan ToS; catat di `docs/data_sources.md` |
+| Sintetis (LLM) | Augmentasi train | Tandai `source=synthetic`; tidak untuk test |
+
+## 3. Taksonomi kategori (kontrak)
+
+| Kode | Nama | Definisi | Contoh gaya bahasa sehari-hari |
+|---|---|---|---|
+| AKD | Akademik dan Penilaian | Nilai, KRS, jadwal kuliah/ujian, kurikulum, transkrip | "nilai uts blm keluar padahal udah 1 bulan" |
+| DSN | Dosen dan Pembelajaran | Kehadiran dosen, cara mengajar, materi, beban tugas, perlakuan dosen | "dosennya jarang masuk, tiba2 suruh ujian" |
+| FAS | Fasilitas dan Sarana | Ruang kelas, AC, wifi, lab, toilet, parkir, perpustakaan | "wifi kampus lemot parah, ga bisa zoom" |
+| KEU | Keuangan dan Pembayaran | UKT/SPP, tagihan salah, beasiswa, denda, refund | "tagihan ukt double padahal udh bayar" |
+| ADM | Administrasi dan Layanan | Surat, legalisir, loket, portal/SIAKAD, proses lambat | "ngurus surat aktif kuliah 2 minggu ga kelar" |
+| KMH | Kemahasiswaan | Organisasi, kegiatan, izin kegiatan, dana kegiatan, ruang organisasi | "izin acara hima ditolak tanpa alasan" |
+| KSJ | Keamanan dan Kesejahteraan (SENSITIF) | Perundungan, pelecehan, kekerasan, diskriminasi, keselamatan, kondisi mental berat | (contoh dibuat bersama tim secara hati-hati; jangan menulis kasus asli) |
+| LNN | Lainnya | Saran umum / tidak masuk kategori lain | "semoga kantin ditambah menu" |
+
+Aturan:
+- **Multi-label:** satu keluhan boleh punya beberapa kategori. Kolom `categories` dipisah `|` (contoh `DSN|AKD`). Urutan = kategori paling dominan dulu.
+- Jika ragu antara dua kategori, pilih yang paling menggambarkan **akar masalah**, tambahkan kategori kedua bila teks jelas memuatnya.
+- KSJ selalu menandai `sensitive=true`.
+- LNN hanya bila benar-benar tidak masuk kategori lain.
+
+## 4. Rubrik prioritas
+
+| Prioritas | Kriteria (salah satu cukup) |
+|---|---|
+| Tinggi | Berdampak pada hak/kelulusan mahasiswa (nilai hilang, tidak bisa ujian, batas KRS), menyangkut keselamatan, tenggat dalam waktu dekat (≤ 7 hari), atau dialami banyak mahasiswa sekaligus, atau ada kerugian finansial jelas |
+| Sedang | Mengganggu proses belajar/layanan tetapi masih ada jalan keluar sementara; keterlambatan berulang tanpa tenggat dekat |
+| Rendah | Saran, ketidaknyamanan ringan, pertanyaan tidak mendesak |
+
+Aturan tambahan: kategori KSJ otomatis minimal `Tinggi` untuk keperluan antrean (tetap ditangani manusia).
+
+## 5. Label lain
+
+| Label | Nilai | Catatan |
+|---|---|---|
+| `emotion` | netral, kecewa, frustrasi, marah, cemas, berharap | emosi dominan |
+| `sarcasm` | true/false | sindiran yang makna sebenarnya berlawanan |
+| `sensitive` | true/false | lihat KSJ |
+| `style_tags` | formal, gaul, typo_berat, campur_kode, sarkastik, multi_isu, panjang, implisit | dipisah `|`; dipakai untuk evaluasi per gaya |
+
+Definisi tag gaya:
+- `formal`: bahasa baku, kalimat lengkap
+- `gaul`: slang/singkatan/gue-lo/ekspresi lisan
+- `typo_berat`: banyak salah ketik/huruf berulang sehingga sulit dibaca
+- `campur_kode`: bercampur kata/kalimat Inggris
+- `sarkastik`: sindiran
+- `multi_isu`: ≥ 2 isu berbeda
+- `panjang`: > 120 kata
+- `implisit`: masalah tidak disebut langsung, perlu disimpulkan
+
+## 6. Skema dataset (`data/labeled/complaints_labeled.csv`)
+
+| Kolom | Isi |
+|---|---|
+| id | unik |
+| text | teks tersamar |
+| source | `real` / `synthetic` |
+| angkatan | opsional, rentang |
+| categories | `AKD|DSN` |
+| priority | Rendah/Sedang/Tinggi |
+| sensitive | true/false |
+| emotion | lihat di atas |
+| sarcasm | true/false |
+| style_tags | `gaul|multi_isu` |
+| annotator_1, annotator_2 | label pelabel (JSON ringkas atau kolom terpisah per field) |
+| final | label setelah adjudikasi |
+| split | `train` / `val` / `test` |
+| notes | catatan kasus batas |
+
+## 7. Proses pelabelan
+
+1. Tulis `docs/labeling_guide.md` (definisi, rubrik, 15-20 contoh yang sudah disepakati, kasus batas).
+2. Putaran kalibrasi: bertiga melabeli 20 keluhan yang sama; diskusikan; perbaiki panduan.
+3. Pelabelan utama: bagi rata; tumpang tindih 30-40% dilabeli dua orang berbeda.
+4. Hitung Cohen's kappa (prioritas, sensitif, per-kategori biner). Catat pola perbedaan.
+5. Adjudikasi: putuskan `final`; catat alasan untuk kasus sulit.
+6. Pastikan tiap tag gaya punya contoh di test.
+
+Interpretasi kappa (acuan umum): < 0,4 lemah, 0,4-0,6 sedang, 0,6-0,8 baik, > 0,8 sangat baik. Jika kappa rendah → perbaiki rubrik, bukan sekadar lanjut.
+
+## 8. Split
+
+| Split | Proporsi | Aturan |
+|---|---|---|
+| test | ±20-25% data **real** | stratifikasi per kategori utama; semua style_tag ada; seed tetap; **dikunci** di `data/splits/test_locked/` |
+| val | ±15% | untuk menyetel prompt, ambang, hyperparameter |
+| train | sisanya (+ sintetis) | untuk baseline, IndoBERT, contoh few-shot |
+
+Setelah split: hitung SHA256 `test.csv`, catat di `15_DECISIONS_AND_GLOSSARY.md`. Tidak ada kalimat yang sama (atau hampir sama) lintas split → cek duplikat antar-split.
+
+## 9. Penyamaran pada dataset
+
+Jalankan `masking.py` pada semua teks sebelum masuk `data/labeled/`. Periksa sampel 50 baris manual. Data mentah (`data/raw/`) tidak masuk Git.
+
+## 10. Etika data
+
+- Formulir memuat persetujuan dan penjelasan tujuan.
+- Tidak mengumpulkan nama/NIM.
+- Hapus/abaikan respons yang memuat identitas orang lain yang jelas atau cerita sensitif yang rentan dikenali.
+- Dataset yang dibagikan tidak memuat data pribadi.
+- Hasil tidak boleh dipakai untuk menghukum individu.
+
+## 11. Dataset sintetis v1 (pengembangan awal)
+
+Lokasi: `data/synthetic/` (lihat `data/synthetic/README.md`). Dibuat oleh `ml/utils/generate_synthetic.py` (seed tetap).
+
+- 4000 keluhan sintetis berlabel (`source=synthetic`), 450 pasangan duplikat/mirip/beda, 150 kasus uji masking (data pribadi fiktif).
+- **Hanya** untuk smoke test, pengembangan awal, seed demo, uji masking/duplikat. **Bukan** val/test, tidak untuk skor di laporan.
+- `split=dev_smoke` hanya uji asap. Saat data nyata ada, gabungkan sintetis ke **train** saja (bobot kecil) dan evaluasi di val/test nyata.
+- Aturan label yang dipakai generator (keselamatan fasilitas = FAS/Tinggi/tidak sensitif; ancaman oleh orang = KSJ; dosen kasar = DSN) harus disamakan dengan `labeling_guide.md`. Jika berbeda, ubah generator.

@@ -1,0 +1,131 @@
+# 15 — Catatan Keputusan (ADR) dan Glosarium
+
+## Bagian A — Catatan keputusan (ADR)
+
+Format: `ADR-nnn · tanggal · status (diusulkan/diterima/diganti) · keputusan · alasan · konsekuensi`. Tambahkan di bawah, jangan menghapus yang lama (jika diganti, tandai "diganti oleh ADR-xxx").
+
+### ADR-001 · 2026-10 · diterima · Pakai LLM via API, tidak melatih dari nol
+- Alasan: arahan dosen membebaskan metode; waktu dan sumber daya terbatas.
+- Konsekuensi: nilai NLP ada di pipeline, evaluasi, dan analisis, bukan di pelatihan LLM. IndoBERT di-fine-tune sebagai pembanding.
+
+### ADR-002 · 2026-10 · diterima · Taksonomi 8 kategori + multi-label
+- Kategori: AKD, DSN, FAS, KEU, ADM, KMH, KSJ, LNN. KSJ sensitif.
+- Konsekuensi: perubahan taksonomi = pelabelan ulang; jangan ubah setelah T-11 dimulai.
+
+### ADR-003 · 2026-10 · diterima · Data uji hanya real, dikunci, dipakai sekali
+- Alasan: mencegah kebocoran dan skor palsu.
+
+### ADR-004 · 2026-10 · diterima · Web saja, tanpa aplikasi mobile
+- Alasan: 3 orang, ±10 minggu.
+
+### ADR-005 · 2026-10 · diterima · Teks tersamar saja yang disimpan dan dikirim ke LLM
+- Alasan: privasi.
+
+### ADR-006 · 2026-10 · diterima · Manusia menyetujui semua balasan; kasus sensitif tanpa draf otomatis
+
+### ADR-009 · 2026-10 · diterima · Basis data: PostgreSQL (bukan SQLite)
+- Konteks: awalnya SQLite untuk dev dan PostgreSQL opsional.
+- Keputusan: PostgreSQL 16+ di semua lingkungan (dev, tes, demo/deploy). Lokal lewat `docker-compose.yml` (hanya DB) atau instalasi native. Database `karma` dan `karma_test`. SQLAlchemy 2.x + `psycopg` v3, Alembic. Embedding disimpan `real[]`, kemiripan dihitung di Python; pgvector di luar cakupan.
+- Alasan: keputusan tim; lebih dekat ke lingkungan nyata; `jsonb`, constraint, dan transaksi; satu jenis database di semua tahap.
+- Konsekuensi: tes butuh PostgreSQL menyala; tugas baru T-57; pengaman `_test` pada tes; operasi destruktif pada `karma` hanya oleh manusia.
+- Dokumen terdampak: `03`, `04`, `10`, `11`, `12`, `13`, `14`, `AGENTS.md`, rules, `docker-compose.yml`, `.env.example`.
+
+### ADR-010 · 2026-10 · diterima · Roadmap v2: milestone, kapasitas, dan pemecahan tugas
+- Konteks: roadmap awal belum menguji kapasitas, bebannya timpang, frontend baru di minggu 8, dan tugas besar belum dipecah.
+- Keputusan: roadmap v2 (`docs/14`) dengan 9 epik, 114 tugas (20 paket dipecah jadi sub-tugas), estimasi jam manusia, kapasitas asumsi 10 jam/orang/minggu, milestone M0-M7 dengan gerbang kualitas (`docs/18`), vertical slice lebih awal (M2, minggu 6), frontend memakai mock API sejak minggu 3, dan rencana cadangan beserta urutan pemotongan lingkup.
+- Alasan: menghindari integrasi di akhir, menyeimbangkan beban, dan membuat kemajuan terukur.
+- Konsekuensi: kapasitas dan tanggal masih asumsi; perbarui setelah T-04 dan setelah minggu 1 (ukur jam sungguhan).
+- Dokumen terdampak: `14`, `18`, `PROGRESS.md`, `16`.
+
+### ADR-011 · 2026-10 · diterima · Peran tim dan alur Git
+- Keputusan: Yoga = Fullstack Lead (aplikasi); Haikal = Data dan ML Engineer; Lukman = NLP/LLM Engineer + Platform/QA. Folder punya pemilik (`.github/CODEOWNERS`). Kontrak berubah hanya lewat PR berlabel `kontrak` yang disetujui bertiga.
+- Git: tidak ada push langsung ke `main`. Cabang pendek `feat/T-xx-nama` → PR → CI hijau → Squash merge (merge sendiri boleh untuk area sendiri). Hanya Lukman membuat revisi migrasi Alembic. Agen hanya commit lokal; manusia yang push.
+- Alasan: tiga orang dan tiga agen menulis ke satu repo; `main` yang rusak menghentikan semua; data/rahasia yang masuk Git sulit ditarik.
+- Dokumen terdampak: `19`, `12`, `AGENTS.md`, `16`, `14`, `18`, `.github/`.
+
+### ADR-007 · TBD · diusulkan · Nilai ambang
+- `CONFIDENCE_THRESHOLD`: TBD (dari val)
+- `DUP_THRESHOLD_HIGH/LOW`: TBD (dari val)
+- Hash SHA256 `test.csv`: TBD (T-13)
+- Konfigurasi beku untuk evaluasi akhir (prompt, k, penyedia, model, tanggal): TBD (T-32)
+
+### ADR-008 · TBD · diusulkan · Penyedia LLM utama dan cadangan
+- Isi setelah T-03 dan T-31 (nama model dan tanggal tercatat).
+
+### Template ADR baru
+
+```
+### ADR-0xx · tanggal · status · judul
+- Konteks:
+- Keputusan:
+- Alasan:
+- Konsekuensi:
+- Dokumen terdampak:
+```
+
+### Riwayat perubahan kontrak
+(Catat tiap perubahan taksonomi/skema JSON/endpoint/tabel: tanggal, apa, siapa, commit.)
+
+---
+
+## Bagian B — Glosarium
+
+| Istilah | Arti dalam proyek ini |
+|---|---|
+| KARMA | Keluhan Akademik dan Respons Mahasiswa Otomatis |
+| Keluhan | Teks bebas dari mahasiswa tentang masalah akademik/layanan kampus |
+| Isu | Satu masalah spesifik dalam sebuah keluhan (satu keluhan bisa banyak isu) |
+| Kategori | Salah satu dari 8 kode taksonomi (AKD, DSN, FAS, KEU, ADM, KMH, KSJ, LNN) |
+| Multi-label | Satu teks boleh punya lebih dari satu label kategori |
+| KSJ | Keamanan dan Kesejahteraan — kategori sensitif, selalu ditangani manusia |
+| Prioritas | Rendah / Sedang / Tinggi menurut rubrik |
+| Sensitif | Keluhan menyangkut perundungan, pelecehan, kekerasan, diskriminasi, keselamatan, kondisi mental berat |
+| Tiket / ticket_code | Kode 8 karakter untuk melacak keluhan tanpa akun |
+| Penyamaran (masking) | Mengganti data pribadi dengan penanda sebelum teks keluar dari server |
+| `DOSEN_n` | Penanda nama dosen yang disamarkan |
+| LLM | Large Language Model, diakses lewat API (Gemini/OpenAI/DeepSeek) |
+| Provider | Penyedia LLM (satu implementasi di `llm_provider.py`) |
+| Prompt version | Versi teks instruksi LLM (`prompts/analyze_vN.txt`) |
+| Few-shot | Menyertakan contoh berlabel di prompt |
+| Zero-shot | Tanpa contoh di prompt |
+| `evidence_span` | Kutipan persis dari teks yang mendukung sebuah isu |
+| `evidence_ok` | Hasil pengecekan bahwa `evidence_span` memang ada di teks |
+| Confidence | Skor keyakinan 0-1 dari LLM; dipakai untuk tinjauan manusia |
+| Human-in-the-loop | Manusia meninjau/menyetujui keluaran sebelum berdampak |
+| `needs_human_review` | Penanda keluhan yang wajib ditinjau admin |
+| Embedding | Vektor numerik dari teks untuk mengukur kemiripan makna |
+| Cosine similarity | Ukuran kemiripan dua vektor (1 = sama arah) |
+| Duplikat / mirip | Label hasil deteksi keluhan serupa berdasarkan ambang |
+| Cluster | Kelompok keluhan mirip |
+| TF-IDF | Representasi teks berbobot kata; dasar baseline klasik |
+| IndoBERT | Model BERT untuk bahasa Indonesia; di-fine-tune sebagai pembanding |
+| Fine-tuning | Melatih ulang sebagian bobot model dengan data kita |
+| Macro-F1 | Rata-rata F1 antar kelas (setiap kelas bobot sama) |
+| Recall | Proporsi kasus positif yang berhasil ditemukan |
+| Precision | Proporsi prediksi positif yang benar |
+| Cohen's kappa | Ukuran kesepakatan dua pelabel, mengoreksi kebetulan |
+| Adjudikasi | Memutuskan label akhir saat pelabel berbeda |
+| Split | Pembagian data: train / val / test |
+| Data uji terkunci | `data/splits/test_locked/`, dipakai satu kali di evaluasi akhir |
+| Kebocoran data (leakage) | Informasi data uji masuk ke proses latih/penyetelan sehingga skor menipu |
+| Sintetis | Data buatan LLM; hanya untuk train |
+| Style tag | Label gaya bahasa untuk evaluasi per kelompok (gaul, typo_berat, dll) |
+| Uji gangguan (perturbation) | Mengubah teks (slang/typo) untuk menguji ketangguhan |
+| Prompt injection | Teks pengguna yang mencoba memerintah LLM di luar tugasnya |
+| RAG | Retrieval-Augmented Generation: ambil dokumen relevan lebih dulu, lalu beri ke LLM |
+| Override | Koreksi admin atas label hasil model |
+| ADR | Architecture Decision Record, catatan keputusan |
+| PostgreSQL | Database relasional yang dipakai proyek ini (versi 16+) |
+| Alembic | Alat migrasi skema database; satu-satunya cara mengubah skema |
+| Migrasi | Revisi terversi yang mengubah skema database |
+| JSONB | Tipe PostgreSQL untuk menyimpan JSON terindeks (`result_json`, `entities_json`, `payload`) |
+| `karma` / `karma_test` | Database dev/demo dan database khusus tes (nama uji harus berakhiran `_test`) |
+| Docker Compose | Cara menjalankan PostgreSQL lokal lewat `docker-compose.yml` |
+| Milestone (M0-M7) | Titik kemajuan proyek dengan kriteria keluar; lolos hanya jika semua kriteria terpenuhi dengan bukti dan disetujui bertiga |
+| CODEOWNERS | Berkas GitHub yang memetakan folder ke pemilik; otomatis meminta tinjauan pemilik pada PR |
+| Squash merge | Menggabungkan PR menjadi satu commit di `main` agar riwayat rapi |
+| Rebase | Memindahkan commit cabangmu di atas `main` terbaru (hanya untuk cabang pribadi) |
+| Kontrak (perubahan) | Perubahan taksonomi, skema JSON, enum, endpoint, tabel; wajib PR berlabel `kontrak` dan disetujui bertiga |
+| Walking skeleton | Alur ujung ke ujung versi tipis (kirim → proses → simpan → tampil) untuk memastikan integrasi sejak dini |
+| Paket / sub-tugas | Tugas besar (T-25) yang dipecah menjadi sub-tugas (T-25.1, T-25.2); yang dikerjakan adalah sub-tugas |
+| Vibe coding | Membangun perangkat lunak dengan arahan ke agen AI; tetap perlu tinjauan manusia |

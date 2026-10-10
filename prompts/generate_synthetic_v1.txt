@@ -1,0 +1,32 @@
+Kamu membantu membuat DATA CONTOH (sintetis) untuk melatih dan menguji sistem pemilah keluhan mahasiswa. Data ini bukan data asli.
+
+Buat {{JUMLAH}} keluhan mahasiswa berbahasa Indonesia sehari-hari tentang masalah akademik/layanan kampus. Variasikan gaya penulisan:
+- bahasa gaul/singkatan (gak, udh, blm, bgt, gue/aku), kadang huruf kecil semua
+- typo dan huruf berulang ("bangeeet")
+- campur bahasa Inggris
+- sarkasme/sindiran
+- keluhan panjang bercerita, dan keluhan yang masalahnya tidak disebut langsung (implisit)
+- keluhan yang memuat 2-3 masalah sekaligus
+- bahasa formal sopan
+
+Kategori (gunakan hanya kode ini):
+{{KATEGORI}}
+
+Aturan:
+1. Jangan memakai nama orang asli. Nama dosen ditulis sebagai DOSEN_1, DOSEN_2, dst.
+2. Jangan memuat NIM, nomor telepon, email, atau tautan.
+3. Jangan membuat konten grafis. Untuk kategori KSJ (sensitif), tulis keluhan umum yang tidak mendetail (misalnya perundungan, komentar tidak pantas, merasa tidak aman) tanpa deskripsi eksplisit.
+4. Sebar kategori dan prioritas secara wajar; sertakan beberapa keluhan yang ambigu antar-kategori.
+5. Setiap keluhan harus terdengar seperti ditulis orang yang berbeda.
+
+Kembalikan HANYA JSON array. Tiap elemen:
+{
+  "text": "...",
+  "categories": ["AKD"],
+  "priority": "Rendah|Sedang|Tinggi",
+  "sensitive": false,
+  "emotion": "netral|kecewa|frustrasi|marah|cemas|berharap",
+  "sarcasm": false,
+  "style_tags": ["gaul"],
+  "issues": [{"category": "AKD", "detail": "...", "evidence_span": "kutipan PERSIS dari text"}]
+}

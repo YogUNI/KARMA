@@ -1,0 +1,18 @@
+# --- rahasia dan lingkungan ---
+.env
+.venv/
+node_modules/
+__pycache__/
+*.pyc
+# --- database ---
+*.dump
+backups/
+pgdata/
+# --- cache dan hasil sementara ---
+.cache/
+experiments/results/*.tmp
+*.ipynb_checkpoints
+dist/
+# --- data mentah (berisi respons asli mahasiswa) ---
+data/raw/
+# data/splits/test_locked/   # putuskan bersama: boleh di Git privat, hash tercatat

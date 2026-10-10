@@ -1,0 +1,188 @@
+# PROGRESS — Status Proyek KARMA
+
+> **Sumber kebenaran status.** Agen wajib memperbarui file ini setiap selesai atau terhenti pada sebuah tugas. Manusia boleh mengedit langsung.
+> Status: `todo` · `doing` · `blocked` · `done` · `human` (pekerjaan manusia; agen hanya membantu menyiapkan) · `paket` (selesai jika semua sub-tugas selesai).
+> Terakhir diperbarui: (isi tanggal) oleh (isi nama/agen)
+
+## Ringkasan saat ini
+- Milestone aktif: M0 (Fondasi)
+- Minggu ke: 1
+- Tugas sedang dikerjakan: —
+- Hambatan: —
+- Keputusan menunggu manusia: —
+
+## Milestone
+
+| Milestone | Nama | Target | Status | Catatan |
+|---|---|---|---|---|
+| M0 | Fondasi siap | akhir minggu 2 (18 Okt) | todo | kriteria: `docs/18` |
+| M1 | Dataset v1 beku dan data uji terkunci | akhir minggu 5 (8 Nov) | todo | kriteria: `docs/18` |
+| M2 | Walking skeleton (alur ujung ke ujung tipis) | akhir minggu 6 (15 Nov) | todo | kriteria: `docs/18` |
+| M3 | Pipeline dan metode terukur pada val | akhir minggu 7 (22 Nov) | todo | kriteria: `docs/18` |
+| M4 | Fitur lengkap terintegrasi | akhir minggu 8 (29 Nov) | todo | kriteria: `docs/18` |
+| M5 | Evaluasi akhir dan analisis selesai | akhir minggu 9 (6 Des) | todo | kriteria: `docs/18` |
+| M6 | Release candidate (siap demo) | akhir minggu 9 (6 Des) | todo | kriteria: `docs/18` |
+| M7 | Final: laporan, presentasi, pengumpulan | akhir minggu 10 (13 Des) | todo | kriteria: `docs/18` |
+
+## Daftar tugas
+
+| ID | Judul | Epik | Tipe | Prio | MS | Minggu | Owner (jam) | Depends | Status | Catatan |
+|---|---|---|---|---|---|---|---|---|---|---|
+| T-01 | Inisialisasi repo dan struktur folder | E0 | Campuran | Inti | M0 | 1 | Yoga 1.5j | — | todo |  |
+| T-02 | Aturan repo dan konfigurasi dasar | E0 | Campuran | Inti | M0 | 1 | Yoga 1.5j | T-01 | todo |  |
+| T-58 | Papan tugas dan tata kerja tim | E0 | Manusia | Penting | M0 | 1 | Yoga 1j | T-01 | human |  |
+| T-03 | Akses API LLM dan uji panggilan | E0 | Campuran | Inti | M0 | 1-2 | Lukman 1.5j | T-02 | todo | Manusia mengisi kunci API sendiri; jangan dibagikan di chat. |
+| T-04 | Konfirmasi ke dosen | E0 | Manusia | Inti | M0 | 1 | Yoga 1j | — | human |  |
+| T-57 | Setup PostgreSQL lokal dan database uji | E0 | Campuran | Inti | M0 | 1-2 | Lukman 1.5j | T-02 | todo | Manusia mengisi `POSTGRES_PASSWORD`. |
+| T-05 | Finalisasi taksonomi dan rubrik | E0 | Manusia | Inti | M0 | 1 | Yoga 1j, Haikal 1j, Lukman 1j | — | human |  |
+| T-06 | Finalisasi skema JSON dan enum | E0 | Agen | Inti | M0 | 1-2 | Lukman 1.5j | T-05 | todo |  |
+| T-60 | Teks persetujuan dan privasi untuk formulir | E0 | Manusia | Inti | M0 | 1 | Haikal 1j | T-05 | human |  |
+| T-07 | Google Form pengumpulan data | E0 | Manusia | Inti | M0 | 1 | Haikal 1.5j | T-60, T-05 | human |  |
+| T-85 | Proposal project | E8 | Campuran | Penting | M0 | 2 | Yoga 1.5j, Haikal 1j, Lukman 1j | T-04, T-05 | todo | Tanggal sebenarnya mengikuti dosen (T-04). Jika tidak diminta, lewati. |
+| T-08 | Sebar formulir dan pantau pengumpulan | E1 | Manusia | Inti | M1 | 1-4 | Yoga 2j, Haikal 2j, Lukman 2j | T-07 | human |  |
+| T-61 | Checkpoint data dan keputusan rencana cadangan | E1 | Manusia | Inti | M1 | 3 | Haikal 0.5j | T-07 | human |  |
+| T-56 | Dataset sintetis dan uji asap | E1 | Campuran | Penting | M2 | 2-3 | Haikal 1.5j | T-06 | todo |  |
+| T-62 | Templat spreadsheet pelabelan | E1 | Manusia | Inti | M1 | 2 | Haikal 1j | T-05 | human |  |
+| T-10 | Panduan pelabelan | E1 | Manusia | Inti | M1 | 2-3 | Yoga 1.5j, Haikal 1.5j, Lukman 1.5j | T-05 | human |  |
+| T-09 | Skrip pembersihan dan penyamaran data | E1 | Agen | Inti | M1 | 3-4 | Haikal 2j | T-22 | todo |  |
+| **T-11** | **Pelabelan data** | E1 | — | — | — | — | — | — | paket | selesai jika semua sub-tugas selesai |
+| T-11.1 | Kalibrasi pelabelan (20 keluhan) | E1 | Manusia | Inti | M1 | 3 | Yoga 1.5j, Haikal 1.5j, Lukman 1.5j | T-10, T-62 | human |  |
+| T-11.2 | Pelabelan batch 1 | E1 | Manusia | Inti | M1 | 4 | Yoga 2.5j, Haikal 2.5j, Lukman 2.5j | T-11.1, T-09 | human |  |
+| T-11.3 | Pelabelan batch 2 dan tumpang tindih | E1 | Manusia | Inti | M1 | 5 | Yoga 2.5j, Haikal 2.5j, Lukman 2.5j | T-11.2 | human |  |
+| T-12 | Kappa dan adjudikasi | E1 | Campuran | Inti | M1 | 5 | Haikal 1.5j, Yoga 1.5j, Lukman 1.5j | T-11.3 | todo |  |
+| T-13 | Split dan penguncian data uji | E1 | Campuran | Inti | M1 | 5 | Haikal 1.5j | T-12 | todo |  |
+| T-63 | Audit kualitas dataset | E1 | Manusia | Inti | M1 | 5 | Haikal 1j, Yoga 1j, Lukman 0.5j | T-13 | human |  |
+| T-14 | Scaffold backend | E2 | Agen | Inti | M2 | 2 | Lukman 1.5j | T-02, T-57 | todo |  |
+| T-15 | Model DB dan migrasi | E2 | Agen | Inti | M2 | 2-3 | Lukman 2.5j | T-14, T-06, T-57 | todo |  |
+| T-64 | Penanganan error global dan logging terstruktur | E2 | Agen | Inti | M2 | 2-3 | Yoga 1.5j | T-14 | todo |  |
+| T-17 | Skrip admin dan seed demo | E2 | Agen | Inti | M2 | 3 | Haikal 1j | T-15 | todo |  |
+| T-40 | Autentikasi admin | E2 | Agen | Inti | M2 | 3-4 | Yoga 2j | T-15, T-64 | todo |  |
+| T-39 | Endpoint publik | E2 | Agen | Inti | M2 | 4-5 | Yoga 2.5j | T-38.1, T-64 | todo |  |
+| **T-38** | **Orkestrasi pipeline** | E2 | — | — | — | — | — | — | paket | selesai jika semua sub-tugas selesai |
+| T-38.1 | Pipeline walking skeleton (MockProvider) | E2 | Agen | Inti | M2 | 4 | Lukman 2.5j | T-15, T-22, T-23.1, T-24 | todo |  |
+| **T-41** | **Endpoint admin** | E2 | — | — | — | — | — | — | paket | selesai jika semua sub-tugas selesai |
+| T-41.1 | Admin: daftar (filter, urut, paginasi) dan detail | E2 | Agen | Inti | M2 | 4-6 | Yoga 2.5j | T-40, T-17 | todo |  |
+| T-41.2 | Admin: PATCH, overrides, audit | E2 | Agen | Inti | M2 | 6 | Yoga 2j | T-41.1 | todo |  |
+| T-41.3 | Admin: reanalyze, draf balasan, setujui balasan | E2 | Agen | Inti | M4 | 7-8 | Yoga 2j | T-36.1, T-41.2, T-38.2 | todo |  |
+| **T-42** | **Statistik dan cluster (API)** | E2 | — | — | — | — | — | — | paket | selesai jika semua sub-tugas selesai |
+| T-42.1 | API ringkasan dan tren | E2 | Agen | Penting | M4 | 7 | Yoga 1j | T-41.1 | todo |  |
+| T-42.2 | API cluster | E2 | Agen | Penting | M4 | 7 | Yoga 0.75j | T-34.2, T-41.1 | todo |  |
+| **T-43** | **Hardening API** | E2 | — | — | — | — | — | — | paket | selesai jika semua sub-tugas selesai |
+| T-43.1 | Rate limit dan batas harian LLM | E2 | Agen | Inti | M3 | 7 | Lukman 1.5j | T-39 | todo |  |
+| T-67 | Enkripsi kontak opsional | E2 | Agen | Penting | M4 | 7 | Haikal 1.5j | T-39 | todo |  |
+| T-38.2 | Pipeline lengkap (embedding, duplikat, balasan, fallback) | E2 | Agen | Inti | M4 | 7 | Lukman 2.5j | T-25.2, T-34.2, T-36.1, T-23.2 | todo |  |
+| T-66 | Ukur latensi ujung ke ujung dan putuskan sinkron/background | E2 | Campuran | Penting | M4 | 7-8 | Lukman 1j | T-38.2 | todo |  |
+| T-43.2 | CORS, header keamanan, validasi dan sanitasi input | E2 | Agen | Inti | M6 | 8 | Lukman 1.5j | T-43.1 | todo |  |
+| T-68 | Retensi, penghapusan data, dan reset demo | E2 | Agen | Penting | M6 | 8 | Haikal 1.5j | T-17 | todo |  |
+| T-22 | `masking.py` | E3 | Agen | Inti | M2 | 2-3 | Lukman 2.5j | T-02 | todo |  |
+| **T-23** | **Lapisan penyedia LLM** | E3 | — | — | — | — | — | — | paket | selesai jika semua sub-tugas selesai |
+| T-23.1 | Abstraksi provider, Gemini, cache, retry | E3 | Agen | Inti | M2 | 3 | Lukman 2.5j | T-14, T-03 | todo |  |
+| T-23.2 | OpenAI, DeepSeek, fallback, pencatatan biaya | E3 | Agen | Penting | M3 | 6 | Lukman 1.5j | T-23.1 | todo |  |
+| T-24 | Skema analisis dan validator | E3 | Agen | Inti | M2 | 3 | Lukman 2j | T-06 | todo |  |
+| **T-25** | **Analyzer** | E3 | — | — | — | — | — | — | paket | selesai jika semua sub-tugas selesai |
+| T-25.1 | Analyzer dasar | E3 | Agen | Inti | M2 | 4 | Lukman 2.5j | T-23.1, T-24, T-22 | todo |  |
+| T-25.2 | Analyzer lengkap (retry validasi, evidence, keyakinan, metadata) | E3 | Agen | Inti | M3 | 5 | Lukman 2j | T-25.1 | todo |  |
+| T-69 | Red-team prompt injection | E3 | Campuran | Inti | M3 | 6 | Lukman 1.5j | T-25.2 | todo |  |
+| T-27 | Pemilihan contoh few-shot | E3 | Campuran | Inti | M3 | 6 | Haikal 1.5j | T-13 | todo |  |
+| T-26 | Iterasi prompt pada val | E3 | Campuran | Inti | M3 | 6-7 | Lukman 2.5j, Haikal 2.5j | T-25.2, T-13, T-28 | todo | Memakai kuota API: MERAH sampai disetujui manusia. |
+| T-70 | Tuning ambang keyakinan | E3 | Campuran | Inti | M3 | 7 | Lukman 1.5j | T-26 | todo |  |
+| **T-34** | **Embedding dan deteksi keluhan mirip** | E3 | — | — | — | — | — | — | paket | selesai jika semua sub-tugas selesai |
+| T-34.1 | `embeddings.py` | E3 | Agen | Penting | M4 | 5-6 | Haikal 1.5j | T-02 | todo |  |
+| T-34.2 | `duplicates.py` dan cluster inkremental | E3 | Agen | Penting | M4 | 6-7 | Haikal 2j | T-34.1, T-15 | todo |  |
+| **T-36** | **Draf balasan** | E3 | — | — | — | — | — | — | paket | selesai jika semua sub-tugas selesai |
+| T-36.1 | `reply.py` | E3 | Agen | Penting | M4 | 6 | Lukman 2j | T-25.2 | todo |  |
+| T-71 | Dokumen FAQ/SOP untuk RAG | E3 | Manusia | Opsional | M4 | 7 | Haikal 1j | — | human |  |
+| T-36.2 | RAG FAQ untuk balasan | E3 | Agen | Opsional | M4 | 8 | Lukman 2.5j | T-36.1, T-71, T-34.1 | todo |  |
+| T-21 | Metrik evaluasi | E4 | Agen | Inti | M3 | 3 | Haikal 1.5j | T-06 | todo |  |
+| T-18 | Pra-proses khas Indonesia | E4 | Agen | Inti | M3 | 4 | Haikal 1.5j | T-06 | todo |  |
+| T-29 | `report.py` | E4 | Agen | Inti | M3 | 4-5 | Haikal 2j | T-21 | todo |  |
+| T-19 | Baseline TF-IDF (metode A) | E4 | Agen | Inti | M3 | 6 | Haikal 2.5j | T-18, T-21, T-13 | todo |  |
+| **T-20** | **IndoBERT (metode B)** | E4 | — | — | — | — | — | — | paket | selesai jika semua sub-tugas selesai |
+| T-20.1 | Skrip fine-tuning dan uji coba di Colab | E4 | Campuran | Inti | M3 | 3-4 | Haikal 2.5j | T-21 | todo |  |
+| T-20.2 | Fine-tuning multi-seed pada data nyata | E4 | Campuran | Inti | M3 | 6-7 | Haikal 2j | T-20.1, T-13 | todo |  |
+| T-28 | `run_llm_eval.py` | E4 | Agen | Inti | M3 | 5-6 | Haikal 2.5j | T-25.1, T-21 | todo |  |
+| T-72 | Evaluasi recall penyamaran pada data nyata | E4 | Manusia | Inti | M3 | 6-7 | Haikal 1.5j | T-09 | human |  |
+| **T-30** | **Evaluasi per gaya bahasa dan uji gangguan** | E4 | — | — | — | — | — | — | paket | selesai jika semua sub-tugas selesai |
+| T-30.1 | Set uji gangguan (perturbation) | E4 | Campuran | Penting | M3 | 7 | Haikal 1j | T-13, T-28 | todo |  |
+| T-30.2 | Evaluasi per gaya bahasa pada val | E4 | Campuran | Inti | M3 | 7 | Haikal 1j | T-19, T-20.2, T-28, T-29 | todo |  |
+| T-31 | Jumlah few-shot, perbandingan penyedia, biaya dan latensi | E4 | Campuran | Inti | M3 | 7 | Lukman 2.5j | T-26, T-23.2 | todo | Memakai kuota API: MERAH sampai disetujui manusia. |
+| T-73 | Eksperimen normalisasi slang (E8) | E4 | Campuran | Opsional | M3 | 7 | Haikal 1.5j | T-28 | todo |  |
+| **T-35** | **Evaluasi deteksi duplikat** | E4 | — | — | — | — | — | — | paket | selesai jika semua sub-tugas selesai |
+| T-35.1 | Label pasangan nyata | E4 | Manusia | Penting | M4 | 7 | Haikal 1.5j | T-13 | human |  |
+| T-35.2 | Evaluasi duplikat dan pemilihan ambang | E4 | Campuran | Penting | M4 | 7 | Haikal 1j | T-34.2, T-35.1 | todo |  |
+| **T-32** | **Pembekuan dan evaluasi akhir** | E4 | — | — | — | — | — | — | paket | selesai jika semua sub-tugas selesai |
+| T-32.1 | Rapat pembekuan konfigurasi | E4 | Manusia | Inti | M5 | 8 | Yoga 1.5j, Haikal 1.5j, Lukman 1.5j | T-31, T-70, T-30.2 | human |  |
+| T-32.2 | Evaluasi akhir pada test (`--final`) | E4 | Campuran | Inti | M5 | 8 | Lukman 1.5j, Haikal 1.5j | T-32.1 | todo | Agen tidak pernah mengambil tugas ini sendiri. |
+| T-32.3 | Variasi LLM 3 kali | E4 | Campuran | Inti | M5 | 8 | Haikal 1j | T-32.2 | todo |  |
+| T-33 | Analisis kesalahan | E4 | Manusia | Inti | M5 | 9 | Yoga 2j, Haikal 2j, Lukman 2j | T-32.3 | human |  |
+| T-37 | Penilaian manusia atas ringkasan dan balasan | E4 | Manusia | Penting | M5 | 8-9 | Yoga 1.5j, Haikal 1.5j, Lukman 1.5j | T-36.1, T-32.2 | human |  |
+| T-16 | Scaffold frontend | E5 | Agen | Inti | M2 | 2 | Yoga 2j | T-02 | todo |  |
+| T-74 | Design tokens, layout, dan komponen dasar | E5 | Agen | Inti | M2 | 3 | Yoga 2.5j | T-16 | todo |  |
+| T-75 | Mock API berdasarkan kontrak | E5 | Agen | Inti | M2 | 3 | Yoga 1.5j | T-16 | todo |  |
+| **T-44** | **Halaman mahasiswa** | E5 | — | — | — | — | — | — | paket | selesai jika semua sub-tugas selesai |
+| T-44.1 | `/kirim` dan `/sukses` | E5 | Agen | Inti | M2 | 3-4 | Yoga 2.5j | T-74, T-75 | todo |  |
+| T-44.2 | `/status` dan beranda | E5 | Agen | Inti | M2 | 4 | Yoga 1.5j | T-74, T-75 | todo |  |
+| T-45 | Login admin, layout, dan penjaga rute | E5 | Agen | Inti | M2 | 4-5 | Yoga 2j | T-74, T-75 | todo |  |
+| T-46 | Inbox | E5 | Agen | Inti | M2 | 6 | Yoga 3j | T-45 | todo |  |
+| **T-76** | **Integrasi frontend ke API nyata** | E5 | — | — | — | — | — | — | paket | selesai jika semua sub-tugas selesai |
+| T-76.1 | Integrasi mahasiswa dan login ke API nyata | E5 | Campuran | Inti | M2 | 5 | Yoga 1.5j | T-39, T-40, T-44.2, T-45 | todo |  |
+| **T-47** | **Detail keluhan** | E5 | — | — | — | — | — | — | paket | selesai jika semua sub-tugas selesai |
+| T-47.1 | Detail: teks, sorotan bukti, isu, analisis, mirip | E5 | Agen | Inti | M4 | 6-7 | Yoga 2.5j | T-46 | todo |  |
+| T-47.2 | Detail: koreksi dan riwayat | E5 | Agen | Inti | M4 | 7 | Yoga 1.5j | T-47.1 | todo |  |
+| T-47.3 | Detail: editor balasan dan persetujuan | E5 | Agen | Inti | M4 | 8 | Yoga 2j | T-47.2, T-41.3 | todo |  |
+| **T-48** | **Dashboard dan cluster (UI)** | E5 | — | — | — | — | — | — | paket | selesai jika semua sub-tugas selesai |
+| T-48.1 | Dashboard: kartu dan grafik tren | E5 | Agen | Penting | M4 | 7-8 | Yoga 2.5j | T-42.1, T-45 | todo |  |
+| T-48.2 | Halaman cluster | E5 | Agen | Penting | M4 | 7 | Yoga 1.5j | T-42.2, T-45 | todo |  |
+| T-76.2 | Integrasi admin ke API nyata | E5 | Campuran | Inti | M4 | 7-8 | Yoga 2j | T-41.1, T-41.2, T-46 | todo |  |
+| T-77 | Responsif, aksesibilitas, dan polesan teks | E5 | Campuran | Inti | M6 | 8-9 | Yoga 2j | T-47.3, T-48.1 | todo |  |
+| T-49 | Halaman evaluasi (opsional) | E5 | Agen | Opsional | M6 | 9 | Yoga 2j | T-32.3 | todo |  |
+| T-59 | CI GitHub Actions | E6 | Agen | Penting | M2 | 4 | Lukman 2j | T-14, T-16 | todo |  |
+| T-79 | Uji performa ringan | E6 | Campuran | Penting | M6 | 8 | Lukman 1.5j | T-38.2, T-43.1 | todo |  |
+| T-50 | Uji ujung ke ujung dan bug bash | E6 | Manusia | Inti | M6 | 8-9 | Yoga 2j, Haikal 2j, Lukman 2j | T-38.2, T-76.2, T-47.3 | human |  |
+| T-51 | Pemeriksaan keamanan | E6 | Campuran | Inti | M6 | 9 | Lukman 2j | T-43.2, T-50 | todo |  |
+| T-81 | Audit dependensi | E6 | Agen | Penting | M6 | 9 | Lukman 1j | T-14, T-16 | todo |  |
+| T-52 | README, seed, dan tag rilis | E7 | Campuran | Inti | M6 | 9 | Yoga 2.5j | T-50 | todo |  |
+| T-82 | Sinkronisasi dokumentasi dengan kode | E7 | Agen | Inti | M6 | 9 | Lukman 1.5j | T-50 | todo |  |
+| T-83 | Paket reproduksi eksperimen | E7 | Agen | Inti | M6 | 9 | Haikal 2j | T-32.3 | todo |  |
+| T-84 | Rilis dataset anonim | E7 | Manusia | Opsional | M6 | 9 | Haikal 1j | T-63 | human |  |
+| **T-53** | **Persiapan demo dan deployment** | E7 | — | — | — | — | — | — | paket | selesai jika semua sub-tugas selesai |
+| T-53.1 | Skrip demo dan data seed demo | E7 | Campuran | Inti | M7 | 10 | Yoga 1.5j | T-52 | todo |  |
+| T-53.2 | Rekaman layar cadangan | E7 | Manusia | Inti | M7 | 10 | Lukman 1j | T-53.1 | human |  |
+| T-53.3 | Deployment (opsional) | E7 | Campuran | Opsional | M7 | 9-10 | Lukman 3j | T-52 | todo |  |
+| T-53.4 | Latihan demo | E7 | Manusia | Inti | M7 | 10 | Yoga 1.5j, Haikal 1.5j, Lukman 1.5j | T-53.1 | human |  |
+| T-86 | Pengumpulan dan cadangan final | E7 | Manusia | Inti | M7 | 10 | Yoga 0.5j, Haikal 0.5j, Lukman 0.5j | T-54.7, T-55.2 | human |  |
+| **T-54** | **Laporan** | E8 | — | — | — | — | — | — | paket | selesai jika semua sub-tugas selesai |
+| T-54.1 | Bab 1 Pendahuluan | E8 | Campuran | Inti | M7 | 2 | Yoga 2j | T-04 | todo |  |
+| T-54.2 | Bab 2 Landasan teori dan sitasi | E8 | Campuran | Inti | M7 | 1-2 | Lukman 2.5j | T-04 | todo |  |
+| T-54.3 | Bab 3 Metodologi | E8 | Campuran | Inti | M7 | 8 | Haikal 2.5j | T-13 | todo |  |
+| T-54.4 | Bab 4 Rancangan sistem | E8 | Campuran | Inti | M7 | 8 | Lukman 1.5j | T-38.2 | todo |  |
+| T-54.5 | Bab 5 Hasil dan pembahasan | E8 | Campuran | Inti | M7 | 9 | Haikal 3.5j, Lukman 1.5j, Yoga 1.5j | T-32.3, T-33, T-37 | todo |  |
+| T-54.6 | Bab 6 Keterbatasan, etika, kesimpulan | E8 | Campuran | Inti | M7 | 10 | Lukman 1.5j | T-54.5 | todo |  |
+| T-54.7 | Finalisasi: tinjau silang, daftar pustaka, lampiran | E8 | Manusia | Inti | M7 | 10 | Yoga 1.5j, Haikal 1.5j, Lukman 1.5j | T-54.6, T-54.3, T-54.4 | human |  |
+| **T-55** | **Presentasi** | E8 | — | — | — | — | — | — | paket | selesai jika semua sub-tugas selesai |
+| T-55.1 | Slide dan alur cerita | E8 | Campuran | Inti | M7 | 9-10 | Yoga 2.5j | T-54.5 | todo |  |
+| T-55.2 | Latihan presentasi atau rekaman video | E8 | Manusia | Inti | M7 | 10 | Yoga 1.5j, Haikal 1.5j, Lukman 1.5j | T-55.1 | human |  |
+
+## Hambatan terbuka
+| Tanggal | Tugas | Hambatan | Butuh dari siapa | Status |
+|---|---|---|---|---|
+
+## Keputusan menunggu manusia
+| Tanggal | Topik | Opsi | Rekomendasi agen | Status |
+|---|---|---|---|---|
+
+## Log sesi
+| Tanggal | Pelaku | Tugas | Hasil ringkas | Commit/cabang |
+|---|---|---|---|---|
+
+## Checkpoint data (diisi manusia mingguan)
+| Minggu | Respons terkumpul | Target | Terlabel | Catatan |
+|---|---|---|---|---|
+| 2 | | 75 | | |
+| 3 | | 150 | | |
+| 4 | | 300 | | |
+
+## Catatan lingkungan (tanpa rahasia)
+- Penyedia LLM yang sudah punya kunci di `.env` lokal: (isi nama saja, bukan nilai)
+- Model embedding yang dipakai: (isi)
+- Versi Python/Node/PostgreSQL: (isi)

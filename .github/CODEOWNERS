@@ -1,0 +1,35 @@
+# GANTI placeholder berikut dengan username GitHub sebenarnya sebelum dipakai
+#   @USERNAME_YOGA  @USERNAME_HAIKAL  @USERNAME_LUKMAN
+# CODEOWNERS meminta tinjauan otomatis dari pemilik folder. Pola paling bawah yang cocok yang berlaku.
+
+# Bawaan: koordinator
+*                                   @USERNAME_YOGA
+
+# Yoga: Fullstack Lead
+/frontend/                          @USERNAME_YOGA
+/backend/app/api/                   @USERNAME_YOGA
+/scripts/                           @USERNAME_YOGA
+
+# Lukman: NLP/LLM + Platform/QA
+/backend/app/services/              @USERNAME_LUKMAN
+/backend/app/db/                    @USERNAME_LUKMAN
+/backend/alembic/                   @USERNAME_LUKMAN
+/backend/tests/                     @USERNAME_LUKMAN
+/prompts/                           @USERNAME_LUKMAN
+/.github/                           @USERNAME_LUKMAN
+/docker-compose.yml                 @USERNAME_LUKMAN @USERNAME_YOGA @USERNAME_HAIKAL
+
+# Haikal: Data + ML
+/data/                              @USERNAME_HAIKAL
+/ml/                                @USERNAME_HAIKAL
+/experiments/                       @USERNAME_HAIKAL
+
+# Kontrak: perubahan butuh perhatian ketiganya
+/backend/app/schemas/               @USERNAME_YOGA @USERNAME_HAIKAL @USERNAME_LUKMAN
+/frontend/src/lib/constants.js      @USERNAME_YOGA @USERNAME_HAIKAL @USERNAME_LUKMAN
+/docs/04_DATABASE_SCHEMA.md         @USERNAME_YOGA @USERNAME_HAIKAL @USERNAME_LUKMAN
+/docs/05_API_SPEC.md                @USERNAME_YOGA @USERNAME_HAIKAL @USERNAME_LUKMAN
+/docs/06_NLP_PIPELINE.md            @USERNAME_YOGA @USERNAME_HAIKAL @USERNAME_LUKMAN
+/docs/07_DATA_AND_LABELING.md       @USERNAME_YOGA @USERNAME_HAIKAL @USERNAME_LUKMAN
+/AGENTS.md                          @USERNAME_YOGA @USERNAME_HAIKAL @USERNAME_LUKMAN
+/.agents/                           @USERNAME_YOGA @USERNAME_HAIKAL @USERNAME_LUKMAN
