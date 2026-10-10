@@ -120,7 +120,7 @@
 | T-74 | Design tokens, layout, dan komponen dasar | E5 | Agen | Inti | M2 | 3 | Yoga 2.5j | T-16 | done | Button, Input, Textarea, Card, Badges, TicketBadge, States, Navbar, Layout |
 | T-75 | Mock API berdasarkan kontrak | E5 | Agen | Inti | M2 | 3 | Yoga 1.5j | T-16 | done | Mock handler & seed data selesai, terintegrasi di lib/api.js |
 | **T-44** | **Halaman mahasiswa** | E5 | — | — | — | — | — | — | paket | selesai jika semua sub-tugas selesai |
-| T-44.1 | `/kirim` dan `/sukses` | E5 | Agen | Inti | M2 | 3-4 | Yoga 2.5j | T-74, T-75 | todo |  |
+| T-44.1 | `/kirim` dan `/sukses` | E5 | Agen | Inti | M2 | 3-4 | Yoga 2.5j | T-74, T-75 | done | Form keluhan bebas counter min 10-max 3000, privasi, anonim, halaman sukses tiket |
 | T-44.2 | `/status` dan beranda | E5 | Agen | Inti | M2 | 4 | Yoga 1.5j | T-74, T-75 | todo |  |
 | T-45 | Login admin, layout, dan penjaga rute | E5 | Agen | Inti | M2 | 4-5 | Yoga 2j | T-74, T-75 | todo |  |
 | T-46 | Inbox | E5 | Agen | Inti | M2 | 6 | Yoga 3j | T-45 | todo |  |
@@ -178,6 +178,7 @@
 | 2026-10-10 | Yoga / Agen | T-16 | Scaffold frontend React (Vite) + Tailwind + react-router + constants.js + api.js | main |
 | 2026-10-10 | Yoga / Agen | T-74 | Design tokens, Plus Jakarta Sans, Layout, Navbar, Button, Input, Textarea, Card, Badges, TicketBadge, States | main |
 | 2026-10-10 | Yoga / Agen | T-75 | Mock API handler (mockData.js & mockApi.js) sesuai kontrak docs/05 + terintegrasi di lib/api.js | main |
+| 2026-10-10 | Yoga / Agen | T-44.1 | Halaman form keluhan /kirim (counter, anonim, kontak, privasi) & /sukses (tiket badge 1-click copy) | main |
 
 ## Checkpoint data (diisi manusia mingguan)
 | Minggu | Respons terkumpul | Target | Terlabel | Catatan |
