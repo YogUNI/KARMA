@@ -8,6 +8,7 @@ import Sukses from './pages/Sukses';
 import Status from './pages/Status';
 import AdminLogin from './pages/AdminLogin';
 import Inbox from './pages/Inbox';
+import Detail from './pages/Detail';
 
 export default function App() {
   return (
@@ -36,6 +37,14 @@ export default function App() {
           element={
             <ProtectedRoute>
               <Inbox />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/keluhan/:id"
+          element={
+            <ProtectedRoute>
+              <Detail />
             </ProtectedRoute>
           }
         />

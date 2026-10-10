@@ -127,7 +127,7 @@
 | **T-76** | **Integrasi frontend ke API nyata** | E5 | — | — | — | — | — | — | paket | selesai jika semua sub-tugas selesai |
 | T-76.1 | Integrasi mahasiswa dan login ke API nyata | E5 | Campuran | Inti | M2 | 5 | Yoga 1.5j | T-39, T-40, T-44.2, T-45 | todo |  |
 | **T-47** | **Detail keluhan** | E5 | — | — | — | — | — | — | paket | selesai jika semua sub-tugas selesai |
-| T-47.1 | Detail: teks, sorotan bukti, isu, analisis, mirip | E5 | Agen | Inti | M4 | 6-7 | Yoga 2.5j | T-46 | todo |  |
+| T-47.1 | Detail: teks, sorotan bukti, isu, analisis, mirip | E5 | Agen | Inti | M4 | 6-7 | Yoga 2.5j | T-46 | done | Halaman detail 2-kolom, sorotan bukti evidence_span, multi-isu, deteksi mirip |
 | T-47.2 | Detail: koreksi dan riwayat | E5 | Agen | Inti | M4 | 7 | Yoga 1.5j | T-47.1 | todo |  |
 | T-47.3 | Detail: editor balasan dan persetujuan | E5 | Agen | Inti | M4 | 8 | Yoga 2j | T-47.2, T-41.3 | todo |  |
 | **T-48** | **Dashboard dan cluster (UI)** | E5 | — | — | — | — | — | — | paket | selesai jika semua sub-tugas selesai |
@@ -182,6 +182,7 @@
 | 2026-10-10 | Yoga / Agen | T-44.2 | Halaman cek status /status (input uppercase, status pill, tampilan balasan resmi disetujui admin) | main |
 | 2026-10-10 | Yoga / Agen | T-45 | Login admin /admin/login, AuthContext, ProtectedRoute, dan AdminLayout terproteksi | main |
 | 2026-10-10 | Yoga / Agen | T-46 | Halaman inbox triase admin /admin/inbox (multi-filter, pencarian q, sorting prioritas, badge sensitif) | main |
+| 2026-10-10 | Yoga / Agen | T-47.1 | Halaman detail /admin/keluhan/:id (layout 2-kolom, sorotan bukti evidence_span, multi-isu, deteksi mirip) | main |
 
 ## Checkpoint data (diisi manusia mingguan)
 | Minggu | Respons terkumpul | Target | Terlabel | Catatan |
