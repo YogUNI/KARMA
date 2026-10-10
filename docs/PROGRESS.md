@@ -134,7 +134,7 @@
 | T-48.1 | Dashboard: kartu dan grafik tren | E5 | Agen | Penting | M4 | 7-8 | Yoga 2.5j | T-42.1, T-45 | done | Dashboard ringkasan 5 metrik, AreaChart tren mingguan per kategori via Recharts |
 | T-48.2 | Halaman cluster | E5 | Agen | Penting | M4 | 7 | Yoga 1.5j | T-42.2, T-45 | done | Halaman klaster keluhan semantik, daftar anggota tiket, skor kemiripan |
 | T-76.2 | Integrasi admin ke API nyata | E5 | Campuran | Inti | M4 | 7-8 | Yoga 2j | T-41.1, T-41.2, T-46 | todo |  |
-| T-77 | Responsif, aksesibilitas, dan polesan teks | E5 | Campuran | Inti | M6 | 8-9 | Yoga 2j | T-47.3, T-48.1 | todo |  |
+| T-77 | Responsif, aksesibilitas, dan polesan teks | E5 | Campuran | Inti | M6 | 8-9 | Yoga 2j | T-47.3, T-48.1 | done | Audit WCAG kontras tinggi, mobile-friendly cards/charts/layout, micro-interaction, feedback toasts |
 | T-49 | Halaman evaluasi (opsional) | E5 | Agen | Opsional | M6 | 9 | Yoga 2j | T-32.3 | todo |  |
 | T-59 | CI GitHub Actions | E6 | Agen | Penting | M2 | 4 | Lukman 2j | T-14, T-16 | todo |  |
 | T-79 | Uji performa ringan | E6 | Campuran | Penting | M6 | 8 | Lukman 1.5j | T-38.2, T-43.1 | todo |  |
