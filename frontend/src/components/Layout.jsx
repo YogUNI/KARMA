@@ -63,7 +63,7 @@ export function Navbar() {
             </Link>
 
             {/* Institutional Nav Links (Desktop) */}
-            <nav className="hidden lg:flex items-center gap-1 text-sm font-medium">
+            <nav className="hidden lg:flex items-center gap-1.5 text-sm font-medium">
               {isHomePage ? (
                 navItems.map((item) => {
                   const isActive = activeSection === item.id;
@@ -71,16 +71,13 @@ export function Navbar() {
                     <a
                       key={item.id}
                       href={`#${item.id}`}
-                      className={`relative px-3.5 py-2 rounded-xl transition-all duration-200 ${
+                      className={`px-3.5 py-2 rounded-xl transition-all duration-200 select-none ${
                         isActive
-                          ? 'text-brand-950 font-bold bg-amber-100/70 border border-amber-200/70 shadow-xs'
-                          : 'text-slate-600 hover:text-brand-950 hover:bg-slate-100/80 hover:shadow-2xs'
+                          ? 'text-brand-950 font-bold bg-amber-100/80 border border-amber-200 shadow-xs'
+                          : 'text-slate-600 hover:text-brand-950 hover:bg-slate-100/80'
                       }`}
                     >
-                      <span>{item.label}</span>
-                      {isActive && (
-                        <span className="absolute bottom-1 left-3.5 right-3.5 h-0.5 bg-brand-900 rounded-full" />
-                      )}
+                      {item.label}
                     </a>
                   );
                 })
