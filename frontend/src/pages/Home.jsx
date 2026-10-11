@@ -257,7 +257,7 @@ function HeroVisual() {
               ● PII SANITIZED
             </span>
           </div>
-          <div className="p-3 bg-white rounded-lg border border-slate-200 text-xs text-slate-800 leading-relaxed font-sans shadow-2xs italic">
+          <div className="p-3 bg-white rounded-lg border border-slate-200 text-[13px] text-slate-900 leading-relaxed font-editorial-italic shadow-2xs">
             "{doc.aduan}"
           </div>
         </div>
@@ -507,7 +507,7 @@ export default function Home() {
                     title="Klik untuk langsung coba menulis aspirasi ini di formulir"
                   >
                     <span className="w-1.5 h-1.5 rounded-full bg-current opacity-70 group-hover:scale-125 transition-transform" />
-                    <span className="font-semibold text-slate-800">"{item.text}"</span>
+                    <span className="font-editorial-italic font-bold text-slate-900 text-xs tracking-tight">"{item.text}"</span>
                     <span className="text-[10px] font-mono px-1.5 py-0.2 rounded-md bg-white/80 border border-black/5 opacity-80">
                       {item.tag}
                     </span>
