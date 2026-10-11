@@ -3,7 +3,9 @@ import { Link, useLocation } from 'react-router-dom';
 
 function DesktopNav({ isHomePage, navItems, activeSection, location }) {
   const [bubbleStyle, setBubbleStyle] = useState({ left: 0, width: 0, opacity: 0 });
+  const [splashKey, setSplashKey] = useState(0);
   const itemRefs = useRef({});
+  const prevSectionRef = useRef(activeSection);
 
   useEffect(() => {
     if (!isHomePage) return;
@@ -14,6 +16,11 @@ function DesktopNav({ isHomePage, navItems, activeSection, location }) {
         width: activeEl.offsetWidth,
         opacity: 1,
       });
+
+      if (prevSectionRef.current !== activeSection) {
+        setSplashKey((k) => k + 1);
+        prevSectionRef.current = activeSection;
+      }
     }
   }, [activeSection, isHomePage]);
 
@@ -50,17 +57,45 @@ function DesktopNav({ isHomePage, navItems, activeSection, location }) {
     );
   }
 
+  // Koordinat percikan air mikro (droplets) di sekitar gelembung
+  const splashDroplets = [
+    { dx: '-12px', dy: '-10px', size: 'w-1.5 h-1.5', bg: 'bg-amber-400' },
+    { dx: '14px', dy: '-12px', size: 'w-2 h-2', bg: 'bg-sky-400' },
+    { dx: '-14px', dy: '8px', size: 'w-1 h-1', bg: 'bg-amber-300' },
+    { dx: '12px', dy: '10px', size: 'w-1.5 h-1.5', bg: 'bg-sky-300' },
+    { dx: '0px', dy: '-14px', size: 'w-1.5 h-1.5', bg: 'bg-amber-400' },
+    { dx: '-8px', dy: '-12px', size: 'w-1 h-1', bg: 'bg-sky-400' },
+  ];
+
   return (
     <nav className="relative hidden lg:flex items-center gap-1 text-sm font-medium">
       {/* Gelembung Animasi Meluncur Mulus (Smooth Sliding Bubble) */}
       <div
-        className="pointer-events-none absolute top-0 bottom-0 bg-amber-100/85 border border-amber-200/80 rounded-xl shadow-xs transition-all duration-300 ease-[cubic-bezier(0.25,1,0.5,1)]"
+        className="pointer-events-none absolute top-0 bottom-0 bg-amber-100/85 border border-amber-200/80 rounded-xl shadow-xs transition-all duration-300 ease-[cubic-bezier(0.25,1,0.5,1)] flex items-center justify-center overflow-visible"
         style={{
           left: `${bubbleStyle.left}px`,
           width: `${bubbleStyle.width}px`,
           opacity: bubbleStyle.opacity,
         }}
-      />
+      >
+        {/* Percikan Air Mikro (Water Splash Droplets) saat mendarat */}
+        {splashKey > 0 && (
+          <div key={splashKey} className="absolute inset-0 pointer-events-none">
+            {splashDroplets.map((d, i) => (
+              <span
+                key={i}
+                className={`absolute left-1/2 top-1/2 rounded-full droplet-splash ${d.size} ${d.bg}`}
+                style={{
+                  '--dx': d.dx,
+                  '--dy': d.dy,
+                  marginLeft: '-3px',
+                  marginTop: '-3px',
+                }}
+              />
+            ))}
+          </div>
+        )}
+      </div>
 
       {navItems.map((item) => {
         const isActive = activeSection === item.id;

@@ -45,3 +45,22 @@ body {
   backdrop-filter: blur(8px);
   border: 1px solid rgba(226, 232, 240, 0.8);
 }
+
+/* Water Splash Droplets Animation */
+@keyframes waterSplash {
+  0% {
+    transform: scale(0.4) translate(0, 0);
+    opacity: 0.9;
+  }
+  60% {
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(1.4) translate(var(--dx), var(--dy));
+    opacity: 0;
+  }
+}
+
+.droplet-splash {
+  animation: waterSplash 0.5s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+}
