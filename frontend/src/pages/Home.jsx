@@ -186,16 +186,20 @@ export default function Home() {
     <Layout>
       {/* ================= HERO & TOP NAVBAR BACKDROP ================= */}
       <section id="hero" className="relative overflow-hidden bg-white scroll-mt-24 -mt-20 sm:-mt-24 pt-24 sm:pt-28">
-        {/* Foto Gedung Asli UMB sebagai Latar Belakang HD (Proporsi Alami tanpa Ter-zoom Ekstrem) */}
-        <div className="pointer-events-none absolute inset-0 -z-0 overflow-hidden flex items-center justify-end">
-          <img
-            src="/images/umb_kampus_asli.jpg"
-            alt="Latar Belakang Kampus Universitas Mercu Buana"
-            className="w-full h-full object-cover object-[center_top] lg:object-[right_center] opacity-80 filter contrast-105 saturate-105 select-none"
-          />
-          {/* Overlay gradasi halus: Sisi kiri tempat teks tetap terang/kontras, sisi tengah ke kanan mempertahankan ketajaman gedung dan taman */}
-          <div className="absolute inset-0 bg-gradient-to-r from-white via-white/80 via-45% to-white/10"></div>
-          <div className="absolute inset-0 bg-gradient-to-b from-white/70 via-transparent via-25% to-white/95"></div>
+        {/* Foto Gedung Asli UMB sebagai Latar Belakang HD: Rasio Asli Utuh (Tidak Ter-zoom / Terpotong Ekstrem) */}
+        <div className="pointer-events-none absolute inset-0 -z-0 overflow-hidden flex items-start justify-center">
+          {/* Layer foto dengan batas proporsional agar tidak melar/ter-zoom paksa */}
+          <div className="relative w-full max-w-[1500px] h-full flex items-center justify-end">
+            <img
+              src="/images/umb_kampus_asli.jpg"
+              alt="Latar Belakang Kampus Universitas Mercu Buana"
+              className="w-full lg:w-[65%] h-full object-contain lg:object-right-top opacity-85 select-none"
+            />
+            {/* Gradasi lembut agar menyatu halus ke background putih dan teks kiri tetap terbaca sangat jelas */}
+            <div className="absolute inset-0 bg-gradient-to-r from-white via-white/85 via-45% to-transparent"></div>
+            <div className="absolute inset-0 bg-gradient-to-b from-white/80 via-transparent via-20% to-white"></div>
+            <div className="absolute inset-y-0 right-0 w-32 bg-gradient-to-l from-white to-transparent"></div>
+          </div>
         </div>
 
         {/* Dekorasi Grid Blueprint Kampus */}
