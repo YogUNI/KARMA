@@ -67,6 +67,25 @@ export default function Kirim() {
           </p>
         </div>
 
+        {/* Banner Identitas Visual UMB */}
+        <div className="relative rounded-2xl overflow-hidden border border-slate-200/90 shadow-soft-xs">
+          <img
+            src="/images/umb_meruya_campus.jpg"
+            alt="Kampus Universitas Mercu Buana"
+            className="w-full h-32 sm:h-36 object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-brand-950/90 via-brand-950/40 to-transparent flex items-end p-4">
+            <div className="text-white">
+              <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-amber-300 block">
+                SENTRA ASPIRASI CIVITAS AKADEMIKA
+              </span>
+              <p className="font-heading font-bold text-sm text-white">
+                Universitas Mercu Buana • Kampus Meruya &amp; Menteng
+              </p>
+            </div>
+          </div>
+        </div>
+
         {/* Notice Jaminan Kerahasiaan (Trust & Calm) */}
         <div className="p-4 bg-white border border-slate-200 rounded-xl space-y-1.5 shadow-soft-xs">
           <div className="flex items-center gap-2 text-xs font-heading font-bold text-slate-800">

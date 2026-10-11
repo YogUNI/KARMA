@@ -82,6 +82,25 @@ export default function Status() {
           </p>
         </div>
 
+        {/* Visual Header Banner UMB */}
+        <div className="relative rounded-2xl overflow-hidden border border-slate-200/90 shadow-soft-xs">
+          <img
+            src="/images/umb_tower_rektorat.jpg"
+            alt="Gedung Tower UMB"
+            className="w-full h-28 sm:h-32 object-cover object-top"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/40 to-transparent flex items-end p-4">
+            <div className="text-white">
+              <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-amber-300 block">
+                INTEGRASI SISTEM TRIASE KAMPUS
+              </span>
+              <p className="font-heading font-bold text-sm text-white">
+                Pelacakan Terpadu Biro Administrasi &amp; Fasilitas UMB
+              </p>
+            </div>
+          </div>
+        </div>
+
         {/* Search Card Form */}
         <Card className="p-5 sm:p-7 space-y-4">
           <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-3 items-end">

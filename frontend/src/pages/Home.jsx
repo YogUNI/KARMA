@@ -340,6 +340,100 @@ export default function Home() {
         </div>
       </section>
 
+      {/* ================= GALERI FOTO FASILITAS & BIRO KAMPUS UMB ================= */}
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+          <div>
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-50 border border-brand-200/80 text-brand-900 text-xs font-semibold mb-2">
+              <span className="w-1.5 h-1.5 rounded-full bg-brand-900"></span>
+              Fasilitas & Layanan Civitas Akademika
+            </div>
+            <h2 className="font-heading text-2xl sm:text-3xl font-extrabold text-brand-950 tracking-tight">
+              Koneksi Nyata ke Lingkungan Universitas Mercu Buana
+            </h2>
+            <p className="mt-2 text-sm text-slate-600 max-w-2xl leading-relaxed">
+              Setiap laporan yang kamu kirimkan melalui KARMA terhubung langsung ke unit operasional di Kampus Meruya &amp; Menteng, mulai dari loket BAA, posko Sarpras, hingga pusat rektorat.
+            </p>
+          </div>
+          <div className="shrink-0">
+            <span className="text-xs font-mono font-bold text-slate-500 bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-200 inline-block">
+              UMB MERUYA • MENTENG • PEJATEN
+            </span>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {/* Card 1: Kampus Utama Meruya */}
+          <div className="group rounded-2xl bg-white border border-slate-200/90 overflow-hidden shadow-soft-sm hover:shadow-soft-md transition-all duration-300">
+            <div className="relative aspect-video overflow-hidden bg-slate-100">
+              <img
+                src="/images/umb_meruya_campus.jpg"
+                alt="Kampus Utama Universitas Mercu Buana Jakarta Meruya"
+                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                loading="lazy"
+              />
+              <span className="absolute top-3 left-3 bg-brand-950/80 backdrop-blur-md text-amber-300 font-mono text-[10px] font-bold px-2 py-0.5 rounded border border-white/10 uppercase tracking-wider">
+                Kampus Meruya
+              </span>
+            </div>
+            <div className="p-4 sm:p-5 space-y-1.5">
+              <h3 className="font-heading font-bold text-base text-slate-900 group-hover:text-brand-900 transition-colors">
+                Gedung Utama &amp; Plaza Kampus
+              </h3>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                Pusat perkuliahan mahasiswa reguler dan blended learning di Kembangan, Jakarta Barat. Wilayah pantauan aduan fasilitas kelas, lab komputer, dan parkir.
+              </p>
+            </div>
+          </div>
+
+          {/* Card 2: Loket Layanan BAA & Sarpras */}
+          <div className="group rounded-2xl bg-white border border-slate-200/90 overflow-hidden shadow-soft-sm hover:shadow-soft-md transition-all duration-300">
+            <div className="relative aspect-video overflow-hidden bg-slate-100">
+              <img
+                src="/images/umb_biro_layanan.jpg"
+                alt="Loket Biro Administrasi Akademik BAA dan Sarpras UMB"
+                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                loading="lazy"
+              />
+              <span className="absolute top-3 left-3 bg-brand-950/80 backdrop-blur-md text-sky-300 font-mono text-[10px] font-bold px-2 py-0.5 rounded border border-white/10 uppercase tracking-wider">
+                Loket Pelayanan Terpadu
+              </span>
+            </div>
+            <div className="p-4 sm:p-5 space-y-1.5">
+              <h3 className="font-heading font-bold text-base text-slate-900 group-hover:text-brand-900 transition-colors">
+                Biro Administrasi Akademik (BAA) &amp; Sarpras
+              </h3>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                Pusat verifikasi berkas keluhan mahasiswa. Staf penelaah menerima disposisi otomatis dari sistem KARMA untuk segera ditindaklanjuti secara resmi.
+              </p>
+            </div>
+          </div>
+
+          {/* Card 3: Gedung Menara Tower Rektorat */}
+          <div className="group rounded-2xl bg-white border border-slate-200/90 overflow-hidden shadow-soft-sm hover:shadow-soft-md transition-all duration-300">
+            <div className="relative aspect-video overflow-hidden bg-slate-100">
+              <img
+                src="/images/umb_tower_rektorat.jpg"
+                alt="Gedung Tower dan Rektorat Universitas Mercu Buana"
+                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                loading="lazy"
+              />
+              <span className="absolute top-3 left-3 bg-brand-950/80 backdrop-blur-md text-emerald-300 font-mono text-[10px] font-bold px-2 py-0.5 rounded border border-white/10 uppercase tracking-wider">
+                Gedung Tower UMB
+              </span>
+            </div>
+            <div className="p-4 sm:p-5 space-y-1.5">
+              <h3 className="font-heading font-bold text-base text-slate-900 group-hover:text-brand-900 transition-colors">
+                Gedung Tower &amp; Pusat Manajemen
+              </h3>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                Ikon arsitektur Universitas Mercu Buana yang menaungi perpustakaan pusat lt. 6, auditorium, laboratorium riset, serta jajaran pimpinan universitas.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* ================= ALUR (TIMELINE) ================= */}
       <section id="cara-kerja" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 scroll-mt-20">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
