@@ -1123,41 +1123,46 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ================= CTA PENUTUP (INSTITUTIONAL CAMPUS BULLETIN) ================= */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 sm:pb-20">
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-brand-950 via-[#161a29] to-brand-900 border border-brand-800/60 p-7 sm:p-10 shadow-soft-md text-white flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-          {/* Watermark Logo UMB Halus di Latar Belakang */}
-          <div className="pointer-events-none absolute -right-6 -bottom-10 opacity-10 select-none">
+      {/* ================= CTA PENUTUP (PANORAMIC ARCHITECTURAL CAMPUS BULLETIN) ================= */}
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 sm:pb-24">
+        <div className="relative overflow-hidden rounded-3xl bg-slate-950 border border-slate-800 shadow-soft-lg text-white p-7 sm:p-10 lg:p-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 group">
+          {/* Foto Gedung Kampus Utama UMB Panorama Penuh di Latar Belakang */}
+          <div className="pointer-events-none absolute inset-0 -z-0 overflow-hidden select-none">
             <img
-              src="/logo_mercubuana.png"
-              alt=""
-              className="w-64 h-64 object-contain filter invert"
+              src="/images/umb_gedung_depan_hd.jpg"
+              alt="Gedung Kampus Universitas Mercu Buana"
+              className="w-full h-full object-cover object-[center_40%] opacity-35 scale-105 transition-transform duration-700 group-hover:scale-100"
             />
+            {/* Gradasi Warna Akademik Navy Menara Kampus & Vignette Elegan */}
+            <div className="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/90 to-brand-950/75"></div>
+            <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-slate-950/40"></div>
           </div>
 
-          <div className="relative z-10 space-y-2 max-w-xl">
-            <div className="flex items-center gap-2">
+          {/* Konten Kiri: Teks Maklumat & Seruan Aksi Civitas */}
+          <div className="relative z-10 space-y-2.5 max-w-xl">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-              <span className="font-mono text-[10px] font-bold text-amber-300 uppercase tracking-widest">
-                MAKLUMAT CIVITAS AKADEMIKA • UMB
+              <span className="font-mono text-[10px] font-bold text-amber-300 uppercase tracking-widest bg-amber-950/70 border border-amber-500/30 px-2 py-0.5 rounded backdrop-blur-xs">
+                MAKLUMAT RESMI CIVITAS AKADEMIKA • UMB
               </span>
             </div>
-            <h2 className="font-heading text-2xl sm:text-3xl font-extrabold tracking-tight text-white leading-tight">
+            <h2 className="font-heading text-2xl sm:text-3xl lg:text-[2rem] font-extrabold tracking-tight text-white leading-snug">
               Ada kendala perkuliahan yang mengganjal hari ini?
             </h2>
             <p className="text-xs sm:text-sm text-slate-300 leading-relaxed font-normal">
-              Dua menit menulis aspirasimu secara anonim bisa memperbaiki fasilitas dan sistem satu angkatan di Universitas Mercu Buana.
+              Dua menit menulis aspirasimu secara anonim dapat memperbaiki fasilitas, kualitas pembelajaran, dan layanan satu angkatan di Universitas Mercu Buana.
             </p>
           </div>
 
+          {/* Konten Kanan: Tombol Aksi Nyata */}
           <div className="relative z-10 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full md:w-auto shrink-0">
             <Link
               to="/kirim"
-              className="inline-flex justify-center items-center gap-2 px-6 py-3.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-brand-950 font-heading font-bold text-xs sm:text-sm transition-all duration-200 shadow-soft-xs hover:shadow-soft-sm hover:-translate-y-0.5 group"
+              className="inline-flex justify-center items-center gap-2.5 px-6 py-3.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-brand-950 font-heading font-extrabold text-xs sm:text-sm transition-all duration-200 shadow-soft-sm hover:shadow-soft-md hover:-translate-y-0.5 group/btn"
             >
               <span>Mulai Tulis Aspirasi</span>
               <svg
-                className="w-4 h-4 text-brand-950 transition-transform duration-200 group-hover:translate-x-1"
+                className="w-4 h-4 text-brand-950 transition-transform duration-200 group-hover/btn:translate-x-1"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -1168,7 +1173,7 @@ export default function Home() {
             </Link>
             <Link
               to="/status"
-              className="inline-flex justify-center items-center px-4 py-3.5 rounded-xl bg-white/10 hover:bg-white/15 text-white border border-white/20 font-heading font-semibold text-xs sm:text-sm transition-colors text-center"
+              className="inline-flex justify-center items-center px-4 py-3.5 rounded-xl bg-white/10 hover:bg-white/15 text-white border border-white/20 hover:border-white/30 backdrop-blur-xs font-heading font-semibold text-xs sm:text-sm transition-colors text-center"
             >
               Pantau Berkas Masuk
             </Link>

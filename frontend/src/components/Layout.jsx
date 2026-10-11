@@ -374,57 +374,167 @@ export function Navbar() {
 
 export function Footer() {
   return (
-    <footer className="border-t border-slate-200 bg-slate-50 text-slate-600 text-xs mt-auto">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8 pb-8 border-b border-slate-200">
-          <div className="md:col-span-2 space-y-3">
-            <div className="flex items-center gap-2">
+    <footer className="border-t border-slate-200 bg-[#0F172A] text-slate-300 text-xs mt-auto">
+      {/* Bagian Atas Footer: Co-Branding & Direktori Kampus */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-10">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10 pb-10 border-b border-slate-800">
+          
+          {/* Kolom 1 (5 Kolom): Identitas Resmi & Kontak Kampus UMB */}
+          <div className="lg:col-span-5 space-y-4">
+            {/* Dual Logo Institusional */}
+            <div className="flex items-center gap-3">
               <img
                 src="/logo.png"
                 alt="Logo KARMA"
-                className="w-5 h-5 object-contain shrink-0"
+                className="w-8 h-8 object-contain shrink-0"
               />
-              <span className="font-heading font-bold text-sm text-slate-900">
-                KARMA • Universitas Mercu Buana
-              </span>
+              <span className="h-6 w-[1px] bg-slate-700" />
+              <img
+                src="/logo_mercubuana.png"
+                alt="Logo Universitas Mercu Buana"
+                className="h-8 w-auto object-contain shrink-0 filter brightness-110"
+              />
+              <div className="pl-1">
+                <span className="font-heading font-extrabold text-sm text-white block leading-tight tracking-tight">
+                  KARMA • UMB
+                </span>
+                <span className="font-mono text-[9px] text-amber-400 font-semibold uppercase tracking-wider block">
+                  Sistem Triase Cerdas Aspirasi Civitas
+                </span>
+              </div>
             </div>
-            <p className="text-slate-500 text-xs leading-relaxed max-w-sm">
-              Saluran resmi penyampaian aspirasi dan keluhan mahasiswa Universitas Mercu Buana (Kampus Meruya, Menteng, Pejaten). Menghubungkan suara mahasiswa secara cepat dan aman dengan BAA, BIMA, Sarpras, BIAKU, dan Satgas PPKS UMB.
+
+            <p className="text-slate-400 text-xs leading-relaxed max-w-md font-normal">
+              Platform tata kelola aspirasi dan penyampaian kendala mahasiswa Universitas Mercu Buana yang terintegrasi langsung dengan loket operasional BAP, BSP, BAK, BIRMAWA, dan Satgas PPKS UMB secara transparan, adil, dan terproteksi.
             </p>
+
+            {/* Lokasi Kampus Resmi UMB */}
+            <div className="space-y-1.5 pt-1 text-[11px] text-slate-400">
+              <div className="flex items-start gap-2">
+                <span className="text-slate-500 font-mono text-[10px] uppercase font-bold shrink-0 mt-0.5">KAMPUS MERUYA:</span>
+                <span>Jl. Meruya Selatan No. 1, Kembangan, Jakarta Barat 11650</span>
+              </div>
+              <div className="flex items-start gap-2">
+                <span className="text-slate-500 font-mono text-[10px] uppercase font-bold shrink-0 mt-0.5">KAMPUS MENTENG:</span>
+                <span>Jl. Menteng Raya No. 29, Jakarta Pusat 10340</span>
+              </div>
+              <div className="flex items-start gap-2">
+                <span className="text-slate-500 font-mono text-[10px] uppercase font-bold shrink-0 mt-0.5">KAMPUS PEJATEN:</span>
+                <span>Jl. Warung Buncit No. 98, Pasar Minggu, Jakarta Selatan 12510</span>
+              </div>
+            </div>
           </div>
 
-          <div className="space-y-2">
-            <span className="font-heading font-bold text-slate-900 uppercase tracking-wider text-[11px] block">
-              Layanan Utama UMB
+          {/* Kolom 2 (2 Kolom): Layanan Civitas */}
+          <div className="lg:col-span-2 space-y-3">
+            <span className="font-heading font-bold text-white uppercase tracking-wider text-[11px] block border-b border-slate-800 pb-1.5">
+              Layanan Civitas
             </span>
-            <ul className="space-y-1.5 text-slate-500">
-              <li><Link to="/kirim" className="hover:text-slate-900">Formulir Bebas Mahasiswa</Link></li>
-              <li><Link to="/status" className="hover:text-slate-900">Lacak Tiket Berkas</Link></li>
-              <li><a href="#klaster" className="hover:text-slate-900">Mading Disposisi Biro UMB</a></li>
+            <ul className="space-y-2 text-slate-400 text-xs">
+              <li>
+                <Link to="/kirim" className="hover:text-amber-400 transition-colors flex items-center gap-1.5">
+                  <span className="text-slate-600">›</span>
+                  <span>Formulir Aspirasi</span>
+                </Link>
+              </li>
+              <li>
+                <Link to="/status" className="hover:text-amber-400 transition-colors flex items-center gap-1.5">
+                  <span className="text-slate-600">›</span>
+                  <span>Lacak Kode Tiket</span>
+                </Link>
+              </li>
+              <li>
+                <a href="#klaster" className="hover:text-amber-400 transition-colors flex items-center gap-1.5">
+                  <span className="text-slate-600">›</span>
+                  <span>Mading Disposisi Biro</span>
+                </a>
+              </li>
+              <li>
+                <a href="#cara-kerja" className="hover:text-amber-400 transition-colors flex items-center gap-1.5">
+                  <span className="text-slate-600">›</span>
+                  <span>Standar Alur &amp; SLA</span>
+                </a>
+              </li>
+              <li>
+                <a href="#faq" className="hover:text-amber-400 transition-colors flex items-center gap-1.5">
+                  <span className="text-slate-600">›</span>
+                  <span>Pusat Bantuan Biro</span>
+                </a>
+              </li>
             </ul>
           </div>
 
-          <div className="space-y-2">
-            <span className="font-heading font-bold text-slate-900 uppercase tracking-wider text-[11px] block">
-              Jaminan Sistem
+          {/* Kolom 3 (2 Kolom): Portal Resmi Mitra */}
+          <div className="lg:col-span-2 space-y-3">
+            <span className="font-heading font-bold text-white uppercase tracking-wider text-[11px] block border-b border-slate-800 pb-1.5">
+              Portal Kampus UMB
             </span>
-            <ul className="space-y-1.5 text-slate-500">
-              <li>Penyamaran Identitas Lokal (PII)</li>
-              <li>Jalur Khusus Satgas PPKS UMB</li>
-              <li>Verifikasi Berkas Tanpa Halusinasi</li>
-              <li>Keputusan di Tangan Petugas Biro Kampus</li>
+            <ul className="space-y-2 text-slate-400 text-xs">
+              <li>
+                <a href="https://mercubuana.ac.id" target="_blank" rel="noreferrer" className="hover:text-amber-400 transition-colors flex items-center gap-1.5">
+                  <span className="text-slate-600">›</span>
+                  <span>Website Utama UMB</span>
+                </a>
+              </li>
+              <li>
+                <a href="https://portal.mercubuana.ac.id" target="_blank" rel="noreferrer" className="hover:text-amber-400 transition-colors flex items-center gap-1.5">
+                  <span className="text-slate-600">›</span>
+                  <span>SIA Mahasiswa</span>
+                </a>
+              </li>
+              <li>
+                <a href="https://el-post.mercubuana.ac.id" target="_blank" rel="noreferrer" className="hover:text-amber-400 transition-colors flex items-center gap-1.5">
+                  <span className="text-slate-600">›</span>
+                  <span>E-Learning Post UMB</span>
+                </a>
+              </li>
+              <li>
+                <a href="https://perpus.mercubuana.ac.id" target="_blank" rel="noreferrer" className="hover:text-amber-400 transition-colors flex items-center gap-1.5">
+                  <span className="text-slate-600">›</span>
+                  <span>Perpustakaan Pusat</span>
+                </a>
+              </li>
             </ul>
+          </div>
+
+          {/* Kolom 4 (3 Kolom): Jam Kerja & Akreditasi */}
+          <div className="lg:col-span-3 space-y-3">
+            <span className="font-heading font-bold text-white uppercase tracking-wider text-[11px] block border-b border-slate-800 pb-1.5">
+              Jam Operasional &amp; Satgas
+            </span>
+            <div className="p-3.5 rounded-xl bg-slate-900 border border-slate-800 space-y-2">
+              <div className="flex items-center justify-between text-[11px]">
+                <span className="text-slate-400">Senin – Jumat:</span>
+                <span className="font-mono text-white font-semibold">08.00 – 16.30 WIB</span>
+              </div>
+              <div className="flex items-center justify-between text-[11px]">
+                <span className="text-slate-400">Sabtu (Kelas Karyawan):</span>
+                <span className="font-mono text-white font-semibold">08.00 – 14.00 WIB</span>
+              </div>
+              <div className="pt-2 border-t border-slate-800 flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
+                <span className="text-[10px] text-emerald-300 font-medium">Layanan Daring Tiket 24 Jam</span>
+              </div>
+            </div>
+
+            <div className="pt-1 flex items-center gap-2 text-[10px] text-slate-400">
+              <span className="px-2 py-0.5 rounded bg-slate-800 text-amber-300 font-mono font-bold border border-slate-700">
+                UNGGUL
+              </span>
+              <span>Terakreditasi BAN-PT • Universitas Mercu Buana</span>
+            </div>
           </div>
         </div>
 
-        <div className="flex flex-col sm:flex-row justify-between items-center gap-4 text-slate-500 text-[11px]">
+        {/* Bagian Bawah Footer: Hak Cipta & Tim Pengembang */}
+        <div className="pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-slate-400 text-[11px]">
           <p>© 2026 KARMA System. Riset Evaluasi Natural Language Processing • Universitas Mercu Buana.</p>
-          <div className="flex items-center gap-4 text-slate-400">
-            <span>Yoga (Fullstack Lead)</span>
+          <div className="flex items-center gap-3 font-mono text-[10px] text-slate-400">
+            <span className="hover:text-slate-200">Yoga (Fullstack Lead)</span>
             <span>•</span>
-            <span>Haikal (Data & ML)</span>
+            <span className="hover:text-slate-200">Haikal (Data &amp; ML)</span>
             <span>•</span>
-            <span>Lukman (NLP & QA)</span>
+            <span className="hover:text-slate-200">Lukman (NLP &amp; QA)</span>
           </div>
         </div>
       </div>
