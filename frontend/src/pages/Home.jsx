@@ -199,11 +199,13 @@ export default function Home() {
             </div>
 
             {/* Headline Utama */}
-            <h1 className="font-heading text-4xl sm:text-5xl lg:text-[3.5rem] font-extrabold tracking-tight text-brand-950 leading-[1.12]">
+            <h1 className="font-heading text-4xl sm:text-5xl lg:text-[3.5rem] font-extrabold tracking-tight text-brand-950 leading-[1.15]">
               Kampusmu bisa lebih baik,{' '}
-              <span className="relative inline-block whitespace-nowrap">
-                <span className="relative z-10 px-1">kalau kamu bersuara.</span>
-                <span className="absolute left-0 right-0 bottom-1 sm:bottom-1.5 h-3.5 sm:h-4.5 bg-amber-300/85 -z-0 rounded-md"></span>
+              <span className="relative inline-block whitespace-nowrap mt-1">
+                <span className="relative z-10 px-3 sm:px-4 py-0.5 text-brand-950">
+                  kalau kamu bersuara.
+                </span>
+                <span className="absolute inset-0 bg-amber-300 rounded-xl sm:rounded-2xl -z-0 shadow-xs"></span>
               </span>
             </h1>
 
