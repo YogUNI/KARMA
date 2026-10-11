@@ -178,15 +178,15 @@ export default function Home() {
   return (
     <Layout>
       {/* ================= HERO ================= */}
-      <section id="hero" className="relative overflow-hidden bg-gradient-to-b from-brand-50/70 via-slate-50/40 to-white scroll-mt-24 pt-4 sm:pt-8">
+      <section id="hero" className="relative overflow-hidden bg-gradient-to-b from-brand-50/70 via-slate-50/40 to-white scroll-mt-24 pt-0 sm:pt-2">
         {/* Dekorasi Grid Blueprint Kampus Halus */}
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] [background-size:24px_24px] opacity-40"></div>
         <div className="pointer-events-none absolute -top-24 -right-24 w-96 h-96 rounded-full bg-amber-200/35 blur-3xl"></div>
         <div className="pointer-events-none absolute top-32 -left-20 w-80 h-80 rounded-full bg-sky-200/30 blur-3xl"></div>
 
-        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-16 sm:pt-12 sm:pb-24 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 pb-16 sm:pt-5 sm:pb-20 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
           {/* Kolom Kiri: Pesan & CTA */}
-          <div className="lg:col-span-7 space-y-6">
+          <div className="lg:col-span-7 space-y-5">
             {/* Pill Eyebrow Resmi */}
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 border border-slate-200/90 shadow-2xs backdrop-blur-sm">
               <span className="relative flex h-2 w-2">
@@ -202,8 +202,8 @@ export default function Home() {
             <h1 className="font-heading text-4xl sm:text-5xl lg:text-[3.5rem] font-extrabold tracking-tight text-brand-950 leading-[1.12]">
               Kampusmu bisa lebih baik,{' '}
               <span className="relative inline-block whitespace-nowrap">
-                <span className="relative z-10">kalau kamu bersuara.</span>
-                <span className="absolute left-0 right-0 bottom-1.5 h-3.5 sm:h-4 bg-amber-300/80 -z-0 rounded-sm"></span>
+                <span className="relative z-10 px-1">kalau kamu bersuara.</span>
+                <span className="absolute left-0 right-0 bottom-1 sm:bottom-1.5 h-3.5 sm:h-4.5 bg-amber-300/85 -z-0 rounded-md"></span>
               </span>
             </h1>
 
