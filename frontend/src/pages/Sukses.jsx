@@ -68,14 +68,14 @@ export default function Sukses() {
 
           {/* Watermark Logo UMB di Latar Belakang */}
           <div className="absolute -right-10 -bottom-10 w-64 h-64 opacity-[0.03] pointer-events-none select-none">
-            <img src="/logo-mercubuana.png" alt="Watermark UMB" className="w-full h-full object-contain" />
+            <img src="/logo_mercubuana.png" alt="Watermark UMB" className="w-full h-full object-contain" />
           </div>
 
           {/* KOP RESMI LEMBAR PENERIMAAN ASPIRASI */}
           <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-6 border-b border-[#E3DCB8]/80">
             <div className="flex items-center gap-3.5">
               <div className="w-12 h-12 rounded-2xl bg-white border border-slate-200 p-1.5 shadow-2xs flex items-center justify-center shrink-0">
-                <img src="/logo-mercubuana.png" alt="Logo UMB" className="w-full h-full object-contain" />
+                <img src="/logo_mercubuana.png" alt="Logo UMB" className="w-full h-full object-contain" />
               </div>
               <div className="space-y-0.5">
                 <div className="flex items-center gap-2">
