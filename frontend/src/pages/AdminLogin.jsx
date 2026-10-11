@@ -46,7 +46,7 @@ export default function AdminLogin() {
   return (
     <div className="min-h-screen bg-slate-950 flex flex-col justify-between p-4 sm:p-6 text-slate-100 relative overflow-hidden selection:bg-amber-400 selection:text-slate-950">
       {/* ============================================================== */}
-      {/* VIDEO LATAR BELAKANG KAMPUS UMB (SAMA SEPERTI DI LANDING PAGE) */}
+      {/* VIDEO LATAR BELAKANG KAMPUS UMB (LEBIH TERANG & JELAS KELIHATAN) */}
       {/* ============================================================== */}
       <div className="pointer-events-none absolute inset-0 -z-0 overflow-hidden">
         <video
@@ -64,21 +64,21 @@ export default function AdminLogin() {
             className="w-full h-full object-cover"
           />
         </video>
-        {/* Dark Cinematic Executive Overlay: Memastikan kontras teks putih tajam & mewah */}
-        <div className="absolute inset-0 bg-slate-950/80 backdrop-blur-[2px]"></div>
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/70 to-slate-950/85"></div>
+        {/* Cinematic Film Overlay Seimbang: Video tampak hidup & jelas bergerak */}
+        <div className="absolute inset-0 bg-slate-950/45"></div>
+        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/30 to-slate-950/60"></div>
       </div>
 
       {/* Grid Blueprint Halus Institusional */}
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(#94a3b8_1px,transparent_1px)] [background-size:24px_24px] opacity-15"></div>
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(#94a3b8_1px,transparent_1px)] [background-size:24px_24px] opacity-10"></div>
 
       {/* Top Header: Navigation back */}
       <header className="relative z-10 max-w-5xl w-full mx-auto flex items-center justify-between">
         <Link
           to="/"
-          className="inline-flex items-center gap-2 text-xs font-heading font-semibold text-slate-300 hover:text-white transition-colors group"
+          className="inline-flex items-center gap-2 text-xs font-heading font-semibold text-white/90 hover:text-white transition-colors group drop-shadow-md"
         >
-          <span className="w-7 h-7 rounded-lg bg-slate-900/90 border border-slate-700/80 flex items-center justify-center text-slate-300 group-hover:text-white group-hover:border-slate-500 shadow-2xs backdrop-blur-md">
+          <span className="w-7 h-7 rounded-lg bg-slate-900/80 border border-white/20 flex items-center justify-center text-white group-hover:bg-slate-900 group-hover:border-white/40 shadow-soft-xs backdrop-blur-md">
             ←
           </span>
           <span>Kembali ke Beranda Kampus</span>
@@ -86,7 +86,7 @@ export default function AdminLogin() {
 
         <div className="flex items-center gap-2">
           <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span className="text-[10px] font-mono text-slate-300 uppercase tracking-widest hidden sm:inline bg-slate-900/80 px-2.5 py-1 rounded-full border border-slate-700/70 backdrop-blur-md">
+          <span className="text-[10px] font-mono text-white/90 uppercase tracking-widest hidden sm:inline bg-slate-900/80 px-2.5 py-1 rounded-full border border-white/20 backdrop-blur-md shadow-soft-xs">
             GATEWAY DISPOSISI BIRO • SECURE
           </span>
         </div>
@@ -96,36 +96,36 @@ export default function AdminLogin() {
       <main className="relative z-10 max-w-md w-full mx-auto my-6 sm:my-8 space-y-5 sm:space-y-6 animate-in fade-in zoom-in-95 duration-300">
         {/* Brand & Institution Badge */}
         <div className="text-center space-y-3">
-          {/* Dual Logo Kapsul Putih Elegan agar Kontras Tajam */}
-          <div className="inline-flex items-center gap-3 px-4 py-2 bg-white/95 border border-white/80 rounded-2xl shadow-soft-lg backdrop-blur-md">
+          {/* Dual Logo Transparan Elegan (Tanpa Shape Putih) */}
+          <div className="inline-flex items-center gap-3.5 px-3 py-1 bg-transparent">
             <img
               src="/logo.png"
               alt="Logo KARMA"
-              className="h-7 w-auto object-contain"
+              className="h-9 w-auto object-contain drop-shadow-[0_4px_10px_rgba(0,0,0,0.6)]"
             />
-            <div className="w-px h-5 bg-slate-300" />
+            <div className="w-px h-6 bg-white/30" />
             <img
               src="/logo_mercubuana.png"
               alt="Logo Universitas Mercu Buana"
-              className="h-7 w-auto object-contain"
+              className="h-9 w-auto object-contain drop-shadow-[0_4px_10px_rgba(0,0,0,0.6)]"
             />
           </div>
 
           <div className="space-y-1">
-            <span className="inline-block text-[10px] font-mono font-bold tracking-widest text-amber-300 uppercase bg-amber-950/70 border border-amber-500/40 px-2.5 py-0.5 rounded backdrop-blur-md">
+            <span className="inline-block text-[10px] font-mono font-bold tracking-widest text-amber-300 uppercase bg-slate-900/80 border border-amber-400/40 px-2.5 py-0.5 rounded backdrop-blur-md shadow-soft-xs">
               PORTAL OTORITAS BIRO &amp; TRIASE
             </span>
-            <h1 className="text-2xl sm:text-3xl font-heading font-extrabold text-white tracking-tight drop-shadow-sm">
+            <h1 className="text-2xl sm:text-3xl font-heading font-extrabold text-white tracking-tight drop-shadow-md">
               Akses Verifikator Kampus
             </h1>
-            <p className="text-xs text-slate-300 max-w-sm mx-auto leading-relaxed drop-shadow-2xs">
+            <p className="text-xs text-white/85 max-w-sm mx-auto leading-relaxed drop-shadow-sm font-normal">
               Masuk untuk menelaah aduan mahasiswa, mengoreksi kategori biro, dan menerbitkan solusi resmi Universitas Mercu Buana.
             </p>
           </div>
         </div>
 
         {/* Card Form */}
-        <div className="bg-slate-900/90 border border-slate-750 rounded-3xl p-6 sm:p-8 shadow-2xl backdrop-blur-xl space-y-5 relative">
+        <div className="bg-slate-950/85 border border-slate-700/80 rounded-3xl p-6 sm:p-8 shadow-2xl backdrop-blur-xl space-y-5 relative">
           <form onSubmit={handleSubmit} className="space-y-4">
             {/* Input Email */}
             <div className="space-y-1.5">
