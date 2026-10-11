@@ -185,21 +185,22 @@ export default function Home() {
   return (
     <Layout>
       {/* ================= HERO & TOP NAVBAR BACKDROP ================= */}
-      <section id="hero" className="relative overflow-hidden bg-white scroll-mt-24 -mt-20 sm:-mt-24 pt-24 sm:pt-28">
-        {/* Foto Gedung Asli UMB sebagai Latar Belakang HD: Rasio Asli Utuh (Tidak Ter-zoom / Terpotong Ekstrem) */}
-        <div className="pointer-events-none absolute inset-0 -z-0 overflow-hidden flex items-start justify-center">
-          {/* Layer foto dengan batas proporsional agar tidak melar/ter-zoom paksa */}
-          <div className="relative w-full max-w-[1500px] h-full flex items-center justify-end">
-            <img
-              src="/images/umb_kampus_asli.jpg"
-              alt="Latar Belakang Kampus Universitas Mercu Buana"
-              className="w-full lg:w-[65%] h-full object-contain lg:object-right-top opacity-85 select-none"
-            />
-            {/* Gradasi lembut agar menyatu halus ke background putih dan teks kiri tetap terbaca sangat jelas */}
-            <div className="absolute inset-0 bg-gradient-to-r from-white via-white/85 via-45% to-transparent"></div>
-            <div className="absolute inset-0 bg-gradient-to-b from-white/80 via-transparent via-20% to-white"></div>
-            <div className="absolute inset-y-0 right-0 w-32 bg-gradient-to-l from-white to-transparent"></div>
-          </div>
+      <section id="hero" className="relative overflow-hidden bg-slate-900 scroll-mt-24 -mt-20 sm:-mt-24 pt-24 sm:pt-28">
+        {/* Foto Gedung Asli UMB sebagai Latar Belakang Penuh: Menutupi Seluruh Hero tanpa Garis Kotak Kaku */}
+        <div className="pointer-events-none absolute inset-0 -z-0 overflow-hidden">
+          <img
+            src="/images/umb_kampus_asli.jpg"
+            alt="Latar Belakang Kampus Universitas Mercu Buana"
+            className="w-full h-full object-cover object-[center_35%] lg:object-[60%_30%] opacity-85 select-none"
+            style={{
+              // Seamless gradient mask: lembut memudar ke kiri agar menyatu dengan teks tanpa garis pinggir kaku
+              maskImage: 'linear-gradient(to right, transparent 0%, rgba(0,0,0,0.15) 20%, rgba(0,0,0,0.7) 45%, black 65%)',
+              WebkitMaskImage: 'linear-gradient(to right, transparent 0%, rgba(0,0,0,0.15) 20%, rgba(0,0,0,0.7) 45%, black 65%)',
+            }}
+          />
+          {/* Overlay gradasi terpadu: Menyatu mulus dari putih cerah di area teks kiri ke transparan di area gedung kanan */}
+          <div className="absolute inset-0 bg-gradient-to-r from-white via-white/80 via-40% to-transparent"></div>
+          <div className="absolute inset-0 bg-gradient-to-b from-white/70 via-transparent via-20% to-white"></div>
         </div>
 
         {/* Dekorasi Grid Blueprint Kampus */}
