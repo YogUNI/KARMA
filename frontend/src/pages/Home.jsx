@@ -446,12 +446,14 @@ export default function Home() {
               <span className="relative inline-flex items-center -ml-2 sm:-ml-3 h-[1.25em]">
                 {/* Background Pod Kuning Stabil */}
                 <span className="absolute inset-0 bg-amber-300 rounded-xl sm:rounded-2xl -z-0 shadow-xs"></span>
-                <span className="relative z-10 px-2.5 sm:px-3.5 py-0.5 text-brand-950 inline-flex items-center whitespace-nowrap leading-none select-none">
-                  {/* Teks Terketik dengan fallback karakter tak kasat mata agar tinggi font tidak pernah collapse */}
-                  <span>{displayedText}</span>
-                  <span className="invisible w-0 overflow-hidden" aria-hidden="true">&#8203;M</span>
+                <span className="relative z-10 px-3 sm:px-4 py-0.5 text-brand-950 inline-flex items-center whitespace-nowrap leading-none select-none">
+                  {/* Teks Terketik dengan Tipografi Editorial Serif Miring yang Berwibawa */}
+                  <span className="font-editorial-italic tracking-tight font-bold text-[0.93em] drop-shadow-[0_1px_1px_rgba(255,255,255,0.4)]">
+                    {displayedText}
+                  </span>
+                  <span className="invisible w-0 overflow-hidden font-editorial-italic" aria-hidden="true">&#8203;M</span>
                   {/* Kursor Berkedip (Blinking Caret) */}
-                  <span className="inline-block w-[3px] h-[0.85em] bg-brand-950 ml-1.5 rounded-full typewriter-caret align-middle shrink-0" />
+                  <span className="inline-block w-[3px] h-[0.82em] bg-brand-950 ml-1.5 rounded-full typewriter-caret align-middle shrink-0" />
                 </span>
               </span>
             </h1>
