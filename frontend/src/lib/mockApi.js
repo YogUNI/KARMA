@@ -97,12 +97,33 @@ export const mockApi = {
 
   // GET /api/complaints/:ticketCode/status
   async cekStatus(ticketCode) {
-    await new Promise((r) => setTimeout(r, 500));
+    await new Promise((r) => setTimeout(r, 450));
+    const upperCode = ticketCode.trim().toUpperCase();
     const complaints = getStoredComplaints();
-    const item = complaints.find((c) => c.ticket_code.toUpperCase() === ticketCode.trim().toUpperCase());
+    let item = complaints.find((c) => c.ticket_code?.toUpperCase() === upperCode);
+
+    // Fallback khusus untuk demo kode tiket showcase jika belum ada di database localStorage
+    if (!item && upperCode === 'K7M3QX2P') {
+      item = {
+        ticket_code: 'K7M3QX2P',
+        status: 'proses',
+        created_at: new Date(Date.now() - 3600000 * 18).toISOString(),
+        reply: null,
+      };
+    } else if (!item && upperCode === 'B4N8K19L') {
+      item = {
+        ticket_code: 'B4N8K19L',
+        status: 'selesai',
+        created_at: new Date(Date.now() - 3600000 * 42).toISOString(),
+        reply: {
+          final_text: 'Halo Mahasiswa UMB, kendala pending sinkronisasi validasi tagihan UKT telah diperbaiki oleh tim Biro Pengelolaan Keuangan & Aset (BPKA). Silakan muat ulang portal SIA Mahasiswa untuk mencetak Kartu Rencana Studi (KRS). Terima kasih telah melapor melalui KARMA.',
+          approved_at: new Date(Date.now() - 3600000 * 6).toISOString(),
+        },
+      };
+    }
 
     if (!item) {
-      throw new Error('Tiket dengan kode tersebut tidak ditemukan.');
+      throw new Error('Tiket dengan kode tersebut tidak ditemukan. Pastikan 8 digit kode tiket sudah sesuai.');
     }
 
     return {
