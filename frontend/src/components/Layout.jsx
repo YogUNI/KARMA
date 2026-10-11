@@ -1,5 +1,87 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+
+function DesktopNav({ isHomePage, navItems, activeSection, location }) {
+  const [bubbleStyle, setBubbleStyle] = useState({ left: 0, width: 0, opacity: 0 });
+  const itemRefs = useRef({});
+
+  useEffect(() => {
+    if (!isHomePage) return;
+    const activeEl = itemRefs.current[activeSection];
+    if (activeEl) {
+      setBubbleStyle({
+        left: activeEl.offsetLeft,
+        width: activeEl.offsetWidth,
+        opacity: 1,
+      });
+    }
+  }, [activeSection, isHomePage]);
+
+  if (!isHomePage) {
+    return (
+      <nav className="hidden lg:flex items-center gap-1.5 text-sm font-medium">
+        <Link
+          to="/"
+          className="px-3.5 py-2 rounded-xl text-slate-600 hover:text-brand-950 hover:bg-slate-100/80 transition-all"
+        >
+          ← Kembali ke Beranda
+        </Link>
+        <Link
+          to="/kirim"
+          className={`px-3.5 py-2 rounded-xl transition-all ${
+            location.pathname === '/kirim'
+              ? 'bg-slate-100 text-brand-950 font-bold border border-slate-200'
+              : 'text-slate-600 hover:text-brand-950 hover:bg-slate-50'
+          }`}
+        >
+          Kirim Aspirasi
+        </Link>
+        <Link
+          to="/status"
+          className={`px-3.5 py-2 rounded-xl transition-all ${
+            location.pathname === '/status'
+              ? 'bg-slate-100 text-brand-950 font-bold border border-slate-200'
+              : 'text-slate-600 hover:text-brand-950 hover:bg-slate-50'
+          }`}
+        >
+          Pantau Berkas
+        </Link>
+      </nav>
+    );
+  }
+
+  return (
+    <nav className="relative hidden lg:flex items-center gap-1 p-1 bg-slate-100/60 rounded-2xl border border-slate-200/50 text-sm font-medium">
+      {/* Gelembung Animasi Meluncur Mulus (Smooth Sliding Bubble) */}
+      <div
+        className="pointer-events-none absolute top-1 bottom-1 bg-amber-100/90 border border-amber-200/90 rounded-xl shadow-xs transition-all duration-300 ease-[cubic-bezier(0.25,1,0.5,1)]"
+        style={{
+          left: `${bubbleStyle.left}px`,
+          width: `${bubbleStyle.width}px`,
+          opacity: bubbleStyle.opacity,
+        }}
+      />
+
+      {navItems.map((item) => {
+        const isActive = activeSection === item.id;
+        return (
+          <a
+            key={item.id}
+            ref={(el) => (itemRefs.current[item.id] = el)}
+            href={`#${item.id}`}
+            className={`relative z-10 px-3.5 py-1.5 rounded-xl transition-colors duration-200 select-none ${
+              isActive
+                ? 'text-brand-950 font-bold'
+                : 'text-slate-600 hover:text-brand-950'
+            }`}
+          >
+            {item.label}
+          </a>
+        );
+      })}
+    </nav>
+  );
+}
 
 export function Navbar() {
   const location = useLocation();
@@ -63,55 +145,12 @@ export function Navbar() {
             </Link>
 
             {/* Institutional Nav Links (Desktop) */}
-            <nav className="hidden lg:flex items-center gap-1.5 text-sm font-medium">
-              {isHomePage ? (
-                navItems.map((item) => {
-                  const isActive = activeSection === item.id;
-                  return (
-                    <a
-                      key={item.id}
-                      href={`#${item.id}`}
-                      className={`px-3.5 py-2 rounded-xl transition-all duration-200 select-none ${
-                        isActive
-                          ? 'text-brand-950 font-bold bg-amber-100/80 border border-amber-200 shadow-xs'
-                          : 'text-slate-600 hover:text-brand-950 hover:bg-slate-100/80'
-                      }`}
-                    >
-                      {item.label}
-                    </a>
-                  );
-                })
-              ) : (
-                <>
-                  <Link
-                    to="/"
-                    className="px-3.5 py-2 rounded-xl text-slate-600 hover:text-brand-950 hover:bg-slate-100/80 transition-all"
-                  >
-                    ← Kembali ke Beranda
-                  </Link>
-                  <Link
-                    to="/kirim"
-                    className={`px-3.5 py-2 rounded-xl transition-all ${
-                      location.pathname === '/kirim'
-                        ? 'bg-slate-100 text-brand-950 font-bold border border-slate-200'
-                        : 'text-slate-600 hover:text-brand-950 hover:bg-slate-50'
-                    }`}
-                  >
-                    Kirim Aspirasi
-                  </Link>
-                  <Link
-                    to="/status"
-                    className={`px-3.5 py-2 rounded-xl transition-all ${
-                      location.pathname === '/status'
-                        ? 'bg-slate-100 text-brand-950 font-bold border border-slate-200'
-                        : 'text-slate-600 hover:text-brand-950 hover:bg-slate-50'
-                    }`}
-                  >
-                    Pantau Berkas
-                  </Link>
-                </>
-              )}
-            </nav>
+            <DesktopNav
+              isHomePage={isHomePage}
+              navItems={navItems}
+              activeSection={activeSection}
+              location={location}
+            />
           </div>
 
           {/* Right Action Controls (Desktop) */}
