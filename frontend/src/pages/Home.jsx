@@ -239,27 +239,27 @@ export default function Home() {
               </Link>
             </div>
 
-            {/* Chip Contoh Aspirasi Nyata (Interaktif Industri) */}
-            <div className="pt-1 space-y-1.5">
-              <span className="text-[11px] font-heading font-bold uppercase tracking-wider text-slate-400 block">
-                Coba cepat contoh keluhan sehari-hari:
-              </span>
-              <div className="flex flex-wrap gap-2">
+            {/* Baris Chip Contoh Cepat (Opsi B: Human-Crafted Horizontal Pills) */}
+            <div className="pt-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-[11px] font-heading font-extrabold uppercase tracking-wider text-slate-400 shrink-0">
+                  Contoh Cepat:
+                </span>
                 {[
-                  { text: 'AC kelas 402 bocor pas ujian tengah semester', tag: 'Sarpras' },
-                  { text: 'Dosen pembanding belum input nilai UAS smt 4', tag: 'Akademik' },
-                  { text: 'Kamar mandi lantai 2 kran patah air meluap', tag: 'Fasilitas' },
+                  { text: 'AC kelas 402 bocor pas ujian', tag: 'Sarpras', bg: 'bg-amber-50 hover:bg-amber-100 text-amber-900 border-amber-200/90' },
+                  { text: 'Dosen belum input nilai UAS smt 4', tag: 'Akademik', bg: 'bg-sky-50 hover:bg-sky-100 text-sky-900 border-sky-200/90' },
+                  { text: 'Toilet lt. 2 kran patah air meluap', tag: 'Fasilitas', bg: 'bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border-emerald-200/90' },
                 ].map((item, idx) => (
                   <Link
                     key={idx}
                     to="/kirim"
                     state={{ prefillText: item.text }}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100/80 hover:bg-amber-100/80 border border-slate-200/80 hover:border-amber-300 text-[11px] font-medium text-slate-700 hover:text-brand-950 transition-all duration-150 group"
+                    className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs font-medium transition-all duration-200 shadow-2xs hover:shadow-xs hover:-translate-y-0.5 group ${item.bg}`}
                     title="Klik untuk langsung coba menulis keluhan ini"
                   >
-                    <span className="text-amber-500 font-bold">⚡</span>
-                    <span className="truncate max-w-[200px] sm:max-w-none">"{item.text}"</span>
-                    <span className="text-[9px] font-mono px-1 rounded bg-white text-slate-500 group-hover:text-brand-950 border border-slate-200">
+                    <span className="w-1.5 h-1.5 rounded-full bg-current opacity-70 group-hover:scale-125 transition-transform" />
+                    <span className="font-semibold text-slate-800">"{item.text}"</span>
+                    <span className="text-[10px] font-mono px-1.5 py-0.2 rounded-md bg-white/80 border border-black/5 opacity-80">
                       {item.tag}
                     </span>
                   </Link>
@@ -267,22 +267,28 @@ export default function Home() {
               </div>
             </div>
 
-            {/* Fitur Kepercayaan Mikro */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2">
-              {[
-                { title: 'Bisa Anonim', desc: 'Tanpa data pribadi' },
-                { title: 'Tanpa Login', desc: 'Cukup kode tiket' },
-                { title: 'Bahasa Bebas', desc: 'Slang & typo dimengerti' },
-                { title: 'Pasti Ditinjau', desc: 'Diverifikasi petugas' },
-              ].map((item) => (
-                <div
-                  key={item.title}
-                  className="p-2.5 rounded-xl bg-white/70 border border-slate-200/80 shadow-2xs text-left"
-                >
-                  <p className="font-heading font-bold text-xs text-brand-950 leading-tight">{item.title}</p>
-                  <p className="text-[10px] text-slate-500 mt-0.5 font-medium leading-tight">{item.desc}</p>
-                </div>
-              ))}
+            {/* Unified Trust Bar (Menyatu Rapi, Bukan Kotak Terpisah yang Kaku) */}
+            <div className="pt-1">
+              <div className="p-3 sm:p-3.5 rounded-2xl bg-white/85 border border-slate-200/80 shadow-soft-xs backdrop-blur-sm grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-100 gap-y-2 sm:gap-y-0">
+                {[
+                  { title: 'Bisa Anonim', desc: 'Identitas terlindungi', icon: 'M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z' },
+                  { title: 'Tanpa Akun', desc: 'Cukup 8 kode tiket', icon: 'M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z' },
+                  { title: 'Bahasa Bebas', desc: 'Slang & typo dipahami', icon: 'M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z' },
+                  { title: 'Pasti Ditinjau', desc: 'Diverifikasi biro kampus', icon: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z' },
+                ].map((item, i) => (
+                  <div key={item.title} className={`flex items-center gap-2.5 ${i > 0 ? 'sm:pl-3.5' : ''} ${i % 2 === 1 ? 'pl-3 sm:pl-3.5' : ''}`}>
+                    <div className="w-7 h-7 rounded-lg bg-amber-50 border border-amber-200/70 flex items-center justify-center text-brand-950 shrink-0">
+                      <svg className="w-3.5 h-3.5 text-brand-900" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2">
+                        <path strokeLinecap="round" strokeLinejoin="round" d={item.icon} />
+                      </svg>
+                    </div>
+                    <div>
+                      <p className="font-heading font-bold text-xs text-brand-950 leading-none">{item.title}</p>
+                      <p className="text-[10px] text-slate-500 mt-1 leading-none font-medium">{item.desc}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
 
