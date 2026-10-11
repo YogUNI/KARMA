@@ -440,16 +440,19 @@ export default function Home() {
               </span>
             </div>
 
-            {/* Headline Utama dengan Typewriter Animasi Dinamis */}
+            {/* Headline Utama dengan Typewriter Animasi Dinamis (Zero Layout Shift) */}
             <h1 className="font-heading text-4xl sm:text-5xl lg:text-[3.5rem] font-extrabold tracking-tight text-brand-950 leading-[1.18] flex flex-col items-start gap-1 sm:gap-1.5">
               <span>Mercu Buana bisa lebih baik,</span>
-              <span className="relative inline-block whitespace-nowrap -ml-2 sm:-ml-3 min-h-[1.3em]">
-                <span className="relative z-10 px-2 sm:px-3 py-0.5 text-brand-950 inline-flex items-center">
-                  <span>{displayedText}</span>
-                  {/* Kursor Berkedip (Blinking Caret) */}
-                  <span className="inline-block w-[3px] h-[0.9em] bg-brand-950 ml-1.5 rounded-full typewriter-caret align-middle" />
-                </span>
+              <span className="relative inline-flex items-center -ml-2 sm:-ml-3 h-[1.25em]">
+                {/* Background Pod Kuning Stabil */}
                 <span className="absolute inset-0 bg-amber-300 rounded-xl sm:rounded-2xl -z-0 shadow-xs"></span>
+                <span className="relative z-10 px-2.5 sm:px-3.5 py-0.5 text-brand-950 inline-flex items-center whitespace-nowrap leading-none select-none">
+                  {/* Teks Terketik dengan fallback karakter tak kasat mata agar tinggi font tidak pernah collapse */}
+                  <span>{displayedText}</span>
+                  <span className="invisible w-0 overflow-hidden" aria-hidden="true">&#8203;M</span>
+                  {/* Kursor Berkedip (Blinking Caret) */}
+                  <span className="inline-block w-[3px] h-[0.85em] bg-brand-950 ml-1.5 rounded-full typewriter-caret align-middle shrink-0" />
+                </span>
               </span>
             </h1>
 
