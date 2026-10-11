@@ -51,10 +51,10 @@ function DesktopNav({ isHomePage, navItems, activeSection, location }) {
   }
 
   return (
-    <nav className="relative hidden lg:flex items-center gap-1 p-1 bg-slate-100/60 rounded-2xl border border-slate-200/50 text-sm font-medium">
+    <nav className="relative hidden lg:flex items-center gap-1 text-sm font-medium">
       {/* Gelembung Animasi Meluncur Mulus (Smooth Sliding Bubble) */}
       <div
-        className="pointer-events-none absolute top-1 bottom-1 bg-amber-100/90 border border-amber-200/90 rounded-xl shadow-xs transition-all duration-300 ease-[cubic-bezier(0.25,1,0.5,1)]"
+        className="pointer-events-none absolute top-0 bottom-0 bg-amber-100/85 border border-amber-200/80 rounded-xl shadow-xs transition-all duration-300 ease-[cubic-bezier(0.25,1,0.5,1)]"
         style={{
           left: `${bubbleStyle.left}px`,
           width: `${bubbleStyle.width}px`,
