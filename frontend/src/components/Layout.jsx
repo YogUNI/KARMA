@@ -381,20 +381,24 @@ export function Footer() {
           
           {/* Kolom 1 (5 Kolom): Identitas Resmi & Kontak Kampus UMB */}
           <div className="lg:col-span-5 space-y-4">
-            {/* Dual Logo Institusional */}
-            <div className="flex items-center gap-3">
-              <img
-                src="/logo.png"
-                alt="Logo KARMA"
-                className="w-8 h-8 object-contain shrink-0"
-              />
-              <span className="h-6 w-[1px] bg-slate-700" />
-              <img
-                src="/logo_mercubuana.png"
-                alt="Logo Universitas Mercu Buana"
-                className="h-8 w-auto object-contain shrink-0 filter brightness-110"
-              />
-              <div className="pl-1">
+            {/* Dual Logo Institusional dengan Light Capsule Container agar Kontras & Jelas */}
+            <div className="flex items-center gap-3.5">
+              {/* Badge Pod Putih Elegan untuk Kedua Logo */}
+              <div className="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200/80 shadow-xs shrink-0">
+                <img
+                  src="/logo.png"
+                  alt="Logo KARMA"
+                  className="w-7 h-7 object-contain shrink-0"
+                />
+                <span className="h-5 w-[1.5px] bg-slate-300 rounded-full" />
+                <img
+                  src="/logo_mercubuana.png"
+                  alt="Logo Universitas Mercu Buana"
+                  className="h-6 w-auto object-contain shrink-0"
+                />
+              </div>
+
+              <div className="space-y-0.5">
                 <span className="font-heading font-extrabold text-sm text-white block leading-tight tracking-tight">
                   KARMA • UMB
                 </span>
