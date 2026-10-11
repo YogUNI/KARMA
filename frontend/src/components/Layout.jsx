@@ -64,23 +64,27 @@ function DesktopNav({ isHomePage, navItems, activeSection, location }) {
     );
   }
 
-  // Droplet percikan air alami yang menyembur ke belakang arah gerakan
+  // Droplet percikan air alami yang menyembur ke belakang arah gerakan dengan jangkauan jelas
   const dropletsRightMove = [
-    { dx: '-16px', dy: '-12px', size: 'w-2 h-2', bg: 'bg-amber-400' },
-    { dx: '-24px', dy: '-6px', size: 'w-1.5 h-1.5', bg: 'bg-sky-400' },
-    { dx: '-18px', dy: '4px', size: 'w-2 h-2', bg: 'bg-amber-300' },
-    { dx: '-28px', dy: '10px', size: 'w-1 h-1', bg: 'bg-sky-300' },
-    { dx: '-10px', dy: '-16px', size: 'w-1.5 h-1.5', bg: 'bg-amber-400' },
-    { dx: '-14px', dy: '14px', size: 'w-1 h-1', bg: 'bg-amber-200' },
+    { dx: '-24px', dy: '-18px', size: 'w-2.5 h-2.5', bg: 'bg-amber-400' },
+    { dx: '-36px', dy: '-8px', size: 'w-2 h-2', bg: 'bg-sky-400' },
+    { dx: '-28px', dy: '6px', size: 'w-2.5 h-2.5', bg: 'bg-amber-300' },
+    { dx: '-44px', dy: '14px', size: 'w-1.5 h-1.5', bg: 'bg-sky-300' },
+    { dx: '-16px', dy: '-26px', size: 'w-2 h-2', bg: 'bg-amber-400' },
+    { dx: '-20px', dy: '22px', size: 'w-1.5 h-1.5', bg: 'bg-amber-200' },
+    { dx: '-32px', dy: '-20px', size: 'w-1.5 h-1.5', bg: 'bg-sky-400' },
+    { dx: '-48px', dy: '2px', size: 'w-1 h-1', bg: 'bg-amber-300' },
   ];
 
   const dropletsLeftMove = [
-    { dx: '16px', dy: '-12px', size: 'w-2 h-2', bg: 'bg-amber-400' },
-    { dx: '24px', dy: '-6px', size: 'w-1.5 h-1.5', bg: 'bg-sky-400' },
-    { dx: '18px', dy: '4px', size: 'w-2 h-2', bg: 'bg-amber-300' },
-    { dx: '28px', dy: '10px', size: 'w-1 h-1', bg: 'bg-sky-300' },
-    { dx: '10px', dy: '-16px', size: 'w-1.5 h-1.5', bg: 'bg-amber-400' },
-    { dx: '14px', dy: '14px', size: 'w-1 h-1', bg: 'bg-amber-200' },
+    { dx: '24px', dy: '-18px', size: 'w-2.5 h-2.5', bg: 'bg-amber-400' },
+    { dx: '36px', dy: '-8px', size: 'w-2 h-2', bg: 'bg-sky-400' },
+    { dx: '28px', dy: '6px', size: 'w-2.5 h-2.5', bg: 'bg-amber-300' },
+    { dx: '44px', dy: '14px', size: 'w-1.5 h-1.5', bg: 'bg-sky-300' },
+    { dx: '16px', dy: '-26px', size: 'w-2 h-2', bg: 'bg-amber-400' },
+    { dx: '20px', dy: '22px', size: 'w-1.5 h-1.5', bg: 'bg-amber-200' },
+    { dx: '32px', dy: '-20px', size: 'w-1.5 h-1.5', bg: 'bg-sky-400' },
+    { dx: '48px', dy: '2px', size: 'w-1 h-1', bg: 'bg-amber-300' },
   ];
 
   const currentDroplets = splashDirection === 'right' ? dropletsRightMove : dropletsLeftMove;
@@ -96,14 +100,19 @@ function DesktopNav({ isHomePage, navItems, activeSection, location }) {
           opacity: bubbleStyle.opacity,
         }}
       >
-        {/* Percikan Air Asli: Berlawanan dengan arah gerak (Bukan di tengah) */}
+        {/* Percikan Air Asli: Berlawanan dengan arah gerak dengan cincin ripple */}
         {splashKey > 0 && (
           <div
             key={splashKey}
             className={`absolute top-1/2 -translate-y-1/2 pointer-events-none ${
-              splashDirection === 'right' ? 'left-0' : 'right-0'
+              splashDirection === 'right' ? '-left-1' : '-right-1'
             }`}
           >
+            {/* Cincin riak gelombang air (Water Ripple) */}
+            <span className="absolute -top-3 -left-3 w-6 h-6 rounded-full border-2 border-amber-300/80 water-ripple" />
+            <span className="absolute -top-2 -left-2 w-4 h-4 rounded-full border border-sky-300/80 water-ripple" />
+
+            {/* Butiran tetesan air memancar melengkung */}
             {currentDroplets.map((d, i) => (
               <span
                 key={i}
