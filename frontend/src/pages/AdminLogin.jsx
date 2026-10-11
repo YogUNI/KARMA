@@ -46,10 +46,10 @@ export default function AdminLogin() {
             className="w-16 h-16 object-contain mx-auto"
           />
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
-            Portal Admin KARMA
+            Portal Admin KARMA UMB
           </h1>
           <p className="text-xs sm:text-sm text-slate-400">
-            Sistem Triase Keluhan Mahasiswa Berbasis NLP
+            Sistem Triase Aspirasi Mahasiswa • Universitas Mercu Buana
           </p>
         </div>
 

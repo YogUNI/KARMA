@@ -202,11 +202,11 @@ export function Navbar() {
                     KARMA
                   </span>
                   <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-200/80 hidden sm:inline-block">
-                    Aspirasi Kampus
+                    UMB MERUYA • MENTENG
                   </span>
                 </div>
                 <span className="text-xs text-slate-500 font-medium tracking-normal mt-1">
-                  Sistem Respon & Triase Mahasiswa
+                  Aspirasi Mahasiswa Universitas Mercu Buana
                 </span>
               </div>
             </Link>
@@ -340,21 +340,22 @@ export function Footer() {
                 className="w-5 h-5 object-contain shrink-0"
               />
               <span className="font-heading font-bold text-sm text-slate-900">
-                KARMA • Sistem Aspirasi Akademik
+                KARMA • Universitas Mercu Buana
               </span>
             </div>
             <p className="text-slate-500 text-xs leading-relaxed max-w-sm">
-              Saluran aspirasi resmi civitas akademika berlandaskan keamanan data, transparansi pelacakan, dan perlindungan privasi penuh bagi pelapor.
+              Saluran resmi penyampaian aspirasi dan keluhan mahasiswa Universitas Mercu Buana (Kampus Meruya, Menteng, Pejaten). Menghubungkan suara mahasiswa secara cepat dan aman dengan BAA, BIMA, Sarpras, BIAKU, dan Satgas PPKS UMB.
             </p>
           </div>
 
           <div className="space-y-2">
             <span className="font-heading font-bold text-slate-900 uppercase tracking-wider text-[11px] block">
-              Layanan Utama
+              Layanan Utama UMB
             </span>
             <ul className="space-y-1.5 text-slate-500">
               <li><Link to="/kirim" className="hover:text-slate-900">Formulir Bebas Mahasiswa</Link></li>
               <li><Link to="/status" className="hover:text-slate-900">Lacak Tiket Berkas</Link></li>
+              <li><a href="#klaster" className="hover:text-slate-900">Mading Disposisi Biro UMB</a></li>
             </ul>
           </div>
 
@@ -364,15 +365,15 @@ export function Footer() {
             </span>
             <ul className="space-y-1.5 text-slate-500">
               <li>Penyamaran Identitas Lokal (PII)</li>
-              <li>Jalur Khusus Kasus Sensitif (KSJ)</li>
-              <li>Verifikasi Bukti Tanpa Halusinasi</li>
-              <li>Keputusan di Tangan Petugas Kampus</li>
+              <li>Jalur Khusus Satgas PPKS UMB</li>
+              <li>Verifikasi Berkas Tanpa Halusinasi</li>
+              <li>Keputusan di Tangan Petugas Biro Kampus</li>
             </ul>
           </div>
         </div>
 
         <div className="flex flex-col sm:flex-row justify-between items-center gap-4 text-slate-500 text-[11px]">
-          <p>© 2026 KARMA System. Riset Evaluasi Natural Language Processing.</p>
+          <p>© 2026 KARMA System. Riset Evaluasi Natural Language Processing • Universitas Mercu Buana.</p>
           <div className="flex items-center gap-4 text-slate-400">
             <span>Yoga (Fullstack Lead)</span>
             <span>•</span>

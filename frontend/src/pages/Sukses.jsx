@@ -48,16 +48,16 @@ export default function Sukses() {
 
           <div className="space-y-3 text-xs text-slate-600">
             <span className="font-heading font-bold text-slate-800 text-xs block uppercase tracking-wider">
-              Tahapan Selanjutnya:
+              Tahapan Penanganan Biro UMB:
             </span>
             <ul className="space-y-2 text-slate-600">
               <li className="flex items-start gap-2">
                 <span className="text-slate-400 font-mono font-bold">1.</span>
-                <span>Sistem memetakan aduan Anda ke unit penanggung jawab yang tepat.</span>
+                <span>Sistem KARMA menyaring PII dan memetakan aduan ke biro UMB yang bertanggung jawab (BAA, Sarpras, BIMA, BIAKU, Satgas PPKS).</span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="text-slate-400 font-mono font-bold">2.</span>
-                <span>Petugas berwenang menelaah laporan dan menyusun solusi resmi institusi.</span>
+                <span>Petugas berwenang menelaah laporan dan menyusun solusi resmi kampus.</span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="text-slate-400 font-mono font-bold">3.</span>

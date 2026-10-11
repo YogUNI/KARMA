@@ -4,80 +4,87 @@ import { Layout } from '../components/Layout';
 import { CATEGORIES } from '../lib/constants';
 
 // Teks tampilan per kategori (hanya copy UI, tidak mengubah kontrak taksonomi)
+// Teks tampilan per kategori diselaraskan dengan biro resmi Universitas Mercu Buana (UMB)
 const NOTE_STYLE = {
-  AKD: { bg: 'bg-sky-100', pin: 'bg-sky-500', rot: '-rotate-2', text: 'KRS bermasalah, jadwal bentrok, nilai belum keluar.' },
-  DSN: { bg: 'bg-violet-100', pin: 'bg-violet-500', rot: 'rotate-1', text: 'Dosen sering kosong, materi tidak jelas, respon lambat.' },
-  FAS: { bg: 'bg-amber-100', pin: 'bg-amber-500', rot: 'rotate-2', text: 'AC mati, proyektor rusak, toilet kotor, wifi lemot.' },
-  KEU: { bg: 'bg-emerald-100', pin: 'bg-emerald-500', rot: '-rotate-1', text: 'UKT belum terverifikasi, salah tagihan, beasiswa telat.' },
-  ADM: { bg: 'bg-cyan-100', pin: 'bg-cyan-500', rot: 'rotate-1', text: 'Surat lama diproses, loket tutup, berkas hilang.' },
-  KMH: { bg: 'bg-orange-100', pin: 'bg-orange-500', rot: '-rotate-2', text: 'Kegiatan UKM, organisasi, dan layanan kemahasiswaan.' },
-  LNN: { bg: 'bg-slate-100', pin: 'bg-slate-500', rot: 'rotate-2', text: 'Hal lain yang tidak masuk kategori di atas.' },
+  AKD: { bg: 'bg-sky-100', pin: 'bg-sky-500', rot: '-rotate-2', text: 'KRS SIA UMB error, jadwal bentrok, nilai semester belum diinput BAA.' },
+  DSN: { bg: 'bg-violet-100', pin: 'bg-violet-500', rot: 'rotate-1', text: 'Dosen pengampu sering kosong, materi kuliah tidak ada di e-learning, respon lambat.' },
+  FAS: { bg: 'bg-amber-100', pin: 'bg-amber-500', rot: 'rotate-2', text: 'AC ruang D-201 Meruya mati, proyektor Gedung Menara rusak, parkiran becek.' },
+  KEU: { bg: 'bg-emerald-100', pin: 'bg-emerald-500', rot: '-rotate-1', text: 'Validasi virtual account UKT BIAKU UMB pending, salah nominal tagihan kuliah.' },
+  ADM: { bg: 'bg-cyan-100', pin: 'bg-cyan-500', rot: 'rotate-1', text: 'Legalitas berkas BAA lambat, loket layanan kampus tutup lebih awal, surat riset tertahan.' },
+  KMH: { bg: 'bg-orange-100', pin: 'bg-orange-500', rot: '-rotate-2', text: 'Pengajuan proposal UKM di BIMA UMB, dispensasi lomba kemahasiswaan.' },
+  LNN: { bg: 'bg-slate-100', pin: 'bg-slate-500', rot: 'rotate-2', text: 'Aspirasi seputar lingkungan kampus UMB yang belum tercakup di kategori lain.' },
 };
 
 const STEPS = [
   {
     title: 'Tulis apa adanya',
-    text: 'Pakai bahasa sehari-hari, singkatan, campur Inggris. Satu pesan boleh berisi beberapa masalah sekaligus.',
+    text: 'Gunakan bahasa sehari-hari mahasiswa UMB, singkatan, atau campur istilah teknis. Satu pesan bisa memuat kendala di beberapa gedung/biro sekaligus.',
     dot: 'bg-amber-400',
   },
   {
-    title: 'Identitas disamarkan',
-    text: 'Nama, NIM, nomor HP, dan email diganti token sebelum laporan diproses. Kamu juga bisa kirim tanpa nama.',
+    title: 'Identitas disamarkan otomatis',
+    text: 'Nama, NIM UMB, nomor HP, dan email diganti token lokal sebelum diproses. Privasimu terlindungi 100% dan kamu bisa lapor tanpa nama.',
     dot: 'bg-sky-400',
   },
   {
-    title: 'Dibaca petugas kampus',
-    text: 'Laporan dikelompokkan per kategori dan prioritas, lalu ditinjau petugas. Tidak ada balasan yang terkirim tanpa persetujuan manusia.',
+    title: 'Disalurkan ke biro terkait',
+    text: 'Laporan dikelompokkan secara cerdas lalu ditelaah petugas biro UMB (BAA, Sarpras, BIMA, BIAKU). Tidak ada balasan terkirim tanpa persetujuan manusia.',
     dot: 'bg-violet-400',
   },
   {
-    title: 'Pantau pakai kode tiket',
-    text: 'Simpan 8 karakter kode tiketmu. Cek progres dan balasan resmi kapan saja tanpa login.',
+    title: 'Pantau via kode tiket',
+    text: 'Simpan 8 digit kode tiketmu. Cek progres tindak lanjut dari biro kampus UMB kapan saja tanpa perlu login akun SIA.',
     dot: 'bg-emerald-400',
   },
 ];
 
 const FAQS = [
   {
-    q: 'Wajib cantumkan nama atau NIM?',
-    a: 'Tidak. Mode anonim aktif secara bawaan. Kamu cukup menyimpan kode tiket untuk memantau laporan.',
+    q: 'Apakah wajib mencantumkan NIM atau nama mahasiswa UMB?',
+    a: 'Sama sekali tidak wajib. Mode anonim aktif secara default. Cukup simpan 8 digit kode tiket untuk mengecek tindak lanjut biro kampus.',
   },
   {
-    q: 'Boleh nulis pakai bahasa santai?',
-    a: 'Boleh banget. Sistem dirancang untuk memahami bahasa sehari-hari mahasiswa, termasuk singkatan dan typo.',
+    q: 'Boleh menggunakan bahasa santai atau slang mahasiswa UMB?',
+    a: 'Boleh banget! Model NLP KARMA memahami singkatan anak kampus ("dospem", "krs", "smt", "bima", "tu"), typo, maupun gaya bahasa curhat informal.',
   },
   {
-    q: 'Satu laporan isinya beberapa masalah, gimana?',
-    a: 'Tulis saja semuanya di satu formulir. Sistem memisahkan tiap masalah supaya diteruskan ke unit yang tepat.',
+    q: 'Bagaimana jika laporan saya mencakup AC rusak dan nilai SIA UMB sekaligus?',
+    a: 'Tulis saja semuanya langsung! Model NLP kami mengekstrak multi-kategori sehingga aduan fasilitas dialirkan ke Sarpras dan aduan nilai dialirkan ke BAA.',
   },
   {
-    q: 'Balasan yang saya terima ditulis bot?',
-    a: 'Draf boleh dibantu sistem, tetapi setiap balasan wajib ditinjau dan disetujui petugas kampus sebelum muncul di halaman status.',
+    q: 'Apakah balasan yang saya terima berasal dari bot AI?',
+    a: 'Draf respons disiapkan berbasis konteks aturan kampus UMB, namun SELURUH tanggapan wajib diperiksa dan disetujui staf atau petugas biro UMB sebelum dikirim.',
   },
 ];
 
 function HeroVisual() {
   return (
     <div className="relative mx-auto w-full max-w-[340px] sm:max-w-[380px] pt-6 pb-2">
-      {/* Sticky Note 1: Keluhan Nyata Mahasiswa (Mading Memo Kuning dengan Interaksi Pegas) */}
-      <div className="group absolute -left-6 sm:-left-12 -top-2 z-20 w-36 sm:w-42 p-3 sm:p-3.5 bg-amber-200 text-slate-900 rounded-sm shadow-[0_8px_20px_rgba(0,0,0,0.08)] -rotate-6 border-t-4 border-amber-300 transition-all duration-300 ease-out hover:rotate-0 hover:scale-105 hover:shadow-xl cursor-default">
+      {/* Sticky Note 1: Keluhan Nyata Mahasiswa UMB Meruya (Mading Memo Kuning dengan Interaksi Pegas) */}
+      <div className="group absolute -left-6 sm:-left-12 -top-2 z-20 w-38 sm:w-44 p-3 sm:p-3.5 bg-amber-200 text-slate-900 rounded-sm shadow-[0_8px_20px_rgba(0,0,0,0.08)] -rotate-6 border-t-4 border-amber-300 transition-all duration-300 ease-out hover:rotate-0 hover:scale-105 hover:shadow-xl cursor-default">
         <div className="w-2.5 h-2.5 rounded-full bg-rose-500 mx-auto -mt-4 mb-2 shadow-xs ring-1 ring-white"></div>
-        <p className="font-mono text-[9px] font-bold text-amber-900 uppercase tracking-wider">#FASILITAS</p>
+        <div className="flex items-center justify-between">
+          <p className="font-mono text-[9px] font-bold text-amber-900 uppercase tracking-wider">#SARPRAS_UMB</p>
+          <span className="text-[8px] font-semibold text-amber-800 bg-amber-300/60 px-1 rounded">Meruya</span>
+        </div>
         <p className="font-heading font-extrabold text-xs text-slate-900 leading-snug mt-1">
-          "AC ruang 402 bocor parah pas lagi ujian pak..."
+          "AC ruang D-202 Kampus Meruya mati total pas kuliah siang..."
         </p>
       </div>
 
-      {/* Sticky Note 2: Keluhan Akademik (Mading Memo Biru dengan Interaksi Pegas) */}
-      <div className="group absolute -right-4 sm:-right-8 top-28 z-20 w-36 sm:w-42 p-3 sm:p-3.5 bg-sky-200 text-slate-900 rounded-sm shadow-[0_8px_20px_rgba(0,0,0,0.08)] rotate-6 border-t-4 border-sky-300 transition-all duration-300 ease-out hover:rotate-0 hover:scale-105 hover:shadow-xl cursor-default">
+      {/* Sticky Note 2: Keluhan Akademik SIA UMB (Mading Memo Biru dengan Interaksi Pegas) */}
+      <div className="group absolute -right-4 sm:-right-8 top-28 z-20 w-38 sm:w-44 p-3 sm:p-3.5 bg-sky-200 text-slate-900 rounded-sm shadow-[0_8px_20px_rgba(0,0,0,0.08)] rotate-6 border-t-4 border-sky-300 transition-all duration-300 ease-out hover:rotate-0 hover:scale-105 hover:shadow-xl cursor-default">
         <div className="w-2.5 h-2.5 rounded-full bg-brand-900 mx-auto -mt-4 mb-2 shadow-xs ring-1 ring-white"></div>
-        <p className="font-mono text-[9px] font-bold text-sky-900 uppercase tracking-wider">#AKADEMIK</p>
+        <div className="flex items-center justify-between">
+          <p className="font-mono text-[9px] font-bold text-sky-900 uppercase tracking-wider">#BAA_AKADEMIK</p>
+          <span className="text-[8px] font-semibold text-sky-800 bg-sky-300/60 px-1 rounded">SIA UMB</span>
+        </div>
         <p className="font-heading font-extrabold text-xs text-slate-900 leading-snug mt-1">
-          "Jadwal bentrok sama matkul wajib semester 5"
+          "KRS error terus pas war matkul, jadwal bentrok di portal"
         </p>
       </div>
 
-      {/* Floating Badge: Perlindungan Identitas PII (Posisi Presisi di Atas Batas Layar) */}
+      {/* Floating Badge: Perlindungan Identitas PII */}
       <div className="absolute -left-4 sm:-left-8 bottom-8 z-20 bg-white/95 backdrop-blur-md rounded-2xl p-3 border border-slate-200/90 shadow-[0_10px_25px_rgba(15,23,42,0.1)] flex items-center gap-3 transition-transform duration-300 hover:scale-105">
         <div className="w-8 h-8 rounded-xl bg-emerald-100 border border-emerald-200 flex items-center justify-center text-emerald-800 shrink-0 shadow-2xs">
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
@@ -85,8 +92,8 @@ function HeroVisual() {
           </svg>
         </div>
         <div>
-          <p className="text-[11px] font-heading font-extrabold text-slate-900 leading-tight">Privasi Aman 100%</p>
-          <p className="text-[9px] text-slate-500 font-medium">NIM & Nama Tersamar Otomatis</p>
+          <p className="text-[11px] font-heading font-extrabold text-slate-900 leading-tight">Privasi Mahasiswa Aman</p>
+          <p className="text-[9px] text-slate-500 font-medium">NIM UMB & Nama Disaring Otomatis</p>
         </div>
       </div>
 
@@ -104,19 +111,19 @@ function HeroVisual() {
             {/* Header Mini */}
             <div className="flex items-center justify-between">
               <span className="text-[10px] font-mono font-bold tracking-wider text-slate-400 uppercase">
-                Status Pelacakan
+                Status Berkas UMB
               </span>
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 border border-emerald-200 text-emerald-800 text-[9px] font-semibold">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                Terverifikasi
+                Diverifikasi Biro
               </span>
             </div>
 
             {/* Kartu Tiket Mini */}
             <div className="rounded-xl bg-gradient-to-br from-brand-950 to-brand-900 text-white p-3.5 shadow-sm space-y-1">
               <div className="flex justify-between items-center text-[10px] text-brand-200 font-medium">
-                <span>KODE TIKET RESMI</span>
-                <span className="text-amber-300 font-mono text-[9px]">DIJAMIN ANONIM</span>
+                <span>KODE TIKET ASPIRASI</span>
+                <span className="text-amber-300 font-mono text-[9px]">UMB-SECURE</span>
               </div>
               <p className="font-mono font-extrabold text-base tracking-widest text-amber-300">
                 B4N8K19L
@@ -126,9 +133,9 @@ function HeroVisual() {
             {/* Stepper Progres Mini */}
             <div className="space-y-2 py-1 px-1">
               {[
-                { label: 'Keluhan Diterima & Disamarkan', state: 'done' },
-                { label: 'Ditinjau Biro Fasilitas Kampus', state: 'current' },
-                { label: 'Tindakan Perbaikan Lapangan', state: 'pending' },
+                { label: 'Aspirasi Masuk & Disaring PII', state: 'done' },
+                { label: 'Disposisi Biro Sarpras Meruya', state: 'current' },
+                { label: 'Tindak Lanjut Teknisi Lapangan', state: 'pending' },
               ].map((step, idx) => (
                 <div key={idx} className="flex items-center gap-2.5 text-[11px]">
                   {step.state === 'done' ? (
@@ -154,18 +161,18 @@ function HeroVisual() {
               <div className="flex items-center gap-1.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-brand-900"></span>
                 <p className="text-[10px] font-heading font-bold text-brand-950">
-                  Respons Resmi Biro Sarpras
+                  Respons Biro Sarpras UMB Meruya
                 </p>
               </div>
               <p className="text-[10px] text-slate-600 leading-relaxed">
-                "Teknisi sudah diperintahkan melakukan perbaikan AC ruang 402 pada pergantian jam kuliah siang ini."
+                "Teknisi maintenance AC sudah dijadwalkan inspeksi unit ruang D-202 pada jeda kuliah pukul 12.30 WIB."
               </p>
             </div>
           </div>
         </div>
       </div>
       <p className="mt-3 text-center text-[11px] font-medium text-slate-500">
-        Pratinjau pelacakan real-time tanpa login
+        Pelacakan transparan biro kampus tanpa login SIA
       </p>
     </div>
   );
@@ -187,20 +194,20 @@ export default function Home() {
         <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 pb-16 sm:pt-5 sm:pb-20 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
           {/* Kolom Kiri: Pesan & CTA */}
           <div className="lg:col-span-7 space-y-5">
-            {/* Pill Eyebrow Resmi */}
+            {/* Pill Eyebrow Resmi UMB */}
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 border border-slate-200/90 shadow-2xs backdrop-blur-sm">
               <span className="relative flex h-2 w-2">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
               </span>
               <span className="font-heading font-bold text-xs text-brand-950 tracking-tight">
-                Portal Aspirasi Bebas Hambatan Mahasiswa
+                Portal Aspirasi Mahasiswa • Universitas Mercu Buana
               </span>
             </div>
 
             {/* Headline Utama */}
             <h1 className="font-heading text-4xl sm:text-5xl lg:text-[3.5rem] font-extrabold tracking-tight text-brand-950 leading-[1.18] flex flex-col items-start gap-1 sm:gap-1.5">
-              <span>Kampusmu bisa lebih baik,</span>
+              <span>Mercu Buana bisa lebih baik,</span>
               <span className="relative inline-block whitespace-nowrap -ml-2 sm:-ml-3">
                 <span className="relative z-10 px-2 sm:px-3 py-0.5 text-brand-950 inline-block">
                   kalau kamu bersuara.
@@ -209,9 +216,9 @@ export default function Home() {
               </span>
             </h1>
 
-            {/* Paragraf Pengantar */}
+            {/* Paragraf Pengantar Kontekstual UMB */}
             <p className="text-base sm:text-lg text-slate-700 leading-relaxed max-w-xl font-normal">
-              AC kelas mati, nilai belum keluar, atau UKT salah tagihan? Tulis aduanmu dengan bahasa santai sehari-hari. KARMA merapikan keluhan, menyamarkan identitasmu, dan menyampaikannya langsung ke biro terkait.
+              AC kelas Meruya mati, kendala KRS di portal SIA, atau validasi UKT BIAKU belum beres? Sampaikan langsung dengan bahasa santaimu. KARMA merapikan keluhan, menyamarkan identitasmu, dan menyampaikannya ke biro UMB terkait.
             </p>
 
             {/* Tombol CTA Berpasangan */}
@@ -220,7 +227,7 @@ export default function Home() {
                 to="/kirim"
                 className="inline-flex justify-center items-center gap-2.5 px-6 py-3.5 rounded-xl bg-brand-900 hover:bg-brand-950 text-white font-heading font-bold text-sm transition-all duration-200 shadow-soft-md hover:shadow-soft-lg hover:-translate-y-0.5 group"
               >
-                <span>Tulis Keluhan Sekarang</span>
+                <span>Tulis Aspirasi Mahasiswa</span>
                 <svg
                   className="w-4 h-4 text-amber-300 transition-transform duration-200 group-hover:translate-x-1"
                   fill="none"
@@ -235,27 +242,27 @@ export default function Home() {
                 to="/status"
                 className="inline-flex justify-center items-center px-6 py-3.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 font-heading font-bold text-sm transition-all duration-200 border border-slate-300/90 shadow-2xs hover:shadow-xs"
               >
-                Cek Kode Tiket
+                Cek Kode Tiket UMB
               </Link>
             </div>
 
-            {/* Baris Chip Contoh Cepat (Opsi B: Human-Crafted Horizontal Pills) */}
+            {/* Baris Chip Contoh Cepat (Opsi B: Human-Crafted Horizontal Pills Berbasis Masalah Nyata UMB) */}
             <div className="pt-2">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-[11px] font-heading font-extrabold uppercase tracking-wider text-slate-400 shrink-0">
-                  Contoh Cepat:
+                  Aspirasi Umum:
                 </span>
                 {[
-                  { text: 'AC kelas 402 bocor pas ujian', tag: 'Sarpras', bg: 'bg-amber-50 hover:bg-amber-100 text-amber-900 border-amber-200/90' },
-                  { text: 'Dosen belum input nilai UAS smt 4', tag: 'Akademik', bg: 'bg-sky-50 hover:bg-sky-100 text-sky-900 border-sky-200/90' },
-                  { text: 'Toilet lt. 2 kran patah air meluap', tag: 'Fasilitas', bg: 'bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border-emerald-200/90' },
+                  { text: 'AC ruang D-202 Meruya mati pas kuliah', tag: 'Sarpras Meruya', bg: 'bg-amber-50 hover:bg-amber-100 text-amber-900 border-amber-200/90' },
+                  { text: 'KRS error di portal SIA UMB jadwal bentrok', tag: 'BAA Akademik', bg: 'bg-sky-50 hover:bg-sky-100 text-sky-900 border-sky-200/90' },
+                  { text: 'Validasi bayar UKT virtual account BIAKU belum update', tag: 'BIAKU Keuangan', bg: 'bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border-emerald-200/90' },
                 ].map((item, idx) => (
                   <Link
                     key={idx}
                     to="/kirim"
                     state={{ prefillText: item.text }}
                     className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs font-medium transition-all duration-200 shadow-2xs hover:shadow-xs hover:-translate-y-0.5 group ${item.bg}`}
-                    title="Klik untuk langsung coba menulis keluhan ini"
+                    title="Klik untuk langsung coba menulis aspirasi ini di formulir"
                   >
                     <span className="w-1.5 h-1.5 rounded-full bg-current opacity-70 group-hover:scale-125 transition-transform" />
                     <span className="font-semibold text-slate-800">"{item.text}"</span>
@@ -303,11 +310,14 @@ export default function Home() {
       <section id="klaster" className="bg-[#f3ede2] border-y border-[#e6dccb] scroll-mt-20">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 space-y-10">
           <div className="max-w-2xl">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#e6dccb] text-[#5c4a32] text-[11px] font-mono font-bold uppercase tracking-wider mb-2">
+              Disposisi Unit & Biro Kampus UMB
+            </div>
             <h2 className="font-heading text-3xl sm:text-4xl font-extrabold text-brand-950 tracking-tight">
-              Mading keluhan kampus
+              Mading aspirasi & disposisi biro UMB
             </h2>
             <p className="mt-2 text-sm sm:text-base text-slate-700">
-              Nggak perlu bingung pilih kategori. Tulis saja, sistem yang menempelkannya ke papan yang tepat.
+              Mahasiswa cukup bercerita bebas. Triase NLP KARMA yang mengelompokkan dan meneruskannya ke biro penanggung jawab resmi (BAA, Sarpras, BIMA, BIAKU UMB).
             </p>
           </div>
 
@@ -334,11 +344,14 @@ export default function Home() {
       <section id="cara-kerja" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 scroll-mt-20">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
           <div className="lg:col-span-4">
-            <h2 className="font-heading text-3xl sm:text-4xl font-extrabold text-brand-950 tracking-tight">
-              Dari curhat jadi tindakan
+            <span className="text-xs font-mono font-bold uppercase tracking-wider text-amber-700 bg-amber-100 px-2.5 py-1 rounded">
+              Transparansi Pelaporan
+            </span>
+            <h2 className="font-heading text-3xl sm:text-4xl font-extrabold text-brand-950 tracking-tight mt-3">
+              Dari aspirasi mahasiswa jadi aksi nyata kampus
             </h2>
             <p className="mt-3 text-sm sm:text-base text-slate-700">
-              Ini yang terjadi setelah kamu menekan tombol kirim.
+              Alur perlindungan data dan penanganan berkas sejak tombol kirim ditekan hingga petugas biro UMB memberikan penyelesaian.
             </p>
           </div>
 
@@ -358,16 +371,19 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ================= KSJ (TENANG) ================= */}
+      {/* ================= KSJ (TENANG & SATGAS PPKS UMB) ================= */}
       <section id="keamanan" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 scroll-mt-24">
         <div className="rounded-3xl bg-brand-950 text-white p-7 sm:p-10 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
           <div className="md:col-span-8 space-y-3">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-900/60 border border-rose-700/60 text-rose-300 text-xs font-medium">
+              <span className="w-2 h-2 rounded-full bg-rose-400"></span>
+              Kanal Tertutup Satgas PPKS Universitas Mercu Buana
+            </div>
             <h2 className="font-heading text-2xl sm:text-3xl font-extrabold tracking-tight">
-              Mengalami pelecehan, kekerasan, atau perundungan?
+              Mengalami pelecehan, kekerasan, atau perundungan di kampus?
             </h2>
             <p className="text-sm sm:text-base text-slate-200 leading-relaxed">
-              Kamu tidak sendirian. Laporan kategori Keamanan &amp; Kesejahteraan tidak pernah dibalas otomatis. Laporanmu
-              langsung ditandai untuk ditangani petugas secara tertutup.
+              Kamu tidak sendirian. Seluruh laporan kategori Keamanan &amp; Kesejahteraan (KSJ) TIDAK PERNAH dibalas otomatis oleh bot. Laporanmu langsung diisolasi dan dirujuk langsung ke tim Satgas PPKS UMB secara tertutup dan rahasia.
             </p>
           </div>
           <div className="md:col-span-4 md:text-right">
@@ -375,7 +391,7 @@ export default function Home() {
               to="/kirim"
               className="inline-flex justify-center items-center w-full md:w-auto px-6 py-3.5 rounded-xl bg-white text-brand-950 font-heading font-bold text-sm hover:bg-slate-100 transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-brand-950 focus:ring-white"
             >
-              Laporkan secara anonim
+              Laporkan Tertutup Satgas UMB
             </Link>
           </div>
         </div>

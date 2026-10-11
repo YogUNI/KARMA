@@ -75,10 +75,10 @@ export default function Status() {
             Kembali ke Beranda
           </Link>
           <h1 className="font-heading text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-            Pantau Progres Penanganan Berkas
+            Pantau Progres Penanganan Berkas UMB
           </h1>
           <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-            Masukkan 8 karakter kode tiket unik yang Anda terima untuk meninjau status penanganan dan tanggapan resmi dari unit universitas.
+            Masukkan 8 karakter kode tiket unik yang Anda terima untuk meninjau status penanganan dan tanggapan resmi dari unit/biro Universitas Mercu Buana.
           </p>
         </div>
 
@@ -87,7 +87,7 @@ export default function Status() {
           <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-3 items-end">
             <div className="flex-1 w-full">
               <Input
-                label="Kode Tiket Laporan (8 Karakter)"
+                label="Kode Tiket Aspirasi Mahasiswa (8 Karakter)"
                 id="ticket-input"
                 name="ticket"
                 placeholder="Contoh: K7M3QX2P atau B4N8K19L"
@@ -181,7 +181,7 @@ export default function Status() {
             {/* Status Progress Flow */}
             <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
               <span className="font-heading font-bold text-xs uppercase tracking-wider text-slate-700 block">
-                Perkembangan Tahapan:
+                Perkembangan Tindak Lanjut Biro UMB:
               </span>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                 <div className={`p-3 rounded-lg border ${result.status ? 'bg-white border-slate-300 text-slate-900' : 'bg-slate-100/60 text-slate-400'}`}>
@@ -190,11 +190,11 @@ export default function Status() {
                 </div>
                 <div className={`p-3 rounded-lg border ${result.status === 'diproses' || result.status === 'selesai' ? 'bg-white border-brand-300 text-brand-950 font-bold' : 'bg-slate-100/60 text-slate-400'}`}>
                   <span className="font-mono block text-[10px]">TAHAP 2</span>
-                  <span className="block mt-0.5">Disposisi & Telaah Biro</span>
+                  <span className="block mt-0.5">Disposisi & Telaah Biro UMB</span>
                 </div>
                 <div className={`p-3 rounded-lg border ${result.status === 'selesai' ? 'bg-white border-emerald-300 text-emerald-950 font-bold' : 'bg-slate-100/60 text-slate-400'}`}>
                   <span className="font-mono block text-[10px]">TAHAP 3</span>
-                  <span className="block mt-0.5">Solusi Selesai</span>
+                  <span className="block mt-0.5">Solusi Tuntas</span>
                 </div>
               </div>
             </div>

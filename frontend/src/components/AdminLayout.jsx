@@ -31,8 +31,8 @@ export default function AdminLayout({ children }) {
               />
               <div className="flex items-baseline gap-2">
                 <span className="font-extrabold tracking-tight text-white text-base">KARMA</span>
-                <span className="text-[11px] font-bold text-emerald-400 bg-emerald-950/80 px-2 py-0.5 rounded border border-emerald-800/80 uppercase tracking-widest">
-                  Admin Panel
+                <span className="text-[11px] font-bold text-amber-300 bg-amber-950/80 px-2 py-0.5 rounded border border-amber-800/80 uppercase tracking-widest">
+                  UMB Biro Panel
                 </span>
               </div>
             </Link>

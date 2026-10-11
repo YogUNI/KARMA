@@ -60,10 +60,10 @@ export default function Kirim() {
             Kembali ke Beranda
           </Link>
           <h1 className="font-heading text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-            Formulir Aspirasi & Keluhan Bebas
+            Formulir Aspirasi Mahasiswa Universitas Mercu Buana
           </h1>
           <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-            Sampaikan kendala fasilitas, beban akademik, administrasi, maupun layanan kampus tanpa perlu khawatir format baku. Tulis apa adanya sesuai kenyamanan Anda.
+            Sampaikan kendala fasilitas Kampus Meruya/Menteng, kendala portal SIA UMB, perkuliahan, administrasi BAA, maupun layanan kemahasiswaan tanpa ragu. Tulis apa adanya dengan bahasa santai.
           </p>
         </div>
 
@@ -73,10 +73,10 @@ export default function Kirim() {
             <svg className="w-4 h-4 text-emerald-700 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
             </svg>
-            <span>Kerahasiaan Identitas Dijamin Sistem</span>
+            <span>Kerahasiaan Identitas Dijamin Sistem UMB</span>
           </div>
           <p className="text-xs text-slate-600 leading-relaxed">
-            Data pribadi (seperti nama, NIM, kontak, dan nomor kamar/ruang) secara otomatis disaring dan disamarkan secara lokal sebelum diteruskan ke unit kampus terkait.
+            Data pribadi (seperti nama mahasiswa, NIM UMB, nomor telepon, dan nomor ruang) secara otomatis disaring dan disamarkan secara lokal sebelum ditelaah oleh biro kampus terkait.
           </p>
         </div>
 
@@ -84,7 +84,7 @@ export default function Kirim() {
         <Card className="p-5 sm:p-7 space-y-6">
           <form onSubmit={handleSubmit} className="space-y-6">
             <Textarea
-              label="Tuliskan kendala atau aspirasi Anda"
+              label="Tuliskan kendala atau aspirasi Anda di Universitas Mercu Buana"
               required
               id="keluhan-text"
               name="text"
@@ -94,11 +94,11 @@ export default function Kirim() {
               charCount={charCount}
               minChar={10}
               maxChar={3000}
-              placeholder="Ceritakan kendala yang Anda alami. Boleh menggunakan bahasa sehari-hari atau singkatan. Contoh: 'AC di ruang 402 mati sudah 3 hari sangat gerah saat kuliah algo, dan tugas di portal kemarin sempat gagal submit...'"
+              placeholder="Ceritakan kendala yang Anda alami. Boleh menggunakan bahasa sehari-hari atau singkatan. Contoh: 'AC di ruang D-202 Kampus Meruya mati sudah 2 hari pas kuliah, dan waktu bayar UKT virtual account BIAKU kemarin belum update statusnya di SIA UMB...'"
               helperText={
                 charCount < 10
                   ? 'Ketik minimal 10 karakter agar sistem dapat mengenali konteks keluhan Anda.'
-                  : 'Sistem dapat mengenali beberapa masalah sekaligus dalam satu pesan.'
+                  : 'Sistem dapat mengenali beberapa masalah sekaligus (multi-kategori) dalam satu pesan.'
               }
             />
 
