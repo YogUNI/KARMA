@@ -6,7 +6,7 @@ function DesktopNav({ isHomePage, navItems, activeSection, location }) {
   const [splashKey, setSplashKey] = useState(0);
   const [splashDirection, setSplashDirection] = useState('right'); // arah gerak bubble
   const itemRefs = useRef({});
-  const prevLeftRef = useRef(0);
+  const prevLeftRef = useRef(null);
 
   useEffect(() => {
     if (!isHomePage) return;
@@ -15,8 +15,8 @@ function DesktopNav({ isHomePage, navItems, activeSection, location }) {
       const newLeft = activeEl.offsetLeft;
       const newWidth = activeEl.offsetWidth;
 
-      // Deteksi arah pergerakan: jika newLeft > prevLeft maka gerak ke KANAN, sebaliknya ke KIRI
-      if (prevLeftRef.current !== 0 && prevLeftRef.current !== newLeft) {
+      // Deteksi arah pergerakan: jika prevLeftRef sudah terisi dan berbeda dengan newLeft
+      if (prevLeftRef.current !== null && prevLeftRef.current !== newLeft) {
         const direction = newLeft > prevLeftRef.current ? 'right' : 'left';
         setSplashDirection(direction);
         setSplashKey((k) => k + 1);
