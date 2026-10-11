@@ -7,6 +7,38 @@ import Input from '../components/Input';
 import Card from '../components/Card';
 import { api } from '../lib/api';
 
+const CONTOH_ASPIRASI = [
+  {
+    kategori: 'BSP • Sarpras Meruya',
+    label: 'AC Kelas Mati',
+    text: 'AC di ruang D-202 Kampus Meruya mati sudah 2 hari pas perkuliahan, ruangan pengap dan mengganggu konsentrasi belajar mahasiswa.',
+  },
+  {
+    kategori: 'BAP • Akademik SIA',
+    label: 'KRS Error & Bentrok',
+    text: 'Saat registrasi KRS di portal SIA UMB terjadi error sistem dan jadwal matkul Pemrograman Web bentrok dengan Basis Data.',
+  },
+  {
+    kategori: 'BAK • Keuangan UMB',
+    label: 'Validasi UKT Tertunda',
+    text: 'Sudah bayar UKT lewat Virtual Account Bank BCA 2 hari lalu tapi di status portal SIA belum terverifikasi lunas.',
+  },
+  {
+    kategori: 'BOP • Operasional Kelas',
+    label: 'Jadwal Kuliah Mendadak',
+    text: 'Penggantian jadwal kuliah tatap muka di Gedung D sering diberitahukan mendadak kurang dari 1 jam sebelum sesi perkuliahan dimulai.',
+  },
+];
+
+const DAFTAR_BIRO = [
+  { kode: 'BSP', nama: 'Biro Sarana & Prasarana', desc: 'AC ruang kuliah, proyektor, lift, kelistrikan & toilet kampus Meruya/Menteng.' },
+  { kode: 'BAP', nama: 'Biro Administrasi Pembelajaran', desc: 'Registrasi KRS di SIA, kurikulum, perbaikan KHS, dan transkrip nilai.' },
+  { kode: 'BOP', nama: 'Biro Operasional Perkuliahan', desc: 'Jadwal kuliah harian, presensi dosen/mahasiswa, loket operasional Gedung D.' },
+  { kode: 'BAK', nama: 'Biro Administrasi Keuangan', desc: 'Pembayaran UKT/SPP, verifikasi virtual account, cicilan uang kuliah.' },
+  { kode: 'BIRMAWA', nama: 'Biro Kemahasiswaan', desc: 'Organisasi mahasiswa (BEM/HIMA/UKM), beasiswa, SKP, dispensasi lomba.' },
+  { kode: 'BTI', nama: 'Biro Teknologi Informasi', desc: 'WiFi kampus, reset password SSO/SIA UMB, akun email @student.mercubuana.ac.id.' },
+];
+
 export default function Kirim() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -19,6 +51,10 @@ export default function Kirim() {
 
   const charCount = text.length;
   const isSubmitDisabled = charCount < 10 || charCount > 3000 || isLoading;
+
+  const handleTemplateClick = (tText) => {
+    setText(tText);
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -34,7 +70,6 @@ export default function Kirim() {
         contact: isAnonymous ? null : contact.trim() || null,
       });
 
-      // Arahkan ke halaman sukses membawa ticket_code
       navigate(`/sukses?ticket=${res.ticket_code}`, {
         state: { ticket_code: res.ticket_code, is_anonymous: isAnonymous },
       });
@@ -47,141 +82,279 @@ export default function Kirim() {
 
   return (
     <Layout>
-      <div className="max-w-2xl mx-auto px-4 sm:px-0 py-4 sm:py-8 space-y-6 sm:space-y-8">
-        {/* Header Section */}
-        <div className="space-y-2">
-          <Link
-            to="/"
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-900 transition-colors"
-          >
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-            </svg>
-            Kembali ke Beranda
-          </Link>
-          <h1 className="font-heading text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-            Formulir Aspirasi Mahasiswa Universitas Mercu Buana
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-            Sampaikan kendala fasilitas Kampus Meruya/Menteng, kendala portal SIA UMB, perkuliahan, administrasi BAA, maupun layanan kemahasiswaan tanpa ragu. Tulis apa adanya dengan bahasa santai.
-          </p>
-        </div>
-
-        {/* Banner Identitas Visual UMB */}
-        <div className="relative rounded-2xl overflow-hidden border border-slate-200/90 shadow-soft-xs">
-          <img
-            src="/images/umb_kampus_asli.jpg"
-            alt="Kampus Universitas Mercu Buana"
-            className="w-full h-32 sm:h-36 object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-brand-950/90 via-brand-950/40 to-transparent flex items-end p-4">
-            <div className="text-white">
-              <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-amber-300 block">
-                SENTRA ASPIRASI CIVITAS AKADEMIKA
-              </span>
-              <p className="font-heading font-bold text-sm text-white">
-                Universitas Mercu Buana • Kampus Meruya &amp; Menteng
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-8">
+        {/* Header Breadcrumb & Judul Halaman */}
+        <div className="space-y-2 border-b border-slate-200/90 pb-6">
+          <div className="flex items-center gap-2 text-xs font-mono font-medium text-slate-500">
+            <Link to="/" className="hover:text-brand-950 transition-colors">
+              Beranda UMB
+            </Link>
+            <span>/</span>
+            <span className="text-brand-950 font-bold">Formulir Aspirasi Mahasiswa</span>
+          </div>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h1 className="font-heading text-2xl sm:text-3xl lg:text-4xl font-extrabold text-brand-950 tracking-tight">
+                Ruang Suara Mahasiswa UMB
+              </h1>
+              <p className="mt-1 text-xs sm:text-sm text-slate-600 max-w-2xl leading-relaxed">
+                Tuliskan keluhan atau kendala perkuliahan dengan bahasa santaimu. Triase AI KARMA akan merapikan pesan, menyamarkan identitas secara otomatis, dan meneruskannya ke biro penanggung jawab resmi UMB.
               </p>
             </div>
-          </div>
-        </div>
-
-        {/* Notice Jaminan Kerahasiaan (Trust & Calm) */}
-        <div className="p-4 bg-white border border-slate-200 rounded-xl space-y-1.5 shadow-soft-xs">
-          <div className="flex items-center gap-2 text-xs font-heading font-bold text-slate-800">
-            <svg className="w-4 h-4 text-emerald-700 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-            </svg>
-            <span>Kerahasiaan Identitas Dijamin Sistem UMB</span>
-          </div>
-          <p className="text-xs text-slate-600 leading-relaxed">
-            Data pribadi (seperti nama mahasiswa, NIM UMB, nomor telepon, dan nomor ruang) secara otomatis disaring dan disamarkan secara lokal sebelum ditelaah oleh biro kampus terkait.
-          </p>
-        </div>
-
-        {/* Main Form Card */}
-        <Card className="p-5 sm:p-7 space-y-6">
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <Textarea
-              label="Tuliskan kendala atau aspirasi Anda di Universitas Mercu Buana"
-              required
-              id="keluhan-text"
-              name="text"
-              rows={6}
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-              charCount={charCount}
-              minChar={10}
-              maxChar={3000}
-              placeholder="Ceritakan kendala yang Anda alami. Boleh menggunakan bahasa sehari-hari atau singkatan. Contoh: 'AC di ruang D-202 Kampus Meruya mati sudah 2 hari pas kuliah, dan waktu bayar UKT virtual account BIAKU kemarin belum update statusnya di SIA UMB...'"
-              helperText={
-                charCount < 10
-                  ? 'Ketik minimal 10 karakter agar sistem dapat mengenali konteks keluhan Anda.'
-                  : 'Sistem dapat mengenali beberapa masalah sekaligus (multi-kategori) dalam satu pesan.'
-              }
-            />
-
-            {/* Opsi Kirim Anonim (FR-02) */}
-            <div className="pt-3 border-t border-slate-100 space-y-4">
-              <label className="flex items-start gap-3 cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  checked={isAnonymous}
-                  onChange={(e) => setIsAnonymous(e.target.checked)}
-                  className="mt-1 w-4 h-4 text-brand-900 rounded border-slate-300 focus:ring-brand-900 cursor-pointer"
-                />
-                <div className="flex flex-col">
-                  <span className="text-sm font-heading font-bold text-slate-800">
-                    Kirim secara Anonim (Sangat Disarankan)
-                  </span>
-                  <span className="text-xs text-slate-500 leading-relaxed">
-                    Identitas Anda tidak akan disimpan maupun ditampilkan ke petugas penelaah kampus.
-                  </span>
-                </div>
-              </label>
-
-              {/* Input Kontak Opsional jika memilih tidak anonim */}
-              {!isAnonymous && (
-                <div className="pt-2 pl-7 animate-in fade-in duration-150">
-                  <Input
-                    label="Kontak / Alamat Surel Mahasiswa (Opsional)"
-                    id="contact"
-                    name="contact"
-                    type="email"
-                    placeholder="Contoh: nama@kampus.ac.id atau 0812xxxx"
-                    value={contact}
-                    onChange={(e) => setContact(e.target.value)}
-                    helperText="Hanya diisi jika Anda menghendaki petugas menghubungi Anda kembali untuk konfirmasi lanjutan."
-                  />
-                </div>
-              )}
+            <div className="shrink-0 flex items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-heading font-semibold">
+                <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
+                Sistem Masking Privasi Aktif
+              </span>
             </div>
+          </div>
+        </div>
 
-            {/* Error Banner */}
-            {error && (
-              <div className="p-3.5 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-center gap-2">
-                <svg className="w-4 h-4 text-rose-600 shrink-0" viewBox="0 0 20 20" fill="currentColor">
-                  <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
-                </svg>
-                <span>{error}</span>
+        {/* Layout 2 Kolom: Kolom Kiri (Form Utama), Kolom Kanan (Panduan Biro & Keamanan UMB) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          {/* KOLOM KIRI (7 Kolom): Formulir Input Utama */}
+          <div className="lg:col-span-7 space-y-6">
+            {/* Banner Konteks Kampus Meruya & Menteng */}
+            <div className="relative rounded-2xl overflow-hidden border border-slate-200/90 shadow-soft-xs bg-brand-950">
+              <img
+                src="/images/umb_kampus_asli.jpg"
+                alt="Kampus Universitas Mercu Buana"
+                className="w-full h-28 sm:h-32 object-cover opacity-35"
+              />
+              <div className="absolute inset-0 bg-gradient-to-r from-brand-950 via-brand-950/80 to-transparent flex items-center p-5">
+                <div className="text-white space-y-0.5">
+                  <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-amber-300">
+                    UNIVERSITAS MERCU BUANA
+                  </span>
+                  <p className="font-heading font-bold text-sm sm:text-base text-white">
+                    Sentra Aduan Kampus Meruya, Menteng, &amp; Pejaten
+                  </p>
+                  <p className="text-[11px] text-slate-300 font-normal">
+                    Pesanmu dijamin tidak akan dipublikasikan ke publik secara sembarangan.
+                  </p>
+                </div>
               </div>
-            )}
-
-            {/* Action Button */}
-            <div className="pt-1">
-              <Button
-                type="submit"
-                size="lg"
-                isLoading={isLoading}
-                disabled={isSubmitDisabled}
-                className="w-full text-sm font-heading font-bold"
-              >
-                {isLoading ? 'Sedang Memproses & Mengirim Laporan...' : 'Kirim Aspirasi / Keluhan'}
-              </Button>
             </div>
-          </form>
-        </Card>
+
+            {/* Template Contoh Cepat (Membantu Mahasiswa yang Bingung Menulis) */}
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-heading font-bold text-slate-700">
+                  Gunakan Contoh Keluhan Umum (Klik untuk Memuat):
+                </span>
+                <span className="text-[11px] text-slate-400 font-mono">Bisa disunting kembali</span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {CONTOH_ASPIRASI.map((item, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => handleTemplateClick(item.text)}
+                    className="text-left p-2.5 rounded-xl border border-slate-200/80 bg-white hover:bg-amber-50/70 hover:border-amber-300 transition-all text-xs group shadow-2xs"
+                  >
+                    <div className="font-heading font-bold text-slate-800 group-hover:text-amber-950 flex items-center justify-between">
+                      <span>{item.label}</span>
+                      <span className="text-[10px] font-mono text-slate-400 group-hover:text-amber-700">
+                        {item.kategori.split('•')[0]}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-slate-500 line-clamp-1 mt-0.5 font-normal">
+                      {item.text}
+                    </p>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Kartu Formulir Pengiriman */}
+            <Card className="p-5 sm:p-6 space-y-6">
+              <form onSubmit={handleSubmit} className="space-y-6">
+                <div className="space-y-2">
+                  <Textarea
+                    label="Detail Aspirasi / Kendala Anda"
+                    required
+                    id="keluhan-text"
+                    name="text"
+                    rows={7}
+                    value={text}
+                    onChange={(e) => setText(e.target.value)}
+                    charCount={charCount}
+                    minChar={10}
+                    maxChar={3000}
+                    placeholder="Ceritakan detail kendala yang dialami. Cantumkan lokasi gedung/ruang bila ada fasilitas rusak, atau mata kuliah/kendala sistem jika urusan akademik..."
+                    helperText={
+                      charCount < 10
+                        ? 'Ketik minimal 10 karakter agar sistem dapat mengenali konteks keluhan Anda.'
+                        : 'Sistem mengenali beberapa masalah sekaligus (multi-kategori) dalam satu pesan.'
+                    }
+                  />
+
+                  {/* Tips Singkat Menulis yang Efektif */}
+                  <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-600 space-y-1">
+                    <p className="font-heading font-bold text-slate-800">
+                      Tips agar aspirasi cepat ditindaklanjuti biro:
+                    </p>
+                    <ul className="list-disc list-inside space-y-0.5 text-[11px] text-slate-600">
+                      <li>Sebutkan lokasi spesifik (misal: <em>Gedung D Lt. 2</em> atau <em>Perpustakaan Tower</em>).</li>
+                      <li>Jelaskan sudah berapa lama masalah berlangsung.</li>
+                      <li>Gunakan bahasa wajar tanpa rasa takut, identitas Anda otomatis dirahasiakan.</li>
+                    </ul>
+                  </div>
+                </div>
+
+                {/* Pengaturan Privasi & Anonimitas */}
+                <div className="pt-4 border-t border-slate-100 space-y-4">
+                  <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                    <label className="flex items-start gap-3 cursor-pointer select-none">
+                      <input
+                        type="checkbox"
+                        checked={isAnonymous}
+                        onChange={(e) => setIsAnonymous(e.target.checked)}
+                        className="mt-1 w-4 h-4 text-brand-900 rounded border-slate-300 focus:ring-brand-900 cursor-pointer"
+                      />
+                      <div className="flex flex-col">
+                        <span className="text-sm font-heading font-bold text-slate-800">
+                          Kirim secara Anonim (Sangat Direkomendasikan)
+                        </span>
+                        <span className="text-xs text-slate-600 leading-relaxed mt-0.5">
+                          Nama dan kontak mahasiswa tidak akan disertakan dalam berkas disposisi ke biro kampus UMB.
+                        </span>
+                      </div>
+                    </label>
+                  </div>
+
+                  {/* Opsi Kontak Tambahan jika tidak anonim */}
+                  {!isAnonymous && (
+                    <div className="p-3.5 rounded-xl bg-amber-50/80 border border-amber-200 space-y-2 animate-in fade-in duration-150">
+                      <Input
+                        label="Kontak / Email Mahasiswa UMB (Opsional)"
+                        id="contact"
+                        name="contact"
+                        type="email"
+                        placeholder="Contoh: 4152xxxx@student.mercubuana.ac.id atau 0812xxxx"
+                        value={contact}
+                        onChange={(e) => setContact(e.target.value)}
+                        helperText="Hanya digunakan jika tim penelaah biro memerlukan klarifikasi teknis secara langsung."
+                      />
+                    </div>
+                  )}
+                </div>
+
+                {/* Banner Error jika gagal */}
+                {error && (
+                  <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-center gap-2">
+                    <svg className="w-4 h-4 text-rose-600 shrink-0" viewBox="0 0 20 20" fill="currentColor">
+                      <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                    </svg>
+                    <span>{error}</span>
+                  </div>
+                )}
+
+                {/* Tombol Kirim */}
+                <div className="pt-2">
+                  <Button
+                    type="submit"
+                    size="lg"
+                    isLoading={isLoading}
+                    disabled={isSubmitDisabled}
+                    className="w-full text-sm font-heading font-bold"
+                  >
+                    {isLoading ? 'Sedang Memvalidasi & Menyamarkan Identitas...' : 'Kirim Aspirasi Mahasiswa UMB'}
+                  </Button>
+                </div>
+              </form>
+            </Card>
+          </div>
+
+          {/* KOLOM KANAN (5 Kolom): Direktori Biro UMB & Panduan Alur Penanganan */}
+          <div className="lg:col-span-5 space-y-6">
+            {/* Box Direktori Singkatan Biro UMB */}
+            <div className="p-5 rounded-2xl bg-white border border-slate-200/90 shadow-soft-xs space-y-4">
+              <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+                <div className="space-y-0.5">
+                  <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400">
+                    DIREKTORI BIRO TUJUAN
+                  </span>
+                  <h3 className="font-heading font-bold text-base text-brand-950">
+                    Biro &amp; Unit Resmi UMB
+                  </h3>
+                </div>
+                <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-brand-50 text-brand-900 border border-brand-200">
+                  6 Unit
+                </span>
+              </div>
+
+              <div className="space-y-2.5">
+                {DAFTAR_BIRO.map((biro) => (
+                  <div
+                    key={biro.kode}
+                    className="p-3 rounded-xl bg-slate-50/70 border border-slate-200/70 hover:bg-slate-50 transition-colors space-y-1"
+                  >
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono text-xs font-extrabold px-1.5 py-0.5 rounded bg-white text-slate-800 border border-slate-200 shadow-2xs">
+                        {biro.kode}
+                      </span>
+                      <span className="font-heading font-bold text-xs text-slate-900">
+                        {biro.nama}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-slate-600 leading-relaxed pl-0.5">
+                      {biro.desc}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Kartu Jaminan Masking & Satgas PPKS */}
+            <div className="p-5 rounded-2xl bg-amber-50/60 border border-amber-200/80 space-y-3">
+              <div className="flex items-center gap-2">
+                <svg className="w-5 h-5 text-amber-700 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                </svg>
+                <h4 className="font-heading font-bold text-sm text-amber-950">
+                  Perlindungan Kasus Sensitif &amp; PPKS
+                </h4>
+              </div>
+              <p className="text-xs text-amber-900/90 leading-relaxed">
+                Keluhan terkait kekerasan seksual (Satgas PPKS) atau ancaman psikologis langsung dialihkan ke kanal penanganan khusus bertanda merah dan ditinjau secara personal oleh admin manusia.
+              </p>
+              <div className="pt-2 border-t border-amber-200/60 flex items-center justify-between text-[11px] text-amber-900 font-mono">
+                <span>Standar Etika Kemendikbudristek</span>
+                <span className="font-bold">Privasi Terjaga</span>
+              </div>
+            </div>
+
+            {/* Kartu Alur Setelah Dikirim */}
+            <div className="p-5 rounded-2xl bg-white border border-slate-200/90 shadow-soft-xs space-y-3">
+              <h4 className="font-heading font-bold text-sm text-slate-900">
+                Apa yang terjadi setelah dikirim?
+              </h4>
+              <ol className="space-y-2.5 text-xs text-slate-600">
+                <li className="flex items-start gap-2.5">
+                  <span className="w-5 h-5 rounded-full bg-brand-900 text-white font-mono text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+                    1
+                  </span>
+                  <span>Anda akan memperoleh <strong>Kode Tiket 8 Karakter</strong> untuk memantau status aduan.</span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <span className="w-5 h-5 rounded-full bg-brand-900 text-white font-mono text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+                    2
+                  </span>
+                  <span>Triase AI mengelompokkan kategori, menilai urgensi, dan mendisposisikan ke biro terkait.</span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <span className="w-5 h-5 rounded-full bg-brand-900 text-white font-mono text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+                    3
+                  </span>
+                  <span>Admin UMB memverifikasi tindak lanjut dan memberikan tanggapan resmi yang dapat dicek kapan saja.</span>
+                </li>
+              </ol>
+            </div>
+          </div>
+        </div>
       </div>
     </Layout>
   );
 }
+

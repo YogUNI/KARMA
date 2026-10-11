@@ -6,13 +6,13 @@ import { CATEGORIES } from '../lib/constants';
 // Teks tampilan per kategori (hanya copy UI, tidak mengubah kontrak taksonomi)
 // Teks tampilan per kategori diselaraskan dengan biro resmi Universitas Mercu Buana (UMB)
 const NOTE_STYLE = {
-  AKD: { bg: 'bg-sky-100', pin: 'bg-sky-500', rot: '-rotate-2', text: 'KRS SIA UMB error, jadwal bentrok, nilai semester belum diinput BAA.' },
-  DSN: { bg: 'bg-violet-100', pin: 'bg-violet-500', rot: 'rotate-1', text: 'Dosen pengampu sering kosong, materi kuliah tidak ada di e-learning, respon lambat.' },
-  FAS: { bg: 'bg-amber-100', pin: 'bg-amber-500', rot: 'rotate-2', text: 'AC ruang D-201 Meruya mati, proyektor Gedung Menara rusak, parkiran becek.' },
-  KEU: { bg: 'bg-emerald-100', pin: 'bg-emerald-500', rot: '-rotate-1', text: 'Validasi virtual account UKT BIAKU UMB pending, salah nominal tagihan kuliah.' },
-  ADM: { bg: 'bg-cyan-100', pin: 'bg-cyan-500', rot: 'rotate-1', text: 'Legalitas berkas BAA lambat, loket layanan kampus tutup lebih awal, surat riset tertahan.' },
-  KMH: { bg: 'bg-orange-100', pin: 'bg-orange-500', rot: '-rotate-2', text: 'Pengajuan proposal UKM di BIMA UMB, dispensasi lomba kemahasiswaan.' },
-  LNN: { bg: 'bg-slate-100', pin: 'bg-slate-500', rot: 'rotate-2', text: 'Aspirasi seputar lingkungan kampus UMB yang belum tercakup di kategori lain.' },
+  AKD: { bg: 'bg-sky-100', pin: 'bg-sky-500', rot: '-rotate-2', text: 'KRS di SIA/SSO error, jadwal bentrok, input nilai dosen via BAP (Biro Administrasi Pembelajaran).' },
+  DSN: { bg: 'bg-violet-100', pin: 'bg-violet-500', rot: 'rotate-1', text: 'Dosen pengampu berhalangan hadir, kendala materi e-learning via BOP (Biro Operasional Perkuliahan).' },
+  FAS: { bg: 'bg-amber-100', pin: 'bg-amber-500', rot: 'rotate-2', text: 'AC ruang kelas mati, proyektor Gedung Tower, fasilitas parkir via BSP (Biro Sarana dan Prasarana).' },
+  KEU: { bg: 'bg-emerald-100', pin: 'bg-emerald-500', rot: '-rotate-1', text: 'Validasi virtual account UKT, cicilan, dan tagihan kuliah via BAK (Biro Administrasi Keuangan).' },
+  ADM: { bg: 'bg-cyan-100', pin: 'bg-cyan-500', rot: 'rotate-1', text: 'Legalitas berkas ijazah, surat riset, layanan perpustakaan, akun email & WiFi kampus via BTI.' },
+  KMH: { bg: 'bg-orange-100', pin: 'bg-orange-500', rot: '-rotate-2', text: 'Pengajuan proposal Ormawa/UKM via BIRMAWA, inkubator bisnis mahasiswa via BIROKWH.' },
+  LNN: { bg: 'bg-slate-100', pin: 'bg-slate-500', rot: 'rotate-2', text: 'Aspirasi umum civitas akademika UMB Meruya, Menteng, & Pejaten yang membutuhkan tindak lanjut.' },
 };
 
 const STEPS = [
@@ -28,12 +28,12 @@ const STEPS = [
   },
   {
     title: 'Disalurkan ke biro terkait',
-    text: 'Laporan dikelompokkan secara cerdas lalu ditelaah petugas biro UMB (BAA, Sarpras, BIMA, BIAKU). Tidak ada balasan terkirim tanpa persetujuan manusia.',
+    text: 'Laporan dikelompokkan secara cerdas lalu ditelaah petugas biro UMB (BAP, BOP, BSP, BAK, BIRMAWA, BTI). Tidak ada balasan terkirim tanpa persetujuan manusia.',
     dot: 'bg-violet-400',
   },
   {
     title: 'Pantau via kode tiket',
-    text: 'Simpan 8 digit kode tiketmu. Cek progres tindak lanjut dari biro kampus UMB kapan saja tanpa perlu login akun SIA.',
+    text: 'Simpan 8 digit kode tiketmu. Cek progres tindak lanjut dari biro kampus UMB kapan saja tanpa perlu login akun SIA/SSO.',
     dot: 'bg-emerald-400',
   },
 ];
@@ -45,11 +45,11 @@ const FAQS = [
   },
   {
     q: 'Boleh menggunakan bahasa santai atau slang mahasiswa UMB?',
-    a: 'Boleh banget! Model NLP KARMA memahami singkatan anak kampus ("dospem", "krs", "smt", "bima", "tu"), typo, maupun gaya bahasa curhat informal.',
+    a: 'Boleh banget! Model NLP KARMA memahami singkatan anak kampus ("dospem", "krs", "smt", "bap", "bop", "tu", "bsp"), typo, maupun gaya bahasa curhat informal.',
   },
   {
     q: 'Bagaimana jika laporan saya mencakup AC rusak dan nilai SIA UMB sekaligus?',
-    a: 'Tulis saja semuanya langsung! Model NLP kami mengekstrak multi-kategori sehingga aduan fasilitas dialirkan ke Sarpras dan aduan nilai dialirkan ke BAA.',
+    a: 'Tulis saja semuanya langsung! Model NLP kami mengekstrak multi-kategori sehingga aduan fasilitas dialirkan ke BSP (Sarpras) dan aduan nilai dialirkan ke BAP (Pembelajaran).',
   },
   {
     q: 'Apakah balasan yang saya terima berasal dari bot AI?',
@@ -64,7 +64,7 @@ function HeroVisual() {
       <div className="group absolute -left-6 sm:-left-12 -top-2 z-20 w-38 sm:w-44 p-3 sm:p-3.5 bg-amber-200 text-slate-900 rounded-sm shadow-[0_8px_20px_rgba(0,0,0,0.08)] -rotate-6 border-t-4 border-amber-300 transition-all duration-300 ease-out hover:rotate-0 hover:scale-105 hover:shadow-xl cursor-default">
         <div className="w-2.5 h-2.5 rounded-full bg-rose-500 mx-auto -mt-4 mb-2 shadow-xs ring-1 ring-white"></div>
         <div className="flex items-center justify-between">
-          <p className="font-mono text-[9px] font-bold text-amber-900 uppercase tracking-wider">#SARPRAS_UMB</p>
+          <p className="font-mono text-[9px] font-bold text-amber-900 uppercase tracking-wider">#BSP_SARPRAS</p>
           <span className="text-[8px] font-semibold text-amber-800 bg-amber-300/60 px-1 rounded">Meruya</span>
         </div>
         <p className="font-heading font-extrabold text-xs text-slate-900 leading-snug mt-1">
@@ -76,8 +76,8 @@ function HeroVisual() {
       <div className="group absolute -right-4 sm:-right-8 top-28 z-20 w-38 sm:w-44 p-3 sm:p-3.5 bg-sky-200 text-slate-900 rounded-sm shadow-[0_8px_20px_rgba(0,0,0,0.08)] rotate-6 border-t-4 border-sky-300 transition-all duration-300 ease-out hover:rotate-0 hover:scale-105 hover:shadow-xl cursor-default">
         <div className="w-2.5 h-2.5 rounded-full bg-brand-900 mx-auto -mt-4 mb-2 shadow-xs ring-1 ring-white"></div>
         <div className="flex items-center justify-between">
-          <p className="font-mono text-[9px] font-bold text-sky-900 uppercase tracking-wider">#BAA_AKADEMIK</p>
-          <span className="text-[8px] font-semibold text-sky-800 bg-sky-300/60 px-1 rounded">SIA UMB</span>
+          <p className="font-mono text-[9px] font-bold text-sky-900 uppercase tracking-wider">#BAP_PEMBELAJARAN</p>
+          <span className="text-[8px] font-semibold text-sky-800 bg-sky-300/60 px-1 rounded">SIA/SSO</span>
         </div>
         <p className="font-heading font-extrabold text-xs text-slate-900 leading-snug mt-1">
           "KRS error terus pas war matkul, jadwal bentrok di portal"
@@ -134,7 +134,7 @@ function HeroVisual() {
             <div className="space-y-2 py-1 px-1">
               {[
                 { label: 'Aspirasi Masuk & Disaring PII', state: 'done' },
-                { label: 'Disposisi Biro Sarpras Meruya', state: 'current' },
+                { label: 'Disposisi BSP (Sarpras Meruya)', state: 'current' },
                 { label: 'Tindak Lanjut Teknisi Lapangan', state: 'pending' },
               ].map((step, idx) => (
                 <div key={idx} className="flex items-center gap-2.5 text-[11px]">
@@ -161,7 +161,7 @@ function HeroVisual() {
               <div className="flex items-center gap-1.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-brand-900"></span>
                 <p className="text-[10px] font-heading font-bold text-brand-950">
-                  Respons Biro Sarpras UMB Meruya
+                  Respons BSP (Sarana &amp; Prasarana)
                 </p>
               </div>
               <p className="text-[10px] text-slate-600 leading-relaxed">
@@ -172,7 +172,7 @@ function HeroVisual() {
         </div>
       </div>
       <p className="mt-3 text-center text-[11px] font-medium text-slate-500">
-        Pelacakan transparan biro kampus tanpa login SIA
+        Pelacakan transparan biro kampus tanpa login SIA/SSO
       </p>
     </div>
   );
@@ -235,7 +235,7 @@ export default function Home() {
 
             {/* Paragraf Pengantar Kontekstual UMB */}
             <p className="text-base sm:text-lg text-slate-700 leading-relaxed max-w-xl font-normal">
-              AC kelas Meruya mati, kendala KRS di portal SIA, atau validasi UKT BIAKU belum beres? Sampaikan langsung dengan bahasa santaimu. KARMA merapikan keluhan, menyamarkan identitasmu, dan menyampaikannya ke biro UMB terkait.
+              AC kelas Meruya mati, kendala KRS di portal SIA BAP, jadwal bentrok di BOP, atau validasi UKT BAK belum beres? Sampaikan langsung dengan bahasa santaimu. KARMA merapikan keluhan, menyamarkan identitasmu, dan mendisposisikannya ke biro UMB terkait.
             </p>
 
             {/* Tombol CTA Berpasangan */}
@@ -270,9 +270,9 @@ export default function Home() {
                   Aspirasi Umum:
                 </span>
                 {[
-                  { text: 'AC ruang D-202 Meruya mati pas kuliah', tag: 'Sarpras Meruya', bg: 'bg-amber-50 hover:bg-amber-100 text-amber-900 border-amber-200/90' },
-                  { text: 'KRS error di portal SIA UMB jadwal bentrok', tag: 'BAA Akademik', bg: 'bg-sky-50 hover:bg-sky-100 text-sky-900 border-sky-200/90' },
-                  { text: 'Validasi bayar UKT virtual account BIAKU belum update', tag: 'BIAKU Keuangan', bg: 'bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border-emerald-200/90' },
+                  { text: 'AC ruang D-202 Meruya mati pas perkuliahan', tag: 'BSP (Sarpras)', bg: 'bg-amber-50 hover:bg-amber-100 text-amber-900 border-amber-200/90' },
+                  { text: 'KRS error di portal SIA UMB jadwal bentrok', tag: 'BAP (Akademik)', bg: 'bg-sky-50 hover:bg-sky-100 text-sky-900 border-sky-200/90' },
+                  { text: 'Validasi bayar UKT virtual account BAK belum update', tag: 'BAK (Keuangan)', bg: 'bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border-emerald-200/90' },
                 ].map((item, idx) => (
                   <Link
                     key={idx}
@@ -334,7 +334,7 @@ export default function Home() {
               Mading aspirasi & disposisi biro UMB
             </h2>
             <p className="mt-2 text-sm sm:text-base text-slate-700">
-              Mahasiswa cukup bercerita bebas. Triase NLP KARMA yang mengelompokkan dan meneruskannya ke biro penanggung jawab resmi (BAA, Sarpras, BIMA, BIAKU UMB).
+              Mahasiswa cukup bercerita bebas. Triase NLP KARMA yang mengelompokkan dan meneruskannya ke biro penanggung jawab resmi (BAP, BOP, BSP, BIRMAWA, BAK, BTI UMB).
             </p>
           </div>
 
@@ -369,7 +369,7 @@ export default function Home() {
               Koneksi Nyata ke Lingkungan Universitas Mercu Buana
             </h2>
             <p className="mt-2 text-sm text-slate-600 max-w-2xl leading-relaxed">
-              Setiap laporan yang kamu kirimkan melalui KARMA terhubung langsung ke unit operasional di Kampus Meruya &amp; Menteng, mulai dari loket BAA, posko Sarpras, hingga pusat rektorat.
+              Setiap laporan yang kamu kirimkan melalui KARMA terhubung langsung ke unit operasional di Kampus Meruya &amp; Menteng, mulai dari loket BAP/BOP, posko teknis BSP, loket BAK, hingga layanan BIRMAWA.
             </p>
           </div>
           <div className="shrink-0">
@@ -421,7 +421,7 @@ export default function Home() {
                 Layanan Administrasi &amp; Sirkulasi
               </h3>
               <p className="text-xs text-slate-600 leading-relaxed">
-                Area loket pelayanan mahasiswa, perpustakaan pusat Gedung Tower, dan administrasi akademik (BAA). Tempat verifikasi berkas fisik dan penyelesaian kendala mahasiswa.
+                Area loket pelayanan mahasiswa, perpustakaan pusat Gedung Menara Tower, loket BAP, dan BAK. Tempat verifikasi berkas fisik dan penyelesaian kendala mahasiswa.
               </p>
             </div>
           </div>

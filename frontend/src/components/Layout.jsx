@@ -32,33 +32,46 @@ function DesktopNav({ isHomePage, navItems, activeSection, location }) {
   }, [activeSection, isHomePage]);
 
   if (!isHomePage) {
+    const isKirimPage = location.pathname === '/kirim';
+    const isStatusPage = location.pathname === '/status';
+
     return (
-      <nav className="hidden lg:flex items-center gap-1.5 text-sm font-medium">
+      <nav className="hidden lg:flex items-center gap-2 text-xs font-heading font-medium">
         <Link
           to="/"
-          className="px-3.5 py-2 rounded-xl text-slate-600 hover:text-brand-950 hover:bg-slate-100/80 transition-all"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-slate-600 hover:text-brand-950 hover:bg-slate-100 transition-colors"
         >
-          ← Kembali ke Beranda
+          <svg className="w-3.5 h-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+          </svg>
+          <span>Beranda UMB</span>
         </Link>
-        <Link
-          to="/kirim"
-          className={`px-3.5 py-2 rounded-xl transition-all ${
-            location.pathname === '/kirim'
-              ? 'bg-slate-100 text-brand-950 font-bold border border-slate-200'
-              : 'text-slate-600 hover:text-brand-950 hover:bg-slate-50'
+
+        <span className="text-slate-300">/</span>
+
+        <span
+          className={`px-3 py-1.5 rounded-lg font-bold flex items-center gap-1.5 transition-colors ${
+            isKirimPage
+              ? 'bg-amber-100/90 text-brand-950 border border-amber-300/80 shadow-2xs'
+              : 'text-slate-600 hover:text-slate-900'
           }`}
         >
-          Kirim Aspirasi
-        </Link>
+          <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+          <span>Formulir Aspirasi</span>
+        </span>
+
         <Link
           to="/status"
-          className={`px-3.5 py-2 rounded-xl transition-all ${
-            location.pathname === '/status'
-              ? 'bg-slate-100 text-brand-950 font-bold border border-slate-200'
-              : 'text-slate-600 hover:text-brand-950 hover:bg-slate-50'
+          className={`px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 ${
+            isStatusPage
+              ? 'bg-brand-50 text-brand-950 font-bold border border-brand-200'
+              : 'text-slate-600 hover:text-brand-950 hover:bg-slate-100'
           }`}
         >
-          Pantau Berkas
+          <svg className="w-3.5 h-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+          </svg>
+          <span>Pantau Status Tiket</span>
         </Link>
       </nav>
     );
@@ -90,7 +103,7 @@ function DesktopNav({ isHomePage, navItems, activeSection, location }) {
   const currentDroplets = splashDirection === 'right' ? dropletsRightMove : dropletsLeftMove;
 
   return (
-    <nav className="relative hidden lg:flex items-center gap-1 text-sm font-medium">
+    <nav className="relative hidden xl:flex items-center gap-0.5 text-xs font-heading font-medium shrink-0 whitespace-nowrap">
       {/* Gelembung Animasi Meluncur Mulus (Smooth Sliding Bubble) */}
       <div
         className="pointer-events-none absolute top-0 bottom-0 bg-amber-100/85 border border-amber-200/80 rounded-xl shadow-xs transition-all duration-300 ease-[cubic-bezier(0.25,1,0.5,1)] flex items-center overflow-visible"
@@ -136,7 +149,7 @@ function DesktopNav({ isHomePage, navItems, activeSection, location }) {
             key={item.id}
             ref={(el) => (itemRefs.current[item.id] = el)}
             href={`#${item.id}`}
-            className={`relative z-10 px-3.5 py-1.5 rounded-xl transition-colors duration-200 select-none ${
+            className={`relative z-10 px-3 py-1.5 rounded-xl transition-colors duration-200 select-none whitespace-nowrap ${
               isActive
                 ? 'text-brand-950 font-bold'
                 : 'text-slate-600 hover:text-brand-950'
@@ -189,23 +202,23 @@ export function Navbar() {
       <div className="max-w-7xl mx-auto">
         <div className="bg-white/85 sm:bg-white/80 backdrop-blur-xl sm:rounded-2xl border-b sm:border border-slate-200/80 shadow-[0_8px_30px_rgb(15,23,42,0.06)] px-4 sm:px-6 lg:px-7 h-20 flex items-center justify-between transition-all">
           {/* Brand Identity */}
-          <div className="flex items-center gap-6 lg:gap-8">
-            <Link to="/" className="flex items-center gap-3.5 group">
+          <div className="flex items-center gap-4 xl:gap-7 shrink-0">
+            <Link to="/" className="flex items-center gap-3 group shrink-0 whitespace-nowrap">
               <img
                 src="/logo.png"
                 alt="Logo KARMA"
-                className="w-11 h-11 object-contain shrink-0 transition-transform duration-200 group-hover:scale-105"
+                className="w-10 h-10 object-contain shrink-0 transition-transform duration-200 group-hover:scale-105"
               />
               <div className="flex flex-col">
                 <div className="flex items-center gap-2">
                   <span className="font-heading font-extrabold text-xl tracking-tight text-brand-950 leading-none">
                     KARMA
                   </span>
-                  <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-200/80 hidden sm:inline-block">
+                  <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-200/80 hidden 2xl:inline-block">
                     UMB MERUYA • MENTENG
                   </span>
                 </div>
-                <span className="text-xs text-slate-500 font-medium tracking-normal mt-1">
+                <span className="text-xs text-slate-500 font-medium tracking-normal mt-0.5">
                   Aspirasi Mahasiswa Universitas Mercu Buana
                 </span>
               </div>
@@ -221,38 +234,60 @@ export function Navbar() {
           </div>
 
           {/* Right Action Controls (Desktop) */}
-          <div className="hidden sm:flex items-center gap-3">
-            <Link
-              to="/status"
-              className="inline-flex items-center justify-center text-xs font-heading font-bold px-4 py-2.5 text-slate-700 hover:text-brand-950 hover:bg-slate-100/90 rounded-xl transition-all border border-slate-300/90 whitespace-nowrap leading-none shadow-2xs hover:shadow-xs"
-            >
-              Lacak Kode Tiket
-            </Link>
-            <Link
-              to="/kirim"
-              className="inline-flex items-center justify-center gap-2 text-xs font-heading font-bold px-5 py-2.5 bg-brand-900 text-white hover:bg-brand-950 rounded-xl transition-all shadow-soft-sm hover:shadow-soft-md group whitespace-nowrap leading-none"
-            >
-              <span>Tulis Keluhan</span>
-              <svg
-                className="w-3.5 h-3.5 text-amber-300 transition-transform duration-200 group-hover:translate-x-0.5 shrink-0"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth="2.5"
+          <div className="hidden sm:flex items-center gap-2.5">
+            {location.pathname !== '/status' && (
+              <Link
+                to="/status"
+                className="inline-flex items-center justify-center gap-1.5 text-xs font-heading font-bold px-3.5 py-2.5 text-slate-700 hover:text-brand-950 hover:bg-slate-100 rounded-xl transition-all border border-slate-300/90 whitespace-nowrap leading-none shadow-2xs hover:shadow-xs"
               >
-                <path strokeLinecap="round" strokeLinejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-              </svg>
-            </Link>
+                <svg className="w-3.5 h-3.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+                <span>Lacak Kode Tiket</span>
+              </Link>
+            )}
+
+            {location.pathname !== '/kirim' ? (
+              <Link
+                to="/kirim"
+                className="inline-flex items-center justify-center gap-2 text-xs font-heading font-bold px-4 py-2.5 bg-brand-900 text-white hover:bg-brand-950 rounded-xl transition-all shadow-soft-sm hover:shadow-soft-md group whitespace-nowrap leading-none"
+              >
+                <span>Tulis Keluhan</span>
+                <svg
+                  className="w-3.5 h-3.5 text-amber-300 transition-transform duration-200 group-hover:translate-x-0.5 shrink-0"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                >
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                </svg>
+              </Link>
+            ) : (
+              <div className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200/90 text-emerald-800 text-xs font-heading font-bold">
+                <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
+                <span>Mode Form Aktif</span>
+              </div>
+            )}
           </div>
 
           {/* Mobile Hamburger Toggle */}
           <div className="flex sm:hidden items-center gap-2">
-            <Link
-              to="/kirim"
-              className="text-xs font-heading font-bold px-3 py-2 bg-brand-900 text-white rounded-lg shadow-soft-xs"
-            >
-              Tulis Keluhan
-            </Link>
+            {location.pathname !== '/kirim' ? (
+              <Link
+                to="/kirim"
+                className="text-xs font-heading font-bold px-3 py-2 bg-brand-900 text-white rounded-lg shadow-soft-xs"
+              >
+                Tulis Keluhan
+              </Link>
+            ) : (
+              <Link
+                to="/status"
+                className="text-xs font-heading font-bold px-3 py-2 bg-slate-100 text-slate-800 border border-slate-300 rounded-lg shadow-soft-xs"
+              >
+                Cek Tiket
+              </Link>
+            )}
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
