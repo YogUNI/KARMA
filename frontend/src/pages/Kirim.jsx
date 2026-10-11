@@ -70,7 +70,7 @@ export default function Kirim() {
         {/* Banner Identitas Visual UMB */}
         <div className="relative rounded-2xl overflow-hidden border border-slate-200/90 shadow-soft-xs">
           <img
-            src="/images/umb_meruya_campus.jpg"
+            src="/images/umb_kampus_asli.jpg"
             alt="Kampus Universitas Mercu Buana"
             className="w-full h-32 sm:h-36 object-cover"
           />

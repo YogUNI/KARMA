@@ -85,9 +85,9 @@ export default function Status() {
         {/* Visual Header Banner UMB */}
         <div className="relative rounded-2xl overflow-hidden border border-slate-200/90 shadow-soft-xs">
           <img
-            src="/images/umb_tower_rektorat.jpg"
-            alt="Gedung Tower UMB"
-            className="w-full h-28 sm:h-32 object-cover object-top"
+            src="/images/umb_kampus_asli.jpg"
+            alt="Gedung Kampus Universitas Mercu Buana"
+            className="w-full h-28 sm:h-32 object-cover object-center"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/40 to-transparent flex items-end p-4">
             <div className="text-white">

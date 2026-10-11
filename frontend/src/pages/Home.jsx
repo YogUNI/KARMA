@@ -367,8 +367,8 @@ export default function Home() {
           <div className="group rounded-2xl bg-white border border-slate-200/90 overflow-hidden shadow-soft-sm hover:shadow-soft-md transition-all duration-300">
             <div className="relative aspect-video overflow-hidden bg-slate-100">
               <img
-                src="/images/umb_meruya_campus.jpg"
-                alt="Kampus Utama Universitas Mercu Buana Jakarta Meruya"
+                src="/images/umb_kampus_asli.jpg"
+                alt="Gedung Kampus Utama Universitas Mercu Buana Jakarta Meruya"
                 className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                 loading="lazy"
               />
@@ -378,20 +378,20 @@ export default function Home() {
             </div>
             <div className="p-4 sm:p-5 space-y-1.5">
               <h3 className="font-heading font-bold text-base text-slate-900 group-hover:text-brand-900 transition-colors">
-                Gedung Utama &amp; Plaza Kampus
+                Gedung Utama &amp; Kawasan Kampus
               </h3>
               <p className="text-xs text-slate-600 leading-relaxed">
-                Pusat perkuliahan mahasiswa reguler dan blended learning di Kembangan, Jakarta Barat. Wilayah pantauan aduan fasilitas kelas, lab komputer, dan parkir.
+                Pusat kegiatan civitas akademika Universitas Mercu Buana di Meruya Selatan, Jakarta Barat. Sentra koordinasi fasilitas umum, koridor perkuliahan, dan keamanan kampus.
               </p>
             </div>
           </div>
 
-          {/* Card 2: Loket Layanan BAA & Sarpras */}
+          {/* Card 2: Loket Pelayanan & Sirkulasi Kampus */}
           <div className="group rounded-2xl bg-white border border-slate-200/90 overflow-hidden shadow-soft-sm hover:shadow-soft-md transition-all duration-300">
             <div className="relative aspect-video overflow-hidden bg-slate-100">
               <img
-                src="/images/umb_biro_layanan.jpg"
-                alt="Loket Biro Administrasi Akademik BAA dan Sarpras UMB"
+                src="/images/umb_loket_asli.jpg"
+                alt="Lobby dan Loket Pelayanan Sirkulasi Terpadu UMB"
                 className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                 loading="lazy"
               />
@@ -401,33 +401,33 @@ export default function Home() {
             </div>
             <div className="p-4 sm:p-5 space-y-1.5">
               <h3 className="font-heading font-bold text-base text-slate-900 group-hover:text-brand-900 transition-colors">
-                Biro Administrasi Akademik (BAA) &amp; Sarpras
+                Layanan Administrasi &amp; Sirkulasi
               </h3>
               <p className="text-xs text-slate-600 leading-relaxed">
-                Pusat verifikasi berkas keluhan mahasiswa. Staf penelaah menerima disposisi otomatis dari sistem KARMA untuk segera ditindaklanjuti secara resmi.
+                Area loket pelayanan mahasiswa, perpustakaan pusat Gedung Tower, dan administrasi akademik (BAA). Tempat verifikasi berkas fisik dan penyelesaian kendala mahasiswa.
               </p>
             </div>
           </div>
 
-          {/* Card 3: Gedung Menara Tower Rektorat */}
+          {/* Card 3: Ruang Kelas & Sarana Perkuliahan */}
           <div className="group rounded-2xl bg-white border border-slate-200/90 overflow-hidden shadow-soft-sm hover:shadow-soft-md transition-all duration-300">
             <div className="relative aspect-video overflow-hidden bg-slate-100">
               <img
-                src="/images/umb_tower_rektorat.jpg"
-                alt="Gedung Tower dan Rektorat Universitas Mercu Buana"
+                src="/images/umb_kelas_asli.png"
+                alt="Ruang Perkuliahan Interaktif dan Sarana Belajar Mahasiswa UMB"
                 className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                 loading="lazy"
               />
               <span className="absolute top-3 left-3 bg-brand-950/80 backdrop-blur-md text-emerald-300 font-mono text-[10px] font-bold px-2 py-0.5 rounded border border-white/10 uppercase tracking-wider">
-                Gedung Tower UMB
+                Fasilitas Belajar
               </span>
             </div>
             <div className="p-4 sm:p-5 space-y-1.5">
               <h3 className="font-heading font-bold text-base text-slate-900 group-hover:text-brand-900 transition-colors">
-                Gedung Tower &amp; Pusat Manajemen
+                Ruang Perkuliahan &amp; Sarana Kelas
               </h3>
               <p className="text-xs text-slate-600 leading-relaxed">
-                Ikon arsitektur Universitas Mercu Buana yang menaungi perpustakaan pusat lt. 6, auditorium, laboratorium riset, serta jajaran pimpinan universitas.
+                Fasilitas ruang kuliah interaktif ber-AC, proyektor multimedia, dan sarana belajar. Area utama pemantauan aduan sarpras perkuliahan dan kenyamanan belajar mahasiswa.
               </p>
             </div>
           </div>
