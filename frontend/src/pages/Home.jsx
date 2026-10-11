@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { Layout } from '../components/Layout';
 import { CATEGORIES } from '../lib/constants';
@@ -321,6 +321,37 @@ export default function Home() {
   const [activeTabKsj, setActiveTabKsj] = useState('privasi');
   const notes = Object.values(CATEGORIES).filter((c) => !c.sensitive);
 
+  useEffect(() => {
+    if (typeof window === 'undefined' || !('IntersectionObserver' in window)) {
+      document.querySelectorAll('.reveal-on-scroll').forEach((el) => {
+        el.classList.add('is-revealed');
+      });
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-revealed');
+          }
+        });
+      },
+      {
+        threshold: 0.12,
+        rootMargin: '0px 0px -40px 0px',
+      }
+    );
+
+    const elements = document.querySelectorAll('.reveal-on-scroll');
+    elements.forEach((el) => observer.observe(el));
+
+    return () => {
+      elements.forEach((el) => observer.unobserve(el));
+      observer.disconnect();
+    };
+  }, []);
+
   return (
     <Layout>
       {/* ================= HERO & TOP NAVBAR BACKDROP ================= */}
@@ -466,7 +497,7 @@ export default function Home() {
       </section>
 
       {/* ================= MADING KATEGORI ================= */}
-      <section id="klaster" className="bg-[#f3ede2] border-y border-[#e6dccb] scroll-mt-20">
+      <section id="klaster" className="bg-[#f3ede2] border-y border-[#e6dccb] scroll-mt-20 reveal-on-scroll">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 space-y-10">
           <div className="max-w-2xl">
             <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#e6dccb] text-[#5c4a32] text-[11px] font-mono font-bold uppercase tracking-wider mb-2">
@@ -500,7 +531,7 @@ export default function Home() {
       </section>
 
       {/* ================= GALERI FOTO FASILITAS & BIRO KAMPUS UMB ================= */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16">
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16 reveal-on-scroll">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
           <div>
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-50 border border-brand-200/80 text-brand-900 text-xs font-semibold mb-2">
@@ -594,7 +625,7 @@ export default function Home() {
       </section>
 
       {/* ================= ALUR (TIMELINE) ================= */}
-      <section id="cara-kerja" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 scroll-mt-20">
+      <section id="cara-kerja" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 scroll-mt-20 reveal-on-scroll">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12">
           {/* Sisi Kiri: Narasi Transparansi & Maklumat Standar Pelayanan */}
           <div className="lg:col-span-4 space-y-6">
@@ -678,7 +709,7 @@ export default function Home() {
       </section>
 
       {/* ================= KSJ (EDITORIAL INSTITUTIONAL DESIGN - COMPACT & AUTHENTIC CAMPUS WATERMARK) ================= */}
-      <section id="keamanan" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 scroll-mt-24">
+      <section id="keamanan" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 scroll-mt-24 reveal-on-scroll">
         {/* Kontainer Editorial Ramping & Padat */}
         <div className="bg-[#FAF8F5] border-t-4 border-t-[#711D34] border-x border-b border-[#E5E1DE] rounded-2xl p-5 sm:p-6 lg:p-7 shadow-xs relative overflow-hidden space-y-5">
           {/* Foto Gedung Menara Rektorat UMB Penuh di Seluruh Kontainer (Kiri, Tengah, Kanan) */}
@@ -951,7 +982,7 @@ export default function Home() {
       </section>
 
       {/* ================= FAQ (EDITORIAL INSTITUTIONAL DESIGN - 2-COLUMN CIVIC GUIDANCE) ================= */}
-      <section id="faq" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 scroll-mt-24">
+      <section id="faq" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 scroll-mt-24 reveal-on-scroll">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
           
           {/* Kolom Kiri (5 Kolom): Narasi Panduan Resmi & Pusat Helpdesk Terpadu Kampus UMB */}
@@ -1124,7 +1155,7 @@ export default function Home() {
       </section>
 
       {/* ================= CTA PENUTUP (PANORAMIC ARCHITECTURAL CAMPUS BULLETIN) ================= */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 sm:pb-24">
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 sm:pb-24 reveal-on-scroll">
         <div className="relative overflow-hidden rounded-3xl bg-slate-950 border border-slate-800 shadow-soft-lg text-white p-7 sm:p-10 lg:p-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 group">
           {/* Foto Gedung Kampus Utama UMB Panorama Penuh di Latar Belakang */}
           <div className="pointer-events-none absolute inset-0 -z-0 overflow-hidden select-none">
