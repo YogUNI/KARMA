@@ -183,8 +183,8 @@
 
 | Step | Deskripsi | Status | Penanggung Jawab |
 | :--- | :--- | :--- | :--- |
-| **Step 1** | **Halaman Sukses Tanda Terima Berkas Resmi (`/sukses`)** | **Sedang Dikerjakan** 🚀 | Yoga (Fullstack Lead) |
-| Step 2 | Halaman Admin Login & Portal Keamanan (`/admin/login`) | Todo | Yoga |
+| **Step 1** | **Halaman Sukses Tanda Terima Berkas Resmi (`/sukses`)** | **Selesai (Done)** ✅ | Yoga (Fullstack Lead) |
+| **Step 2** | **Halaman Admin Login & Portal Keamanan (`/admin/login`)** | **Siap Dikerjakan** 🚀 | Yoga |
 | Step 3 | Halaman Detail & Dashboard Verifikasi Biro | Todo | Yoga |
 | Step 4 | Scaffold Backend FastAPI (`T-14`) | Todo | Lukman / Yoga |
 | Step 5 | Database PostgreSQL, SQLAlchemy 2 & Alembic (`T-15`) | Todo | Lukman |
