@@ -11,8 +11,8 @@ describe('Home Page', () => {
       </BrowserRouter>
     );
 
-    expect(screen.getByText(/Sampaikan Keluhan Kampus/i)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Tulis Keluhan Sekarang/i })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Cek Status Tiket/i })).toBeInTheDocument();
+    expect(screen.getByText(/Mercu Buana bisa lebih baik/i)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Tulis Aspirasi Mahasiswa/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Cek Kode Tiket UMB/i })).toBeInTheDocument();
   });
 });

@@ -7,7 +7,7 @@
 ## Ringkasan saat ini
 - Milestone aktif: M0 (Fondasi)
 - Minggu ke: 1
-- Tugas sedang dikerjakan: —
+- Tugas sedang dikerjakan: Refinement visual UI/UX Portal KARMA x Universitas Mercu Buana (berwibawa, otentik kampus UMB, anti template AI)
 - Hambatan: Menunggu aksi manusia untuk T-04 (dosen), T-05 (taksonomi), T-58 (GitHub Projects)
 - Keputusan menunggu manusia: —
 

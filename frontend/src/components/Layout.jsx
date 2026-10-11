@@ -203,12 +203,22 @@ export function Navbar() {
         <div className="bg-white/85 sm:bg-white/80 backdrop-blur-xl sm:rounded-2xl border-b sm:border border-slate-200/80 shadow-[0_8px_30px_rgb(15,23,42,0.06)] px-4 sm:px-6 lg:px-7 h-20 flex items-center justify-between transition-all">
           {/* Brand Identity */}
           <div className="flex items-center gap-4 xl:gap-7 shrink-0">
-            <Link to="/" className="flex items-center gap-3 group shrink-0 whitespace-nowrap">
-              <img
-                src="/logo.png"
-                alt="Logo KARMA"
-                className="w-10 h-10 object-contain shrink-0 transition-transform duration-200 group-hover:scale-105"
-              />
+            <Link to="/" className="flex items-center gap-2.5 sm:gap-3 group shrink-0 whitespace-nowrap">
+              {/* Dual Co-Branding Logos: KARMA | Universitas Mercu Buana */}
+              <div className="flex items-center gap-2.5 sm:gap-3">
+                <img
+                  src="/logo.png"
+                  alt="Logo KARMA"
+                  className="h-10 w-10 sm:h-12 sm:w-12 object-contain shrink-0 transition-transform duration-200 group-hover:scale-105 drop-shadow-2xs"
+                />
+                <span className="h-6 sm:h-7 w-[1.5px] bg-slate-300 rounded-full select-none" />
+                <img
+                  src="/logo_mercubuana.png"
+                  alt="Logo Universitas Mercu Buana"
+                  className="h-9 w-auto sm:h-11 sm:w-auto object-contain shrink-0 transition-transform duration-200 group-hover:scale-105 drop-shadow-2xs"
+                />
+              </div>
+
               <div className="flex flex-col">
                 <div className="flex items-center gap-2">
                   <span className="font-heading font-extrabold text-xl tracking-tight text-brand-950 leading-none">
