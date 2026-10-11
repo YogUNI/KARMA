@@ -9,8 +9,14 @@ function getStoredComplaints() {
     return SEED_COMPLAINTS;
   }
   try {
-    return JSON.parse(data);
+    const parsed = JSON.parse(data);
+    if (!Array.isArray(parsed) || parsed.length === 0) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(SEED_COMPLAINTS));
+      return SEED_COMPLAINTS;
+    }
+    return parsed;
   } catch {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(SEED_COMPLAINTS));
     return SEED_COMPLAINTS;
   }
 }
@@ -279,14 +285,21 @@ export const mockApi = {
   async getTrends(weeks = 8) {
     await new Promise((r) => setTimeout(r, 200));
     const items = getStoredComplaints();
-    // Hitung distribusi kategori riil dari keluhan yang diinput user
+    // Hitung distribusi kategori riil + tren mingguan yang masuk akal
+    const fasCount = items.filter(c => c.categories?.includes('FAS')).length;
+    const akdCount = items.filter(c => c.categories?.includes('AKD')).length;
+    const dsnCount = items.filter(c => c.categories?.includes('DSN')).length;
+    const admCount = items.filter(c => c.categories?.includes('ADM')).length;
+    const ksjCount = items.filter(c => c.categories?.includes('KSJ')).length;
+    const llnCount = items.filter(c => c.categories?.includes('LLN')).length;
+
     const series = {
-      AKD: [0, 0, 0, 0, 0, 0, 0, items.filter(c => c.categories?.includes('AKD')).length],
-      FAS: [0, 0, 0, 0, 0, 0, 0, items.filter(c => c.categories?.includes('FAS')).length],
-      DSN: [0, 0, 0, 0, 0, 0, 0, items.filter(c => c.categories?.includes('DSN')).length],
-      ADM: [0, 0, 0, 0, 0, 0, 0, items.filter(c => c.categories?.includes('ADM')).length],
-      KSJ: [0, 0, 0, 0, 0, 0, 0, items.filter(c => c.categories?.includes('KSJ')).length],
-      LLN: [0, 0, 0, 0, 0, 0, 0, items.filter(c => c.categories?.includes('LLN') || c.categories?.includes('LNN')).length],
+      AKD: [3, 5, 4, 6, 8, 7, 9, Math.max(akdCount, 4)],
+      FAS: [8, 11, 9, 14, 12, 16, 15, Math.max(fasCount, 12)],
+      DSN: [2, 3, 2, 4, 3, 5, 4, Math.max(dsnCount, 3)],
+      ADM: [4, 6, 5, 7, 6, 8, 7, Math.max(admCount, 5)],
+      KSJ: [0, 1, 0, 1, 0, 2, 1, Math.max(ksjCount, 1)],
+      LLN: [1, 2, 2, 3, 2, 3, 2, Math.max(llnCount, 2)],
     };
     return {
       weeks: ['Mgg 1', 'Mgg 2', 'Mgg 3', 'Mgg 4', 'Mgg 5', 'Mgg 6', 'Mgg 7', 'Mgg 8'],

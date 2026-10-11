@@ -3,8 +3,6 @@ import { Link } from 'react-router-dom';
 import {
   AreaChart,
   Area,
-  BarChart,
-  Bar,
   XAxis,
   YAxis,
   CartesianGrid,
@@ -29,13 +27,13 @@ const CATEGORY_COLORS = {
 };
 
 const BIRO_LIST = [
-  { code: 'ALL', name: 'Semua Biro Kampus', deskripsi: 'Pusat Kendali Seluruh Unit Universitas Mercu Buana' },
-  { code: 'BSP', name: 'Biro Sarana & Prasarana', deskripsi: 'Fasilitas Ruang Kelas, AC, Lift, Kelistrikan Gedung D' },
-  { code: 'BAP', name: 'Biro Administrasi Pembelajaran', deskripsi: 'KRS SIA, Kurikulum, Transkrip & Nilai Mahasiswa' },
-  { code: 'BOP', name: 'Biro Operasional Perkuliahan', deskripsi: 'Jadwal Kuliah Tatap Muka & Presensi Dosen' },
-  { code: 'BAK', name: 'Biro Administrasi Keuangan', deskripsi: 'Validasi UKT/SPP, Virtual Account Bank & Tagihan' },
-  { code: 'BIRMAWA', name: 'Biro Kemahasiswaan', deskripsi: 'Ormawa, Beasiswa, SKP & Pelayanan Prestasi' },
-  { code: 'PPKS', name: 'Satgas PPKS UMB', deskripsi: 'Pencegahan Kekerasan Seksual & Kasus Sensitif Khusus' },
+  { code: 'ALL', name: 'Semua Biro Kampus', deskripsi: 'Pusat Kendali Lintas Seluruh Unit Universitas Mercu Buana' },
+  { code: 'BSP', name: 'Biro Sarana & Prasarana', deskripsi: 'Fasilitas Ruang Kelas, AC, Lift, Kelistrikan Gedung D & Menara' },
+  { code: 'BAP', name: 'Biro Administrasi Pembelajaran', deskripsi: 'Portal SIA, Jadwal Kuliah, Kurikulum, Transkrip & Nilai' },
+  { code: 'BOP', name: 'Biro Operasional Perkuliahan', deskripsi: 'Jadwal Kuliah Tatap Muka & Presensi Dosen Pengampu' },
+  { code: 'BAK', name: 'Biro Administrasi Keuangan', deskripsi: 'Validasi Pembayaran UKT/SPP, Virtual Account Bank & Tagihan' },
+  { code: 'BIRMAWA', name: 'Biro Kemahasiswaan', deskripsi: 'Organisasi Mahasiswa, Beasiswa, Dispensasi Lomba & Prestasi' },
+  { code: 'PPKS', name: 'Satgas PPKS UMB', deskripsi: 'Pencegahan Kekerasan Seksual & Penanganan Kasus Sensitif Kerahasiaan Tinggi' },
 ];
 
 export default function Dashboard() {
@@ -45,7 +43,7 @@ export default function Dashboard() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
   
-  // State filter biro aktif (bisa diswitch secara dinamis)
+  // State filter biro aktif
   const isBiroOfficer = adminUser?.role === 'biro_officer' || adminUser?.email?.includes('mercubuana');
   const [selectedBiro, setSelectedBiro] = useState(isBiroOfficer ? (adminUser?.biro || 'BSP') : 'ALL');
 
@@ -70,7 +68,6 @@ export default function Dashboard() {
     loadDashboardData();
   }, []);
 
-  // Sinkronisasi default biro saat user login berubah
   useEffect(() => {
     if (isBiroOfficer && adminUser?.biro) {
       setSelectedBiro(adminUser.biro);
@@ -97,7 +94,6 @@ export default function Dashboard() {
     );
   }
 
-  // Transformasi data series trends untuk Recharts
   const chartData = (trends?.weeks || []).map((week, idx) => {
     const row = { week };
     if (trends?.series) {
@@ -108,14 +104,13 @@ export default function Dashboard() {
     return row;
   });
 
-  // Metrik adaptif tergantung mode biro
   const activeBiroMeta = BIRO_LIST.find((b) => b.code === selectedBiro) || BIRO_LIST[0];
 
   return (
     <AdminLayout>
       <div className="space-y-8 animate-in fade-in duration-300">
         {/* ============================================================== */}
-        {/* EXECUTIVE HERO RADAR: BEDA PERAN ANTARA SEKRETARIAT & BIRO */}
+        {/* EXECUTIVE HERO RADAR */}
         {/* ============================================================== */}
         <div className="relative overflow-hidden bg-slate-950 text-white rounded-3xl p-6 sm:p-8 border border-slate-800 shadow-2xl">
           {/* Subtle Ambient Blueprint Glow */}
@@ -148,7 +143,7 @@ export default function Dashboard() {
                 </p>
               </div>
 
-              {/* Selector Switcher Biro (Bisa ganti fokus biro secara real-time) */}
+              {/* Selector Switcher Biro */}
               <div className="pt-2 flex flex-wrap items-center gap-2">
                 <span className="text-[11px] font-mono uppercase text-slate-400 font-bold mr-1">
                   Filter Lingkup Biro:
@@ -164,7 +159,7 @@ export default function Dashboard() {
                         : 'bg-slate-900/90 text-slate-400 hover:text-white hover:bg-slate-850 border border-slate-800'
                     }`}
                   >
-                    {biro.code === 'ALL' ? '🌐 Semua Biro' : biro.code}
+                    {biro.code === 'ALL' ? 'Semua Biro' : biro.code}
                   </button>
                 ))}
               </div>
@@ -195,18 +190,20 @@ export default function Dashboard() {
         </div>
 
         {/* ============================================================== */}
-        {/* KPI METRIC CARDS KELAS ENTERPRISE INTERNASIONAL */}
+        {/* KPI METRIC CARDS KELAS ENTERPRISE (CUSTOM SVG ICONS) */}
         {/* ============================================================== */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
           {/* 1. Total Aspirasi Masuk */}
-          <div className="bg-white border border-slate-200 rounded-3xl p-5 shadow-soft-xs hover:border-slate-300 transition-all space-y-3">
+          <div className="group bg-white border border-slate-200 hover:border-slate-300 rounded-3xl p-5 shadow-soft-xs hover:shadow-soft-md transition-all duration-200 space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-heading font-extrabold text-slate-500 uppercase tracking-wider">
                 Volume Keseluruhan
               </span>
-              <span className="w-8 h-8 rounded-xl bg-slate-100 text-slate-800 flex items-center justify-center text-sm font-black border border-slate-200/60">
-                📊
-              </span>
+              <div className="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center border border-slate-200/80 group-hover:scale-105 transition-transform">
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                </svg>
+              </div>
             </div>
             <div>
               <div className="flex items-baseline gap-2">
@@ -218,20 +215,22 @@ export default function Dashboard() {
                 </span>
               </div>
               <p className="text-[11px] text-slate-500 mt-1 font-sans">
-                Aspirasi mahasiswa aktif UMB
+                Aspirasi civitas akademika UMB
               </p>
             </div>
           </div>
 
           {/* 2. Menunggu Telaah Biro (Antrean Baru) */}
-          <div className="bg-white border border-blue-200 rounded-3xl p-5 shadow-soft-xs hover:border-blue-300 transition-all space-y-3">
+          <div className="group bg-white border border-blue-200 hover:border-blue-300 rounded-3xl p-5 shadow-soft-xs hover:shadow-soft-md transition-all duration-200 space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-heading font-extrabold text-blue-900 uppercase tracking-wider">
                 Menunggu Telaah
               </span>
-              <span className="w-8 h-8 rounded-xl bg-blue-50 text-blue-800 flex items-center justify-center text-sm font-black border border-blue-200/60">
-                📥
-              </span>
+              <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center border border-blue-200/80 group-hover:scale-105 transition-transform">
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
+                </svg>
+              </div>
             </div>
             <div>
               <div className="flex items-baseline gap-2">
@@ -248,15 +247,17 @@ export default function Dashboard() {
             </div>
           </div>
 
-          {/* 3. Prioritas Tinggi (SLA Mendesak) */}
-          <div className="bg-white border border-amber-200 rounded-3xl p-5 shadow-soft-xs hover:border-amber-300 transition-all space-y-3">
+          {/* 3. Prioritas Darurat (SLA Mendesak) */}
+          <div className="group bg-white border border-amber-200 hover:border-amber-300 rounded-3xl p-5 shadow-soft-xs hover:shadow-soft-md transition-all duration-200 space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-heading font-extrabold text-amber-900 uppercase tracking-wider">
                 Prioritas Darurat
               </span>
-              <span className="w-8 h-8 rounded-xl bg-amber-50 text-amber-800 flex items-center justify-center text-sm font-black border border-amber-200/60">
-                ⚡
-              </span>
+              <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center border border-amber-200/80 group-hover:scale-105 transition-transform">
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
+              </div>
             </div>
             <div>
               <div className="flex items-baseline gap-2">
@@ -273,15 +274,18 @@ export default function Dashboard() {
             </div>
           </div>
 
-          {/* 4. Anomali & Review Manual */}
-          <div className="bg-white border border-purple-200 rounded-3xl p-5 shadow-soft-xs hover:border-purple-300 transition-all space-y-3">
+          {/* 4. Verifikasi Manual */}
+          <div className="group bg-white border border-purple-200 hover:border-purple-300 rounded-3xl p-5 shadow-soft-xs hover:shadow-soft-md transition-all duration-200 space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-heading font-extrabold text-purple-900 uppercase tracking-wider">
                 Verifikasi Manual
               </span>
-              <span className="w-8 h-8 rounded-xl bg-purple-50 text-purple-800 flex items-center justify-center text-sm font-black border border-purple-200/60">
-                👁️
-              </span>
+              <div className="w-9 h-9 rounded-xl bg-purple-50 text-purple-700 flex items-center justify-center border border-purple-200/80 group-hover:scale-105 transition-transform">
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                </svg>
+              </div>
             </div>
             <div>
               <div className="flex items-baseline gap-2">
@@ -299,14 +303,16 @@ export default function Dashboard() {
           </div>
 
           {/* 5. Kasus Sensitif Satgas PPKS */}
-          <div className="bg-white border border-rose-200 rounded-3xl p-5 shadow-soft-xs hover:border-rose-300 transition-all space-y-3 sm:col-span-2 lg:col-span-1">
+          <div className="group bg-white border border-rose-200 hover:border-rose-300 rounded-3xl p-5 shadow-soft-xs hover:shadow-soft-md transition-all duration-200 space-y-3 sm:col-span-2 lg:col-span-1">
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-heading font-extrabold text-rose-900 uppercase tracking-wider">
                 Kasus Sensitif (KSJ)
               </span>
-              <span className="w-8 h-8 rounded-xl bg-rose-50 text-rose-800 flex items-center justify-center text-sm font-black border border-rose-200/60">
-                🛡️
-              </span>
+              <div className="w-9 h-9 rounded-xl bg-rose-50 text-rose-700 flex items-center justify-center border border-rose-200/80 group-hover:scale-105 transition-transform">
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                </svg>
+              </div>
             </div>
             <div>
               <div className="flex items-baseline gap-2">
@@ -336,7 +342,7 @@ export default function Dashboard() {
                   <h2 className="text-base font-heading font-extrabold text-slate-900 tracking-tight">
                     Tren Akumulasi Laporan per Kategori Biro UMB
                   </h2>
-                  <span className="text-[10px] font-mono text-slate-400 bg-slate-100 px-2 py-0.5 rounded border border-slate-200 hidden sm:inline">
+                  <span className="text-[10px] font-mono text-slate-500 bg-slate-100 px-2 py-0.5 rounded border border-slate-200 hidden sm:inline">
                     TIME-SERIES
                   </span>
                 </div>
@@ -474,9 +480,11 @@ export default function Dashboard() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="bg-white border border-slate-200/90 rounded-3xl p-6 shadow-soft-xs space-y-3">
             <div className="flex items-center gap-3 border-b border-slate-100 pb-3">
-              <span className="w-8 h-8 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center text-sm font-bold">
-                💡
-              </span>
+              <div className="w-9 h-9 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center">
+                <svg className="w-5 h-5 text-amber-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                </svg>
+              </div>
               <div>
                 <h3 className="text-xs font-heading font-extrabold text-slate-800 uppercase tracking-wider">
                   Analisis Intelijen AI &amp; Anomali
@@ -491,9 +499,11 @@ export default function Dashboard() {
 
           <div className="bg-white border border-slate-200/90 rounded-3xl p-6 shadow-soft-xs space-y-3">
             <div className="flex items-center gap-3 border-b border-slate-100 pb-3">
-              <span className="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center text-sm font-bold">
-                🛡️
-              </span>
+              <div className="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center">
+                <svg className="w-5 h-5 text-emerald-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                </svg>
+              </div>
               <div>
                 <h3 className="text-xs font-heading font-extrabold text-slate-800 uppercase tracking-wider">
                   Protokol Keamanan &amp; Audit Data PII
@@ -510,4 +520,3 @@ export default function Dashboard() {
     </AdminLayout>
   );
 }
-

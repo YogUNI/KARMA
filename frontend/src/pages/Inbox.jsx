@@ -85,7 +85,7 @@ export default function Inbox() {
     if (!isoString) return '-';
     try {
       return new Intl.DateTimeFormat('id-ID', {
-        dateStyle: 'short',
+        dateStyle: 'medium',
         timeStyle: 'short',
       }).format(new Date(isoString));
     } catch {
@@ -100,55 +100,77 @@ export default function Inbox() {
   return (
     <AdminLayout>
       <div className="space-y-6">
-        {/* Page Title & Stats */}
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        {/* ============================================================== */}
+        {/* PAGE HEADER: DOCKET META & SUMMARY COUNTER */}
+        {/* ============================================================== */}
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-6 rounded-3xl border border-slate-200/90 shadow-soft-xs">
           <div>
-            <h1 className="text-2xl font-black text-slate-900 tracking-tight">Inbox Triase Keluhan</h1>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Kelola dan pantau seluruh keluhan masuk. Terurut otomatis: <strong>Prioritas Tinggi</strong> & kasus sensitif di urutan teratas.
+            <div className="flex items-center gap-2 mb-1">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold tracking-wider uppercase bg-slate-100 text-slate-700 border border-slate-200">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                ANTREAN AKTIF TRIASE
+              </span>
+              <span className="text-slate-300">•</span>
+              <span className="text-xs font-mono text-slate-500">
+                Universitas Mercu Buana
+              </span>
+            </div>
+            <h1 className="text-2xl font-heading font-black text-slate-950 tracking-tight">
+              Inbox Triase Keluhan Civitas
+            </h1>
+            <p className="text-xs text-slate-500 mt-1 max-w-2xl leading-relaxed">
+              Manajemen tiket keluhan masuk lintas fakultas &amp; biro. Prioritas tinggi dan berkas sensitif otomatis diposisikan di urutan paling atas untuk kepatuhan SLA 24 jam.
             </p>
           </div>
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold bg-slate-200/80 text-slate-700 px-3 py-1.5 rounded-xl">
-              {complaints.length} Keluhan Ditemukan
-            </span>
+
+          <div className="flex items-center gap-2 self-stretch sm:self-auto justify-between sm:justify-end">
+            <div className="flex flex-col items-end bg-slate-50 border border-slate-200 px-4 py-2 rounded-2xl">
+              <span className="text-[10px] font-heading font-extrabold uppercase text-slate-400">
+                Total Ditemukan
+              </span>
+              <span className="text-xl font-mono font-black text-slate-900">
+                {complaints.length} <span className="text-xs font-normal text-slate-500">berkas</span>
+              </span>
+            </div>
           </div>
         </div>
 
-        {/* Filter Bar Card (FR-31) */}
-        <Card className="p-4 space-y-3 bg-white">
+        {/* ============================================================== */}
+        {/* FILTER BAR CARD (ENTERPRISE CONTROLS & SEARCH) */}
+        {/* ============================================================== */}
+        <Card className="p-4 sm:p-5 space-y-4 bg-white border-slate-200/90 rounded-3xl shadow-soft-xs">
           <form onSubmit={handleSearchSubmit} className="flex flex-col sm:flex-row gap-3 items-center">
             <div className="relative flex-1 w-full">
-              <svg className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              <svg className="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
               </svg>
               <input
                 type="text"
-                placeholder="Cari kode tiket atau kata kunci keluhan..."
+                placeholder="Cari kode tiket (contoh: BSP-D202), kata kunci, atau nama sarana..."
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/10 transition-all"
+                className="w-full pl-11 pr-4 py-2.5 text-xs rounded-2xl border border-slate-200 bg-slate-50/80 focus:bg-white focus:outline-none focus:border-amber-500 focus:ring-4 focus:ring-amber-500/10 transition-all font-sans"
               />
             </div>
-            <Button type="submit" size="sm" className="w-full sm:w-auto px-5 shrink-0">
-              Cari
+            <Button type="submit" size="sm" className="w-full sm:w-auto px-6 py-2.5 rounded-2xl shrink-0 font-heading font-extrabold text-xs bg-slate-900 text-white hover:bg-slate-800 shadow-soft-xs">
+              Cari Berkas
             </Button>
             {hasActiveFilters && (
-              <Button type="button" variant="ghost" size="sm" onClick={resetFilters} className="text-xs text-rose-600 hover:text-rose-700">
+              <Button type="button" variant="ghost" size="sm" onClick={resetFilters} className="text-xs text-rose-600 hover:text-rose-700 hover:bg-rose-50 rounded-2xl font-bold">
                 Reset Filter
               </Button>
             )}
           </form>
 
-          {/* Dropdown Filters */}
+          {/* Dropdown Filters & Toggles */}
           <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2.5 text-xs">
             {/* Filter Status */}
             <select
               value={statusParam}
               onChange={(e) => updateParam('status', e.target.value)}
-              className="px-3 py-1.5 font-medium rounded-lg border border-slate-200 bg-white text-slate-700 focus:outline-none focus:border-brand-500"
+              className="px-3 py-2 font-medium rounded-xl border border-slate-200 bg-white text-slate-700 focus:outline-none focus:border-amber-500 text-xs cursor-pointer hover:border-slate-300"
             >
-              <option value="">Semua Status</option>
+              <option value="">Semua Status Berkas</option>
               {Object.entries(STATUSES).map(([key, s]) => (
                 <option key={key} value={key}>{s.label}</option>
               ))}
@@ -158,7 +180,7 @@ export default function Inbox() {
             <select
               value={priorityParam}
               onChange={(e) => updateParam('priority', e.target.value)}
-              className="px-3 py-1.5 font-medium rounded-lg border border-slate-200 bg-white text-slate-700 focus:outline-none focus:border-brand-500"
+              className="px-3 py-2 font-medium rounded-xl border border-slate-200 bg-white text-slate-700 focus:outline-none focus:border-amber-500 text-xs cursor-pointer hover:border-slate-300"
             >
               <option value="">Semua Prioritas</option>
               {Object.keys(PRIORITIES).map((p) => (
@@ -166,66 +188,76 @@ export default function Inbox() {
               ))}
             </select>
 
-            {/* Filter Kategori */}
+            {/* Filter Kategori Biro */}
             <select
               value={categoryParam}
               onChange={(e) => updateParam('category', e.target.value)}
-              className="px-3 py-1.5 font-medium rounded-lg border border-slate-200 bg-white text-slate-700 focus:outline-none focus:border-brand-500"
+              className="px-3 py-2 font-medium rounded-xl border border-slate-200 bg-white text-slate-700 focus:outline-none focus:border-amber-500 text-xs cursor-pointer hover:border-slate-300"
             >
-              <option value="">Semua Kategori</option>
+              <option value="">Semua Kategori Biro</option>
               {Object.entries(CATEGORIES).map(([code, cat]) => (
                 <option key={code} value={code}>{code} - {cat.label}</option>
               ))}
             </select>
 
-            {/* Quick Toggles */}
+            {/* Quick Toggle: Hanya Sensitif */}
             <button
               type="button"
               onClick={() => updateParam('sensitive', sensitiveParam === 'true' ? '' : 'true')}
-              className={`px-3 py-1.5 rounded-lg border font-semibold transition-all ${
+              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-heading font-bold transition-all cursor-pointer ${
                 sensitiveParam === 'true'
-                  ? 'bg-rose-100 border-rose-300 text-rose-800'
-                  : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
+                  ? 'bg-rose-600 border-rose-600 text-white shadow-soft-xs'
+                  : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300'
               }`}
             >
-              🚨 Hanya Sensitif
+              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+              </svg>
+              <span>Hanya Sensitif (PPKS)</span>
             </button>
 
+            {/* Quick Toggle: Butuh Review */}
             <button
               type="button"
               onClick={() => updateParam('needs_review', needsReviewParam === 'true' ? '' : 'true')}
-              className={`px-3 py-1.5 rounded-lg border font-semibold transition-all ${
+              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-heading font-bold transition-all cursor-pointer ${
                 needsReviewParam === 'true'
-                  ? 'bg-amber-100 border-amber-300 text-amber-800'
-                  : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
+                  ? 'bg-purple-600 border-purple-600 text-white shadow-soft-xs'
+                  : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300'
               }`}
             >
-              ⚠️ Butuh Review
+              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+              <span>Butuh Verifikasi Manual</span>
             </button>
 
             {/* Sort Dropdown */}
-            <div className="ml-auto flex items-center gap-1.5">
-              <span className="text-slate-400 font-semibold">Urutkan:</span>
+            <div className="ml-auto flex items-center gap-2">
+              <span className="text-slate-400 font-semibold text-xs">Urutkan:</span>
               <select
                 value={sortParam}
                 onChange={(e) => updateParam('sort', e.target.value)}
-                className="px-3 py-1.5 font-medium rounded-lg border border-slate-200 bg-white text-slate-700 focus:outline-none"
+                className="px-3 py-2 font-medium rounded-xl border border-slate-200 bg-white text-slate-700 focus:outline-none text-xs cursor-pointer"
               >
-                <option value="priority_desc">Prioritas (Tinggi dulu)</option>
-                <option value="created_desc">Waktu (Terbaru)</option>
-                <option value="created_asc">Waktu (Terlama)</option>
+                <option value="priority_desc">Prioritas (Tinggi dahulu)</option>
+                <option value="created_desc">Waktu (Paling Baru)</option>
+                <option value="created_asc">Waktu (Paling Lama)</option>
               </select>
             </div>
           </div>
         </Card>
 
-        {/* Complaints Table & Mobile Cards */}
+        {/* ============================================================== */}
+        {/* COMPLAINTS LIST (DOCKET TABLE VIEW & CARDS) */}
+        {/* ============================================================== */}
         {isLoading ? (
-          <LoadingState message="Memuat keluhan triase..." />
+          <LoadingState message="Memuat berkas triase dari basis data kampus..." />
         ) : complaints.length === 0 ? (
           <EmptyState
-            title="Tidak ada keluhan yang sesuai"
-            description="Tidak ditemukan keluhan yang cocok dengan kriteria filter atau pencarian saat ini."
+            title="Tidak ada berkas keluhan yang cocok"
+            description="Tidak ditemukan tiket keluhan yang sesuai dengan kriteria filter atau pencarian saat ini."
             action={
               hasActiveFilters ? (
                 <Button size="sm" variant="secondary" onClick={resetFilters}>
@@ -236,35 +268,44 @@ export default function Inbox() {
           />
         ) : (
           <div className="space-y-4">
-            {/* Desktop View: Table */}
-            <div className="hidden md:block bg-white rounded-2xl border border-slate-200/90 overflow-hidden shadow-soft-sm">
+            {/* Desktop View: Enterprise Docket Table */}
+            <div className="hidden md:block bg-white rounded-3xl border border-slate-200/90 overflow-hidden shadow-soft-xs">
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
-                  <tr className="bg-slate-50/80 border-b border-slate-200 text-slate-600 font-bold uppercase tracking-wider text-[11px]">
-                    <th className="py-3.5 px-4">Kode Tiket</th>
-                    <th className="py-3.5 px-4">Prioritas & Status</th>
-                    <th className="py-3.5 px-4">Kategori</th>
-                    <th className="py-3.5 px-4">Ringkasan Masalah</th>
-                    <th className="py-3.5 px-4">Mirip</th>
-                    <th className="py-3.5 px-4">Waktu</th>
-                    <th className="py-3.5 px-4 text-right">Aksi</th>
+                  <tr className="bg-slate-50/90 border-b border-slate-200 text-slate-500 font-heading font-extrabold uppercase tracking-wider text-[11px]">
+                    <th className="py-4 px-5">Kode Tiket</th>
+                    <th className="py-4 px-5">Prioritas &amp; Status</th>
+                    <th className="py-4 px-5">Lingkup Biro</th>
+                    <th className="py-4 px-5">Ringkasan Aspirasi &amp; Catatan AI</th>
+                    <th className="py-4 px-5 text-center">Klaster Mirip</th>
+                    <th className="py-4 px-5">Waktu Masuk</th>
+                    <th className="py-4 px-5 text-right">Disposisi</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {complaints.map((item) => (
                     <tr
                       key={item.id}
-                      className={`hover:bg-slate-50/70 transition-colors ${
+                      className={`hover:bg-amber-50/20 transition-colors ${
                         item.sensitive ? 'bg-rose-50/30' : ''
                       }`}
                     >
-                      <td className="py-3.5 px-4 font-mono font-bold text-slate-900">
-                        <Link to={`/admin/keluhan/${item.id}`} className="hover:text-brand-700 hover:underline">
-                          {item.ticket_code}
+                      {/* Ticket Code */}
+                      <td className="py-4 px-5 font-mono font-bold text-slate-900">
+                        <Link
+                          to={`/admin/keluhan/${item.id}`}
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-900 hover:bg-amber-100 hover:text-amber-950 transition-colors border border-slate-200 font-mono font-extrabold"
+                        >
+                          <span>{item.ticket_code}</span>
+                          <svg className="w-3 h-3 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                          </svg>
                         </Link>
                       </td>
-                      <td className="py-3.5 px-4">
-                        <div className="flex flex-col gap-1 items-start">
+
+                      {/* Priority & Status */}
+                      <td className="py-4 px-5">
+                        <div className="flex flex-col gap-1.5 items-start">
                           <div className="flex items-center gap-1.5">
                             <PriorityBadge priority={item.priority} />
                             {item.sensitive && <SensitiveFlag />}
@@ -272,39 +313,53 @@ export default function Inbox() {
                           <StatusPill status={item.status} className="scale-90 origin-left" />
                         </div>
                       </td>
-                      <td className="py-3.5 px-4">
-                        <div className="flex gap-1 flex-wrap">
+
+                      {/* Biro / Category */}
+                      <td className="py-4 px-5">
+                        <div className="flex gap-1.5 flex-wrap">
                           {item.categories.map((cat) => (
                             <CategoryBadge key={cat} code={cat} showLabel={false} />
                           ))}
                         </div>
                       </td>
-                      <td className="py-3.5 px-4 max-w-sm text-slate-700">
-                        <p className="line-clamp-2 leading-relaxed">
-                          {item.summary || 'Sedang dianalisis...'}
+
+                      {/* Summary & Tags */}
+                      <td className="py-4 px-5 max-w-sm text-slate-700">
+                        <p className="line-clamp-2 leading-relaxed font-sans text-xs text-slate-900 font-medium">
+                          {item.summary || 'Sedang dianalisis oleh AI Triase...'}
                         </p>
                         {item.needs_human_review && (
-                          <span className="inline-block mt-1 text-[10px] font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
-                            Perlu Review Manual
+                          <span className="inline-flex items-center gap-1 mt-1 text-[10px] font-mono font-bold text-purple-900 bg-purple-50 px-2 py-0.5 rounded-md border border-purple-200">
+                            <span className="w-1.5 h-1.5 rounded-full bg-purple-600"></span>
+                            Adjudikasi Manusia Diperlukan
                           </span>
                         )}
                       </td>
-                      <td className="py-3.5 px-4 text-slate-500 font-semibold">
+
+                      {/* Similar Count */}
+                      <td className="py-4 px-5 text-center">
                         {item.similar_count > 0 ? (
-                          <span className="inline-flex items-center gap-1 text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-full text-[10px] font-bold">
-                            {item.similar_count} mirip
+                          <span className="inline-flex items-center gap-1 text-indigo-800 bg-indigo-50 border border-indigo-200 px-2.5 py-1 rounded-full text-[10px] font-mono font-bold">
+                            <svg className="w-3 h-3 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2" />
+                            </svg>
+                            {item.similar_count} berkas
                           </span>
                         ) : (
-                          <span className="text-slate-300">-</span>
+                          <span className="text-slate-300 font-mono text-xs">-</span>
                         )}
                       </td>
-                      <td className="py-3.5 px-4 text-slate-400 whitespace-nowrap">
+
+                      {/* Timestamp */}
+                      <td className="py-4 px-5 text-slate-500 whitespace-nowrap text-xs font-sans">
                         {formatDate(item.created_at)}
                       </td>
-                      <td className="py-3.5 px-4 text-right">
+
+                      {/* Action */}
+                      <td className="py-4 px-5 text-right">
                         <Link to={`/admin/keluhan/${item.id}`}>
-                          <Button size="sm" variant="secondary" className="text-xs py-1 px-3">
-                            Detail
+                          <Button size="sm" variant="secondary" className="text-xs py-1.5 px-3.5 rounded-xl font-heading font-extrabold hover:bg-slate-900 hover:text-white transition-all shadow-2xs">
+                            Telaah →
                           </Button>
                         </Link>
                       </td>
@@ -314,15 +369,15 @@ export default function Inbox() {
               </table>
             </div>
 
-            {/* Mobile View: Cards */}
+            {/* Mobile View: High-density Cards */}
             <div className="md:hidden space-y-3">
               {complaints.map((item) => (
                 <Card
                   key={item.id}
-                  className={`p-4 space-y-3 ${item.sensitive ? 'border-rose-300 bg-rose-50/20' : ''}`}
+                  className={`p-5 space-y-3 rounded-3xl ${item.sensitive ? 'border-rose-300 bg-rose-50/20' : 'bg-white'}`}
                 >
                   <div className="flex justify-between items-start">
-                    <span className="font-mono font-bold text-slate-900 text-sm">
+                    <span className="font-mono font-black text-slate-900 text-sm px-2 py-0.5 rounded bg-slate-100 border border-slate-200">
                       {item.ticket_code}
                     </span>
                     <StatusPill status={item.status} />
@@ -336,15 +391,21 @@ export default function Inbox() {
                     ))}
                   </div>
 
-                  <p className="text-xs text-slate-700 line-clamp-3 leading-relaxed">
+                  <p className="text-xs text-slate-800 line-clamp-3 leading-relaxed font-sans">
                     {item.summary || 'Sedang dianalisis...'}
                   </p>
 
-                  <div className="flex justify-between items-center pt-2 border-t border-slate-100 text-[11px] text-slate-400">
+                  {item.needs_human_review && (
+                    <span className="inline-block text-[10px] font-mono font-bold text-purple-900 bg-purple-50 px-2 py-0.5 rounded border border-purple-200">
+                      Adjudikasi Manusia Diperlukan
+                    </span>
+                  )}
+
+                  <div className="flex justify-between items-center pt-3 border-t border-slate-100 text-[11px] text-slate-400">
                     <span>{formatDate(item.created_at)}</span>
                     <Link to={`/admin/keluhan/${item.id}`}>
-                      <Button size="sm" variant="secondary" className="text-xs py-1 px-3">
-                        Lihat Detail →
+                      <Button size="sm" variant="secondary" className="text-xs py-1.5 px-3 rounded-xl font-heading font-bold">
+                        Telaah Berkas →
                       </Button>
                     </Link>
                   </div>
