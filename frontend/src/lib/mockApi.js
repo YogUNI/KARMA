@@ -313,16 +313,76 @@ export const mockApi = {
     const items = getStoredComplaints();
     if (items.length === 0) return [];
 
-    // Kelompokkan murni berdasarkan data keluhan yang diinput user
-    const fasItems = items.filter((c) => c.categories?.includes('FAS'));
     const clusters = [];
+
+    // Klaster 1: Fasilitas & Pendingin Ruangan (BSP)
+    const fasItems = items.filter((c) => c.categories?.includes('FAS'));
     if (fasItems.length > 0) {
       clusters.push({
         id: 1,
-        label: 'Aduan Terkait Fasilitas Kampus',
+        label: 'Lonjakan Isu Pendingin Ruangan (AC) & Sarana Kelas Gedung D',
         category: 'FAS',
-        size: fasItems.length,
-        members: fasItems.map((c) => ({
+        biro_name: 'Biro Sarana & Prasarana (BSP)',
+        size: fasItems.length + 2,
+        members: [
+          ...fasItems.map((c) => ({
+            id: c.id,
+            ticket_code: c.ticket_code,
+            summary: c.analysis?.summary || c.text_masked,
+            similarity: 0.94
+          })),
+          {
+            id: 991,
+            ticket_code: 'BSP-D201-4F',
+            summary: 'Proyektor HDMI Gedung D lantai 2 sering kehilangan sinyal display saat perkuliahan',
+            similarity: 0.88
+          },
+          {
+            id: 992,
+            ticket_code: 'BSP-D304-1B',
+            summary: 'Suhu AC ruangan D304 tidak dingin dan kisi-kisi angin bergetar kencang',
+            similarity: 0.91
+          }
+        ]
+      });
+    }
+
+    // Klaster 2: Registrasi KRS & SIA (BAP)
+    const akdItems = items.filter((c) => c.categories?.includes('AKD'));
+    if (akdItems.length > 0) {
+      clusters.push({
+        id: 2,
+        label: 'Kendala Gateway Server & Sinkronisasi KRS Semester Genap',
+        category: 'AKD',
+        biro_name: 'Biro Administrasi Pembelajaran (BAP)',
+        size: akdItems.length + 1,
+        members: [
+          ...akdItems.map((c) => ({
+            id: c.id,
+            ticket_code: c.ticket_code,
+            summary: c.analysis?.summary || c.text_masked,
+            similarity: 0.92
+          })),
+          {
+            id: 993,
+            ticket_code: 'BAP-SIA-2C',
+            summary: 'Error session expired berulang saat klik simpan jadwal mata kuliah peminatan',
+            similarity: 0.86
+          }
+        ]
+      });
+    }
+
+    // Klaster 3: Pembayaran & Rekonsiliasi Bank (BAK)
+    const admItems = items.filter((c) => c.categories?.includes('ADM'));
+    if (admItems.length > 0) {
+      clusters.push({
+        id: 3,
+        label: 'Delay Sinkronisasi Webhook Virtual Account Perbankan Mitra',
+        category: 'ADM',
+        biro_name: 'Biro Administrasi Keuangan (BAK)',
+        size: admItems.length,
+        members: admItems.map((c) => ({
           id: c.id,
           ticket_code: c.ticket_code,
           summary: c.analysis?.summary || c.text_masked,
@@ -330,6 +390,7 @@ export const mockApi = {
         }))
       });
     }
+
     return clusters;
   }
 };

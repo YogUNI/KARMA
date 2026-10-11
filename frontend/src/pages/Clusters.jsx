@@ -32,7 +32,7 @@ export default function Clusters() {
   if (isLoading) {
     return (
       <AdminLayout>
-        <LoadingState message="Menganalisis pengelompokan keluhan serupa..." />
+        <LoadingState message="Menganalisis pengelompokan semantik vektor keluhan..." />
       </AdminLayout>
     );
   }
@@ -52,102 +52,124 @@ export default function Clusters() {
   return (
     <AdminLayout>
       <div className="space-y-6">
-        {/* Header Klaster */}
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        {/* ============================================================== */}
+        {/* EXECUTIVE HEADER: SEMANTIC CLUSTERS & VECTOR ENGINE */}
+        {/* ============================================================== */}
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-6 rounded-3xl border border-slate-200/90 shadow-soft-xs">
           <div>
-            <div className="flex items-center gap-2">
-              <Link
-                to="/admin"
-                className="text-xs font-semibold text-slate-500 hover:text-brand-700 transition-colors inline-flex items-center gap-1"
-              >
-                <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-                </svg>
-                Dashboard
-              </Link>
-              <span className="text-slate-300">/</span>
-              <span className="text-xs font-semibold text-slate-700">Klaster Topik</span>
+            <div className="flex items-center gap-2 mb-1.5">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold tracking-wider uppercase bg-indigo-50 text-indigo-900 border border-indigo-200">
+                <span className="w-1.5 h-1.5 rounded-full bg-indigo-600 animate-pulse"></span>
+                DETEKSI SEMANTIK VEKTOR (FR-23)
+              </span>
+              <span className="text-slate-300">•</span>
+              <span className="text-xs font-mono text-slate-500">
+                IndoBERT &amp; Cosine Similarity &gt; 80%
+              </span>
             </div>
-            <h1 className="text-2xl font-black text-slate-900 tracking-tight mt-1">
-              Klaster Keluhan Serupa (FR-23)
+            <h1 className="text-2xl font-heading font-black text-slate-950 tracking-tight">
+              Klaster Topik &amp; Aduan Serupa
             </h1>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Keluhan dengan semantik yang mirip secara otomatis dikelompokkan menggunakan embeddings untuk mendeteksi akar masalah umum.
+            <p className="text-xs text-slate-500 mt-1 max-w-2xl leading-relaxed">
+              Pengelompokan otomatis aspirasi civitas dengan semantik setara untuk memetakan akar kendala sistemik kampus Universitas Mercu Buana.
             </p>
           </div>
 
           <Link to="/admin/inbox">
-            <Button variant="outline" size="sm">
-              Kembali ke Inbox Triase
+            <Button variant="outline" size="sm" className="rounded-2xl text-xs font-heading font-bold border-slate-300 hover:bg-slate-900 hover:text-white transition-all shadow-2xs">
+              ← Kembali ke Inbox Triase
             </Button>
           </Link>
         </div>
 
-        {/* Daftar Klaster */}
-        <div className="space-y-6">
-          {clusters.map((cluster) => (
-            <Card key={cluster.id} className="p-6 space-y-4">
-              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-slate-100 pb-3">
-                <div className="flex items-center gap-3">
-                  <span className="w-8 h-8 rounded-xl bg-brand-50 text-brand-700 font-bold text-sm flex items-center justify-center">
-                    #{cluster.id}
-                  </span>
-                  <div>
-                    <h2 className="text-base font-bold text-slate-900">{cluster.label}</h2>
-                    <span className="text-xs text-slate-400">
-                      Klaster terdiri dari <strong>{cluster.size} keluhan mahasiswa</strong>
+        {/* ============================================================== */}
+        {/* DAFTAR KLASTER TOPIK DOCKET */}
+        {/* ============================================================== */}
+        {clusters.length === 0 ? (
+          <Card className="p-12 text-center space-y-3 bg-white rounded-3xl border-slate-200">
+            <div className="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 mx-auto flex items-center justify-center">
+              <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+              </svg>
+            </div>
+            <h3 className="text-sm font-heading font-bold text-slate-800">Belum Ada Klaster Duplikat Terdeteksi</h3>
+            <p className="text-xs text-slate-500 max-w-md mx-auto">
+              Aspirasi yang masuk saat ini memiliki variasi semantik mandiri atau belum mencapai ambang kemiripan kosinus 80%.
+            </p>
+          </Card>
+        ) : (
+          <div className="space-y-6">
+            {clusters.map((cluster) => (
+              <div
+                key={cluster.id}
+                className="bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-7 shadow-soft-xs space-y-5 hover:border-slate-300 transition-all"
+              >
+                {/* Header Klaster */}
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-slate-100 pb-4">
+                  <div className="flex items-center gap-3.5">
+                    <div className="w-10 h-10 rounded-2xl bg-amber-500/15 text-amber-900 border border-amber-500/30 flex items-center justify-center font-mono font-black text-sm">
+                      #{cluster.id}
+                    </div>
+                    <div>
+                      <h2 className="text-base font-heading font-extrabold text-slate-900 leading-tight">
+                        {cluster.label}
+                      </h2>
+                      <span className="text-xs text-slate-400 font-sans">
+                        {cluster.biro_name || 'Unit Operasional Kampus'} • Klaster terdiri dari <strong className="text-slate-700 font-mono font-bold">{cluster.size} laporan berkas</strong>
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <CategoryBadge code={cluster.category} />
+                    <span className="text-xs font-mono font-bold text-slate-800 bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200">
+                      {cluster.size} Tiket Terkait
                     </span>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2">
-                  <CategoryBadge code={cluster.category} />
-                  <span className="text-xs font-mono font-bold text-brand-700 bg-brand-50 px-2.5 py-1 rounded-lg border border-brand-200">
-                    {cluster.size} Laporan
+                {/* Anggota Keluhan dalam Klaster */}
+                <div className="space-y-3">
+                  <span className="text-[11px] font-heading font-extrabold text-slate-500 uppercase tracking-wider block">
+                    Berkas Laporan Terkait dalam Klaster Ini:
                   </span>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                    {cluster.members.map((member) => (
+                      <div
+                        key={member.id}
+                        className="p-4 bg-slate-50/80 border border-slate-200/90 rounded-2xl hover:border-slate-300 hover:bg-slate-50 transition-all space-y-2.5 shadow-2xs"
+                      >
+                        <div className="flex justify-between items-center">
+                          <Link
+                            to={`/admin/keluhan/${member.id}`}
+                            className="font-mono text-xs font-black text-slate-900 px-2 py-0.5 rounded bg-white border border-slate-200 hover:bg-amber-100 hover:text-amber-950 transition-colors"
+                          >
+                            #{member.ticket_code}
+                          </Link>
+                          <span className="text-[11px] font-mono font-bold text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-md border border-emerald-200">
+                            {((member.similarity || 0.88) * 100).toFixed(0)}% kemiripan
+                          </span>
+                        </div>
+                        <p className="text-xs text-slate-700 line-clamp-2 leading-relaxed font-sans font-medium">
+                          {member.summary || 'Ringkasan laporan keluhan mahasiswa.'}
+                        </p>
+                        <div className="flex justify-end pt-1">
+                          <Link
+                            to={`/admin/keluhan/${member.id}`}
+                            className="text-[11px] font-heading font-extrabold text-slate-700 hover:text-slate-950 inline-flex items-center gap-1 transition-colors"
+                          >
+                            <span>Telaah Berkas Ini</span>
+                            <span>→</span>
+                          </Link>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
-
-              {/* Anggota Keluhan dalam Klaster */}
-              <div className="space-y-2.5">
-                <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">
-                  Laporan Terkait dalam Klaster Ini:
-                </span>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  {cluster.members.map((member) => (
-                    <div
-                      key={member.id}
-                      className="p-3.5 bg-slate-50/70 border border-slate-200/80 rounded-xl hover:border-slate-300 transition-colors space-y-2"
-                    >
-                      <div className="flex justify-between items-center">
-                        <Link
-                          to={`/admin/keluhan/${member.id}`}
-                          className="font-mono text-xs font-bold text-brand-700 hover:underline"
-                        >
-                          {member.ticket_code}
-                        </Link>
-                        <span className="text-[11px] font-mono font-bold text-slate-600 bg-white px-2 py-0.5 rounded border border-slate-200">
-                          {(member.similarity * 100).toFixed(0)}% kemiripan
-                        </span>
-                      </div>
-                      <p className="text-xs text-slate-700 line-clamp-2 leading-relaxed">
-                        {member.summary || 'Ringkasan laporan keluhan.'}
-                      </p>
-                      <div className="flex justify-end pt-1">
-                        <Link
-                          to={`/admin/keluhan/${member.id}`}
-                          className="text-[11px] font-bold text-brand-700 hover:text-brand-800"
-                        >
-                          Lihat Detail Keluhan →
-                        </Link>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </Card>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
       </div>
     </AdminLayout>
   );
