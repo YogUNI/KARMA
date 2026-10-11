@@ -316,10 +316,55 @@ function HeroVisual() {
   );
 }
 
+const ROTATING_HERO_PHRASES = [
+  'kalau kamu bersuara.',
+  'kalau kita peduli.',
+  'mulai dari ceritamu.',
+  'tanpa takut dihakimi.',
+  'lewat aksi nyata kita.',
+];
+
 export default function Home() {
   const [openFaq, setOpenFaq] = useState(0);
   const [activeTabKsj, setActiveTabKsj] = useState('privasi');
   const notes = Object.values(CATEGORIES).filter((c) => !c.sensitive);
+
+  // Typewriter Dynamic Headline State
+  const [phraseIndex, setPhraseIndex] = useState(0);
+  const [displayedText, setDisplayedText] = useState(ROTATING_HERO_PHRASES[0]);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  useEffect(() => {
+    const currentPhrase = ROTATING_HERO_PHRASES[phraseIndex];
+    let timer;
+
+    if (!isDeleting) {
+      // Sedang mengetik maju
+      if (displayedText.length < currentPhrase.length) {
+        timer = setTimeout(() => {
+          setDisplayedText(currentPhrase.slice(0, displayedText.length + 1));
+        }, 75);
+      } else {
+        // Teks penuh, berhenti membaca sejenak (2.2 detik)
+        timer = setTimeout(() => {
+          setIsDeleting(true);
+        }, 2200);
+      }
+    } else {
+      // Sedang menghapus mundur
+      if (displayedText.length > 0) {
+        timer = setTimeout(() => {
+          setDisplayedText(currentPhrase.slice(0, displayedText.length - 1));
+        }, 35);
+      } else {
+        // Selesai menghapus, pindah ke frasa berikutnya
+        setIsDeleting(false);
+        setPhraseIndex((prev) => (prev + 1) % ROTATING_HERO_PHRASES.length);
+      }
+    }
+
+    return () => clearTimeout(timer);
+  }, [displayedText, isDeleting, phraseIndex]);
 
   useEffect(() => {
     if (typeof window === 'undefined' || !('IntersectionObserver' in window)) {
@@ -395,12 +440,14 @@ export default function Home() {
               </span>
             </div>
 
-            {/* Headline Utama */}
+            {/* Headline Utama dengan Typewriter Animasi Dinamis */}
             <h1 className="font-heading text-4xl sm:text-5xl lg:text-[3.5rem] font-extrabold tracking-tight text-brand-950 leading-[1.18] flex flex-col items-start gap-1 sm:gap-1.5">
               <span>Mercu Buana bisa lebih baik,</span>
-              <span className="relative inline-block whitespace-nowrap -ml-2 sm:-ml-3">
-                <span className="relative z-10 px-2 sm:px-3 py-0.5 text-brand-950 inline-block">
-                  kalau kamu bersuara.
+              <span className="relative inline-block whitespace-nowrap -ml-2 sm:-ml-3 min-h-[1.3em]">
+                <span className="relative z-10 px-2 sm:px-3 py-0.5 text-brand-950 inline-flex items-center">
+                  <span>{displayedText}</span>
+                  {/* Kursor Berkedip (Blinking Caret) */}
+                  <span className="inline-block w-[3px] h-[0.9em] bg-brand-950 ml-1.5 rounded-full typewriter-caret align-middle" />
                 </span>
                 <span className="absolute inset-0 bg-amber-300 rounded-xl sm:rounded-2xl -z-0 shadow-xs"></span>
               </span>

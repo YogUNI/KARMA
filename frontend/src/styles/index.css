@@ -119,3 +119,13 @@ html {
     transition: none !important;
   }
 }
+
+/* Typewriter Caret Animation */
+@keyframes blinkCaret {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+.typewriter-caret {
+  animation: blinkCaret 0.9s steps(1) infinite;
+}
