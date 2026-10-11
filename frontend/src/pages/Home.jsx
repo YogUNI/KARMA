@@ -59,27 +59,27 @@ const FAQS = [
 function HeroVisual() {
   return (
     <div className="relative mx-auto w-full max-w-[340px] sm:max-w-[380px] pt-6 pb-2">
-      {/* Sticky Note 1: Keluhan Nyata Mahasiswa (Mading Memo Kuning) */}
-      <div className="absolute -left-6 sm:-left-12 -top-2 z-20 w-36 sm:w-40 p-3 sm:p-3.5 bg-amber-200 text-slate-900 rounded-sm shadow-soft-md -rotate-6 border-t-4 border-amber-300">
+      {/* Sticky Note 1: Keluhan Nyata Mahasiswa (Mading Memo Kuning dengan Interaksi Pegas) */}
+      <div className="group absolute -left-6 sm:-left-12 -top-2 z-20 w-36 sm:w-42 p-3 sm:p-3.5 bg-amber-200 text-slate-900 rounded-sm shadow-[0_8px_20px_rgba(0,0,0,0.08)] -rotate-6 border-t-4 border-amber-300 transition-all duration-300 ease-out hover:rotate-0 hover:scale-105 hover:shadow-xl cursor-default">
         <div className="w-2.5 h-2.5 rounded-full bg-rose-500 mx-auto -mt-4 mb-2 shadow-xs ring-1 ring-white"></div>
         <p className="font-mono text-[9px] font-bold text-amber-900 uppercase tracking-wider">#FASILITAS</p>
-        <p className="font-heading font-semibold text-xs leading-snug mt-1">
+        <p className="font-heading font-extrabold text-xs text-slate-900 leading-snug mt-1">
           "AC ruang 402 bocor parah pas lagi ujian pak..."
         </p>
       </div>
 
-      {/* Sticky Note 2: Keluhan Akademik (Mading Memo Biru) */}
-      <div className="absolute -right-4 sm:-right-8 top-28 z-20 w-36 sm:w-40 p-3 sm:p-3.5 bg-sky-200 text-slate-900 rounded-sm shadow-soft-md rotate-6 border-t-4 border-sky-300">
+      {/* Sticky Note 2: Keluhan Akademik (Mading Memo Biru dengan Interaksi Pegas) */}
+      <div className="group absolute -right-4 sm:-right-8 top-28 z-20 w-36 sm:w-42 p-3 sm:p-3.5 bg-sky-200 text-slate-900 rounded-sm shadow-[0_8px_20px_rgba(0,0,0,0.08)] rotate-6 border-t-4 border-sky-300 transition-all duration-300 ease-out hover:rotate-0 hover:scale-105 hover:shadow-xl cursor-default">
         <div className="w-2.5 h-2.5 rounded-full bg-brand-900 mx-auto -mt-4 mb-2 shadow-xs ring-1 ring-white"></div>
         <p className="font-mono text-[9px] font-bold text-sky-900 uppercase tracking-wider">#AKADEMIK</p>
-        <p className="font-heading font-semibold text-xs leading-snug mt-1">
+        <p className="font-heading font-extrabold text-xs text-slate-900 leading-snug mt-1">
           "Jadwal bentrok sama matkul wajib semester 5"
         </p>
       </div>
 
-      {/* Floating Badge: Perlindungan Identitas PII */}
-      <div className="absolute -left-4 sm:-left-8 bottom-6 z-20 bg-white/95 backdrop-blur-md rounded-2xl p-3 border border-slate-200/90 shadow-soft-lg flex items-center gap-3">
-        <div className="w-8 h-8 rounded-xl bg-emerald-100 border border-emerald-200 flex items-center justify-center text-emerald-800 shrink-0">
+      {/* Floating Badge: Perlindungan Identitas PII (Posisi Presisi di Atas Batas Layar) */}
+      <div className="absolute -left-4 sm:-left-8 bottom-8 z-20 bg-white/95 backdrop-blur-md rounded-2xl p-3 border border-slate-200/90 shadow-[0_10px_25px_rgba(15,23,42,0.1)] flex items-center gap-3 transition-transform duration-300 hover:scale-105">
+        <div className="w-8 h-8 rounded-xl bg-emerald-100 border border-emerald-200 flex items-center justify-center text-emerald-800 shrink-0 shadow-2xs">
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
           </svg>
@@ -237,6 +237,34 @@ export default function Home() {
               >
                 Cek Kode Tiket
               </Link>
+            </div>
+
+            {/* Chip Contoh Aspirasi Nyata (Interaktif Industri) */}
+            <div className="pt-1 space-y-1.5">
+              <span className="text-[11px] font-heading font-bold uppercase tracking-wider text-slate-400 block">
+                Coba cepat contoh keluhan sehari-hari:
+              </span>
+              <div className="flex flex-wrap gap-2">
+                {[
+                  { text: 'AC kelas 402 bocor pas ujian tengah semester', tag: 'Sarpras' },
+                  { text: 'Dosen pembanding belum input nilai UAS smt 4', tag: 'Akademik' },
+                  { text: 'Kamar mandi lantai 2 kran patah air meluap', tag: 'Fasilitas' },
+                ].map((item, idx) => (
+                  <Link
+                    key={idx}
+                    to="/kirim"
+                    state={{ prefillText: item.text }}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100/80 hover:bg-amber-100/80 border border-slate-200/80 hover:border-amber-300 text-[11px] font-medium text-slate-700 hover:text-brand-950 transition-all duration-150 group"
+                    title="Klik untuk langsung coba menulis keluhan ini"
+                  >
+                    <span className="text-amber-500 font-bold">⚡</span>
+                    <span className="truncate max-w-[200px] sm:max-w-none">"{item.text}"</span>
+                    <span className="text-[9px] font-mono px-1 rounded bg-white text-slate-500 group-hover:text-brand-950 border border-slate-200">
+                      {item.tag}
+                    </span>
+                  </Link>
+                ))}
+              </div>
             </div>
 
             {/* Fitur Kepercayaan Mikro */}

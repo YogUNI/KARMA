@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { Layout } from '../components/Layout';
 import Button from '../components/Button';
 import Textarea from '../components/Textarea';
@@ -9,8 +9,9 @@ import { api } from '../lib/api';
 
 export default function Kirim() {
   const navigate = useNavigate();
+  const location = useLocation();
 
-  const [text, setText] = useState('');
+  const [text, setText] = useState(location.state?.prefillText || '');
   const [isAnonymous, setIsAnonymous] = useState(true);
   const [contact, setContact] = useState('');
   const [error, setError] = useState('');
