@@ -1,0 +1,62 @@
+from fastapi import FastAPI, Request, status
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+import logging
+
+from app.core.config import settings
+from app.api.health import router as health_router
+
+# Setup logging terstruktur tanpa membocorkan PII (docs/10)
+logging.basicConfig(
+    level=logging.INFO,
+    format='{"time": "%(asctime)s", "level": "%(levelname)s", "name": "%(name)s", "message": "%(message)s"}'
+)
+logger = logging.getLogger("karma.backend")
+
+app = FastAPI(
+    title=settings.PROJECT_NAME,
+    version=settings.VERSION,
+    description="Backend API Sistem Triase Cerdas Aspirasi Mahasiswa (KARMA) Universitas Mercu Buana",
+    openapi_url=f"{settings.API_V1_STR}/openapi.json",
+    docs_url="/docs",
+    redoc_url="/redoc",
+)
+
+# Middleware CORS (Izinkan Frontend Localhost & Production)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.CORS_ORIGINS,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+# Global Exception Handler untuk menjaga format error seragam (docs/05)
+@app.exception_handler(Exception)
+async def global_exception_handler(request: Request, exc: Exception):
+    logger.error(f"Unhandled server error on {request.method} {request.url.path}: {str(exc)}")
+    return JSONResponse(
+        status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        content={
+            "error": {
+                "code": "INTERNAL_SERVER_ERROR",
+                "message": "Terjadi kendala pada pemrosesan server. Silakan hubungi administrator kampus.",
+                "details": None
+            }
+        }
+    )
+
+
+# Registrasi Endpoint Routers
+app.include_router(health_router, prefix=settings.API_V1_STR)
+
+
+@app.get("/")
+def root():
+    return {
+        "app": settings.PROJECT_NAME,
+        "version": settings.VERSION,
+        "docs": "/docs",
+        "health": f"{settings.API_V1_STR}/health"
+    }
