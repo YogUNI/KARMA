@@ -184,25 +184,24 @@ export default function Home() {
 
   return (
     <Layout>
-      {/* ================= HERO ================= */}
-      <section id="hero" className="relative overflow-hidden bg-slate-900 scroll-mt-24 pt-0 sm:pt-2">
-        {/* Foto Gedung Asli UMB sebagai Latar Belakang HD yang Jelas & Terlihat Ikonik */}
+      {/* ================= HERO & TOP NAVBAR BACKDROP ================= */}
+      <section id="hero" className="relative overflow-hidden bg-slate-900 scroll-mt-24 -mt-20 sm:-mt-24 pt-24 sm:pt-28">
+        {/* Foto Gedung Asli UMB sebagai Latar Belakang HD yang Jelas & Terlihat Ikonik (Meluas hingga belakang Navbar) */}
         <div className="pointer-events-none absolute inset-0 -z-0 overflow-hidden">
           <img
             src="/images/umb_kampus_asli.jpg"
             alt="Latar Belakang Kampus Universitas Mercu Buana"
-            className="w-full h-full object-cover object-[center_35%] opacity-45 filter contrast-110 saturate-110 select-none scale-100"
+            className="w-full h-full object-cover object-[center_20%] opacity-75 filter contrast-105 saturate-105 select-none"
           />
-          {/* Overlay gradasi modern: Cerah di sisi kiri untuk teks, transparan di sisi kanan agar gedung jelas terlihat */}
-          <div className="absolute inset-0 bg-gradient-to-r from-white via-white/90 via-55% to-white/40"></div>
-          <div className="absolute inset-0 bg-gradient-to-t from-white via-transparent to-white/60"></div>
-          <div className="absolute inset-0 bg-gradient-to-b from-brand-50/70 via-transparent to-white"></div>
+          {/* Overlay gradasi: Sisi kiri tempat teks tetap terang/kontras, sisi kanan transparan agar gedung terlihat jelas */}
+          <div className="absolute inset-0 bg-gradient-to-r from-white via-white/85 via-50% to-white/20"></div>
+          <div className="absolute inset-0 bg-gradient-to-b from-white/70 via-transparent via-40% to-white"></div>
         </div>
 
         {/* Dekorasi Grid Blueprint Kampus */}
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(#94a3b8_1px,transparent_1px)] [background-size:24px_24px] opacity-25"></div>
-        <div className="pointer-events-none absolute -top-24 -right-24 w-96 h-96 rounded-full bg-amber-300/20 blur-3xl"></div>
-        <div className="pointer-events-none absolute top-32 -left-20 w-80 h-80 rounded-full bg-sky-300/20 blur-3xl"></div>
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(#94a3b8_1px,transparent_1px)] [background-size:24px_24px] opacity-20"></div>
+        <div className="pointer-events-none absolute -top-12 -right-12 w-96 h-96 rounded-full bg-amber-300/15 blur-3xl"></div>
+        <div className="pointer-events-none absolute top-32 -left-20 w-80 h-80 rounded-full bg-sky-300/15 blur-3xl"></div>
 
         <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 pb-16 sm:pt-5 sm:pb-20 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
           {/* Kolom Kiri: Pesan & CTA */}
