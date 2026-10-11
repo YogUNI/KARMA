@@ -185,17 +185,17 @@ export default function Home() {
   return (
     <Layout>
       {/* ================= HERO & TOP NAVBAR BACKDROP ================= */}
-      <section id="hero" className="relative overflow-hidden bg-slate-900 scroll-mt-24 -mt-20 sm:-mt-24 pt-24 sm:pt-28">
-        {/* Foto Gedung Asli UMB sebagai Latar Belakang HD yang Jelas & Terlihat Ikonik (Meluas hingga belakang Navbar) */}
+      <section id="hero" className="relative overflow-hidden bg-white scroll-mt-24 -mt-20 sm:-mt-24 pt-24 sm:pt-28">
+        {/* Foto Gedung Asli UMB sebagai Latar Belakang HD (Terlihat Jelas & Nyata di Tengah ke Kiri) */}
         <div className="pointer-events-none absolute inset-0 -z-0 overflow-hidden">
           <img
             src="/images/umb_kampus_asli.jpg"
             alt="Latar Belakang Kampus Universitas Mercu Buana"
-            className="w-full h-full object-cover object-[center_20%] opacity-75 filter contrast-105 saturate-105 select-none"
+            className="w-full h-full object-cover object-[35%_25%] sm:object-[40%_25%] opacity-90 filter contrast-110 saturate-110 select-none"
           />
-          {/* Overlay gradasi: Sisi kiri tempat teks tetap terang/kontras, sisi kanan transparan agar gedung terlihat jelas */}
-          <div className="absolute inset-0 bg-gradient-to-r from-white via-white/85 via-50% to-white/20"></div>
-          <div className="absolute inset-0 bg-gradient-to-b from-white/70 via-transparent via-40% to-white"></div>
+          {/* Overlay gradasi tipis: Hanya melapisi area teks sebelah kiri secukupnya dengan backdrop tipis agar teks tetap terbaca, tanpa memudarkan gedung */}
+          <div className="absolute inset-0 bg-gradient-to-r from-white/90 via-white/60 via-40% to-transparent"></div>
+          <div className="absolute inset-0 bg-gradient-to-b from-white/60 via-transparent via-30% to-white/90"></div>
         </div>
 
         {/* Dekorasi Grid Blueprint Kampus */}
