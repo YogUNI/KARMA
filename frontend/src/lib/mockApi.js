@@ -136,13 +136,46 @@ export const mockApi = {
 
   // POST /api/auth/login
   async login({ email, password }) {
-    await new Promise((r) => setTimeout(r, 600));
-    if (email === 'admin@karma.ac.id' && password === 'admin123') {
+    await new Promise((r) => setTimeout(r, 450));
+    const cleanEmail = email?.trim().toLowerCase();
+
+    // 1. Akun Admin Pusat Triase KARMA
+    if (cleanEmail === 'admin@karma.ac.id' && password === 'admin123') {
       const token = 'mock-jwt-token-karma-admin';
       sessionStorage.setItem('karma_admin_token', token);
-      return { access_token: token, token_type: 'bearer', expires_in: 3600 };
+      return {
+        access_token: token,
+        token_type: 'bearer',
+        expires_in: 3600,
+        user: {
+          email: 'admin@karma.ac.id',
+          name: 'Sekretariat Triase Kampus',
+          role: 'super_admin',
+          biro: 'ALL',
+          biro_label: 'Seluruh Biro & Unit Kampus UMB'
+        }
+      };
     }
-    throw new Error('Email atau kata sandi salah.');
+
+    // 2. Akun Pejabat Biro Terpadu UMB
+    if (cleanEmail === 'biro.umb@mercubuana.ac.id' && password === 'admin123') {
+      const token = 'mock-jwt-token-karma-biro-umb';
+      sessionStorage.setItem('karma_admin_token', token);
+      return {
+        access_token: token,
+        token_type: 'bearer',
+        expires_in: 3600,
+        user: {
+          email: 'biro.umb@mercubuana.ac.id',
+          name: 'Dr. Ir. Suharyanto, M.T. (Biro Terpadu UMB)',
+          role: 'biro_officer',
+          biro: 'BSP', // Default focus ke Sarana & Prasarana
+          biro_label: 'Biro Sarana & Prasarana (BSP) Kampus Meruya'
+        }
+      };
+    }
+
+    throw new Error('Email atau kata sandi salah. Silakan gunakan tombol pintasan demo di bawah.');
   },
 
   // GET /api/admin/complaints

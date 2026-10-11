@@ -24,11 +24,14 @@ export default function AdminLogin() {
 
     try {
       const res = await api.login({ email: email.trim(), password });
-      login(res.access_token, {
+      const userData = res.user || {
         email: email.trim(),
-        name: email.includes('mercubuana') ? 'Biro Kampus Terpadu UMB' : 'Admin Petugas Triase Kampus',
-        role: 'admin',
-      });
+        name: email.includes('mercubuana') ? 'Dr. Ir. Suharyanto, M.T. (Biro Terpadu UMB)' : 'Sekretariat Triase Kampus',
+        role: email.includes('mercubuana') ? 'biro_officer' : 'super_admin',
+        biro: email.includes('mercubuana') ? 'BSP' : 'ALL',
+        biro_label: email.includes('mercubuana') ? 'Biro Sarana & Prasarana Kampus Meruya' : 'Seluruh Biro & Unit Kampus UMB'
+      };
+      login(res.access_token, userData);
       navigate(from, { replace: true });
     } catch (err) {
       setError(err.message || 'Kredensial tidak valid. Pastikan email biro dan kata sandi sudah benar.');
