@@ -4,23 +4,30 @@ import { Link, useLocation } from 'react-router-dom';
 function DesktopNav({ isHomePage, navItems, activeSection, location }) {
   const [bubbleStyle, setBubbleStyle] = useState({ left: 0, width: 0, opacity: 0 });
   const [splashKey, setSplashKey] = useState(0);
+  const [splashDirection, setSplashDirection] = useState('right'); // arah gerak bubble
   const itemRefs = useRef({});
-  const prevSectionRef = useRef(activeSection);
+  const prevLeftRef = useRef(0);
 
   useEffect(() => {
     if (!isHomePage) return;
     const activeEl = itemRefs.current[activeSection];
     if (activeEl) {
+      const newLeft = activeEl.offsetLeft;
+      const newWidth = activeEl.offsetWidth;
+
+      // Deteksi arah pergerakan: jika newLeft > prevLeft maka gerak ke KANAN, sebaliknya ke KIRI
+      if (prevLeftRef.current !== 0 && prevLeftRef.current !== newLeft) {
+        const direction = newLeft > prevLeftRef.current ? 'right' : 'left';
+        setSplashDirection(direction);
+        setSplashKey((k) => k + 1);
+      }
+
+      prevLeftRef.current = newLeft;
       setBubbleStyle({
-        left: activeEl.offsetLeft,
-        width: activeEl.offsetWidth,
+        left: newLeft,
+        width: newWidth,
         opacity: 1,
       });
-
-      if (prevSectionRef.current !== activeSection) {
-        setSplashKey((k) => k + 1);
-        prevSectionRef.current = activeSection;
-      }
     }
   }, [activeSection, isHomePage]);
 
@@ -57,39 +64,55 @@ function DesktopNav({ isHomePage, navItems, activeSection, location }) {
     );
   }
 
-  // Koordinat percikan air mikro (droplets) di sekitar gelembung
-  const splashDroplets = [
-    { dx: '-12px', dy: '-10px', size: 'w-1.5 h-1.5', bg: 'bg-amber-400' },
-    { dx: '14px', dy: '-12px', size: 'w-2 h-2', bg: 'bg-sky-400' },
-    { dx: '-14px', dy: '8px', size: 'w-1 h-1', bg: 'bg-amber-300' },
-    { dx: '12px', dy: '10px', size: 'w-1.5 h-1.5', bg: 'bg-sky-300' },
-    { dx: '0px', dy: '-14px', size: 'w-1.5 h-1.5', bg: 'bg-amber-400' },
-    { dx: '-8px', dy: '-12px', size: 'w-1 h-1', bg: 'bg-sky-400' },
+  // Droplet percikan air alami yang menyembur ke belakang arah gerakan
+  const dropletsRightMove = [
+    { dx: '-16px', dy: '-12px', size: 'w-2 h-2', bg: 'bg-amber-400' },
+    { dx: '-24px', dy: '-6px', size: 'w-1.5 h-1.5', bg: 'bg-sky-400' },
+    { dx: '-18px', dy: '4px', size: 'w-2 h-2', bg: 'bg-amber-300' },
+    { dx: '-28px', dy: '10px', size: 'w-1 h-1', bg: 'bg-sky-300' },
+    { dx: '-10px', dy: '-16px', size: 'w-1.5 h-1.5', bg: 'bg-amber-400' },
+    { dx: '-14px', dy: '14px', size: 'w-1 h-1', bg: 'bg-amber-200' },
   ];
+
+  const dropletsLeftMove = [
+    { dx: '16px', dy: '-12px', size: 'w-2 h-2', bg: 'bg-amber-400' },
+    { dx: '24px', dy: '-6px', size: 'w-1.5 h-1.5', bg: 'bg-sky-400' },
+    { dx: '18px', dy: '4px', size: 'w-2 h-2', bg: 'bg-amber-300' },
+    { dx: '28px', dy: '10px', size: 'w-1 h-1', bg: 'bg-sky-300' },
+    { dx: '10px', dy: '-16px', size: 'w-1.5 h-1.5', bg: 'bg-amber-400' },
+    { dx: '14px', dy: '14px', size: 'w-1 h-1', bg: 'bg-amber-200' },
+  ];
+
+  const currentDroplets = splashDirection === 'right' ? dropletsRightMove : dropletsLeftMove;
 
   return (
     <nav className="relative hidden lg:flex items-center gap-1 text-sm font-medium">
       {/* Gelembung Animasi Meluncur Mulus (Smooth Sliding Bubble) */}
       <div
-        className="pointer-events-none absolute top-0 bottom-0 bg-amber-100/85 border border-amber-200/80 rounded-xl shadow-xs transition-all duration-300 ease-[cubic-bezier(0.25,1,0.5,1)] flex items-center justify-center overflow-visible"
+        className="pointer-events-none absolute top-0 bottom-0 bg-amber-100/85 border border-amber-200/80 rounded-xl shadow-xs transition-all duration-300 ease-[cubic-bezier(0.25,1,0.5,1)] flex items-center overflow-visible"
         style={{
           left: `${bubbleStyle.left}px`,
           width: `${bubbleStyle.width}px`,
           opacity: bubbleStyle.opacity,
         }}
       >
-        {/* Percikan Air Mikro (Water Splash Droplets) saat mendarat */}
+        {/* Percikan Air Asli: Berlawanan dengan arah gerak (Bukan di tengah) */}
         {splashKey > 0 && (
-          <div key={splashKey} className="absolute inset-0 pointer-events-none">
-            {splashDroplets.map((d, i) => (
+          <div
+            key={splashKey}
+            className={`absolute top-1/2 -translate-y-1/2 pointer-events-none ${
+              splashDirection === 'right' ? 'left-0' : 'right-0'
+            }`}
+          >
+            {currentDroplets.map((d, i) => (
               <span
                 key={i}
-                className={`absolute left-1/2 top-1/2 rounded-full droplet-splash ${d.size} ${d.bg}`}
+                className={`absolute rounded-full droplet-splash ${d.size} ${d.bg} shadow-xs`}
                 style={{
                   '--dx': d.dx,
                   '--dy': d.dy,
-                  marginLeft: '-3px',
-                  marginTop: '-3px',
+                  top: '0px',
+                  left: '0px',
                 }}
               />
             ))}

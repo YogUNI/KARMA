@@ -46,21 +46,27 @@ body {
   border: 1px solid rgba(226, 232, 240, 0.8);
 }
 
-/* Water Splash Droplets Animation */
-@keyframes waterSplash {
+/* Water Splash Droplets Animation Realistis */
+@keyframes waterSplashBurst {
   0% {
-    transform: scale(0.4) translate(0, 0);
-    opacity: 0.9;
+    transform: scale(0.3) translate(0, 0);
+    opacity: 0.95;
   }
-  60% {
-    opacity: 0.7;
+  30% {
+    transform: scale(1.1) translate(calc(var(--dx) * 0.5), calc(var(--dy) * 0.7 - 4px));
+    opacity: 0.85;
+  }
+  70% {
+    transform: scale(0.9) translate(calc(var(--dx) * 0.9), calc(var(--dy) * 1.1 + 2px));
+    opacity: 0.5;
   }
   100% {
-    transform: scale(1.4) translate(var(--dx), var(--dy));
+    transform: scale(0.4) translate(var(--dx), calc(var(--dy) + 6px));
     opacity: 0;
   }
 }
 
 .droplet-splash {
-  animation: waterSplash 0.5s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+  animation: waterSplashBurst 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
 }
