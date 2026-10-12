@@ -102,85 +102,128 @@ export default function Status() {
           </div>
         </div>
 
-        {/* Search Card Form Bergaya Lembar Pencarian Arsip Prestisius */}
-        <div className="bg-[#FCFBF8] border-2 border-[#DCD5C5] rounded-3xl p-6 sm:p-8 shadow-sm space-y-5 relative overflow-hidden">
-          <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-brand-900 via-amber-600 to-brand-900 opacity-80" />
-          
-          <form onSubmit={handleSubmit} className="space-y-3.5">
-            <div className="flex justify-between items-center">
-              <label htmlFor="ticket-input" className="block text-xs font-heading font-extrabold uppercase tracking-wider text-slate-800">
-                Masukkan Kode Tiket Mahasiswa:
-              </label>
-              <span className="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-wider">
-                8 Karakter Alfanumerik
-              </span>
-            </div>
+        {/* Search Card Form Bergaya Tiket Fisik Asli (Real Boarding/Access Ticket Slip) */}
+        <div className="relative bg-[#FAF8F5] border-2 border-[#D8CFBE] rounded-3xl shadow-md overflow-hidden">
+          {/* Aksen Garis Pita Atas Khas Tiket UMB */}
+          <div className="h-2 w-full bg-gradient-to-r from-brand-950 via-amber-600 to-brand-950" />
 
-            <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
-              <div className="relative flex-1 group">
-                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                  <span className="text-slate-400 font-mono font-black text-base group-focus-within:text-brand-900 transition-colors">#</span>
+          {/* Notch / Cekungan Lubang Tiket Kiri & Kanan (Real Ticket Perforation Effect) */}
+          <div className="hidden sm:block absolute left-[-14px] top-1/2 -translate-y-1/2 w-7 h-7 bg-[#F8F9FA] border-2 border-[#D8CFBE] rounded-full shadow-inner z-20 pointer-events-none" />
+          <div className="hidden sm:block absolute right-[-14px] top-1/2 -translate-y-1/2 w-7 h-7 bg-[#F8F9FA] border-2 border-[#D8CFBE] rounded-full shadow-inner z-20 pointer-events-none" />
+
+          {/* Watermark Logo UMB Halus di Dalam Tiket */}
+          <div className="absolute right-6 -bottom-6 w-52 h-52 opacity-[0.035] pointer-events-none select-none">
+            <img src="/logo_mercubuana.png" alt="Watermark UMB" className="w-full h-full object-contain" />
+          </div>
+
+          <div className="p-6 sm:p-9 space-y-6 relative z-10">
+            {/* Header Tiket Fisik */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-dashed border-[#D5CDBD]">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-xl bg-brand-950 text-amber-400 flex items-center justify-center shrink-0 shadow-2xs">
+                  <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z" />
+                  </svg>
                 </div>
-                <input
-                  id="ticket-input"
-                  name="ticket"
-                  type="text"
-                  maxLength={12}
-                  placeholder="K7M3QX2P"
-                  value={ticketInput}
-                  onChange={(e) => setTicketInput(e.target.value.toUpperCase())}
-                  className="w-full pl-9 pr-4 py-3.5 rounded-2xl bg-white border-2 border-[#D3CABB] focus:border-brand-950 focus:ring-4 focus:ring-brand-950/5 font-mono uppercase tracking-[0.25em] text-base sm:text-lg font-black text-brand-950 placeholder:text-slate-300 shadow-inner outline-none transition-all"
-                  required
-                />
+                <div>
+                  <h3 className="font-heading font-black text-xs sm:text-sm uppercase tracking-wider text-brand-950">
+                    Kupon Akses Tiket Keluhan
+                  </h3>
+                  <span className="text-[11px] font-mono text-slate-500">
+                    Sistem Pelacakan Triase Terenkripsi Civitas UMB
+                  </span>
+                </div>
               </div>
 
-              <button
-                type="submit"
-                disabled={isLoading}
-                className="inline-flex justify-center items-center gap-2 px-7 py-3.5 rounded-2xl bg-brand-950 hover:bg-slate-900 active:scale-[0.98] text-white font-heading font-extrabold text-xs sm:text-sm shadow-md hover:shadow-lg transition-all duration-200 shrink-0 cursor-pointer disabled:opacity-60 border border-brand-900"
-              >
-                {isLoading ? (
-                  <span>Mencari Berkas...</span>
-                ) : (
-                  <>
-                    <span>Buka Arsip Tiket</span>
-                    <span className="text-amber-400">→</span>
-                  </>
-                )}
-              </button>
+              <div className="flex items-center gap-2 self-start sm:self-auto">
+                <span className="font-mono text-[10px] font-bold text-amber-900 bg-amber-100/90 border border-amber-300 px-2.5 py-1 rounded-lg">
+                  FORMAT: 8 KARAKTER
+                </span>
+              </div>
             </div>
-          </form>
 
-          {/* Preset Helper Shortcuts Bertag Biro */}
-          <div className="pt-4 border-t border-[#ECE5D8] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-            <span className="font-heading font-bold text-[11px] text-slate-500 uppercase tracking-wider">
-              Sampel Tiket Cepat:
-            </span>
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setTicketInput('K7M3QX2P');
-                  setSearchParams({ ticket: 'K7M3QX2P' });
-                  fetchStatus('K7M3QX2P');
-                }}
-                className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold text-slate-800 bg-white hover:bg-amber-50 hover:border-amber-300 px-3 py-1.5 rounded-xl transition-all border border-[#D5CFBE] shadow-2xs"
-              >
-                <span className="w-2 h-2 rounded-full bg-amber-500"></span>
-                <span>K7M3QX2P (Status Baru)</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setTicketInput('B4N8K19L');
-                  setSearchParams({ ticket: 'B4N8K19L' });
-                  fetchStatus('B4N8K19L');
-                }}
-                className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold text-emerald-950 bg-white hover:bg-emerald-50 hover:border-emerald-300 px-3 py-1.5 rounded-xl transition-all border border-emerald-300 shadow-2xs"
-              >
-                <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-                <span>B4N8K19L (Ada Balasan Resmi)</span>
-              </button>
+            {/* Input Form Tiket */}
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <label htmlFor="ticket-input" className="block text-xs font-heading font-extrabold uppercase tracking-wider text-slate-700">
+                Masukkan Kode Tiket Mahasiswa:
+              </label>
+
+              <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
+                <div className="relative flex-1 group">
+                  <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                    <span className="text-slate-400 font-mono font-black text-lg group-focus-within:text-brand-950 transition-colors">#</span>
+                  </div>
+                  <input
+                    id="ticket-input"
+                    name="ticket"
+                    type="text"
+                    maxLength={12}
+                    placeholder="CONTOH: K7M3QX2P"
+                    value={ticketInput}
+                    onChange={(e) => setTicketInput(e.target.value.toUpperCase())}
+                    className="w-full pl-10 pr-4 py-4 rounded-2xl bg-white border-2 border-[#D3CABB] focus:border-brand-950 focus:ring-4 focus:ring-brand-950/10 font-mono uppercase tracking-[0.25em] text-lg sm:text-xl font-black text-brand-950 placeholder:text-slate-300 shadow-inner outline-none transition-all"
+                    required
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={isLoading}
+                  className="inline-flex justify-center items-center gap-2.5 px-8 py-4 rounded-2xl bg-brand-950 hover:bg-slate-900 active:scale-[0.98] text-white font-heading font-extrabold text-xs sm:text-sm shadow-md hover:shadow-lg transition-all duration-200 shrink-0 cursor-pointer disabled:opacity-60 border border-brand-900"
+                >
+                  {isLoading ? (
+                    <span>Mencari Berkas...</span>
+                  ) : (
+                    <>
+                      <span>Buka Arsip Tiket</span>
+                      <svg className="w-4 h-4 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                      </svg>
+                    </>
+                  )}
+                </button>
+              </div>
+            </form>
+
+            {/* Garis Perforasi / Sobekan Tiket (Perforated Line) */}
+            <div className="relative py-1">
+              <div className="border-t-2 border-dashed border-[#D8CFBE]" />
+            </div>
+
+            {/* Preset Helper Shortcuts Bertag Biro */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs pt-1">
+              <span className="font-heading font-bold text-[11px] text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
+                <svg className="w-3.5 h-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
+                <span>Sampel Tiket Pengujian:</span>
+              </span>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTicketInput('K7M3QX2P');
+                    setSearchParams({ ticket: 'K7M3QX2P' });
+                    fetchStatus('K7M3QX2P');
+                  }}
+                  className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold text-slate-800 bg-white hover:bg-amber-50 hover:border-amber-400 px-3 py-1.5 rounded-xl transition-all border border-[#D5CFBE] shadow-2xs cursor-pointer"
+                >
+                  <span className="w-2 h-2 rounded-full bg-amber-500"></span>
+                  <span>K7M3QX2P (Status Baru)</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTicketInput('B4N8K19L');
+                    setSearchParams({ ticket: 'B4N8K19L' });
+                    fetchStatus('B4N8K19L');
+                  }}
+                  className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold text-emerald-950 bg-white hover:bg-emerald-50 hover:border-emerald-400 px-3 py-1.5 rounded-xl transition-all border border-emerald-300 shadow-2xs cursor-pointer"
+                >
+                  <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
+                  <span>B4N8K19L (Ada Balasan Resmi)</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -357,24 +400,56 @@ export default function Status() {
           </div>
         )}
 
-        {/* Maklumat Privasi & FAQ Singkat Pemantauan */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-          <div className="p-4 rounded-xl bg-white border border-slate-200/90 shadow-2xs space-y-1.5">
-            <h4 className="font-heading font-bold text-slate-900 text-xs flex items-center gap-1.5">
-              <span>🔒</span>
-              <span>Lupa Kode Tiket Anda?</span>
-            </h4>
-            <p className="text-slate-600 text-[11px] leading-relaxed">
+        {/* Maklumat Privasi & FAQ Singkat Pemantauan (Desain Kartu Arsip Kampus Premium) */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 text-xs">
+          {/* Card 1: Lupa Kode Tiket */}
+          <div className="relative rounded-2xl bg-white border-2 border-[#DCD5C5] p-5 sm:p-6 shadow-sm space-y-2 overflow-hidden group hover:border-brand-900 transition-colors">
+            {/* Watermark halus gambar gedung kampus UMB */}
+            <div className="absolute -right-6 -bottom-6 w-36 h-36 opacity-[0.06] pointer-events-none select-none rounded-full overflow-hidden">
+              <img src="/images/umb_kampus_asli.jpg" alt="Kampus UMB" className="w-full h-full object-cover" />
+            </div>
+
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 flex items-center justify-center shrink-0">
+                <svg className="w-5 h-5 text-amber-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                </svg>
+              </div>
+              <div>
+                <h4 className="font-heading font-black text-slate-900 text-xs uppercase tracking-wider">
+                  Lupa Kode Tiket Anda?
+                </h4>
+                <span className="text-[10px] font-mono text-slate-400">Jaminan Kerahasiaan PII</span>
+              </div>
+            </div>
+
+            <p className="text-slate-600 text-[11px] leading-relaxed pt-1 font-sans">
               Karena KARMA memprioritaskan anonimitas penuh mahasiswa, sistem tidak menyimpan email atau nomor HP pribadi Anda. Mohon pastikan kode 8 karakter telah dicatat atau disimpan dengan aman.
             </p>
           </div>
 
-          <div className="p-4 rounded-xl bg-white border border-slate-200/90 shadow-2xs space-y-1.5">
-            <h4 className="font-heading font-bold text-slate-900 text-xs flex items-center gap-1.5">
-              <span>⏱️</span>
-              <span>Standar Waktu Penanganan (SLA)</span>
-            </h4>
-            <p className="text-slate-600 text-[11px] leading-relaxed">
+          {/* Card 2: Standar SLA Penanganan */}
+          <div className="relative rounded-2xl bg-white border-2 border-[#DCD5C5] p-5 sm:p-6 shadow-sm space-y-2 overflow-hidden group hover:border-brand-900 transition-colors">
+            {/* Watermark halus gambar menara tower kampus UMB */}
+            <div className="absolute -right-6 -bottom-6 w-36 h-36 opacity-[0.06] pointer-events-none select-none rounded-full overflow-hidden">
+              <img src="/images/umb_tower_asli.jpg" alt="Tower Menara UMB" className="w-full h-full object-cover" />
+            </div>
+
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-blue-50 border border-blue-200 text-blue-800 flex items-center justify-center shrink-0">
+                <svg className="w-5 h-5 text-blue-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+              <div>
+                <h4 className="font-heading font-black text-slate-900 text-xs uppercase tracking-wider">
+                  Standar Waktu Penanganan (SLA)
+                </h4>
+                <span className="text-[10px] font-mono text-slate-400">Pengawasan Mutu Rektorat</span>
+              </div>
+            </div>
+
+            <p className="text-slate-600 text-[11px] leading-relaxed pt-1 font-sans">
               Setiap berkas diawasi oleh admin rektorat. Jika unit kerja melampaui estimasi 3 hari kerja tanpa progres, tiket otomatis dinaikkan ke daftar eskalasi prioritas.
             </p>
           </div>
