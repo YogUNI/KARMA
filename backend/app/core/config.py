@@ -26,14 +26,14 @@ class Settings(BaseSettings):
     
     # LLM Settings
     LLM_PROVIDER: str = "gemini"
-    LLM_MODEL: str = "gemini-3.5-flash"
+    LLM_MODEL: str = "gemini-3.1-flash-lite"
     LLM_FALLBACK_PROVIDER: str = "mock"
     LLM_FALLBACK_MODEL: str = "mock-model"
     GEMINI_API_KEY: str | None = None
     OPENAI_API_KEY: str | None = None
     DEEPSEEK_API_KEY: str | None = None
     LLM_TEMPERATURE: float = 0.1
-    LLM_MAX_TOKENS: int = 1024
+    LLM_MAX_TOKENS: int = 2048
     LLM_TIMEOUT_SECONDS: int = 30
     LLM_DAILY_LIMIT: int = 500
     LLM_CACHE_DIR: str = ".cache/llm"

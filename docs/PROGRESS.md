@@ -78,10 +78,10 @@
 | **T-23** | **Lapisan penyedia LLM** | E3 | — | — | — | — | — | — | paket | selesai jika semua sub-tugas selesai |
 | T-23.1 | Abstraksi provider, Gemini, cache, retry | E3 | Agen | Inti | M2 | 3 | Lukman 2.5j | T-14, T-03 | done | llm_provider.py selesai (MockProvider, Gemini REST API, DiskCache SHA-256, retry backoff), 100% test lulus |
 | T-23.2 | OpenAI, DeepSeek, fallback, pencatatan biaya | E3 | Agen | Penting | M3 | 6 | Lukman 1.5j | T-23.1 | todo |  |
-| T-24 | Skema analisis dan validator | E3 | Agen | Inti | M2 | 3 | Lukman 2j | T-06 | todo |  |
-| **T-25** | **Analyzer** | E3 | — | — | — | — | — | — | paket | selesai jika semua sub-tugas selesai |
-| T-25.1 | Analyzer dasar | E3 | Agen | Inti | M2 | 4 | Lukman 2.5j | T-23.1, T-24, T-22 | todo |  |
-| T-25.2 | Analyzer lengkap (retry validasi, evidence, keyakinan, metadata) | E3 | Agen | Inti | M3 | 5 | Lukman 2j | T-25.1 | todo |  |
+| T-24 | Skema analisis dan validator | E3 | Agen | Inti | M2 | 3 | Lukman 2j | T-06 | done | app/schemas/analysis.py Pydantic v2 validasi 8 taksonomi, evidence verification, santitasi entitas & aturan KSJ |
+| **T-25** | **Analyzer** | E3 | — | — | — | — | — | — | done | selesai penuh via analyzer.py |
+| T-25.1 | Analyzer dasar | E3 | Agen | Inti | M2 | 4 | Lukman 2.5j | T-23.1, T-24, T-22 | done | analyzer.py selesai integrasi prompt analyze_v1.txt, DiskCache, Pydantic parsing |
+| T-25.2 | Analyzer lengkap (retry validasi, evidence, keyakinan, metadata) | E3 | Agen | Inti | M3 | 5 | Lukman 2j | T-25.1 | done | Retry loop validasi, toleran whitespace evidence_span, needs_human_review threshold, live test sukses |
 | T-69 | Red-team prompt injection | E3 | Campuran | Inti | M3 | 6 | Lukman 1.5j | T-25.2 | todo |  |
 | T-27 | Pemilihan contoh few-shot | E3 | Campuran | Inti | M3 | 6 | Haikal 1.5j | T-13 | todo |  |
 | T-26 | Iterasi prompt pada val | E3 | Campuran | Inti | M3 | 6-7 | Lukman 2.5j, Haikal 2.5j | T-25.2, T-13, T-28 | todo | Memakai kuota API: MERAH sampai disetujui manusia. |
