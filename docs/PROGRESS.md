@@ -52,7 +52,7 @@
 | T-12 | Kappa dan adjudikasi | E1 | Campuran | Inti | M1 | 5 | Haikal 1.5j, Yoga 1.5j, Lukman 1.5j | T-11.3 | todo |  |
 | T-13 | Split dan penguncian data uji | E1 | Campuran | Inti | M1 | 5 | Haikal 1.5j | T-12 | todo |  |
 | T-63 | Audit kualitas dataset | E1 | Manusia | Inti | M1 | 5 | Haikal 1j, Yoga 1j, Lukman 0.5j | T-13 | human |  |
-| T-14 | Scaffold backend | E2 | Agen | Inti | M2 | 2 | Lukman 1.5j | T-02, T-57 | todo |  |
+| T-14 | Scaffold backend | E2 | Agen | Inti | M2 | 2 | Lukman 1.5j | T-02, T-57 | done | FastAPI scaffold, CORS, health endpoint, Pydantic settings, dan pytest lulus |
 | T-15 | Model DB dan migrasi | E2 | Agen | Inti | M2 | 2-3 | Lukman 2.5j | T-14, T-06, T-57 | todo |  |
 | T-64 | Penanganan error global dan logging terstruktur | E2 | Agen | Inti | M2 | 2-3 | Yoga 1.5j | T-14 | todo |  |
 | T-17 | Skrip admin dan seed demo | E2 | Agen | Inti | M2 | 3 | Haikal 1j | T-15 | todo |  |
