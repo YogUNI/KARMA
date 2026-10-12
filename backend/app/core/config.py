@@ -26,7 +26,7 @@ class Settings(BaseSettings):
     
     # LLM Settings
     LLM_PROVIDER: str = "gemini"
-    LLM_MODEL: str = "gemini-1.5-flash"
+    LLM_MODEL: str = "gemini-3.5-flash"
     LLM_FALLBACK_PROVIDER: str = "mock"
     LLM_FALLBACK_MODEL: str = "mock-model"
     GEMINI_API_KEY: str | None = None
