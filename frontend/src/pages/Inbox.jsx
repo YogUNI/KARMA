@@ -3,7 +3,7 @@ import { useSearchParams, Link } from 'react-router-dom';
 import AdminLayout from '../components/AdminLayout';
 import Card from '../components/Card';
 import Button from '../components/Button';
-import { CategoryBadge, PriorityBadge, StatusPill, SensitiveFlag } from '../components/Badges';
+import { CategoryBadge, PriorityBadge, StatusPill, SensitiveFlag, BiroBadge } from '../components/Badges';
 import { LoadingState, EmptyState } from '../components/States';
 import { CATEGORIES, STATUSES, PRIORITIES } from '../lib/constants';
 import { api } from '../lib/api';
@@ -316,20 +316,35 @@ export default function Inbox() {
 
                       {/* Biro / Category */}
                       <td className="py-4 px-5">
-                        <div className="flex gap-1.5 flex-wrap">
-                          {item.categories.map((cat) => (
-                            <CategoryBadge key={cat} code={cat} showLabel={false} />
-                          ))}
+                        <div className="flex flex-col gap-1.5 items-start">
+                          {item.target_biro && (
+                            <BiroBadge biro={item.target_biro} showLabel={true} />
+                          )}
+                          <div className="flex gap-1 flex-wrap">
+                            {item.categories.map((cat) => (
+                              <CategoryBadge key={cat} code={cat} showLabel={false} />
+                            ))}
+                          </div>
                         </div>
                       </td>
 
                       {/* Summary & Tags */}
-                      <td className="py-4 px-5 max-w-sm text-slate-700">
-                        <p className="line-clamp-2 leading-relaxed font-sans text-xs text-slate-900 font-medium">
+                      <td className="py-4 px-5 max-w-sm text-slate-700 space-y-1.5">
+                        {item.core_subject ? (
+                          <div className="p-2 rounded-xl bg-slate-50 border border-slate-200/90 text-xs">
+                            <span className="text-[10px] font-mono font-bold text-indigo-700 uppercase block tracking-wider">
+                              🎯 Inti Masalah AI:
+                            </span>
+                            <span className="font-heading font-bold text-slate-900 leading-snug block">
+                              {item.core_subject}
+                            </span>
+                          </div>
+                        ) : null}
+                        <p className="line-clamp-2 leading-relaxed font-sans text-[11px] text-slate-600">
                           {item.summary || 'Sedang dianalisis oleh AI Triase...'}
                         </p>
                         {item.needs_human_review && (
-                          <span className="inline-flex items-center gap-1 mt-1 text-[10px] font-mono font-bold text-purple-900 bg-purple-50 px-2 py-0.5 rounded-md border border-purple-200">
+                          <span className="inline-flex items-center gap-1 mt-0.5 text-[10px] font-mono font-bold text-purple-900 bg-purple-50 px-2 py-0.5 rounded-md border border-purple-200">
                             <span className="w-1.5 h-1.5 rounded-full bg-purple-600"></span>
                             Adjudikasi Manusia Diperlukan
                           </span>
@@ -384,12 +399,24 @@ export default function Inbox() {
                   </div>
 
                   <div className="flex flex-wrap gap-1.5 items-center">
+                    {item.target_biro && <BiroBadge biro={item.target_biro} showLabel={true} />}
                     <PriorityBadge priority={item.priority} />
                     {item.sensitive && <SensitiveFlag />}
                     {item.categories.map((cat) => (
                       <CategoryBadge key={cat} code={cat} showLabel={false} />
                     ))}
                   </div>
+
+                  {item.core_subject && (
+                    <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+                      <span className="text-[10px] font-mono font-bold text-indigo-700 uppercase block tracking-wider">
+                        🎯 Inti Masalah AI:
+                      </span>
+                      <span className="font-heading font-bold text-slate-900 leading-snug block">
+                        {item.core_subject}
+                      </span>
+                    </div>
+                  )}
 
                   <p className="text-xs text-slate-800 line-clamp-3 leading-relaxed font-sans">
                     {item.summary || 'Sedang dianalisis...'}

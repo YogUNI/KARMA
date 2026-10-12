@@ -62,3 +62,21 @@ export function SensitiveFlag({ className = '' }) {
     </span>
   );
 }
+
+export function BiroBadge({ biro, showLabel = true, className = '' }) {
+  if (!biro) return null;
+  const b = BIROS[biro] || { code: biro, name: biro, shortName: biro, badgeClass: 'bg-slate-100 text-slate-800 border-slate-300' };
+
+  return (
+    <span
+      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border ${b.badgeClass} ${className}`}
+      title={b.name}
+    >
+      <span className="font-mono tracking-wider font-black">[{b.code}]</span>
+      {showLabel && <span className="font-medium font-sans">{b.shortName}</span>}
+      {b.sensitive && (
+        <span className="w-1.5 h-1.5 rounded-full bg-rose-600 animate-pulse" title="Perhatian Khusus"></span>
+      )}
+    </span>
+  );
+}

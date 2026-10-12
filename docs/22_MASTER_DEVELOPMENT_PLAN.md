@@ -244,17 +244,22 @@ Agar pemahaman model LLM/NLP benar-benar matang, tajam, dan mampu menangani vari
   - Skrip topic modeling berjalan mulus menghasilkan sebaran topik dan kata kunci dominan per tema.
   - Mindmap topik terstruktur siap disajikan di laporan ilmiah mata kuliah NLP.
 
-#### [CURRENT STEP] Step 18: Penyelarasan Frontend Admin: Tampilan Inti Keluhan & Disposisi Otomatis Biro 🚀
+#### Step 18: Penyelarasan Frontend Admin: Tampilan Inti Keluhan & Disposisi Otomatis Biro — [STATUS: SELESAI] ✅
 * **Tujuan**: Menampilkan inti masalah (*core subject*) dan badge biro penanggung jawab di antarmuka frontend admin, dashboard, dan inbox biro.
 * **Detail Pekerjaan**:
-  1. Perbarui komponen antarmuka `Inbox.jsx` dan `Detail.jsx` agar menonjolkan kartu `Inti Masalah Mahasiswa` di bagian paling atas.
-  2. Menampilkan badge `Disposisi Otomatis AI: Biro [Nama Biro]` yang memudahkan staf langsung menindaklanjuti.
-  3. Memastikan filter inbox biro bekerja otomatis berdasarkan field `target_biro` hasil ekstraksi AI.
+  1. Penambahan komponen `BiroBadge` dengan palet warna resmi kampus UMB (`BSP`, `BAP`, `BPM`, `BTI`, `BAK`, `BIMA`, `PPKS`) di `frontend/src/components/Badges.jsx` dan konstanta di `constants.js`.
+  2. Perbarui tabel dan kartu mobile di `frontend/src/pages/Inbox.jsx`:
+     - Menampilkan badge disposisi biro otomatis `[BSP]`, `[BAP]`, dll.
+     - Menampilkan kartu sorot *Core Subject AI* (🎯 Inti Masalah) pada setiap tiket tanpa harus membuka halaman detail.
+  3. Perbarui halaman detail telaah di `frontend/src/pages/Detail.jsx`:
+     - Menampilkan *Executive Banner* warna gradien elegan di bagian atas memuat nama biro target, inti masalah 1 kalimat, dan tingkat keyakinan model.
+     - Menampilkan badge biro penanggung jawab dan fokus masalah spesifik pada setiap item di daftar multi-isu.
+  4. Pengujian Vitest frontend (6/6 lulus) dan Pytest backend (44/44 lulus) 100% hijau.
 * **Kriteria Selesai (DoD)**:
   - Di browser admin, staf biro dapat langsung membaca intisari masalah dalam 3 detik tanpa perlu membaca paragraf panjang mahasiswa.
   - Verifikasi browser end-to-end terkonfirmasi.
 
-#### Step 19: Verifikasi Akhir, Audit Keamanan & Demo Readiness Check (Final Polish)
+#### [CURRENT STEP] Step 19: Verifikasi Akhir, Audit Keamanan & Demo Readiness Check (Final Polish) 🚀
 * **Tujuan**: Memastikan seluruh sistem dari ujung ke ujung (Dataset, Model NLP, Backend, Supabase, Frontend) 100% bebas error, bebas kebocoran data, dan siap diuji coba di hadapan dosen penguji NLP.
 * **Detail Pekerjaan**:
   1. Audit keamanan: Verifikasi tidak ada API Key, password, atau teks keluhan mentah yang bocor di log maupun Git commit.
@@ -287,7 +292,7 @@ Agar pemahaman model LLM/NLP benar-benar matang, tajam, dan mampu menangani vari
 | **Step 15** | Injeksi Domain Knowledge & Profil Biro KARMA (`prompts/knowledge/`) | **Done** ✅ | Lukman |
 | **Step 16** | NLP Model: Information Extraction (Core Subject) & Biro Routing | **Done** ✅ | Lukman / Yoga |
 | **Step 17** | Topic Modeling Statistik (LDA/LSA) & Mindmap Isu Kampus | **Done** ✅ | Haikal |
-| **Step 18** | **Penyelarasan Frontend Admin: Tampilan Inti Keluhan & Disposisi** | **Sedang Dikerjakan (Next)** 🚀 | Yoga |
-| **Step 19** | Verifikasi Akhir, Audit Keamanan & Demo Readiness Check | Todo | All |
+| **Step 18** | Penyelarasan Frontend Admin: Tampilan Inti Keluhan & Disposisi | **Done** ✅ | Yoga |
+| **Step 19** | **Verifikasi Akhir, Audit Keamanan & Demo Readiness Check** | **Sedang Dikerjakan (Next)** 🚀 | All |
 
 

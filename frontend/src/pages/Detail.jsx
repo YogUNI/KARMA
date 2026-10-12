@@ -4,7 +4,7 @@ import AdminLayout from '../components/AdminLayout';
 import ComplaintText from '../components/ComplaintText';
 import AdminCorrectionForm from '../components/AdminCorrectionForm';
 import AdminReplyEditor from '../components/AdminReplyEditor';
-import { CategoryBadge, PriorityBadge, StatusPill, SensitiveFlag } from '../components/Badges';
+import { CategoryBadge, PriorityBadge, StatusPill, SensitiveFlag, BiroBadge } from '../components/Badges';
 import { LoadingState, ErrorState } from '../components/States';
 import { EMOTIONS } from '../lib/constants';
 import { api } from '../lib/api';
@@ -171,6 +171,43 @@ export default function Detail() {
             <span className="text-[11px] font-mono text-slate-400 bg-slate-50 px-3 py-1 rounded-xl border border-slate-200">
               Ref ID: #{complaint.id}
             </span>
+          </div>
+        </div>
+
+        {/* ============================================================== */}
+        {/* EXECUTIVE DISPOSITION & CORE SUBJECT AI BANNER (STEP 18) */}
+        {/* ============================================================== */}
+        <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white rounded-3xl p-6 sm:p-7 shadow-lg border border-indigo-900/40 relative overflow-hidden">
+          <div className="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
+          
+          <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-5">
+            <div className="space-y-2.5 max-w-3xl">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold tracking-wider uppercase bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">
+                  <span className="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-pulse"></span>
+                  DISPOSISI OTOMATIS AI BIRO UMB
+                </span>
+                {complaint.analysis?.target_biro && (
+                  <BiroBadge biro={complaint.analysis.target_biro} showLabel={true} className="bg-white/10 text-white border-white/20" />
+                )}
+              </div>
+
+              <div>
+                <span className="text-[11px] font-mono font-bold text-slate-400 uppercase tracking-wider block mb-1">
+                  Inti Masalah Pokok (Core Subject):
+                </span>
+                <h2 className="text-lg sm:text-xl font-heading font-black text-white leading-snug tracking-tight">
+                  "{complaint.analysis?.core_subject || complaint.analysis?.summary || 'Sedang dianalisis oleh sistem NLP KARMA'}"
+                </h2>
+              </div>
+            </div>
+
+            <div className="shrink-0 flex md:flex-col items-center md:items-end justify-between border-t md:border-t-0 border-white/10 pt-3 md:pt-0 gap-2">
+              <span className="text-xs font-mono text-indigo-300">Akurasi Keyakinan Model</span>
+              <span className="text-2xl font-mono font-black text-emerald-400 bg-emerald-950/60 border border-emerald-500/30 px-3.5 py-1 rounded-2xl">
+                {complaint.analysis?.confidence ? `${(complaint.analysis.confidence * 100).toFixed(0)}%` : '100%'}
+              </span>
+            </div>
           </div>
         </div>
 
@@ -345,10 +382,13 @@ export default function Detail() {
                     className="p-4 sm:p-5 rounded-2xl border border-slate-200 bg-slate-50/60 hover:border-slate-300 transition-all space-y-3 shadow-2xs"
                   >
                     <div className="flex justify-between items-start gap-2">
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2 flex-wrap">
                         <span className="w-6 h-6 rounded-xl bg-slate-200 text-slate-800 font-mono text-xs font-bold flex items-center justify-center">
                           {idx + 1}
                         </span>
+                        {issue.target_biro && (
+                          <BiroBadge biro={issue.target_biro} showLabel={true} />
+                        )}
                         <CategoryBadge code={issue.category} />
                       </div>
                       {issue.evidence_ok ? (
@@ -364,6 +404,17 @@ export default function Detail() {
                         </span>
                       )}
                     </div>
+
+                    {issue.core_subject && (
+                      <div className="p-2.5 rounded-xl bg-white border border-slate-200/90 text-xs">
+                        <span className="text-[10px] font-mono font-bold text-indigo-700 uppercase block tracking-wider">
+                          🎯 Inti Masalah Isu:
+                        </span>
+                        <span className="font-heading font-bold text-slate-900 block">
+                          {issue.core_subject}
+                        </span>
+                      </div>
+                    )}
 
                     <p className="text-xs font-heading font-extrabold text-slate-900">{issue.detail}</p>
 

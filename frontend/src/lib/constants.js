@@ -34,3 +34,64 @@ export const EMOTIONS = {
   cemas: 'Cemas',
   berharap: 'Berharap',
 };
+
+export const BIROS = {
+  BSP: {
+    code: 'BSP',
+    name: 'Biro Sarana dan Prasarana',
+    shortName: 'Sarpras & Fasilitas',
+    badgeClass: 'bg-amber-50 text-amber-900 border-amber-300',
+    color: 'amber',
+  },
+  BAP: {
+    code: 'BAP',
+    name: 'Biro Administrasi Pembelajaran',
+    shortName: 'Akademik & KRS',
+    badgeClass: 'bg-blue-50 text-blue-900 border-blue-300',
+    color: 'blue',
+  },
+  BPM: {
+    code: 'BPM',
+    name: 'Biro Penjaminan Mutu',
+    shortName: 'Mutu & Kinerja Dosen',
+    badgeClass: 'bg-teal-50 text-teal-900 border-teal-300',
+    color: 'teal',
+  },
+  BTI: {
+    code: 'BTI',
+    name: 'Biro Teknologi Informasi',
+    shortName: 'IT, SIA & Jaringan',
+    badgeClass: 'bg-indigo-50 text-indigo-900 border-indigo-300',
+    color: 'indigo',
+  },
+  BAK: {
+    code: 'BAK',
+    name: 'Biro Administrasi Keuangan',
+    shortName: 'Keuangan & UKT',
+    badgeClass: 'bg-emerald-50 text-emerald-900 border-emerald-300',
+    color: 'emerald',
+  },
+  BIMA: {
+    code: 'BIMA',
+    name: 'Biro Kemahasiswaan',
+    shortName: 'Ormawa & Prestasi',
+    badgeClass: 'bg-purple-50 text-purple-900 border-purple-300',
+    color: 'purple',
+  },
+  PPKS: {
+    code: 'PPKS',
+    name: 'Satgas PPKS UMB',
+    shortName: 'Satgas Pencegahan KS',
+    badgeClass: 'bg-rose-50 text-rose-900 border-rose-300',
+    color: 'rose',
+    sensitive: true,
+  },
+  LNN: {
+    code: 'LNN',
+    name: 'Layanan Umum Lainnya',
+    shortName: 'Layanan Umum',
+    badgeClass: 'bg-slate-100 text-slate-800 border-slate-300',
+    color: 'gray',
+  },
+};
+
