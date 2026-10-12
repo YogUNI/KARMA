@@ -1,0 +1,115 @@
+{
+  "university": "Universitas Mercu Buana (UMB)",
+  "campuses": ["Kampus Meruya (Utama)", "Kampus Menteng", "Kampus Warung Buncit", "Kampus Cipayung"],
+  "academic_portals": ["SIA (Sistem Informasi Akademik)", "Postiga UMB", "SSO (Single Sign-On)", "Kuliah Online / E-Learning"],
+  "bureaus": {
+    "BSP": {
+      "code": "BSP",
+      "official_name": "Biro Sarana dan Prasarana",
+      "website": "bsp.mercubuana.ac.id",
+      "category_code": "FAS",
+      "domain": "Fasilitas Fisik, Aset Kampus & Infrastruktur Ruang",
+      "responsibilities": [
+        "Pendingin ruangan (AC) kelas, laboratorium, dan aula kampus",
+        "Proyektor display HDMI/VGA dan sound system ruang kuliah",
+        "Operasional lift gedung kuliah (Gedung D, Menara Tower)",
+        "Kebersihan, ketersediaan air, dan kelayakan sanitasi toilet kampus",
+        "Penerangan lampu ruang kelas, koridor, dan tangga darurat",
+        "Kerapian dan kelayakan kursi, meja kuliah, dan stop kontak",
+        "Tata kelola lahan parkir kendaraan mahasiswa dan keamanan pos"
+      ],
+      "keywords": ["ac", "panas", "pengap", "proyektor", "lift", "toilet", "kamar mandi", "lampu", "kursi", "meja", "parkiran", "gedung d", "menara", "kabel", "colokan", "bocor"]
+    },
+    "BAP": {
+      "code": "BAP",
+      "official_name": "Biro Administrasi Pembelajaran",
+      "website": "bap.mercubuana.ac.id",
+      "category_code": "AKD",
+      "domain": "Administrasi Kurikulum, Pembelajaran, dan Kelulusan",
+      "responsibilities": [
+        "Jadwal perkuliahan semester dan kalender akademik",
+        "Pemilihan mata kuliah dan pengisian KRS online di portal SIA",
+        "Kapasitas kuota kelas kuliah tatap muka dan paralel",
+        "Pengumuman nilai akhir, kartu hasil studi (KHS), dan perbaikan nilai",
+        "Pencetakan transkrip akademik, surat keterangan aktif kuliah",
+        "Pendaftaran sidang skripsi, tugas akhir (TA), dan yudisium"
+      ],
+      "keywords": ["krs", "khs", "mata kuliah", "matkul", "kuota kelas", "bentrok", "jadwal", "transkrip", "nilai", "sidang", "skripsi", "yudisium", "semester", "sks"]
+    },
+    "BPM": {
+      "code": "BPM",
+      "official_name": "Biro Penjaminan Mutu Internal (Lembaga Penjaminan Mutu)",
+      "website": "lpm.mercubuana.ac.id",
+      "category_code": "DSN",
+      "domain": "Audit Mutu Pembelajaran & Kinerja Dosen Pengampu",
+      "responsibilities": [
+        "Kedisiplinan kehadiran dosen pada jam perkuliahan tatap muka / daring",
+        "Penggantian sesi kuliah yang tidak sesuai kesepakatan RPS",
+        "Objektivitas dan transparansi rubrik penilaian dosen kepada mahasiswa",
+        "Evaluasi kompetensi pengajaran dan etika komunikasi dosen di kelas",
+        "Monitoring kesesuaian silabus dan tugas kuliah dengan standar mutu"
+      ],
+      "keywords": ["dosen", "pengampu", "telat", "tidak masuk", "kosong", "materi", "rps", "silabus", "pelit nilai", "tidak adil", "etika mengajar", "audit", "mutu", "evaluasi"]
+    },
+    "BTI": {
+      "code": "BTI",
+      "official_name": "Biro Teknologi Informasi",
+      "website": "bti.mercubuana.ac.id",
+      "category_code": "ADM",
+      "domain": "Infrastruktur IT, Jaringan Internet & Sistem Informasi",
+      "responsibilities": [
+        "Kelancaran server portal SIA UMB, Postiga, dan e-learning",
+        "Kualitas koneksi internet WiFi kampus (@UMB-Hotspot, Eduroam)",
+        "Manajemen akun Single Sign-On (SSO) dan reset kata sandi",
+        "Aktivasi akun email resmi mahasiswa @student.mercubuana.ac.id",
+        "Lisensi perangkat lunak akademik (Microsoft 365, MATLAB, Google Workspace)"
+      ],
+      "keywords": ["wifi", "internet", "sso", "portal sia", "server down", "error 500", "lemot", "postiga", "email student", "reset password", "login gagal", "jaringan", "loading"]
+    },
+    "BAK": {
+      "code": "BAK",
+      "official_name": "Biro Administrasi Keuangan",
+      "website": "bak.mercubuana.ac.id",
+      "category_code": "KEU",
+      "domain": "Pembayaran Uang Kuliah, Virtual Account & Tagihan Mahasiswa",
+      "responsibilities": [
+        "Sinkronisasi status lunas pembayaran UKT / SPP di portal SIA",
+        "Kendala nomor Virtual Account (VA) Bank mitra (BCA, BNI, Mandiri)",
+        "Pengajuan surat penangguhan atau dispensasi cicilan biaya kuliah",
+        "Klarifikasi tagihan ganda atau selisih nominal pembayaran",
+        "Denda keterlambatan pembayaran biaya semester"
+      ],
+      "keywords": ["ukt", "spp", "biaya kuliah", "virtual account", "va", "bank", "bca", "bni", "mandiri", "lunas", "tagihan", "cicilan", "dispensasi", "keuangan", "denda"]
+    },
+    "BIMA": {
+      "code": "BIMA",
+      "official_name": "Biro Kemahasiswaan",
+      "website": "kemahasiswaan.mercubuana.ac.id",
+      "category_code": "KMH",
+      "domain": "Pengembangan Mahasiswa, Ormawa, Prestasi & Beasiswa",
+      "responsibilities": [
+        "Pencairan dana anggaran kegiatan BEM, HIMA, dan Unit Kegiatan Mahasiswa (UKM)",
+        "Penerbitan surat dispensasi akademik keikutsertaan lomba mahasiswa",
+        "Verifikasi dan validasi Satuan Kredit Partisipasi (SKP) / portofolio",
+        "Informasi pendaftaran dan seleksi beasiswa prestasi / KIP Kuliah",
+        "Layanan konseling umum pengembangan diri mahasiswa"
+      ],
+      "keywords": ["bem", "hima", "ukm", "ormawa", "dana kegiatan", "proposal", "dispensasi lomba", "skp", "sertifikat", "beasiswa", "kip", "prestasi", "konseling"]
+    },
+    "PPKS": {
+      "code": "PPKS",
+      "official_name": "Satuan Tugas Pencegahan dan Penanganan Kekerasan Seksual (Satgas PPK UMB)",
+      "website": "mercubuana.ac.id/satgas-ppks",
+      "category_code": "KSJ",
+      "domain": "Pencegahan & Penanganan Kasus Sensitif, Kekerasan & Intimidasi",
+      "responsibilities": [
+        "Penerimaan pengaduan kekerasan dan pelecehan seksual di kampus",
+        "Pendampingan psikologis dan hukum korban pelecehan/kekerasan",
+        "Investigasi pelanggaran kode etik pelecehan oleh oknum civitas akademika",
+        "Penanganan perundungan (bullying) dan intimidasi ekstrim",
+        "Penjaminan kerahasiaan identitas saksi dan pelapor (Whistleblower Protection)"
+      ],
+      "keywords": ["pelecehan", "kekerasan seksual", "cabul", "diraba", "catcalling", "intimidasi", "diancam", "perundungan", "bullying", "trauma", "satgas ppks", "pemerasan seksual"]
+    }
+  }
+}

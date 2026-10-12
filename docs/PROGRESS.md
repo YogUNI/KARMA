@@ -184,6 +184,7 @@
 | 2026-10-10 | Yoga / Agen | T-45 | Login admin /admin/login, AuthContext, ProtectedRoute, dan AdminLayout terproteksi | main |
 | 2026-10-10 | Yoga / Agen | T-46 | Halaman inbox triase admin /admin/inbox (multi-filter, pencarian q, sorting prioritas, badge sensitif) | main |
 | 2026-10-10 | Yoga / Agen | T-47.1 | Halaman detail /admin/keluhan/:id (layout 2-kolom, sorotan bukti evidence_span, multi-isu, deteksi mirip) | main |
+| 2026-10-12 | Yoga / Agen | Step 14 (T-13/NLP) | Riset Biro Kampus UMB & Pembuatan 7 Dataset Terdedikasi (`data/biro/*.csv`), 245 baris, knowledge profile biro UMB, validasi 39/39 pytest & vitest | main |
 
 ## Checkpoint data (diisi manusia mingguan)
 | Minggu | Respons terkumpul | Target | Terlabel | Catatan |
