@@ -124,8 +124,8 @@
 | T-44.2 | `/status` dan beranda | E5 | Agen | Inti | M2 | 4 | Yoga 1.5j | T-74, T-75 | done | Cek status tiket, status pill, balasan disetujui, penanganan 404 generik |
 | T-45 | Login admin, layout, dan penjaga rute | E5 | Agen | Inti | M2 | 4-5 | Yoga 2j | T-74, T-75 | done | AuthContext, ProtectedRoute, AdminLayout, /admin/login presetted, redirect 401 |
 | T-46 | Inbox | E5 | Agen | Inti | M2 | 6 | Yoga 3j | T-45 | done | Inbox triase terurut prioritas, multi-filter, search q, table/cards responsif |
-| **T-76** | **Integrasi frontend ke API nyata** | E5 | — | — | — | — | — | — | paket | selesai jika semua sub-tugas selesai |
-| T-76.1 | Integrasi mahasiswa dan login ke API nyata | E5 | Campuran | Inti | M2 | 5 | Yoga 1.5j | T-39, T-40, T-44.2, T-45 | todo |  |
+| **T-76** | **Integrasi frontend ke API nyata** | E5 | — | — | — | — | — | — | done | Wiring lib/api.js ke FastAPI /api terverifikasi penuh |
+| T-76.1 | Integrasi mahasiswa dan login ke API nyata | E5 | Campuran | Inti | M2 | 5 | Yoga 1.5j | T-39, T-40, T-44.2, T-45 | done | Form kirim & pelacakan status terhubung langsung ke FastAPI /api dan tervalidasi browser |
 | **T-47** | **Detail keluhan** | E5 | — | — | — | — | — | — | paket | selesai jika semua sub-tugas selesai |
 | T-47.1 | Detail: teks, sorotan bukti, isu, analisis, mirip | E5 | Agen | Inti | M4 | 6-7 | Yoga 2.5j | T-46 | done | Halaman detail 2-kolom, sorotan bukti evidence_span, multi-isu, deteksi mirip |
 | T-47.2 | Detail: koreksi dan riwayat | E5 | Agen | Inti | M4 | 7 | Yoga 1.5j | T-47.1 | done | Form koreksi admin (status, prioritas, sensitif, kategori) + audit log riwayat perubahan |
@@ -133,7 +133,7 @@
 | **T-48** | **Dashboard dan cluster (UI)** | E5 | — | — | — | — | — | — | paket | selesai jika semua sub-tugas selesai |
 | T-48.1 | Dashboard: kartu dan grafik tren | E5 | Agen | Penting | M4 | 7-8 | Yoga 2.5j | T-42.1, T-45 | done | Dashboard ringkasan 5 metrik, AreaChart tren mingguan per kategori via Recharts |
 | T-48.2 | Halaman cluster | E5 | Agen | Penting | M4 | 7 | Yoga 1.5j | T-42.2, T-45 | done | Halaman klaster keluhan semantik, daftar anggota tiket, skor kemiripan |
-| T-76.2 | Integrasi admin ke API nyata | E5 | Campuran | Inti | M4 | 7-8 | Yoga 2j | T-41.1, T-41.2, T-46 | todo |  |
+| T-76.2 | Integrasi admin ke API nyata | E5 | Campuran | Inti | M4 | 7-8 | Yoga 2j | T-41.1, T-41.2, T-46 | done | Login biro JWT, inbox terfilter, update status, dan approval balasan tersinkron |
 | T-77 | Responsif, aksesibilitas, dan polesan teks | E5 | Campuran | Inti | M6 | 8-9 | Yoga 2j | T-47.3, T-48.1 | done | Audit WCAG kontras tinggi, mobile-friendly cards/charts/layout, micro-interaction, feedback toasts |
 | T-49 | Halaman evaluasi (opsional) | E5 | Agen | Opsional | M6 | 9 | Yoga 2j | T-32.3 | todo |  |
 | T-59 | CI GitHub Actions | E6 | Agen | Penting | M2 | 4 | Lukman 2j | T-14, T-16 | todo |  |
