@@ -77,65 +77,74 @@ export default function Status() {
         </div>
 
         {/* Visual Header Banner Dokumen Resmi Kampus UMB */}
-        <div className="relative rounded-3xl overflow-hidden border border-slate-800 shadow-soft-md bg-slate-950 text-white">
+        <div className="relative rounded-3xl overflow-hidden border border-slate-900 shadow-xl bg-gradient-to-b from-slate-950 via-[#0B1528] to-slate-950 text-white">
           <img
             src="/images/umb_gedung_depan_hd.jpg"
             alt="Gedung Kampus Universitas Mercu Buana"
-            className="w-full h-36 sm:h-44 object-cover object-[center_35%] opacity-35"
+            className="w-full h-44 sm:h-52 object-cover object-[center_40%] opacity-25 mix-blend-luminosity filter contrast-125"
           />
-          {/* Gradasi Midnight Navy & Blueprint Texture */}
-          <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/80 to-transparent p-5 sm:p-7 flex flex-col justify-end">
-            <div className="space-y-1.5 max-w-xl">
+          {/* Subtle noise and vignette */}
+          <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/70 to-transparent p-6 sm:p-8 flex flex-col justify-end">
+            <div className="space-y-2 max-w-xl">
               <div className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-                <span className="font-mono text-[9px] sm:text-[10px] font-bold uppercase tracking-widest text-amber-300 bg-amber-950/60 border border-amber-500/30 px-2 py-0.5 rounded">
-                  BUKU AGENDA &amp; TRIASE ELEKTRONIK • UMB
+                <span className="w-2 h-2 rounded-full bg-amber-400"></span>
+                <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-amber-300 bg-amber-950/80 border border-amber-500/30 px-2.5 py-0.5 rounded-md">
+                  REGISTRATUR TRIASE • UNIVERSITAS MERCU BUANA
                 </span>
               </div>
-              <h1 className="font-heading text-xl sm:text-2xl lg:text-3xl font-extrabold text-white tracking-tight leading-tight">
-                Pelacakan Berkas &amp; Disposisi Biro UMB
+              <h1 className="font-heading text-2xl sm:text-3xl font-black text-white tracking-tight leading-tight">
+                Pusat Pelacakan Disposisi Berkas
               </h1>
               <p className="text-xs sm:text-sm text-slate-300 leading-relaxed font-normal">
-                Ketik 8 karakter kode tiket unik Anda untuk meninjau perkembangan berkas, status disposisi biro, dan tindak lanjut petugas di lapangan.
+                Ketik 8 karakter kode registrasi unik tiket Anda untuk memeriksa lembar verifikasi triase, status biro penanggung jawab, dan catatan tindak lanjut petugas di lapangan.
               </p>
             </div>
           </div>
         </div>
 
-        {/* Search Card Form Bergaya Lembar Pencarian Arsip */}
-        <div className="bg-[#FAF8F5] border border-[#E5E1DE] rounded-2xl p-5 sm:p-7 shadow-2xs space-y-4">
-          <form onSubmit={handleSubmit} className="space-y-3">
-            <label htmlFor="ticket-input" className="block text-xs font-heading font-extrabold uppercase tracking-wider text-slate-700">
-              Kode Tiket Aspirasi Mahasiswa (8 Karakter):
-            </label>
-            <div className="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center">
-              <div className="relative flex-1">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-                  <span className="text-slate-400 font-mono font-bold text-sm">#</span>
+        {/* Search Card Form Bergaya Lembar Pencarian Arsip Prestisius */}
+        <div className="bg-[#FCFBF8] border-2 border-[#DCD5C5] rounded-3xl p-6 sm:p-8 shadow-sm space-y-5 relative overflow-hidden">
+          <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-brand-900 via-amber-600 to-brand-900 opacity-80" />
+          
+          <form onSubmit={handleSubmit} className="space-y-3.5">
+            <div className="flex justify-between items-center">
+              <label htmlFor="ticket-input" className="block text-xs font-heading font-extrabold uppercase tracking-wider text-slate-800">
+                Masukkan Kode Tiket Mahasiswa:
+              </label>
+              <span className="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-wider">
+                8 Karakter Alfanumerik
+              </span>
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
+              <div className="relative flex-1 group">
+                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                  <span className="text-slate-400 font-mono font-black text-base group-focus-within:text-brand-900 transition-colors">#</span>
                 </div>
                 <input
                   id="ticket-input"
                   name="ticket"
                   type="text"
                   maxLength={12}
-                  placeholder="CONTOH: K7M3QX2P"
+                  placeholder="K7M3QX2P"
                   value={ticketInput}
                   onChange={(e) => setTicketInput(e.target.value.toUpperCase())}
-                  className="w-full pl-8 pr-4 py-3 rounded-xl bg-white border border-[#D5CFBE] focus:border-brand-900 focus:ring-2 focus:ring-brand-900/10 font-mono uppercase tracking-[0.2em] text-base font-extrabold text-brand-950 placeholder:text-slate-300 shadow-2xs outline-none transition-all"
+                  className="w-full pl-9 pr-4 py-3.5 rounded-2xl bg-white border-2 border-[#D3CABB] focus:border-brand-950 focus:ring-4 focus:ring-brand-950/5 font-mono uppercase tracking-[0.25em] text-base sm:text-lg font-black text-brand-950 placeholder:text-slate-300 shadow-inner outline-none transition-all"
                   required
                 />
               </div>
+
               <button
                 type="submit"
                 disabled={isLoading}
-                className="inline-flex justify-center items-center gap-2 px-6 py-3 rounded-xl bg-brand-900 hover:bg-brand-950 active:scale-[0.98] text-white font-heading font-bold text-xs sm:text-sm shadow-soft-xs hover:shadow-soft-sm transition-all duration-200 shrink-0 cursor-pointer disabled:opacity-60"
+                className="inline-flex justify-center items-center gap-2 px-7 py-3.5 rounded-2xl bg-brand-950 hover:bg-slate-900 active:scale-[0.98] text-white font-heading font-extrabold text-xs sm:text-sm shadow-md hover:shadow-lg transition-all duration-200 shrink-0 cursor-pointer disabled:opacity-60 border border-brand-900"
               >
                 {isLoading ? (
-                  <span>Mencari...</span>
+                  <span>Mencari Berkas...</span>
                 ) : (
                   <>
-                    <span>Cari Berkas</span>
-                    <span>→</span>
+                    <span>Buka Arsip Tiket</span>
+                    <span className="text-amber-400">→</span>
                   </>
                 )}
               </button>
@@ -143,32 +152,36 @@ export default function Status() {
           </form>
 
           {/* Preset Helper Shortcuts Bertag Biro */}
-          <div className="pt-3 border-t border-[#EAE4D7] flex flex-wrap items-center gap-2 text-xs">
-            <span className="font-heading font-semibold text-[11px] text-slate-500">Contoh Tiket Pengujian:</span>
-            <button
-              type="button"
-              onClick={() => {
-                setTicketInput('K7M3QX2P');
-                setSearchParams({ ticket: 'K7M3QX2P' });
-                fetchStatus('K7M3QX2P');
-              }}
-              className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold text-brand-950 bg-white hover:bg-slate-50 px-2.5 py-1 rounded-lg transition-colors border border-slate-300/80 shadow-2xs"
-            >
-              <span className="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-              <span>K7M3QX2P (Status Baru)</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setTicketInput('B4N8K19L');
-                setSearchParams({ ticket: 'B4N8K19L' });
-                fetchStatus('B4N8K19L');
-              }}
-              className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold text-emerald-950 bg-white hover:bg-slate-50 px-2.5 py-1 rounded-lg transition-colors border border-emerald-300 shadow-2xs"
-            >
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-              <span>B4N8K19L (Ada Balasan Resmi)</span>
-            </button>
+          <div className="pt-4 border-t border-[#ECE5D8] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+            <span className="font-heading font-bold text-[11px] text-slate-500 uppercase tracking-wider">
+              Sampel Tiket Cepat:
+            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setTicketInput('K7M3QX2P');
+                  setSearchParams({ ticket: 'K7M3QX2P' });
+                  fetchStatus('K7M3QX2P');
+                }}
+                className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold text-slate-800 bg-white hover:bg-amber-50 hover:border-amber-300 px-3 py-1.5 rounded-xl transition-all border border-[#D5CFBE] shadow-2xs"
+              >
+                <span className="w-2 h-2 rounded-full bg-amber-500"></span>
+                <span>K7M3QX2P (Status Baru)</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setTicketInput('B4N8K19L');
+                  setSearchParams({ ticket: 'B4N8K19L' });
+                  fetchStatus('B4N8K19L');
+                }}
+                className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold text-emerald-950 bg-white hover:bg-emerald-50 hover:border-emerald-300 px-3 py-1.5 rounded-xl transition-all border border-emerald-300 shadow-2xs"
+              >
+                <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
+                <span>B4N8K19L (Ada Balasan Resmi)</span>
+              </button>
+            </div>
           </div>
         </div>
 
