@@ -190,6 +190,7 @@
 | 2026-10-12 | Haikal / Agen | Step 14C (NLP/BPM) | Dataset Masif Biro Penjaminan Mutu & Dosen UMB (`dataset_bpm_mutudosen.csv`), 1.050 baris data, variasi gaya chat/singkatan/slang/formal, validasi pytest 39/39 | main |
 | 2026-10-12 | Haikal / Agen | Step 14D (NLP/BTI) | Dataset Masif Biro Teknologi Informasi UMB (`dataset_bti_teknologi.csv`), 1.050 baris data, variasi gaya chat/singkatan/slang/formal, validasi pytest 39/39 | main |
 | 2026-10-12 | Haikal / Agen | Step 14E (NLP/BAK) | Dataset Masif Biro Administrasi Keuangan UMB (`dataset_bak_keuangan.csv`), 1.050 baris data, variasi gaya chat/singkatan/slang/formal, validasi pytest 39/39 | main |
+| 2026-10-12 | Haikal / Agen | Step 14F (NLP/BIMA) | Dataset Masif Biro Kemahasiswaan UMB (`dataset_bima_kemahasiswaan.csv`), 1.050 baris data, variasi gaya chat/singkatan/slang/formal, validasi pytest 39/39 | main |
 
 ## Checkpoint data (diisi manusia mingguan)
 | Minggu | Respons terkumpul | Target | Terlabel | Catatan |
