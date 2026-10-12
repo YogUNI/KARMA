@@ -179,8 +179,8 @@ Sistem KARMA mengarahkan aspirasi mahasiswa ke dashboard biro resmi UMB secara o
 | **Step 7** | Abstraksi LLM Provider & Disk Cache (`llm_provider.py` - `T-23.1`) | **Done** ✅ | Lukman |
 | **Step 8** | Triase Otomatis & Validator Pydantic (`analyzer.py` - `T-24`, `T-25`) | **Done** ✅ | Lukman |
 | **Step 9** | Endpoint Publik Aspirasi & Persistensi Supabase (`T-39`, `T-38.1`) | **Done** ✅ | Yoga |
-| **Step 10** | **Autentikasi Admin JWT & Multi-Tenant Biro Kampus UMB** | **Sedang Dikerjakan (Next)** 🚀 | Yoga / Lukman |
-| **Step 11** | Modul Draf Balasan Resmi & Persetujuan Admin (`reply.py`) | Todo | Lukman / Yoga |
+| **Step 10** | Autentikasi Admin JWT & Multi-Tenant Biro Kampus UMB | **Done** ✅ | Yoga / Lukman |
+| **Step 11** | **Modul Draf Balasan Resmi & Persetujuan Admin (`reply.py`)** | **Sedang Dikerjakan (Next)** 🚀 | Lukman / Yoga |
 | **Step 12** | Integrasi Jembatan Frontend (Frontend-Backend Full Wiring) | Todo | Yoga |
 | **Step 13** | Deteksi Duplikat Semantik & Pengelompokan Cluster | Todo | Haikal / Lukman |
 | **Step 14** | Verifikasi Akhir, Audit Keamanan & Demo Readiness Check | Todo | All |

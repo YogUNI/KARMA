@@ -1,0 +1,89 @@
+from datetime import datetime
+from typing import List, Optional, Any, Dict
+from pydantic import BaseModel, EmailStr, Field
+
+
+# --- Auth Schemas ---
+class LoginRequest(BaseModel):
+    email: str = Field(..., min_length=5, max_length=255, pattern=r"^[\w\.\-]+@[\w\.\-]+\.\w+$", description="Email akun resmi biro UMB")
+    password: str = Field(..., min_length=6, description="Kata sandi akun")
+
+
+class LoginResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    expires_in: int = 3600
+    admin: Dict[str, Any]
+
+
+class AdminProfileResponse(BaseModel):
+    id: int
+    email: str
+    name: str
+    role: str
+    biro: str
+
+
+# --- Admin Complaints Schemas ---
+class ComplaintListItem(BaseModel):
+    id: int
+    ticket_code: str
+    status: str
+    priority: Optional[str] = None
+    sensitive: bool
+    needs_human_review: bool
+    categories: List[str]
+    summary: Optional[str] = None
+    created_at: datetime
+    similar_count: int = 0
+
+
+class ComplaintListResponse(BaseModel):
+    items: List[ComplaintListItem]
+    page: int
+    page_size: int
+    total: int
+
+
+class IssueDetailItem(BaseModel):
+    id: int
+    category: str
+    detail: str
+    entities: Optional[Dict[str, Any]] = None
+    evidence_span: str
+    evidence_ok: bool
+
+
+class AnalysisDetailResponse(BaseModel):
+    provider: str
+    model_name: str
+    prompt_version: str
+    confidence: Optional[float] = None
+    emotion: Optional[str] = None
+    sarcasm: Optional[bool] = None
+    priority_reason: Optional[str] = None
+    summary: Optional[str] = None
+    issues: List[IssueDetailItem]
+    missing_info: List[str] = []
+
+
+class ComplaintDetailResponse(BaseModel):
+    id: int
+    ticket_code: str
+    text_masked: str
+    status: str
+    priority: Optional[str] = None
+    sensitive: bool
+    needs_human_review: bool
+    is_anonymous: bool
+    created_at: datetime
+    analysis: Optional[AnalysisDetailResponse] = None
+    reply: Optional[Dict[str, Any]] = None
+    overrides: List[Dict[str, Any]] = []
+
+
+class ComplaintUpdateRequest(BaseModel):
+    status: Optional[str] = Field(None, description="baru | ditinjau | diproses | selesai | ditolak")
+    priority: Optional[str] = Field(None, description="Rendah | Sedang | Tinggi")
+    sensitive: Optional[bool] = None
+    categories: Optional[List[str]] = None
