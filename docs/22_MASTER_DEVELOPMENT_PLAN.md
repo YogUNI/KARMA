@@ -230,20 +230,21 @@ Agar pemahaman model LLM/NLP benar-benar matang, tajam, dan mampu menangani vari
   - Keluhan mahasiswa otomatis memiliki atribut `core_subject` dan ter-disposisi ke `target_biro` yang tepat di database dan API.
   - Test suite lulus 100% pada kasus uji lintas biro.
 
-#### [CURRENT STEP] Step 17: Pemodelan Topik Statistik & Mindmap Klaster Isu Kampus (`Topic Modeling & Mindmap Engine`) 🚀
+#### Step 17: Pemodelan Topik Statistik & Mindmap Klaster Isu Kampus (`Topic Modeling & Mindmap Engine`) — [STATUS: SELESAI] ✅
 * **Tujuan**: Menyediakan analisis ilmiah NLP berbasis Topic Modeling (LDA / LSA / BERTopic) untuk memetakan distribusi kata-topik dan mindmap isu kampus secara akademis.
 * **Detail Pekerjaan**:
   1. Skrip pemodelan topik `ml/topic_modeling/run_topic_model.py`:
-     - Pra-proses teks berbahasa Indonesia (stopword removal, normalisasi slang).
-     - Ekstraksi topik berbasis TF-IDF + TruncatedSVD (LSA) atau N-gram clustering.
-     - Penemuan tema-tema tersembunyi (*latent topics*) dari seluruh corpus keluhan mahasiswa.
-  2. Pembuatan visualisasi mindmap interaktif topik keluhan kampus untuk laporan penelitian dan presentasi dosen.
+     - Pra-pemrosesan teks berbahasa Indonesia (stopword removal khusus konteks kampus UMB, normalisasi slang/singkatan chat).
+     - Ekstraksi topik berbasis TF-IDF N-Gram + TruncatedSVD (Latent Semantic Analysis / LSA) dan K-Means Clustered Topics.
+     - Penemuan tema-tema tersembunyi (*latent topics*) dari seluruh corpus keluhan mahasiswa (7.350 data).
+  2. Pembuatan visualisasi mindmap interaktif topik keluhan kampus (akar isu, pembagian biro, volume/persentase, kata kunci dominan, contoh inti keluhan).
   3. Penyimpanan artefak hasil pemodelan di `experiments/results/topic_modeling_summary.json`.
+  4. Pengujian unit test verifikasi model & mindmap lulus 100% (`backend/tests/test_topic_modeling.py`).
 * **Kriteria Selesai (DoD)**:
   - Skrip topic modeling berjalan mulus menghasilkan sebaran topik dan kata kunci dominan per tema.
   - Mindmap topik terstruktur siap disajikan di laporan ilmiah mata kuliah NLP.
 
-#### Step 18: Penyelarasan Frontend Admin: Tampilan Inti Keluhan & Disposisi Otomatis Biro
+#### [CURRENT STEP] Step 18: Penyelarasan Frontend Admin: Tampilan Inti Keluhan & Disposisi Otomatis Biro 🚀
 * **Tujuan**: Menampilkan inti masalah (*core subject*) dan badge biro penanggung jawab di antarmuka frontend admin, dashboard, dan inbox biro.
 * **Detail Pekerjaan**:
   1. Perbarui komponen antarmuka `Inbox.jsx` dan `Detail.jsx` agar menonjolkan kartu `Inti Masalah Mahasiswa` di bagian paling atas.
@@ -285,8 +286,8 @@ Agar pemahaman model LLM/NLP benar-benar matang, tajam, dan mampu menangani vari
 | **Step 14G** | Dataset Masif Satgas PPKS Kasus Sensitif (`PPKS` - 1.050 data) | **Done** ✅ | Haikal |
 | **Step 15** | Injeksi Domain Knowledge & Profil Biro KARMA (`prompts/knowledge/`) | **Done** ✅ | Lukman |
 | **Step 16** | NLP Model: Information Extraction (Core Subject) & Biro Routing | **Done** ✅ | Lukman / Yoga |
-| **Step 17** | **Topic Modeling Statistik (LDA/LSA) & Mindmap Isu Kampus** | **Sedang Dikerjakan (Next)** 🚀 | Haikal |
-| **Step 18** | Penyelarasan Frontend Admin: Tampilan Inti Keluhan & Disposisi | Todo | Yoga |
+| **Step 17** | Topic Modeling Statistik (LDA/LSA) & Mindmap Isu Kampus | **Done** ✅ | Haikal |
+| **Step 18** | **Penyelarasan Frontend Admin: Tampilan Inti Keluhan & Disposisi** | **Sedang Dikerjakan (Next)** 🚀 | Yoga |
 | **Step 19** | Verifikasi Akhir, Audit Keamanan & Demo Readiness Check | Todo | All |
 
 

@@ -7,8 +7,8 @@
 ## Ringkasan saat ini
 - Milestone aktif: M2/M4 Terintegrasi & Penguatan NLP Topic Classification & Information Extraction
 - Dokumen rencana master step-by-step: `docs/22_MASTER_DEVELOPMENT_PLAN.md` (19 Steps terstruktur komprehensif)
-- Tugas sedang dikerjakan: Step 17 — Pemodelan Topik Statistik & Mindmap Klaster Isu Kampus
-- Selesai baru saja: Step 16 — Peningkatan Model NLP: Ekstraksi Inti Masalah & Routing Biro Otomatis (v2 default pipeline, schema exposure, benchmark evaluation 7.350 data: 100% match)
+- Tugas sedang dikerjakan: Step 18 — Penyelarasan Frontend Admin: Tampilan Inti Keluhan & Disposisi Otomatis Biro
+- Selesai baru saja: Step 17 — Pemodelan Topik Statistik & Mindmap Klaster Isu Kampus (LSA + K-Means pada 7.350 keluhan, mindmap hierarki isu kampus, lulus 44/44 pytest)
 - Arahan Dosen NLP: Fokus Topic Classification, Information Extraction (Core Subject), Biro Routing Otomatis, Domain Knowledge Injection, dan Topic Modeling Mindmap.
 - Hambatan: —
 - Keputusan menunggu manusia: —
