@@ -29,11 +29,23 @@ class PriorityEnum(str, Enum):
     TINGGI = "Tinggi"
 
 
+class BiroEnum(str, Enum):
+    BSP = "BSP"  # Biro Sarana dan Prasarana
+    BAP = "BAP"  # Biro Administrasi Pembelajaran
+    BPM = "BPM"  # Biro Penjaminan Mutu & Dosen
+    BTI = "BTI"  # Biro Teknologi Informasi
+    BAK = "BAK"  # Biro Administrasi Keuangan
+    BIMA = "BIMA"  # Biro Kemahasiswaan
+    PPKS = "PPKS"  # Satgas PPKS (Kasus Sensitif)
+    LNN = "LNN"  # Lainnya
+
+
 class EntitiesSchema(BaseModel):
     dosen: Optional[str] = None
     mata_kuliah: Optional[str] = None
     unit: Optional[str] = None
     waktu: Optional[str] = None
+    lokasi: Optional[str] = None
 
     @field_validator("dosen", mode="after")
     @classmethod
@@ -51,6 +63,8 @@ class EntitiesSchema(BaseModel):
 
 class IssueItem(BaseModel):
     category: CategoryEnum
+    target_biro: Optional[BiroEnum] = None
+    core_subject: Optional[str] = None
     detail: str = Field(..., min_length=3, max_length=500)
     entities: EntitiesSchema = Field(default_factory=EntitiesSchema)
     evidence_span: str = Field(..., min_length=1, max_length=500)
@@ -63,6 +77,8 @@ class AnalysisResult(BaseModel):
     Sesuai docs/06_NLP_PIPELINE.md §2.1 & §2.2
     """
     issues: List[IssueItem] = Field(..., min_length=1, max_length=6)
+    target_biro: Optional[BiroEnum] = None
+    core_subject: Optional[str] = None
     emotion: EmotionEnum = Field(default=EmotionEnum.NETRAL)
     sarcasm: bool = Field(default=False)
     priority: PriorityEnum = Field(default=PriorityEnum.SEDANG)
@@ -106,4 +122,37 @@ class AnalysisResult(BaseModel):
         if len(self.summary) > 300:
             self.summary = self.summary[:297] + "..."
 
+        # Rule 5: Fallback otomatis untuk target_biro dan core_subject UMB
+        CATEGORY_TO_BIRO_MAP = {
+            CategoryEnum.AKD: BiroEnum.BAP,
+            CategoryEnum.DSN: BiroEnum.BPM,
+            CategoryEnum.FAS: BiroEnum.BSP,
+            CategoryEnum.KEU: BiroEnum.BAK,
+            CategoryEnum.ADM: BiroEnum.BTI,
+            CategoryEnum.KMH: BiroEnum.BIMA,
+            CategoryEnum.KSJ: BiroEnum.PPKS,
+            CategoryEnum.LNN: BiroEnum.LNN,
+        }
+
+        # Jika target_biro pada issue belum diisi, infer dari category
+        for issue in self.issues:
+            if not issue.target_biro and issue.category in CATEGORY_TO_BIRO_MAP:
+                issue.target_biro = CATEGORY_TO_BIRO_MAP[issue.category]
+            if not issue.core_subject:
+                issue.core_subject = issue.detail
+
+        # Jika target_biro root belum ada, ambil dari isu utama (pertama) atau KSJ jika ada
+        if not self.target_biro:
+            ksj_issue = next((iss for iss in self.issues if iss.category == CategoryEnum.KSJ), None)
+            if ksj_issue:
+                self.target_biro = BiroEnum.PPKS
+            elif self.issues and self.issues[0].target_biro:
+                self.target_biro = self.issues[0].target_biro
+            elif self.issues and self.issues[0].category in CATEGORY_TO_BIRO_MAP:
+                self.target_biro = CATEGORY_TO_BIRO_MAP[self.issues[0].category]
+
+        if not self.core_subject and self.issues:
+            self.core_subject = self.issues[0].core_subject or self.issues[0].detail
+
         return self
+

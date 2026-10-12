@@ -1,0 +1,58 @@
+{
+  "university": "Universitas Mercu Buana (UMB)",
+  "campuses": [
+    {
+      "name": "Kampus Meruya (Kampus Utama)",
+      "address": "Jl. Meruya Selatan No. 1, Kembangan, Jakarta Barat",
+      "buildings": ["Gedung Menara Tower UMB", "Gedung D", "Gedung B", "Gedung C", "Gedung Rektorat", "Kantin Utama", "Area Parkir Belakang", "Area Parkir Pos Utama"]
+    },
+    {
+      "name": "Kampus Menteng",
+      "address": "Jl. Menteng Raya No. 29, Jakarta Pusat",
+      "buildings": ["Gedung Kuliah Menteng", "Laboratorium Komputer Menteng", "Perpustakaan Menteng"]
+    },
+    {
+      "name": "Kampus Warung Buncit",
+      "address": "Jl. Warung Buncit Raya No. 98, Jakarta Selatan",
+      "buildings": ["Gedung Kuliah Buncit", "Area Parkir Buncit"]
+    },
+    {
+      "name": "Kampus Kranggan / Cipayung",
+      "address": "Jl. Raya Kranggan No. 6, Jatisampurna, Bekasi",
+      "buildings": ["Gedung Kuliah Kranggan"]
+    }
+  ],
+  "faculties": [
+    "Fakultas Ilmu Komputer (FASILKOM)",
+    "Fakultas Teknik (FT)",
+    "Fakultas Ekonomi dan Bisnis (FEB)",
+    "Fakultas Ilmu Komunikasi (FIKOM)",
+    "Fakultas Psikologi",
+    "Fakultas Desain dan Seni Kreatif (FDSK)"
+  ],
+  "key_locations_and_labs": [
+    "Lab Komputer B202 (Gedung B Lt 2)",
+    "Lab Jaringan Komputer D304 (Gedung D Lt 3)",
+    "Lab Multimedia C103 (Gedung C Lt 1)",
+    "Perpustakaan Gedung Menara Lt 2",
+    "Aula Tower Menara Lt 8",
+    "Ruang D-201, D-301, D-302, D-401, D-402 (Gedung D)",
+    "Ruang B-101, B-102, B-201, B-301 (Gedung B)",
+    "Ruang C-101, C-204, C-302 (Gedung C)",
+    "Ruang Menara Lt 3 R.305, Lt 5 R.502, Lt 7 R.701"
+  ],
+  "digital_systems": [
+    "Portal SIA (Sistem Informasi Akademik) - sia.mercubuana.ac.id",
+    "SSO (Single Sign-On UMB) - sso.mercubuana.ac.id",
+    "Kuliah Online / E-Learning Moodle - elearning.mercubuana.ac.id",
+    "Postiga UMB (Portal Tugas Akhir & Bimbingan)",
+    "Email Mahasiswa (@student.mercubuana.ac.id)",
+    "WiFi Kampus: @UMB-Hotspot dan Eduroam UMB"
+  ],
+  "banking_partners": [
+    "Virtual Account Bank BCA",
+    "Virtual Account Bank Mandiri",
+    "Virtual Account Bank BNI",
+    "Virtual Account Bank BRI"
+  ]
+}

@@ -206,16 +206,19 @@ Agar pemahaman model LLM/NLP benar-benar matang, tajam, dan mampu menangani vari
 
 ### 🧠 FASE 5: INJEKSI DOMAIN KNOWLEDGE & ENHANCEMENT ENGINE NLP
 
-#### Step 15: Injeksi Domain Knowledge & Profil Biro KARMA (`prompts/knowledge/`)
+#### Step 15: Injeksi Domain Knowledge & Profil Biro KARMA (`prompts/knowledge/`) — [STATUS: SELESAI] ✅
 * **Tujuan**: Memberikan pemahaman mendalam (*Domain Knowledge Injection / Pre-knowledge*) ke sistem LLM NLP tentang katalog layanan, batasan wewenang biro, dan entitas resmi kampus UMB.
 * **Detail Pekerjaan**:
   1. Pembuatan berkas katalog biro resmi `prompts/knowledge/umb_biro_knowledge.json` (tugas fungsi, kata kunci identifikasi, eskalasi).
   2. Pembuatan berkas entitas kampus `prompts/knowledge/campus_entities.json` (nama gedung A-D/Menara, nama fakultas, kode lab, portal digital resmi).
-  3. Pembuatan few-shot berbobot `prompts/knowledge/fewshot_biro_routing_v2.json` yang mencontohkan penentuan inti masalah dan routing biro multi-isu secara akurat.
+  3. Pembuatan few-shot berbobot `prompts/fewshot_v2.json` yang mencontohkan penentuan inti masalah dan routing biro multi-isu secara akurat.
+  4. Template prompt generasi kedua `prompts/analyze_v2.txt` dengan injeksi dinamis token katalog biro dan entitas kampus UMB.
+  5. Integrasi modul loader `load_umb_knowledge()` pada `analyzer.py` serta penguatan skema `BiroEnum`, `target_biro`, dan `core_subject` pada `schemas/analysis.py`.
 * **Kriteria Selesai (DoD)**:
   - Modul knowledge terstruktur siap dipanggil secara modular oleh sistem LLM tanpa bloating token.
+  - Lulus 100% verifikasi unit test pytest (`backend/tests/test_analyzer.py`).
 
-#### Step 16: Peningkatan Model NLP: Ekstraksi Inti Masalah & Routing Biro Otomatis (`Information Extraction & Topic Classification`)
+#### [CURRENT STEP] Step 16: Peningkatan Model NLP: Ekstraksi Inti Masalah & Routing Biro Otomatis (`Information Extraction & Topic Classification`) 🚀
 * **Tujuan**: Mewujudkan inti permintaan dosen: sistem NLP otomatis mengekstrak *inti masalah pokok (core subject)* dan mengunci *biro yang bertanggung jawab (target biro)* secara otomatis & presisi.
 * **Detail Pekerjaan**:
   1. Perbarui template prompt `prompts/analyze_v2.txt` dengan instruksi eksplisit:

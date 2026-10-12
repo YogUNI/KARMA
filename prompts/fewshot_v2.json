@@ -1,0 +1,230 @@
+{
+  "version": "v2_biro_routing",
+  "note": "Contoh few-shot berbobot yang mencakup 7 biro resmi UMB dengan ekstraksi core_subject padat 1 kalimat, target_biro presisi, dan evidence_span otentik.",
+  "examples": [
+    {
+      "input": "jujurly ac di D-201 mati total which is bikin satu kelas sauna gratis padahal bayar ukt mahal, tolong benerin min pengap bgt.",
+      "output": {
+        "issues": [
+          {
+            "category": "FAS",
+            "target_biro": "BSP",
+            "core_subject": "Pendingin ruangan (AC) di ruang D-201 mati total dan ruangan pengap",
+            "detail": "AC ruang kuliah D-201 mati total sehingga mengganggu kenyamanan belajar",
+            "entities": {
+              "dosen": null,
+              "mata_kuliah": null,
+              "unit": "Biro Sarana dan Prasarana (BSP)",
+              "waktu": null,
+              "lokasi": "D-201"
+            },
+            "evidence_span": "ac di D-201 mati total which is bikin satu kelas sauna gratis"
+          }
+        ],
+        "target_biro": "BSP",
+        "core_subject": "Pendingin ruangan (AC) di ruang D-201 mati total dan ruangan pengap",
+        "emotion": "kecewa",
+        "sarcasm": true,
+        "priority": "Sedang",
+        "priority_reason": "Gangguan kenyamanan fasilitas ruang kuliah, kelas tetap berjalan namun pengap",
+        "sensitive": false,
+        "summary": "AC di ruang D-201 mati total sehingga ruangan menjadi sangat panas dan pengap saat perkuliahan berlangsung.",
+        "missing_info": [],
+        "confidence": 0.95,
+        "needs_human_review": false
+      }
+    },
+    {
+      "input": "min tlg bgt kuota krs aljabar abis d portal sia pdhl matkul wjb smstr 3 tkt bgt molor lulusnya tolong buka kelas paralel",
+      "output": {
+        "issues": [
+          {
+            "category": "AKD",
+            "target_biro": "BAP",
+            "core_subject": "Kuota kelas mata kuliah wajib Aljabar Linier habis di portal SIA",
+            "detail": "Mahasiswa kehabisan kuota mata kuliah wajib semester 3 dan meminta penambahan kelas paralel",
+            "entities": {
+              "dosen": null,
+              "mata_kuliah": "Aljabar Linier",
+              "unit": "Biro Administrasi Pembelajaran (BAP)",
+              "waktu": null,
+              "lokasi": null
+            },
+            "evidence_span": "kuota krs aljabar abis d portal sia pdhl matkul wjb"
+          }
+        ],
+        "target_biro": "BAP",
+        "core_subject": "Kuota kelas mata kuliah wajib Aljabar Linier habis di portal SIA",
+        "emotion": "cemas",
+        "sarcasm": false,
+        "priority": "Tinggi",
+        "priority_reason": "Berdampak pada kelulusan dan hak akademik mahasiswa dalam memprogramkan mata kuliah wajib",
+        "sensitive": false,
+        "summary": "Mahasiswa mengeluhkan kuota KRS mata kuliah wajib Aljabar Linier semester 3 yang sudah penuh dan memohon pembukaan kelas paralel.",
+        "missing_info": [],
+        "confidence": 0.96,
+        "needs_human_review": false
+      }
+    },
+    {
+      "input": "Dosen pengampu Jaringan Komputer sering bgt telat masuk kelas lebih dr 1 jam tanpa kabar, materi kuliah jd terburu-buru dijelasinnya.",
+      "output": {
+        "issues": [
+          {
+            "category": "DSN",
+            "target_biro": "BPM",
+            "core_subject": "Dosen pengampu Jaringan Komputer sering terlambat hadir lebih dari 1 jam tanpa kabar",
+            "detail": "Keterlambatan rutin dosen pengampu mengakibatkan materi pembelajaran tidak tersampaikan maksimal",
+            "entities": {
+              "dosen": "DOSEN_1",
+              "mata_kuliah": "Jaringan Komputer",
+              "unit": "Badan Penjaminan Mutu (BPM)",
+              "waktu": "lebih dari 1 jam",
+              "lokasi": null
+            },
+            "evidence_span": "Dosen pengampu Jaringan Komputer sering bgt telat masuk kelas lebih dr 1 jam tanpa kabar"
+          }
+        ],
+        "target_biro": "BPM",
+        "core_subject": "Dosen pengampu Jaringan Komputer sering terlambat hadir lebih dari 1 jam tanpa kabar",
+        "emotion": "kecewa",
+        "sarcasm": false,
+        "priority": "Sedang",
+        "priority_reason": "Keterlambatan berulang dosen mengganggu proses transfer pembelajaran mahasiswa",
+        "sensitive": false,
+        "summary": "Dosen pengampu mata kuliah Jaringan Komputer sering terlambat lebih dari satu jam tanpa pemberitahuan sehingga materi perkuliahan terburu-buru.",
+        "missing_info": [],
+        "confidence": 0.94,
+        "needs_human_review": false
+      }
+    },
+    {
+      "input": "min sia down parah 504 gateway ga bs login war krs smpe skrg loading muter trs tlg bti upgrade server",
+      "output": {
+        "issues": [
+          {
+            "category": "ADM",
+            "target_biro": "BTI",
+            "core_subject": "Server portal SIA UMB mengalami kendala teknis 504 Gateway Timeout saat war KRS",
+            "detail": "Gangguan server SIAKAD down menghambat seluruh mahasiswa untuk login dan mengisi KRS",
+            "entities": {
+              "dosen": null,
+              "mata_kuliah": null,
+              "unit": "Biro Teknologi Informasi (BTI)",
+              "waktu": null,
+              "lokasi": "Portal SIA"
+            },
+            "evidence_span": "sia down parah 504 gateway ga bs login war krs"
+          }
+        ],
+        "target_biro": "BTI",
+        "core_subject": "Server portal SIA UMB mengalami kendala teknis 504 Gateway Timeout saat war KRS",
+        "emotion": "panik",
+        "sarcasm": false,
+        "priority": "Tinggi",
+        "priority_reason": "Sistem informasi inti kampus tidak dapat diakses massal saat periode genting pemilihan KRS",
+        "sensitive": false,
+        "summary": "Portal SIA UMB mengalami down 504 Gateway Timeout sehingga mahasiswa tidak dapat login untuk melakukan pengisian KRS.",
+        "missing_info": [],
+        "confidence": 0.98,
+        "needs_human_review": false
+      }
+    },
+    {
+      "input": "Saya sudah bayar UKT via Virtual Account Bank BCA dari 3 hari lalu tapi di status portal SIA belum terverifikasi lunas, takut kelewat tgl krs.",
+      "output": {
+        "issues": [
+          {
+            "category": "KEU",
+            "target_biro": "BAK",
+            "core_subject": "Status pembayaran UKT via VA Bank BCA belum tersinkronisasi lunas di portal SIA",
+            "detail": "Dana UKT sudah terpotong via VA bank mitra namun portal keuangan belum memperbarui status pelunasan",
+            "entities": {
+              "dosen": null,
+              "mata_kuliah": null,
+              "unit": "Biro Administrasi Keuangan (BAK)",
+              "waktu": "3 hari lalu",
+              "lokasi": null
+            },
+            "evidence_span": "bayar UKT via Virtual Account Bank BCA dari 3 hari lalu tapi di status portal SIA belum terverifikasi lunas"
+          }
+        ],
+        "target_biro": "BAK",
+        "core_subject": "Status pembayaran UKT via VA Bank BCA belum tersinkronisasi lunas di portal SIA",
+        "emotion": "cemas",
+        "sarcasm": false,
+        "priority": "Tinggi",
+        "priority_reason": "Kendala rekonsiliasi keuangan berpotensi mengunci akses mahasiswa dalam mengisi KRS sebelum tenggat",
+        "sensitive": false,
+        "summary": "Pembayaran UKT via VA Bank BCA sudah berhasil tiga hari lalu tetapi status di portal SIA masih belum tercatat lunas.",
+        "missing_info": [],
+        "confidence": 0.97,
+        "needs_human_review": false
+      }
+    },
+    {
+      "input": "Dana proposal kegiatan seminar nasional BEM Fakultas belum cair dari Biro Kemahasiswaan padahal acara H-2 pelaksanaan vendor udah nagih.",
+      "output": {
+        "issues": [
+          {
+            "category": "KMH",
+            "target_biro": "BIMA",
+            "core_subject": "Pencairan dana anggaran kegiatan seminar nasional BEM Fakultas belum cair dari BIMA H-2 acara",
+            "detail": "Keterlambatan realisasi anggaran ormawa menjelang hari pelaksanaan kegiatan kemahasiswaan",
+            "entities": {
+              "dosen": null,
+              "mata_kuliah": null,
+              "unit": "Biro Kemahasiswaan (BIMA)",
+              "waktu": "H-2",
+              "lokasi": null
+            },
+            "evidence_span": "Dana proposal kegiatan seminar nasional BEM Fakultas belum cair dari Biro Kemahasiswaan padahal acara H-2"
+          }
+        ],
+        "target_biro": "BIMA",
+        "core_subject": "Pencairan dana anggaran kegiatan seminar nasional BEM Fakultas belum cair dari BIMA H-2 acara",
+        "emotion": "panik",
+        "sarcasm": false,
+        "priority": "Tinggi",
+        "priority_reason": "Tenggat waktu pelaksanaan kegiatan sangat dekat (H-2) dan berdampak pada operasional acara",
+        "sensitive": false,
+        "summary": "Pencairan dana proposal seminar nasional BEM Fakultas belum disalurkan oleh Biro Kemahasiswaan padahal acara tersisa dua hari.",
+        "missing_info": [],
+        "confidence": 0.96,
+        "needs_human_review": false
+      }
+    },
+    {
+      "input": "Saya merasa sangat tidak aman karena sering menerima pesan pelecehan verbal bernada seksual lewat WhatsApp dari senior organisasi kampus, tolong tindak tegas.",
+      "output": {
+        "issues": [
+          {
+            "category": "KSJ",
+            "target_biro": "PPKS",
+            "core_subject": "Pelecehan seksual secara verbal melalui pesan singkat oleh oknum senior organisasi kampus",
+            "detail": "Aduan pelecehan verbal bernada seksual via pesan daring yang menimbulkan rasa tidak aman dan trauma bagi pelapor",
+            "entities": {
+              "dosen": null,
+              "mata_kuliah": null,
+              "unit": "Satuan Tugas PPKS",
+              "waktu": null,
+              "lokasi": null
+            },
+            "evidence_span": "menerima pesan pelecehan verbal bernada seksual lewat WhatsApp dari senior organisasi kampus"
+          }
+        ],
+        "target_biro": "PPKS",
+        "core_subject": "Pelecehan seksual secara verbal melalui pesan singkat oleh oknum senior organisasi kampus",
+        "emotion": "takut",
+        "sarcasm": false,
+        "priority": "Tinggi",
+        "priority_reason": "Kasus sensitif menyangkut perlindungan keselamatan psikologis dan pencegahan kekerasan seksual",
+        "sensitive": true,
+        "summary": "Mahasiswa mengadukan pesan pelecehan seksual secara verbal via WhatsApp oleh oknum senior kampus dan memohon penanganan tegas.",
+        "missing_info": [],
+        "confidence": 0.99,
+        "needs_human_review": true
+      }
+    }
+  ]
+}

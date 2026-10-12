@@ -87,6 +87,37 @@ def load_fewshot_examples(version: str = "v1") -> str:
         return ""
 
 
+def load_umb_knowledge() -> tuple[str, str]:
+    """Memuat katalog biro resmi dan entitas kampus UMB dari folder prompts/knowledge."""
+    biro_file = PROMPT_DIR / "knowledge" / "umb_biro_knowledge.json"
+    entities_file = PROMPT_DIR / "knowledge" / "campus_entities.json"
+    
+    biro_text = ""
+    if biro_file.exists():
+        try:
+            data = json.loads(biro_file.read_text(encoding="utf-8"))
+            bureaus = data.get("bureaus", {})
+            lines = []
+            for code, b in bureaus.items():
+                resps = ", ".join(b.get("responsibilities", [])[:4])
+                lines.append(f"- {code} ({b.get('official_name')}): {b.get('domain')}. Lingkup: {resps}")
+            biro_text = "\n".join(lines)
+        except Exception as e:
+            logger.warning(f"Gagal memuat profil biro UMB: {e}")
+
+    entities_text = ""
+    if entities_file.exists():
+        try:
+            ent = json.loads(entities_file.read_text(encoding="utf-8"))
+            locs = ", ".join(ent.get("key_locations_and_labs", [])[:6])
+            sys = ", ".join(ent.get("digital_systems", [])[:5])
+            entities_text = f"- Lokasi & Lab Utama: {locs}\n- Sistem Digital Resmi: {sys}"
+        except Exception as e:
+            logger.warning(f"Gagal memuat entitas kampus UMB: {e}")
+
+    return biro_text, entities_text
+
+
 def build_analysis_prompt(
     text_masked: str,
     prompt_version: str = "v1",
@@ -94,9 +125,12 @@ def build_analysis_prompt(
 ) -> str:
     template = load_prompt_template(prompt_version)
     fewshot_text = load_fewshot_examples(prompt_version) if fewshot else ""
+    biro_knowledge, campus_entities = load_umb_knowledge()
 
     # Ganti variabel template
-    prompt = template.replace("{{KATEGORI}}", TAXONOMY_DESCRIPTIONS)
+    prompt = template.replace("{{KATALOG_BIRO_UMB}}", biro_knowledge)
+    prompt = prompt.replace("{{ENTITAS_KAMPUS}}", campus_entities)
+    prompt = prompt.replace("{{KATEGORI}}", TAXONOMY_DESCRIPTIONS)
     prompt = prompt.replace("{{RUBRIK_PRIORITAS}}", PRIORITY_RUBRIC)
     prompt = prompt.replace("{{CONTOH_FEWSHOT}}", fewshot_text)
     prompt = prompt.replace("{{TEKS_KELUHAN}}", text_masked)
