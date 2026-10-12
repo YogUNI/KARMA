@@ -57,9 +57,9 @@
 | T-64 | Penanganan error global dan logging terstruktur | E2 | Agen | Inti | M2 | 2-3 | Yoga 1.5j | T-14 | todo |  |
 | T-17 | Skrip admin dan seed demo | E2 | Agen | Inti | M2 | 3 | Haikal 1j | T-15 | done | scripts/create_admin.py idempoten untuk akun super_admin & pejabat biro |
 | T-40 | Autentikasi admin | E2 | Agen | Inti | M2 | 3-4 | Yoga 2j | T-15, T-64 | todo |  |
-| T-39 | Endpoint publik | E2 | Agen | Inti | M2 | 4-5 | Yoga 2.5j | T-38.1, T-64 | todo |  |
+| T-39 | Endpoint publik | E2 | Agen | Inti | M2 | 4-5 | Yoga 2.5j | T-38.1, T-64 | done | POST /api/complaints & GET /api/complaints/{ticket}/status selesai terhubung ke DB dan pipeline AI |
 | **T-38** | **Orkestrasi pipeline** | E2 | — | — | — | — | — | — | paket | selesai jika semua sub-tugas selesai |
-| T-38.1 | Pipeline walking skeleton (MockProvider) | E2 | Agen | Inti | M2 | 4 | Lukman 2.5j | T-15, T-22, T-23.1, T-24 | todo |  |
+| T-38.1 | Pipeline walking skeleton (MockProvider) | E2 | Agen | Inti | M2 | 4 | Lukman 2.5j | T-15, T-22, T-23.1, T-24 | done | Walking skeleton ujung ke ujung sukses: masking -> Gemini AI -> PostgreSQL Supabase live record #1 |
 | **T-41** | **Endpoint admin** | E2 | — | — | — | — | — | — | paket | selesai jika semua sub-tugas selesai |
 | T-41.1 | Admin: daftar (filter, urut, paginasi) dan detail | E2 | Agen | Inti | M2 | 4-6 | Yoga 2.5j | T-40, T-17 | todo |  |
 | T-41.2 | Admin: PATCH, overrides, audit | E2 | Agen | Inti | M2 | 6 | Yoga 2j | T-41.1 | todo |  |

@@ -5,6 +5,7 @@ import logging
 
 from app.core.config import settings
 from app.api.health import router as health_router
+from app.api.complaints import router as complaints_router
 
 # Setup logging terstruktur tanpa membocorkan PII (docs/10)
 logging.basicConfig(
@@ -50,6 +51,7 @@ async def global_exception_handler(request: Request, exc: Exception):
 
 # Registrasi Endpoint Routers
 app.include_router(health_router, prefix=settings.API_V1_STR)
+app.include_router(complaints_router, prefix=settings.API_V1_STR)
 
 
 @app.get("/")

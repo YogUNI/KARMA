@@ -121,7 +121,7 @@ def mask_complaint(text: str) -> MaskResult:
     # Pola: "Nama saya <Nama>", "nama saya <Nama>", "a.n. <Nama>", "nama ku <Nama>"
     # -------------------------------------------------------------
     nama_pattern = re.compile(
-        r"\b((?:[Nn]ama saya|[Aa]ku|[Nn]ama ku|a\.n\.)\s+)([A-Z][a-z]+(?:\s+[A-Z][a-z]+){1,2})\b"
+        r"\b((?:[Nn]ama saya|[Aa]ku|[Nn]ama ku|a\.n\.)\s+)([A-Z][a-z]+(?:\s+[A-Z][a-z]+){0,2})\b"
     )
     def replace_nama(match):
         prefix = match.group(1)
