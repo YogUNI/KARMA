@@ -1,8 +1,25 @@
 # 22 — Master Plan Pengembangan Menyeluruh KARMA (End-to-End System)
 
 > **Dokumen Panduan Eksekusi Step-by-Step.**  
-> Dokumen ini memetakan implementasi sistem KARMA dari hulu ke hilir (Frontend, Backend, Database PostgreSQL, Pipeline NLP/LLM, hingga Keamanan) agar setiap pengembangan tuntas, teruji, dan tidak ada aspek yang terlewat.
-> **Prinsip Pengerjaan**: Fokus satu step sampai 100% tuntas, diverifikasi dengan tes/browser, di-commit, baru beranjak ke step berikutnya.
+> Dokumen ini memetakan implementasi sistem KARMA dari hulu ke hilir (Frontend, Backend, Database PostgreSQL Supabase, Pipeline NLP/LLM, hingga Keamanan Biro Multi-Tenant UMB) agar setiap pengembangan tuntas, teruji, dan tidak ada aspek yang terlewat.  
+> **Prinsip Utama**: Fokus satu step sampai 100% tuntas, diverifikasi dengan tes/browser, di-commit, baru beranjak ke step berikutnya.
+
+---
+
+## 🏛️ Pemetaan Biro Resmi Universitas Mercu Buana (UMB) & AI Triase
+
+Sistem KARMA mengarahkan aspirasi mahasiswa ke dashboard biro resmi UMB secara otomatis berdasarkan pemecahan isu AI:
+
+| Kode Kategori AI | Biro Resmi Universitas Mercu Buana | Singkatan | Kewenangan & Tanggung Jawab Biro UMB | Akun Login Admin Biro |
+| :--- | :--- | :--- | :--- | :--- |
+| **`AKD`** | **Biro Pembelajaran** | **BAP** | Administrasi akademik, kalender perkuliahan, jadwal UTS/UAS, KRS, kurikulum, nilai, yudisium, wisuda. | `biro.akademik@mercubuana.ac.id` |
+| **`DSN`** | **Biro Penjaminan Mutu & Dekanat Fakultas** | **BPM** | Kinerja & kehadiran dosen, materi ajar, beban tugas kuliah, evaluasi dosen (EDOM). | `biro.mutu@mercubuana.ac.id` |
+| **`FAS`** | **Biro Sarana dan Prasarana** | **BSP** | Pemeliharaan fisik kampus: AC kelas, kebersihan toilet/gedung, proyektor, parkiran, kantin, lab komputer. | `biro.sarana@mercubuana.ac.id` |
+| **`ADM`** | **Biro Operasional Teknologi Informasi** | **BTI** | Layanan digital: Server SIAKAD (SIA), login SSO, jaringan WiFi kampus, email `@mercubuana.ac.id`. | `biro.ti@mercubuana.ac.id` |
+| **`KEU`** | **Biro Administrasi Keuangan** | **BAK** | Biaya kuliah, UKT/SPP, tagihan VA bank, denda, refund, pencairan beasiswa. | `biro.keuangan@mercubuana.ac.id` |
+| **`KMH`** | **Biro Kemahasiswaan** | **BIMA** | Ormawa (BEM, HIMA, DPM), izin kegiatan UKM, proposal dana kegiatan, prestasi mahasiswa. | `biro.kemahasiswaan@mercubuana.ac.id` |
+| **`KSJ`** | **Satgas PPKS & Layanan Konseling** | **PPKS** | Kasus sensitif: Pencegahan kekerasan seksual, perundungan (*bullying*), diskriminasi, konseling mental. | `satgas.ppks@mercubuana.ac.id` |
+| **`ALL`** | **Biro Kepuasan Pengguna / Rektorat** | **BKP** | Super Admin kampus: Pengawasan lintas biro, re-assign tiket, statistik performa penyelesaian komplain. | `admin@karma.ac.id` |
 
 ---
 
@@ -10,40 +27,37 @@
 
 ```
 [MAHASISWA CIVITAS UMB]
-         │
-         │ (Input aspirasi santai/slang)
+         │ (Kirim curhat/keluhan bahasa bebas)
          ▼
  ┌──────────────────────────────────────────────────────────────┐
  │                    FRONTEND LAYER (REACT)                    │
- │  • / : Landing Page Interaktif & Narasi Kampus               │
- │  • /kirim : Form Keluhan (Counter, Sanitasi PII Client-Side) │
- │  • /sukses : Tanda Terima Digital Resmi & QR/Struk Cetak     │
- │  • /status : Lembar Berkas Disposisi Fisik-Digital           │
- │  • /admin/* : Portal Dashboard Triase & Biro Verifikator     │
+ │  • / : Landing Page Interaktif & Narasi Aspirasi Kampus      │
+ │  • /kirim : Form Keluhan (Real-time Counter, Filter PII)     │
+ │  • /sukses : Tanda Terima Digital Resmi UMB & Kode Tiket     │
+ │  • /status : Lembar Disposisi & Tracking Real-time           │
+ │  • /admin/* : Portal Dashboard Terisolasi per Biro UMB       │
  └──────────────────────────────┬───────────────────────────────┘
-                                │ REST JSON (api.js: Auto-Switch Mock / Real API)
+                                │ REST JSON API (FastAPI)
                                 ▼
  ┌──────────────────────────────────────────────────────────────┐
  │                    BACKEND LAYER (FASTAPI)                   │
- │                                                              │
- │  1. Rate Limiting & Input Validation (Pydantic v2)           │
+ │  1. Input Validation Pydantic v2 & Anti-Spam                 │
  │  2. Ticket Generator (8-char alfanumerik non-ambigu)         │
- │  3. masking.py: Sensor NIM UMB, No HP, Email, Nama Civitas   │
- │  4. llm_provider.py: Abstraksi Gemini/OpenAI + Disk Cache    │
- │  5. analyzer.py: Triase Multi-Kategori (BSP, BAP, BAK, dsb)  │
- │  6. embeddings.py + duplicates.py: Deteksi Duplikat/Mirip    │
- │  7. reply.py: Penyusunan Draf Respons Resmi Biro Kampus      │
+ │  3. masking.py: Sensor NIM UMB, Nama, Dosen, No HP, Email    │
+ │  4. llm_provider.py: Abstraksi Gemini 3.1 Flash + Disk Cache │
+ │  5. analyzer.py: Multi-Isu Triase Pydantic (BAP, BSP, dll)   │
+ │  6. Auth JWT & Role-Based Biro Access Control                │
  └──────────────────────────────┬───────────────────────────────┘
-                                │ SQLAlchemy 2.x + psycopg v3 (Alembic)
+                                │ SQLAlchemy 2.x (psycopg v3)
                                 ▼
  ┌──────────────────────────────────────────────────────────────┐
- │                   DATABASE LAYER (POSTGRESQL)                │
- │  • complaints : Hanya menyimpan teks tersamar (text_masked)  │
- │  • analyses   : Metadata performa LLM, emosi, keyakinan      │
- │  • issues     : Rincian masalah per unit & evidence_span     │
- │  • embeddings : Kolom real[] untuk pencocokan vektor lokal   │
- │  • admins     : Kredensial terenkripsi petugas verifikator   │
- │  • audit_logs : Jejak rekam perubahan & disposisi berkas     │
+ │              DATABASE LAYER (POSTGRESQL SUPABASE)            │
+ │  • complaints : Teks tersamar, prioritas, status disposisi   │
+ │  • analyses   : Hasil parsing LLM, keyakinan, ringkasan     │
+ │  • issues     : Multi-isu terpecah per biro UMB & evidence   │
+ │  • admins     : Akun kredensial biro (BAP, BSP, BTI, dll)    │
+ │  • replies    : Draf & persetujuan balasan resmi biro        │
+ │  • audit_logs : Riwayat disposisi berkas dan tindakan admin │
  └──────────────────────────────────────────────────────────────┘
 ```
 
@@ -51,131 +65,104 @@
 
 ## 📌 Daftar Fase & Rincian Step-by-Step
 
-### 🏛️ FASE 1: FRONTEND PERFECTION (Penyelesaian Antarmuka Tanpa Celah)
-
-#### [CURRENT STEP] Step 1: Halaman Sukses Tanda Terima Berkas Resmi (`/sukses`)
-* **Tujuan**: Mengubah halaman konfirmasi tiket menjadi **Tanda Terima Digital / Resi Bukti Aspirasi Resmi Universitas Mercu Buana** yang berwibawa, otentik, dan fungsional.
-* **Detail Pekerjaan**:
-  1. Header resi digital dengan identitas registrasi kampus UMB, tanggal & cap waktu pelaporan.
-  2. Komponen kartu tiket monospaced dengan fitur salin 1-klik yang menonjol dan jelas.
-  3. Tombol aksi praktis: **Cetak / Simpan Bukti Tanda Terima** (Printable view) dan **Lacak Langsung di Status**.
-  4. Ringkasan maklumat privasi: jaminan bahwa NIM, nama, dan kontak telah disanitasi secara ketat oleh sistem.
-  5. Navigasi kembali ke beranda atau mengirim aduan baru dengan transisi yang mulus.
-* **Kriteria Selesai (DoD)**:
-  - Tampilan selaras dengan tema fisik-digital halaman `/status`.
-  - Tombol salin dan navigasi berfungsi lancar.
-  - Lulus uji browser dan pengujian Vitest.
-
-#### Step 2: Halaman Admin Login & Portal Keamanan (`/admin/login`)
-* **Tujuan**: Merestrukturisasi portal masuk petugas kampus dengan keamanan dan estetika institusional UMB.
-* **Detail Pekerjaan**:
-  1. Desain kartu login bertema *Executive Security Gateway* UMB.
-  2. Tombol Quick-Fill akun demo (untuk kemudahan presentasi dosen & evaluasi tim).
-  3. Penanganan error login yang jelas dengan pesan ramah pengguna.
-  4. Manajemen sesi token JWT di sessionStorage secara aman.
-* **Kriteria Selesai (DoD)**:
-  - Form login responsif, validasi email/password akurat, redirect otomatis ke `/admin/inbox`.
-
-#### Step 3: Halaman Detail & Dashboard Verifikasi Biro (`/admin/detail/:id` & `/admin/dashboard`)
-* **Tujuan**: Menyempurnakan alur kerja petugas biro dalam memeriksa analisis AI dan memberikan respons resmi.
-* **Detail Pekerjaan**:
-  1. Perapihan layout 2-kolom pada halaman detail: bukti kutipan aduan (*evidence span*), deteksi sarkasme, dan tingkat emosi mahasiswa.
-  2. Editor draf tanggapan resmi biro dengan stempel persetujuan digital.
-  3. Visualisasi grafik tren keluhan per biro di Dashboard menggunakan Recharts bertema warna UMB.
-* **Kriteria Selesai (DoD)**:
-  - Semua aksi edit status, koreksi kategori, dan approve reply tersimpan mulus ke state (Mock & Real).
+### 🏛️ FASE 1: FRONTEND DESIGN & REFINEMENT (SELESAI ✅)
+* **Step 1: Halaman Sukses Tanda Terima Berkas Resmi (`/sukses`)** ✅ [DONE]
+* **Step 2: Halaman Admin Login & Portal Keamanan (`/admin/login`)** ✅ [DONE]
+* **Step 3: Halaman Detail & Dashboard Verifikasi Biro (`/admin/keluhan/:id`)** ✅ [DONE]
 
 ---
 
-### ⚙️ FASE 2: FONDASI BACKEND & DATABASE POSTGRESQL
-
-#### Step 4: Scaffold Backend FastAPI (`T-14`)
-* **Tujuan**: Membangun kerangka aplikasi backend FastAPI yang bersih, terstruktur, dan siap produksi.
-* **Detail Pekerjaan**:
-  1. Inisialisasi struktur direktori `backend/app/` (`core/`, `api/`, `db/`, `schemas/`, `services/`).
-  2. Setup file `requirements.txt` dengan versi terkunci sesuai dokumen `docs/20_TECH_STACK.md`.
-  3. Konfigurasi global error handling, logging terstruktur JSON (tanpa membocorkan PII), dan middleware CORS.
-* **Kriteria Selesai (DoD)**:
-  - Backend berjalan di `http://localhost:8000`, endpoint `GET /api/health` mengembalikan status OK, pengujian pytest awal lulus.
-
-#### Step 5: Setup PostgreSQL, Model SQLAlchemy 2.x & Migrasi Alembic (`T-15`, `docs/04`)
-* **Tujuan**: Menghubungkan aplikasi ke basis data relasional PostgreSQL dengan skema yang terversi rapi.
-* **Detail Pekerjaan**:
-  1. Konfigurasi koneksi SQLAlchemy 2.x deklaratif dengan driver `psycopg` v3.
-  2. Pembuatan model tabel: `Complaint`, `Analysis`, `Issue`, `Embedding`, `Admin`, `AuditLog`.
-  3. Setup Alembic (`alembic init`) dan pembuatan file migrasi awal `001_initial_schema.py`.
-  4. Skrip pembuatan admin default (`scripts/create_admin.py`).
-* **Kriteria Selesai (DoD)**:
-  - Migrasi `alembic upgrade head` berhasil mengeksekusi seluruh tabel di PostgreSQL lokal tanpa error.
-
-#### Step 6: Modul Privasi & Penyamaran Identitas (`masking.py` - `T-22`)
-* **Tujuan**: Memastikan data sensitif mahasiswa disensor secara deterministik sebelum teks disentuh oleh model AI atau disimpan.
-* **Detail Pekerjaan**:
-  1. Implementasi regex khusus kampus: NIM UMB (format 11 digit: `415...`), Nomor HP Indonesia, Email civitas `@student.mercubuana.ac.id`, dan deteksi nama.
-  2. Fungsi murni `mask_complaint(text) -> tuple[str, dict]`.
-  3. Pengujian unit mendalam (`tests/test_masking.py`) mencakup variasi teks slang, singkatan, dan kombinasi angka.
-* **Kriteria Selesai (DoD)**:
-  - Tidak ada data identitas asli yang lolos sensor, 100% tes masking lulus.
+### ⚙️ FASE 2: FONDASI BACKEND, DATABASE & PENYAMARAN (SELESAI ✅)
+* **Step 4: Scaffold Backend FastAPI (`T-14`)** ✅ [DONE]
+  - Kerangka FastAPI, CORS, health endpoint `GET /api/health`, Pydantic Settings v2, 100% test lulus.
+* **Step 5: Setup Database PostgreSQL Supabase & Model SQLAlchemy 2.x (`T-15`)** ✅ [DONE]
+  - Terhubung ke Supabase pooler AWS Singapore via `psycopg` v3.
+  - 8 Model tabel SQLAlchemy deklaratif tercipta dan termigrasi via Alembic.
+* **Step 6: Modul Privasi & Penyamaran Identitas PII (`masking.py` - `T-22`)** ✅ [DONE]
+  - Sensor deterministik NIM (≥8 digit), Nomor HP, Email, Nama Mahasiswa, dan Gelar Dosen (`DOSEN_n`).
+  - Lulus 150 kasus uji dataset sintetis (akurasi 100%).
 
 ---
 
-### 🧠 FASE 3: PIPELINE NLP & INTEGRASI ENDPOINT API
+### 🧠 FASE 3: PIPELINE NLP & ENDPOINT API
 
-#### Step 7: Lapisan Abstraksi Penyedia LLM & Disk Cache (`llm_provider.py` - `T-23.1`)
-* **Tujuan**: Menyediakan gateway tunggal yang stabil untuk memanggil API LLM (Gemini/OpenAI/DeepSeek) hemat biaya dengan disk caching.
+#### Step 7: Lapisan Abstraksi Penyedia LLM & Disk Cache (`llm_provider.py` - `T-23.1`) ✅ [DONE]
+* **Tujuan**: Membangun gateway tunggal LLM berkecepatan tinggi, hemat kuota via Disk Cache SHA-256, dan mendukung MockProvider serta Google Gemini.
+* **Hasil**: Disk Cache di `.cache/llm/`, klien Google Gemini REST API v1beta terintegrasi, 12/12 unit test lulus.
+
+#### Step 8: Modul Triase Otomatis & Validator Pydantic (`analyzer.py` - `T-24`, `T-25.1`, `T-25.2`) ✅ [DONE]
+* **Tujuan**: Menganalisis teks tersamar untuk mengekstrak multi-isu biro, prioritas, sentimen, ringkasan, dan verifikasi kutipan bukti (*evidence span*).
+* **Hasil**: Validasi Pydantic v2 ketat, aturan pengaman kasus `KSJ` otomatis `needs_human_review=True`, live test Gemini 3.1 Flash Lite sukses sempurna.
+
+#### Step 9: Endpoint Publik Aspirasi & Persistensi Supabase (`T-39`, `T-38.1`) ✅ [DONE]
+* **Tujuan**: Menyediakan API publik untuk submit aspirasi mahasiswa dan tracking status tiket.
+* **Hasil**: `POST /api/complaints` (menghasilkan tiket 8-karakter unik, memicu masking, AI triase, dan simpan record ke Supabase), `GET /api/complaints/{ticket_code}/status`, live data pertama berhasil masuk ke Supabase.
+
+#### [CURRENT STEP] Step 10: Autentikasi Admin JWT & Multi-Tenant Biro Kampus (`T-40`, `T-41.1`, `T-41.2`) 🚀
+* **Tujuan**: Menyediakan portal autentikasi resmi admin kampus UMB dan memisahkan akses antrean keluhan berdasarkan biro masing-masing (`BAP`, `BSP`, `BTI`, `BAK`, `BIMA`, `PPKS`, `ALL`).
 * **Detail Pekerjaan**:
-  1. Antarmuka terpadu `LLMProvider` dengan dukungan `MockProvider` untuk testing gratis.
-  2. Mekanisme disk cache berbasis hash (parameter + prompt + teks) agar panggilan berulang tidak memakan kuota.
-  3. Penanganan retry eksponensial saat terjadi rate limit dari penyedia API.
+  1. Skrip Seeding Akun Seluruh Biro UMB (`scripts/create_admin.py`):
+     - Super Admin / BKP (`admin@karma.ac.id`)
+     - Biro Pembelajaran / Akademik (`biro.akademik@mercubuana.ac.id`)
+     - Biro Sarana Prasarana (`biro.sarana@mercubuana.ac.id`)
+     - Biro Teknologi Informasi (`biro.ti@mercubuana.ac.id`)
+     - Biro Administrasi Keuangan (`biro.keuangan@mercubuana.ac.id`)
+     - Biro Kemahasiswaan (`biro.kemahasiswaan@mercubuana.ac.id`)
+     - Satgas PPKS Kasus Sensitif (`satgas.ppks@mercubuana.ac.id`)
+  2. `POST /api/auth/login`: Verifikasi password bcrypt (atau argon2) dan penerbitan token JWT HS256 dengan payload `sub`, `email`, `role`, dan `biro`.
+  3. Dependency Keamanan FastAPI `get_current_admin`: Memvalidasi Authorization Bearer JWT pada setiap endpoint admin.
+  4. `GET /api/admin/complaints`: Menampilkan daftar keluhan dengan filtering otomatis:
+     - Jika admin biro (misal: `BSP`), hanya tampilkan keluhan yang memiliki isu kategori fasilitas `FAS`.
+     - Jika Super Admin (`ALL`), tampilkan seluruh keluhan kampus.
+     - Mendukung filter status (`baru`, `diproses`, `selesai`), prioritas, pencarian kata kunci (`q`), dan paginasi.
+  5. `GET /api/admin/complaints/{id}`: Menampilkan detail lengkap keluhan, hasil bedah AI, multi-isu, entitas, dan riwayat balasan.
+  6. `PATCH /api/admin/complaints/{id}`: Update status penanganan tiket dan disposisi antar biro.
 * **Kriteria Selesai (DoD)**:
-  - Tes unit dengan `MockProvider` berhasil, cache disk bekerja sesuai spesifikasi `docs/06`.
+  - Seluruh akun biro UMB bisa login dan menerima token JWT valid.
+  - Data inbox terfilter presisi sesuai kewenangan biro masing-masing.
+  - Unit test auth dan admin inbox lulus 100%.
 
-#### Step 8: Modul Triase Otomatis & Validator Pydantic (`analyzer.py` - `T-24`, `T-25.1`)
-* **Tujuan**: Menganalisis teks keluhan tersamar untuk mengekstrak kategori biro, prioritas, sentimen, dan ringkasan.
+#### Step 11: Modul Draf Balasan Resmi & Persetujuan Admin (`reply.py` - `T-36.1`, `T-36.2`)
+* **Tujuan**: Membantu biro menyusun draf tanggapan empatik secara otomatis dan mewajibkan persetujuan (*approval*) manusia sebelum tampil ke mahasiswa.
 * **Detail Pekerjaan**:
-  1. Integrasi prompt triase `prompts/analyze_v1.txt`.
-  2. Validasi ketat format JSON keluaran LLM menggunakan skema Pydantic v2.
-  3. Verifikasi kutipan masalah (*evidence span verification*): memastikan kutipan benar-benar ada di teks asli.
+  1. Integrasi prompt draf balasan `prompts/reply_v1.txt` (hanya untuk keluhan non-sensitif).
+  2. Pengaman ketat: Keluhan dengan flag `sensitive=True` dilarang membuat draf otomatis (HTTP 409).
+  3. `POST /api/admin/complaints/{id}/reply-draft`: Menghasilkan draf respons resmi berdasarkan ringkasan masalah.
+  4. `POST /api/admin/complaints/{id}/reply`: Admin menyunting dan menyetujui balasan final (`approved_at`, `approved_by`).
+  5. Status keluhan otomatis terupdate menjadi `selesai` atau `diproses` setelah balasan disetujui.
 * **Kriteria Selesai (DoD)**:
-  - Analyzer mengembalikan struktur data valid dan otomatis memberi bendera `needs_human_review=true` bila format gagal.
+  - Balasan hanya dapat dilihat di portal mahasiswa jika sudah diberi stempel persetujuan admin.
+  - Kasus sensitif terbukti menolak pembuatan draf otomatis.
 
-#### Step 9: Endpoint Publik API (`T-39`)
-* **Tujuan**: Menyediakan endpoint publik untuk pengiriman aspirasi mahasiswa dan pelacakan status tiket.
+#### Step 12: Integrasi Jembatan Frontend (Frontend-Backend Full Wiring)
+* **Tujuan**: Menghubungkan seluruh antarmuka React di browser secara langsung dengan API backend FastAPI.
 * **Detail Pekerjaan**:
-  1. `POST /api/complaints`: Validasi panjang teks, generator tiket 8-karakter unik, masking, pemicu analisis AI, dan penyimpanan data ke DB.
-  2. `GET /api/complaints/{ticket_code}/status`: Menampilkan ringkasan status berkas, disposisi biro, dan tanggapan resmi yang sudah disetujui.
+  1. Konfigurasi `frontend/src/lib/api.js` untuk memanggil endpoint riil FastAPI `http://localhost:8000/api`.
+  2. Sinkronisasi halaman kirim keluhan (`/kirim` ➡️ `POST /api/complaints`).
+  3. Sinkronisasi halaman pelacakan status (`/status` ➡️ `GET /api/complaints/{ticket_code}/status`).
+  4. Sinkronisasi portal admin (`/admin/login` & `/admin/inbox` ➡️ JWT login & filtered complaints list).
+  5. Penyediaan fallback graceful (jika server offline, UI tetap menampilkan notifikasi ramah).
 * **Kriteria Selesai (DoD)**:
-  - Endpoint dapat diakses oleh frontend, respons JSON sesuai kontrak `docs/05`.
+  - Pengujian alur utuh via browser: kirim aspirasi dari form web -> AI menganalisis -> data muncul di inbox admin biro terkait -> admin balas -> mahasiswa melihat balasan di halaman status.
 
-#### Step 10: Endpoint Admin API & Autentikasi JWT (`T-40`, `T-41`)
-* **Tujuan**: Menyediakan API terlindungi untuk manajemen dan disposisi aspirasi oleh admin biro kampus.
+#### Step 13: Deteksi Duplikat Semantik & Pengelompokan Cluster (`embeddings.py` & `duplicates.py` - `T-34`, `T-35`)
+* **Tujuan**: Mencegah penumpukan keluhan berulang dengan mengelompokkan masalah serupa ke dalam klaster isu kampus.
 * **Detail Pekerjaan**:
-  1. `POST /api/auth/login`: Verifikasi password bcrypt dan penerbitan JWT access token.
-  2. `GET /api/admin/complaints`: Daftar keluhan dengan filter lengkap (status, prioritas, kategori) dan paginasi.
-  3. `PATCH /api/admin/complaints/{id}` & `POST /api/admin/complaints/{id}/reply`: Pembaruan status dan persetujuan balasan resmi.
+  1. Ekstraksi vektor embedding teks keluhan menggunakan model multibahasa lokal (`sentence-transformers`).
+  2. Perhitungan cosine similarity terhadap keluhan yang sedang terbuka.
+  3. Pengelompokan inkremental ke tabel `clusters` dan `cluster_members`.
+  4. `GET /api/admin/clusters`: Endpoint untuk menampilkan pohon klaster masalah kampus di halaman `/admin/clusters`.
 * **Kriteria Selesai (DoD)**:
-  - Proteksi endpoint dengan dependency FastAPI `get_current_admin`, audit log tercatat setiap ada perubahan.
+  - Keluhan yang memiliki maksud sama (meskipun kata-katanya berbeda) berhasil ditautkan sebagai duplikat/mirip.
 
----
-
-### 🚀 FASE 4: INTEGRASI PENUH & PENGUJIAN END-TO-END
-
-#### Step 11: Jembatan Frontend (Seamless Auto-Switching Mock ↔ Real API)
-* **Tujuan**: Menghubungkan frontend React secara langsung dengan backend FastAPI tanpa mematikan fitur fallback demo.
+#### Step 14: Verifikasi Akhir, Audit Keamanan & Demo Readiness Check
+* **Tujuan**: Memastikan aplikasi 100% bebas bug, data privat terlindungi, dan siap dipresentasikan di hadapan dosen penguji NLP.
 * **Detail Pekerjaan**:
-  1. Modifikasi `frontend/src/lib/api.js` agar membaca variabel lingkungan `VITE_USE_MOCK` atau melakukan auto-fallback jika backend tidak aktif.
-  2. Validasi pertukaran data riil: Kirim dari browser -> Backend memproses -> Database menyimpan -> Terbaca di portal status.
+  1. Audit keamanan: Verifikasi tidak ada API Key, password, atau teks keluhan mentah yang bocor di log maupun Git commit.
+  2. Pengujian end-to-end smoke test lintas biro (uji login tiap biro, uji kasus darurat KSJ, uji keluhan multi-isu).
+  3. Dokumentasi panduan demo interaktif di `README.md`.
 * **Kriteria Selesai (DoD)**:
-  - Alur ujung ke ujung bekerja mulus baik saat backend aktif maupun saat offline mode demo.
-
-#### Step 12: Pengujian Asap Menyeluruh (End-to-End Smoke Test) & Polish
-* **Tujuan**: Memastikan seluruh sistem siap diperagakan tanpa bug, visual patah, atau celah keamanan.
-* **Detail Pekerjaan**:
-  1. Pengujian skenario mahasiswa mengirim aduan anonim hingga menerima tanggapan selesai.
-  2. Pengujian skenario admin meninjau keluhan sensitif (KSJ) dan mencegah auto-reply.
-  3. Pemeriksaan konsistensi tipografi, warna, dan responsivitas mobile di seluruh halaman.
-* **Kriteria Selesai (DoD)**:
-  - Seluruh rangkaian tes lulus, sistem siap untuk presentasi dan evaluasi mata kuliah NLP.
+  - Semua 14 langkah tuntas, seluruh test suite hijau, aplikasi siap pakai dan siap demo.
 
 ---
 
@@ -183,15 +170,17 @@
 
 | Step | Deskripsi | Status | Penanggung Jawab |
 | :--- | :--- | :--- | :--- |
-| **Step 1** | **Halaman Sukses Tanda Terima Berkas Resmi (`/sukses`)** | **Selesai (Done)** ✅ | Yoga (Fullstack Lead) |
-| **Step 2** | **Halaman Admin Login & Portal Keamanan (`/admin/login`)** | **Selesai (Done)** ✅ | Yoga |
-| **Step 3** | **Halaman Detail & Dashboard Verifikasi Biro** | **Selesai (Done)** ✅ | Yoga |
-| **Step 4** | **Scaffold Backend FastAPI (`T-14`)** | **Siap Dikerjakan** 🚀 | Lukman / Yoga |
-| Step 5 | Database PostgreSQL, SQLAlchemy 2 & Alembic (`T-15`) | Todo | Lukman |
-| Step 6 | Modul Privasi & Penyamaran Identitas (`masking.py`) | Todo | Lukman |
-| Step 7 | Penyedia LLM & Disk Cache (`llm_provider.py`) | Todo | Lukman |
-| Step 8 | Modul Triase & Validator Pydantic (`analyzer.py`) | Todo | Lukman |
-| Step 9 | Endpoint Publik API (`POST /complaints`, `GET /status`) | Todo | Yoga |
-| Step 10 | Endpoint Admin API & Auth JWT | Todo | Yoga |
-| Step 11 | Jembatan Frontend (Mock ↔ Real API) | Todo | Yoga |
-| Step 12 | Pengujian Menyeluruh End-to-End & Polish | Todo | All |
+| **Step 1** | Halaman Sukses Tanda Terima Berkas Resmi (`/sukses`) | **Done** ✅ | Yoga (Fullstack Lead) |
+| **Step 2** | Halaman Admin Login & Portal Keamanan (`/admin/login`) | **Done** ✅ | Yoga |
+| **Step 3** | Halaman Detail & Dashboard Verifikasi Biro | **Done** ✅ | Yoga |
+| **Step 4** | Scaffold Backend FastAPI (`T-14`) | **Done** ✅ | Lukman / Yoga |
+| **Step 5** | Database PostgreSQL Supabase, SQLAlchemy 2 & Alembic (`T-15`) | **Done** ✅ | Lukman |
+| **Step 6** | Modul Privasi & Penyamaran Identitas (`masking.py` - `T-22`) | **Done** ✅ | Lukman |
+| **Step 7** | Abstraksi LLM Provider & Disk Cache (`llm_provider.py` - `T-23.1`) | **Done** ✅ | Lukman |
+| **Step 8** | Triase Otomatis & Validator Pydantic (`analyzer.py` - `T-24`, `T-25`) | **Done** ✅ | Lukman |
+| **Step 9** | Endpoint Publik Aspirasi & Persistensi Supabase (`T-39`, `T-38.1`) | **Done** ✅ | Yoga |
+| **Step 10** | **Autentikasi Admin JWT & Multi-Tenant Biro Kampus UMB** | **Sedang Dikerjakan (Next)** 🚀 | Yoga / Lukman |
+| **Step 11** | Modul Draf Balasan Resmi & Persetujuan Admin (`reply.py`) | Todo | Lukman / Yoga |
+| **Step 12** | Integrasi Jembatan Frontend (Frontend-Backend Full Wiring) | Todo | Yoga |
+| **Step 13** | Deteksi Duplikat Semantik & Pengelompokan Cluster | Todo | Haikal / Lukman |
+| **Step 14** | Verifikasi Akhir, Audit Keamanan & Demo Readiness Check | Todo | All |
