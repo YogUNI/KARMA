@@ -1,19 +1,13 @@
 from logging.config import fileConfig
-from sqlalchemy import engine_from_config, pool
+from sqlalchemy import create_engine, pool
 from alembic import context
 
 # Import Base dan konfigurasi aplikasi resmi KARMA
-# Aturan docs/04 §4.7: Jangan menulis kredensial di alembic.ini; baca dari app config
 from app.db.session import Base
 from app.db import models  # pastikan seluruh model terdaftar di Base.metadata
 from app.core.config import settings
 
-# this is the Alembic Config object, which provides
-# access to the values within the .ini file in use.
 config = context.config
-
-# Set sqlalchemy.url secara dinamis dari settings.DATABASE_URL
-config.set_main_option("sqlalchemy.url", settings.DATABASE_URL)
 
 # Interpret the config file for Python logging.
 if config.config_file_name is not None:
@@ -24,7 +18,7 @@ target_metadata = Base.metadata
 
 def run_migrations_offline() -> None:
     """Run migrations in 'offline' mode."""
-    url = config.get_main_option("sqlalchemy.url")
+    url = settings.DATABASE_URL
     context.configure(
         url=url,
         target_metadata=target_metadata,
@@ -39,9 +33,10 @@ def run_migrations_offline() -> None:
 
 def run_migrations_online() -> None:
     """Run migrations in 'online' mode."""
-    connectable = engine_from_config(
-        config.get_section(config.config_ini_section, {}),
-        prefix="sqlalchemy.",
+    # Gunakan create_engine langsung dengan settings.DATABASE_URL
+    # agar tidak terkena error interpolasi % pada configparser alembic.ini
+    connectable = create_engine(
+        settings.DATABASE_URL,
         poolclass=pool.NullPool,
     )
 
