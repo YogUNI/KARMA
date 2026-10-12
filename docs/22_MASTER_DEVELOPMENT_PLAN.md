@@ -150,27 +150,78 @@ Sistem KARMA mengarahkan aspirasi mahasiswa ke dashboard biro resmi UMB secara o
   - Uji live browser subagent terverifikasi penuh dan rekaman WebP tersimpan.
 
 
-#### Step 13: Deteksi Duplikat Semantik & Pengelompokan Cluster (`embeddings.py` & `duplicates.py` - `T-34`, `T-35`) — [STATUS: SELESAI] ✅
-* **Tujuan**: Mencegah penumpukan keluhan berulang dengan mengelompokkan masalah serupa ke dalam klaster isu kampus.
+#### Step 14: Riset & Pembuatan Dataset Terdedikasi Per Biro UMB (`data/biro/*.csv`)
+* **Tujuan**: Membangun dataset berlabel khusus untuk 7 biro Universitas Mercu Buana dengan variasi gaya bahasa mahasiswa (slang Jakarta, singkatan kampus, typo, campur kode, keluhan multi-isu).
 * **Detail Pekerjaan**:
-  1. Ekstraksi vektor embedding teks keluhan menggunakan n-gram hashing L2-normalized (`embeddings.py`) tanpa dependensi berat.
-  2. Perhitungan cosine similarity terhadap keluhan yang sedang terbuka (`duplicates.py`).
-  3. Pengelompokan inkremental ke tabel `clusters` dan `cluster_members` di database Supabase.
-  4. Integrasi endpoint `GET /api/admin/clusters` dan keterkaitan `similar_complaints` di halaman detail keluhan.
+  1. Riset konteks layanan & SOP resmi tiap biro UMB:
+     - `dataset_bsp_sarpras.csv`: Biro Sarana & Prasarana (AC, proyektor, lift, lab komputer, kelistrikan Gedung D/Menara).
+     - `dataset_bap_akademik.csv`: Biro Administrasi Pembelajaran (SIA, KRS, KHS, kuota kelas, transkrip nilai, jadwal ujian).
+     - `dataset_bpm_mutudosen.csv`: Biro Penjaminan Mutu & Audit (kinerja dosen, kehadiran dosen, metode ajar, transparansi nilai).
+     - `dataset_bti_teknologi.csv`: Biro Teknologi Informasi (akun SSO, WiFi kampus, email student, server portal down).
+     - `dataset_bak_keuangan.csv`: Biro Administrasi Keuangan (validasi UKT/SPP, virtual account bank, dispensasi cicilan).
+     - `dataset_bima_kemahasiswaan.csv`: Biro Kemahasiswaan & Konseling (dana ormawa/BEM, dispensasi lomba, poin SKP, beasiswa).
+     - `dataset_ppks_satgas.csv`: Satgas PPKS (pelecehan seksual verbal/fisik, kekerasan, perundungan ekstrim - privasi ketat).
+  2. Standarisasi skema CSV dataset per biro:
+     `id,text_raw,text_masked,target_biro,topic_category,core_subject,entities_json,evidence_span,priority,emotion,linguistic_style`
+  3. Skrip validasi integritas dataset (`scripts/validate_biro_datasets.py`) memastikan tidak ada kebocoran PII dan format evidence span valid.
 * **Kriteria Selesai (DoD)**:
-  - Keluhan yang memiliki maksud sama (keluhan AC Lab B-202) berhasil ditautkan sebagai duplikat/mirip dengan skor kemiripan presisi.
-  - Klaster isu otomatis terbentuk dan tersimpan di tabel `clusters` & `cluster_members` Supabase live.
-  - 38/38 tes Pytest lulus 100%.
+  - 7 file CSV terdedikasi per biro tersimpan rapi di folder `data/biro/`.
+  - Tiap dataset memuat minimal variasi representatif dari kasus nyata kampus.
+  - Skrip validator memverifikasi validitas 100% data.
 
+#### Step 15: Injeksi Domain Knowledge & Profil Biro KARMA (`prompts/knowledge/`)
+* **Tujuan**: Memberikan pemahaman mendalam (*Domain Knowledge Injection / Pre-knowledge*) ke sistem LLM NLP tentang katalog layanan, batasan wewenang biro, dan entitas resmi kampus UMB.
+* **Detail Pekerjaan**:
+  1. Pembuatan berkas katalog biro resmi `prompts/knowledge/umb_biro_knowledge.json` (tugas fungsi, kata kunci identifikasi, eskalasi).
+  2. Pembuatan berkas entitas kampus `prompts/knowledge/campus_entities.json` (nama gedung A-D/Menara, nama fakultas, kode lab, portal digital resmi).
+  3. Pembuatan few-shot berbobot `prompts/knowledge/fewshot_biro_routing_v2.json` yang mencontohkan penentuan inti masalah dan routing biro multi-isu secara akurat.
+* **Kriteria Selesai (DoD)**:
+  - Modul knowledge terstruktur siap dipanggil secara modular oleh sistem LLM tanpa bloating token.
 
-#### Step 14: Verifikasi Akhir, Audit Keamanan & Demo Readiness Check
-* **Tujuan**: Memastikan aplikasi 100% bebas bug, data privat terlindungi, dan siap dipresentasikan di hadapan dosen penguji NLP.
+#### Step 16: Peningkatan Model NLP: Ekstraksi Inti Masalah & Routing Biro Otomatis (`Information Extraction & Topic Classification`)
+* **Tujuan**: Mewujudkan inti permintaan dosen: sistem NLP otomatis mengekstrak *inti masalah pokok (core subject)* dan mengunci *biro yang bertanggung jawab (target biro)* secara otomatis & presisi.
+* **Detail Pekerjaan**:
+  1. Perbarui template prompt `prompts/analyze_v2.txt` dengan instruksi eksplisit:
+     - Ekstraksi `core_subject` (ringkasan 1 kalimat padat tentang pokok keluhan agar admin langsung paham tanpa baca teks panjang).
+     - Klasifikasi `target_biro` (kode biro resmi: BSP, BAP, BPM, BTI, BAK, BIMA, PPKS).
+  2. Perbarui skema Pydantic `backend/app/schemas/analysis.py` dengan validasi enum `BiroEnum` dan string `core_subject`.
+  3. Sinkronisasi service `analyzer.py` dan `complaint_service.py` untuk menyimpan `target_biro` dan `core_subject` ke tabel PostgreSQL.
+  4. Unit test penentuan biro dan ekstraksi inti masalah dengan akurasi terukur.
+* **Kriteria Selesai (DoD)**:
+  - Keluhan mahasiswa otomatis memiliki atribut `core_subject` dan ter-disposisi ke `target_biro` yang tepat di database dan API.
+  - Test suite lulus 100% pada kasus uji lintas biro.
+
+#### Step 17: Pemodelan Topik Statistik & Mindmap Klaster Isu Kampus (`Topic Modeling & Mindmap Engine`)
+* **Tujuan**: Menyediakan analisis ilmiah NLP berbasis Topic Modeling (LDA / LSA / BERTopic) untuk memetakan distribusi kata-topik dan mindmap isu kampus secara akademis.
+* **Detail Pekerjaan**:
+  1. Skrip pemodelan topik `ml/topic_modeling/run_topic_model.py`:
+     - Pra-proses teks berbahasa Indonesia (stopword removal, stemming/lemmatization ringan, normalisasi slang).
+     - Ekstraksi topik berbasis TF-IDF + TruncatedSVD (LSA) atau N-gram clustering.
+     - Penemuan tema-tema tersembunyi (*latent topics*) dari seluruh corpus keluhan mahasiswa.
+  2. Pembuatan visualisasi mindmap interaktif topik keluhan kampus untuk laporan penelitian dan presentasi dosen.
+  3. Penyimpanan artefak hasil pemodelan di `experiments/results/topic_modeling_summary.json`.
+* **Kriteria Selesai (DoD)**:
+  - Skrip topic modeling berjalan mulus menghasilkan sebaran topik dan kata kunci dominan per tema.
+  - Mindmap topik terstruktur siap disajikan di laporan ilmiah mata kuliah NLP.
+
+#### Step 18: Penyelarasan Frontend Admin: Tampilan Inti Keluhan & Disposisi Otomatis Biro
+* **Tujuan**: Menampilkan inti masalah (*core subject*) dan badge biro penanggung jawab di antarmuka frontend admin, dashboard, dan inbox biro.
+* **Detail Pekerjaan**:
+  1. Perbarui komponen antarmuka `Inbox.jsx` dan `Detail.jsx` agar menonjolkan kartu `Inti Masalah Mahasiswa` di bagian paling atas.
+  2. Menampilkan badge `Disposisi Otomatis AI: Biro [Nama Biro]` yang memudahkan staf langsung menindaklanjuti.
+  3. Memastikan filter inbox biro bekerja otomatis berdasarkan field `target_biro` hasil ekstraksi AI.
+* **Kriteria Selesai (DoD)**:
+  - Di browser admin, staf biro dapat langsung membaca intisari masalah dalam 3 detik tanpa perlu membaca paragraf panjang mahasiswa.
+  - Verifikasi browser end-to-end terkonfirmasi.
+
+#### Step 19: Verifikasi Akhir, Audit Keamanan & Demo Readiness Check (Final Polish)
+* **Tujuan**: Memastikan seluruh sistem dari ujung ke ujung (Dataset, Model NLP, Backend, Supabase, Frontend) 100% bebas error, bebas kebocoran data, dan siap diuji coba di hadapan dosen penguji NLP.
 * **Detail Pekerjaan**:
   1. Audit keamanan: Verifikasi tidak ada API Key, password, atau teks keluhan mentah yang bocor di log maupun Git commit.
-  2. Pengujian end-to-end smoke test lintas biro (uji login tiap biro, uji kasus darurat KSJ, uji keluhan multi-isu).
+  2. Pengujian end-to-end smoke test lintas 7 biro (uji login tiap biro, uji kasus darurat KSJ, uji keluhan multi-isu).
   3. Dokumentasi panduan demo interaktif di `README.md`.
 * **Kriteria Selesai (DoD)**:
-  - Semua 14 langkah tuntas, seluruh test suite hijau, aplikasi siap pakai dan siap demo.
+  - Seluruh 19 langkah tuntas, seluruh test suite hijau, aplikasi siap pakai dan siap demo.
 
 ---
 
@@ -188,7 +239,13 @@ Sistem KARMA mengarahkan aspirasi mahasiswa ke dashboard biro resmi UMB secara o
 | **Step 8** | Triase Otomatis & Validator Pydantic (`analyzer.py` - `T-24`, `T-25`) | **Done** ✅ | Lukman |
 | **Step 9** | Endpoint Publik Aspirasi & Persistensi Supabase (`T-39`, `T-38.1`) | **Done** ✅ | Yoga |
 | **Step 10** | Autentikasi Admin JWT & Multi-Tenant Biro Kampus UMB | **Done** ✅ | Yoga / Lukman |
-| **Step 11** | **Modul Draf Balasan Resmi & Persetujuan Admin (`reply.py`)** | **Sedang Dikerjakan (Next)** 🚀 | Lukman / Yoga |
-| **Step 12** | Integrasi Jembatan Frontend (Frontend-Backend Full Wiring) | Todo | Yoga |
-| **Step 13** | Deteksi Duplikat Semantik & Pengelompokan Cluster | Todo | Haikal / Lukman |
-| **Step 14** | Verifikasi Akhir, Audit Keamanan & Demo Readiness Check | Todo | All |
+| **Step 11** | Modul Draf Balasan Resmi & Persetujuan Admin (`reply.py`) | **Done** ✅ | Lukman / Yoga |
+| **Step 12** | Integrasi Jembatan Frontend (Frontend-Backend Full Wiring) | **Done** ✅ | Yoga |
+| **Step 13** | Deteksi Duplikat Semantik & Pengelompokan Cluster | **Done** ✅ | Haikal / Lukman |
+| **Step 14** | **Riset & Pembuatan Dataset Terdedikasi Per Biro UMB (`data/biro/*.csv`)** | **Sedang Dikerjakan (Next)** 🚀 | Haikal / Yoga |
+| **Step 15** | Injeksi Domain Knowledge & Profil Biro KARMA (`prompts/knowledge/`) | Todo | Lukman |
+| **Step 16** | NLP Model: Information Extraction (Core Subject) & Biro Routing | Todo | Lukman / Yoga |
+| **Step 17** | Topic Modeling Statistik (LDA/LSA) & Mindmap Isu Kampus | Todo | Haikal |
+| **Step 18** | Penyelarasan Frontend Admin: Tampilan Inti Keluhan & Disposisi | Todo | Yoga |
+| **Step 19** | Verifikasi Akhir, Audit Keamanan & Demo Readiness Check | Todo | All |
+

@@ -5,10 +5,11 @@
 > Terakhir diperbarui: 2026-10-10 oleh Yoga (Agent Onboarding)
 
 ## Ringkasan saat ini
-- Milestone aktif: M0 (Fondasi) & Fase 1 Frontend Completion
-- Dokumen rencana master step-by-step: `docs/22_MASTER_DEVELOPMENT_PLAN.md` (12 Steps, fokus satu per satu secara tuntas)
-- Tugas sedang dikerjakan: Step 1 — Redesign Halaman Sukses Tanda Terima Berkas Resmi UMB (`/sukses`)
-- Hambatan: Menunggu aksi manusia untuk T-04 (dosen), T-05 (taksonomi), T-58 (GitHub Projects)
+- Milestone aktif: M2/M4 Terintegrasi & Penguatan NLP Topic Classification & Information Extraction
+- Dokumen rencana master step-by-step: `docs/22_MASTER_DEVELOPMENT_PLAN.md` (19 Steps terstruktur komprehensif)
+- Tugas sedang dikerjakan: Step 14 — Riset & Pembuatan Dataset Terdedikasi Per Biro UMB (`data/biro/*.csv`)
+- Arahan Dosen NLP: Fokus Topic Classification, Information Extraction (Core Subject), Biro Routing Otomatis, Domain Knowledge Injection, dan Topic Modeling Mindmap.
+- Hambatan: —
 - Keputusan menunggu manusia: —
 
 ## Milestone
