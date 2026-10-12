@@ -15,11 +15,18 @@ Tim: **Yoga** (Fullstack Lead: frontend, endpoint API, auth, integrasi, demo), *
 
 ## 1. Proyek ini apa
 
-**KARMA** (Keluhan Akademik dan Respons Mahasiswa Otomatis) adalah aplikasi web yang menerima keluhan mahasiswa dalam bahasa Indonesia sehari-hari (slang, singkatan, typo, campur Inggris, sarkasme), menganalisisnya dengan LLM lewat API, lalu menyajikan hasil terstruktur ke admin kampus: kategori (bisa lebih dari satu), prioritas, emosi, ringkasan, penanda kasus sensitif, keluhan mirip, dan draf balasan.
+**KARMA** (Keluhan Akademik dan Respons Mahasiswa Otomatis) adalah platform cerdas penerimaan dan pemrosesan keluhan mahasiswa Universitas Mercu Buana (UMB) yang menerima variasi bahasa Indonesia sehari-hari yang sangat kompleks (slang Jakarta/Jaksel, singkatan chat SMS/WA ekstrem, typo, campur kode Inggris, kalimat bertele-tele, gaya santun formal, hingga sarkasme), mengekstrak inti masalah pokok (*core subject*), dan mendisposisikannya ke 7 biro penanggung jawab UMB secara otomatis, akurat, dan terstruktur.
 
-Ini **proyek mata kuliah Natural Language Processing**, tim 3 orang (Yoga, Haikal, Lukman), deadline Desember 2026. Yang dinilai bukan sekadar aplikasinya, tetapi: **dataset berlabel, perbandingan metode (TF-IDF vs IndoBERT vs LLM), evaluasi yang jujur, dan analisis kesalahan.** Aplikasi web adalah lapisan demo. Jangan mengorbankan bagian evaluasi demi fitur aplikasi.
+Ini **proyek mata kuliah Natural Language Processing**, tim 3 orang (Yoga, Haikal, Lukman), target rilis Desember 2026. Nilai ilmiah dan akademis utama proyek ini bertumpu pada: **kualitas dataset skala masif 7 biro UMB (7.350 data berlabel), pematangan model NLP melalui arsitektur multi-tahap, perbandingan ilmiah metode (TF-IDF Baseline vs IndoBERT Fine-Tuned vs LLM Gemini API/Tuned), ekstraksi informasi presisi, evaluasi jujur, serta topic modeling klaster isu kampus.** Aplikasi web adalah lapisan operasional demo.
 
-Kami TIDAK melatih LLM dari nol. LLM dipakai lewat API (Gemini / OpenAI / DeepSeek). Satu-satunya model yang di-fine-tune adalah IndoBERT (sebagai pembanding).
+### Arsitektur Pematangan Model NLP & LLM (Sesuai Arahan Dosen):
+1. **Domain Knowledge & In-Context Learning (LLM Engine - Google Gemini)**:
+   - LLM tidak dilatih dari nol (*from scratch*), melainkan dimatangkan pemahamannya melalui **Domain Knowledge Injection**: katalog wewenang resmi 7 biro UMB (`BSP`, `BAP`, `BPM`, `BTI`, `BAK`, `BIMA`, `PPKS`), entitas fisik & digital kampus UMB, serta *few-shot exemplars* generasi v2 yang mengekstrak `core_subject` 1 kalimat padat dan `target_biro`.
+2. **Supervised Fine-Tuning (SFT) & Domain Adaptation (Local NLP Model)**:
+   - Dataset masif 7.350 baris (`data/biro/*.csv`) digunakan untuk **Fine-Tuning model lokal IndoBERT (`indobert-base-uncased`)** di Google Colab/GPU sebagai model klasifikasi lokal mandiri dan baseline pembanding terhadap LLM.
+   - Tersedia opsi ekspor dataset format `.jsonl` untuk *Fine-Tuning Google Gemini Tuned Model* via Google AI Studio jika diperlukan.
+3. **Unsupervised Topic Modeling & Issue Clustering**:
+   - Pemodelan topik tanpa pengawasan (TF-IDF/N-Gram + LSA/LDA/BERTopic) untuk menganalisis klaster isu laten kampus dan menghasilkan visualisasi mindmap akademis untuk laporan tugas akhir.
 
 ## 2. Urutan baca dokumen (lakukan sebelum mengerjakan tugas)
 
