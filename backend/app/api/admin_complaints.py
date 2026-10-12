@@ -5,7 +5,7 @@ from sqlalchemy import select, func, desc, asc
 from sqlalchemy.orm import Session, selectinload
 
 from app.db.session import get_db
-from app.db.models import Admin, Complaint, Analysis, Issue, Override, AuditLog
+from app.db.models import Admin, Complaint, Analysis, Issue, Override, AuditLog, Reply
 from app.api.deps import get_current_admin
 from app.schemas.admin import (
     ComplaintListItem,
@@ -14,6 +14,9 @@ from app.schemas.admin import (
     AnalysisDetailResponse,
     IssueDetailItem,
     ComplaintUpdateRequest,
+    ReplyDraftResponse,
+    ReplyApprovalRequest,
+    ReplyApprovalResponse,
 )
 
 logger = logging.getLogger(__name__)
@@ -257,9 +260,10 @@ def update_complaint(
         audit = AuditLog(
             admin_id=current_admin.id,
             action="UPDATE_STATUS",
-            target_type="complaint",
-            target_id=complaint.id,
-            details=f"Status diubah menjadi {payload.status}",
+            payload={
+                "complaint_id": complaint.id,
+                "status": payload.status,
+            },
         )
         db.add(audit)
 
@@ -281,3 +285,153 @@ def update_complaint(
     db.commit()
     db.refresh(complaint)
     return get_complaint_detail(id, current_admin, db)
+
+
+@router.post(
+    "/{id}/reply-draft",
+    response_model=ReplyDraftResponse,
+    summary="Generate Draf Balasan LLM untuk Keluhan",
+    description="Menghasilkan draf rekomendasi balasan resmi menggunakan model LLM dengan validasi anti over-promise dan proteksi kasus sensitif.",
+)
+async def generate_complaint_reply_draft(
+    id: int,
+    current_admin: Admin = Depends(get_current_admin),
+    db: Session = Depends(get_db),
+):
+    stmt = (
+        select(Complaint)
+        .options(
+            selectinload(Complaint.analyses).selectinload(Analysis.issues),
+            selectinload(Complaint.reply),
+        )
+        .where(Complaint.id == id)
+    )
+    complaint = db.execute(stmt).scalar_one_or_none()
+
+    if not complaint:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Keluhan dengan ID {id} tidak ditemukan.",
+        )
+
+    # Aturan Wajib #5: Kasus Sensitif DILARANG dibuatkan balasan otomatis
+    if complaint.sensitive:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail={
+                "code": "SENSITIVE_NO_AUTOREPLY",
+                "message": "Keluhan berkategori sensitif (KSJ) tidak boleh dibuatkan balasan otomatis. Harus ditangani manual secara etis oleh Satgas PPKS.",
+            },
+        )
+
+    # Ekstraksi konteks analisis terkini
+    summary = ""
+    issues_detail = []
+    if complaint.analyses:
+        latest = complaint.analyses[-1]
+        summary = latest.summary or ""
+        issues_detail = [f"{iss.category}: {iss.detail}" for iss in latest.issues]
+
+    from app.services.reply import generate_reply_draft
+
+    draft_text, error = await generate_reply_draft(
+        summary=summary or complaint.text_masked[:200],
+        issues_detail=issues_detail,
+        is_sensitive=complaint.sensitive,
+    )
+
+    if error or not draft_text:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=error or "Gagal membuat draf balasan resmi.",
+        )
+
+    # Simpan atau update ke tabel replies
+    if not complaint.reply:
+        reply_obj = Reply(
+            complaint_id=complaint.id,
+            draft_text=draft_text,
+        )
+        db.add(reply_obj)
+    else:
+        complaint.reply.draft_text = draft_text
+
+    db.commit()
+
+    return ReplyDraftResponse(
+        complaint_id=complaint.id,
+        draft_text=draft_text,
+        is_sensitive=False,
+    )
+
+
+@router.post(
+    "/{id}/reply",
+    response_model=ReplyApprovalResponse,
+    summary="Approve dan Kirim Balasan Resmi Admin",
+    description="Admin biro menyetujui teks tanggapan final untuk mahasiswa, merubah status keluhan menjadi 'selesai', dan mencatat audit log.",
+)
+def approve_and_send_reply(
+    id: int,
+    payload: ReplyApprovalRequest,
+    current_admin: Admin = Depends(get_current_admin),
+    db: Session = Depends(get_db),
+):
+    stmt = (
+        select(Complaint)
+        .options(
+            selectinload(Complaint.reply),
+        )
+        .where(Complaint.id == id)
+    )
+    complaint = db.execute(stmt).scalar_one_or_none()
+
+    if not complaint:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Keluhan dengan ID {id} tidak ditemukan.",
+        )
+
+    from app.db.models import utc_now
+
+    now = utc_now()
+
+    # Simpan atau update tabel replies
+    if not complaint.reply:
+        reply_obj = Reply(
+            complaint_id=complaint.id,
+            final_text=payload.final_text,
+            approved_by=current_admin.id,
+            approved_at=now,
+        )
+        db.add(reply_obj)
+    else:
+        complaint.reply.final_text = payload.final_text
+        complaint.reply.approved_by = current_admin.id
+        complaint.reply.approved_at = now
+
+    # Ubah status keluhan menjadi 'selesai'
+    complaint.status = "selesai"
+
+    # Catat audit log persetujuan balasan
+    audit = AuditLog(
+        admin_id=current_admin.id,
+        action="APPROVE_REPLY",
+        payload={
+            "complaint_id": complaint.id,
+            "admin_email": current_admin.email,
+            "final_text_preview": payload.final_text[:100],
+        },
+    )
+    db.add(audit)
+
+    db.commit()
+
+    return ReplyApprovalResponse(
+        complaint_id=complaint.id,
+        status="selesai",
+        approved_by=current_admin.id,
+        approved_at=now,
+        final_text=payload.final_text,
+    )
+

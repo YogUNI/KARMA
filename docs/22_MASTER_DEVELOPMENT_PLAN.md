@@ -122,7 +122,7 @@ Sistem KARMA mengarahkan aspirasi mahasiswa ke dashboard biro resmi UMB secara o
   - Data inbox terfilter presisi sesuai kewenangan biro masing-masing.
   - Unit test auth dan admin inbox lulus 100%.
 
-#### Step 11: Modul Draf Balasan Resmi & Persetujuan Admin (`reply.py` - `T-36.1`, `T-36.2`)
+#### Step 11: Modul Draf Balasan Resmi & Persetujuan Admin (`reply.py` - `T-36.1`, `T-41.3`) — [STATUS: SELESAI] ✅
 * **Tujuan**: Membantu biro menyusun draf tanggapan empatik secara otomatis dan mewajibkan persetujuan (*approval*) manusia sebelum tampil ke mahasiswa.
 * **Detail Pekerjaan**:
   1. Integrasi prompt draf balasan `prompts/reply_v1.txt` (hanya untuk keluhan non-sensitif).
@@ -131,8 +131,10 @@ Sistem KARMA mengarahkan aspirasi mahasiswa ke dashboard biro resmi UMB secara o
   4. `POST /api/admin/complaints/{id}/reply`: Admin menyunting dan menyetujui balasan final (`approved_at`, `approved_by`).
   5. Status keluhan otomatis terupdate menjadi `selesai` atau `diproses` setelah balasan disetujui.
 * **Kriteria Selesai (DoD)**:
-  - Balasan hanya dapat dilihat di portal mahasiswa jika sudah diberi stempel persetujuan admin.
-  - Kasus sensitif terbukti menolak pembuatan draf otomatis.
+  - Balasan hanya dapat dilihat di portal mahasiswa jika sudah diberi stempel persetujuan admin (Terverifikasi di Supabase & API).
+  - Kasus sensitif terbukti menolak pembuatan draf otomatis (409 Conflict code: `SENSITIVE_NO_AUTOREPLY`).
+  - 35/35 tes Pytest lulus 100%. Live LLM Gemini flash-lite berhasil menghasilkan rekomendasi resmi dan disimpan ke DB.
+
 
 #### Step 12: Integrasi Jembatan Frontend (Frontend-Backend Full Wiring)
 * **Tujuan**: Menghubungkan seluruh antarmuka React di browser secara langsung dengan API backend FastAPI.

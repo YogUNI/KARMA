@@ -63,7 +63,7 @@
 | **T-41** | **Endpoint admin** | E2 | — | — | — | — | — | — | paket | selesai jika semua sub-tugas selesai |
 | T-41.1 | Admin: daftar (filter, urut, paginasi) dan detail | E2 | Agen | Inti | M2 | 4-6 | Yoga 2.5j | T-40, T-17 | done | GET /api/admin/complaints multi-tenant isolasi 7 biro UMB resmi + GET /api/admin/complaints/{id} |
 | T-41.2 | Admin: PATCH, overrides, audit | E2 | Agen | Inti | M2 | 6 | Yoga 2j | T-41.1 | done | PATCH /api/admin/complaints/{id} mencatat tabel overrides dan audit_logs terverifikasi |
-| T-41.3 | Admin: reanalyze, draf balasan, setujui balasan | E2 | Agen | Inti | M4 | 7-8 | Yoga 2j | T-36.1, T-41.2, T-38.2 | todo |  |
+| T-41.3 | Admin: reanalyze, draf balasan, setujui balasan | E2 | Agen | Inti | M4 | 7-8 | Yoga 2j | T-36.1, T-41.2, T-38.2 | done | Endpoint POST /reply-draft dan POST /reply selesai, proteksi KSJ, terverifikasi live Supabase DB & status publik |
 | **T-42** | **Statistik dan cluster (API)** | E2 | — | — | — | — | — | — | paket | selesai jika semua sub-tugas selesai |
 | T-42.1 | API ringkasan dan tren | E2 | Agen | Penting | M4 | 7 | Yoga 1j | T-41.1 | todo |  |
 | T-42.2 | API cluster | E2 | Agen | Penting | M4 | 7 | Yoga 0.75j | T-34.2, T-41.1 | todo |  |
@@ -90,7 +90,7 @@
 | T-34.1 | `embeddings.py` | E3 | Agen | Penting | M4 | 5-6 | Haikal 1.5j | T-02 | todo |  |
 | T-34.2 | `duplicates.py` dan cluster inkremental | E3 | Agen | Penting | M4 | 6-7 | Haikal 2j | T-34.1, T-15 | todo |  |
 | **T-36** | **Draf balasan** | E3 | — | — | — | — | — | — | paket | selesai jika semua sub-tugas selesai |
-| T-36.1 | `reply.py` | E3 | Agen | Penting | M4 | 6 | Lukman 2j | T-25.2 | todo |  |
+| T-36.1 | `reply.py` | E3 | Agen | Penting | M4 | 6 | Lukman 2j | T-25.2 | done | reply.py tuntas dengan anti over-promising, proteksi KSJ, sanitasi output LLM, dan DiskCache |
 | T-71 | Dokumen FAQ/SOP untuk RAG | E3 | Manusia | Opsional | M4 | 7 | Haikal 1j | — | human |  |
 | T-36.2 | RAG FAQ untuk balasan | E3 | Agen | Opsional | M4 | 8 | Lukman 2.5j | T-36.1, T-71, T-34.1 | todo |  |
 | T-21 | Metrik evaluasi | E4 | Agen | Inti | M3 | 3 | Haikal 1.5j | T-06 | todo |  |

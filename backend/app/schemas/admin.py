@@ -87,3 +87,24 @@ class ComplaintUpdateRequest(BaseModel):
     priority: Optional[str] = Field(None, description="Rendah | Sedang | Tinggi")
     sensitive: Optional[bool] = None
     categories: Optional[List[str]] = None
+
+
+# --- Reply & Approval Schemas ---
+class ReplyDraftResponse(BaseModel):
+    complaint_id: int
+    draft_text: str
+    is_sensitive: bool = False
+    warning: Optional[str] = None
+
+
+class ReplyApprovalRequest(BaseModel):
+    final_text: str = Field(..., min_length=10, description="Teks balasan final resmi yang disetujui admin manusia")
+
+
+class ReplyApprovalResponse(BaseModel):
+    complaint_id: int
+    status: str
+    approved_by: int
+    approved_at: datetime
+    final_text: str
+
