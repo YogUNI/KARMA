@@ -8,6 +8,7 @@ from app.api.health import router as health_router
 from app.api.complaints import router as complaints_router
 from app.api.auth import router as auth_router
 from app.api.admin_complaints import router as admin_complaints_router
+from app.api.admin_stats import router as admin_stats_router
 
 # Setup logging terstruktur tanpa membocorkan PII (docs/10)
 logging.basicConfig(
@@ -56,6 +57,7 @@ app.include_router(health_router, prefix=settings.API_V1_STR)
 app.include_router(complaints_router, prefix=settings.API_V1_STR)
 app.include_router(auth_router, prefix=settings.API_V1_STR)
 app.include_router(admin_complaints_router, prefix=settings.API_V1_STR)
+app.include_router(admin_stats_router, prefix=settings.API_V1_STR)
 
 
 @app.get("/")

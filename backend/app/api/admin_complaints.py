@@ -209,6 +209,18 @@ def get_complaint_detail(
             "approved_at": complaint.reply.approved_at,
         }
 
+    overrides_data = [
+        {
+            "id": ov.id,
+            "field": ov.field,
+            "old_value": ov.old_value,
+            "new_value": ov.new_value,
+            "reason": ov.reason if hasattr(ov, "reason") else None,
+            "created_at": ov.created_at,
+        }
+        for ov in complaint.overrides
+    ]
+
     return ComplaintDetailResponse(
         id=complaint.id,
         ticket_code=complaint.ticket_code,
@@ -221,7 +233,7 @@ def get_complaint_detail(
         created_at=complaint.created_at,
         analysis=analysis_resp,
         reply=reply_data,
-        overrides=[],
+        overrides=overrides_data,
     )
 
 

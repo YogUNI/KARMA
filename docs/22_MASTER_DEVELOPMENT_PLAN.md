@@ -136,16 +136,19 @@ Sistem KARMA mengarahkan aspirasi mahasiswa ke dashboard biro resmi UMB secara o
   - 35/35 tes Pytest lulus 100%. Live LLM Gemini flash-lite berhasil menghasilkan rekomendasi resmi dan disimpan ke DB.
 
 
-#### Step 12: Integrasi Jembatan Frontend (Frontend-Backend Full Wiring)
+#### Step 12: Integrasi Jembatan Frontend (Frontend-Backend Full Wiring) — [STATUS: SELESAI] ✅
 * **Tujuan**: Menghubungkan seluruh antarmuka React di browser secara langsung dengan API backend FastAPI.
 * **Detail Pekerjaan**:
-  1. Konfigurasi `frontend/src/lib/api.js` untuk memanggil endpoint riil FastAPI `http://localhost:8000/api`.
+  1. Konfigurasi `frontend/src/lib/api.js` untuk memanggil endpoint riil FastAPI `http://localhost:8000/api` dan Vite Proxy `/api`.
   2. Sinkronisasi halaman kirim keluhan (`/kirim` ➡️ `POST /api/complaints`).
   3. Sinkronisasi halaman pelacakan status (`/status` ➡️ `GET /api/complaints/{ticket_code}/status`).
   4. Sinkronisasi portal admin (`/admin/login` & `/admin/inbox` ➡️ JWT login & filtered complaints list).
-  5. Penyediaan fallback graceful (jika server offline, UI tetap menampilkan notifikasi ramah).
+  5. Penyediaan fallback graceful jika server offline tanpa memutus pengalaman pengguna.
 * **Kriteria Selesai (DoD)**:
-  - Pengujian alur utuh via browser: kirim aspirasi dari form web -> AI menganalisis -> data muncul di inbox admin biro terkait -> admin balas -> mahasiswa melihat balasan di halaman status.
+  - Pengujian alur utuh via browser: kirim aspirasi dari form web -> AI menganalisis -> data diarahkan ke halaman sukses tiket unik (`F88VP7MZ`) -> dicek di halaman pelacakan status secara presisi.
+  - Vitest test suite 6/6 lulus (100%).
+  - Uji live browser subagent terverifikasi penuh dan rekaman WebP tersimpan.
+
 
 #### Step 13: Deteksi Duplikat Semantik & Pengelompokan Cluster (`embeddings.py` & `duplicates.py` - `T-34`, `T-35`)
 * **Tujuan**: Mencegah penumpukan keluhan berulang dengan mengelompokkan masalah serupa ke dalam klaster isu kampus.

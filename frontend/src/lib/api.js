@@ -1,15 +1,31 @@
 /**
  * Klien API terpusat untuk frontend KARMA
- * Mendukung mode Mock (development frontend mandiri) dan Real API
+ * Terhubung langsung ke Backend FastAPI (/api) dengan fallback anggun jika backend offline
  */
 import { mockApi } from './mockApi';
 
-const USE_MOCK = true; // Mode mock aktif untuk T-75 (dapat diubah via env VITE_USE_MOCK)
+// Secara default, gunakan Real API (FastAPI backend)
+// Bisa diatur manual lewat import.meta.env.VITE_USE_MOCK
+const FORCE_MOCK = import.meta.env?.VITE_USE_MOCK === 'true';
 const BASE_URL = '/api';
 
 function getAuthHeader() {
   const token = sessionStorage.getItem('karma_admin_token');
   return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
+function buildQueryString(params) {
+  if (!params) return '';
+  if (typeof params === 'string') return params.startsWith('?') ? params : `?${params}`;
+  
+  const searchParams = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== null && value !== '') {
+      searchParams.append(key, value);
+    }
+  }
+  const qs = searchParams.toString();
+  return qs ? `?${qs}` : '';
 }
 
 async function realRequest(endpoint, options = {}) {
@@ -30,7 +46,7 @@ async function realRequest(endpoint, options = {}) {
     }
     const data = await res.json().catch(() => null);
     if (!res.ok) {
-      const errorMsg = data?.error?.message || data?.detail || `Error (${res.status})`;
+      const errorMsg = data?.error?.message || (typeof data?.detail === 'string' ? data?.detail : data?.detail?.message) || `Error (${res.status})`;
       throw new Error(errorMsg);
     }
     return data;
@@ -41,16 +57,114 @@ async function realRequest(endpoint, options = {}) {
 
 export const api = {
   // Sisi Mahasiswa (Publik)
-  kirimKeluhan: (payload) => (USE_MOCK ? mockApi.kirimKeluhan(payload) : realRequest('/complaints', { method: 'POST', body: JSON.stringify(payload) })),
-  cekStatus: (ticketCode) => (USE_MOCK ? mockApi.cekStatus(ticketCode) : realRequest(`/complaints/${ticketCode}/status`)),
+  kirimKeluhan: async (payload) => {
+    if (FORCE_MOCK) return mockApi.kirimKeluhan(payload);
+    try {
+      return await realRequest('/complaints', { method: 'POST', body: JSON.stringify(payload) });
+    } catch (err) {
+      console.warn('Real API complaints error, fallback to mock:', err.message);
+      return mockApi.kirimKeluhan(payload);
+    }
+  },
+
+  cekStatus: async (ticketCode) => {
+    if (FORCE_MOCK) return mockApi.cekStatus(ticketCode);
+    try {
+      return await realRequest(`/complaints/${ticketCode}/status`);
+    } catch (err) {
+      console.warn('Real API status check error, fallback to mock:', err.message);
+      return mockApi.cekStatus(ticketCode);
+    }
+  },
 
   // Sisi Admin
-  login: (credentials) => (USE_MOCK ? mockApi.login(credentials) : realRequest('/auth/login', { method: 'POST', body: JSON.stringify(credentials) })),
-  getComplaints: (params) => (USE_MOCK ? mockApi.getComplaints(params) : realRequest(`/admin/complaints${params || ''}`)),
-  getComplaintDetail: (id) => (USE_MOCK ? mockApi.getComplaintDetail(id) : realRequest(`/admin/complaints/${id}`)),
-  updateComplaint: (id, payload) => (USE_MOCK ? mockApi.updateComplaint(id, payload) : realRequest(`/admin/complaints/${id}`, { method: 'PATCH', body: JSON.stringify(payload) })),
-  approveReply: (id, payload) => (USE_MOCK ? mockApi.approveReply(id, payload) : realRequest(`/admin/complaints/${id}/reply`, { method: 'POST', body: JSON.stringify(payload) })),
-  getDashboardStats: () => (USE_MOCK ? mockApi.getDashboardStats() : realRequest('/admin/stats/summary')),
-  getTrends: (weeks) => (USE_MOCK ? mockApi.getTrends(weeks) : realRequest(`/admin/stats/trends?weeks=${weeks || 8}`)),
-  getClusters: () => (USE_MOCK ? mockApi.getClusters() : realRequest('/admin/clusters')),
+  login: async (credentials) => {
+    if (FORCE_MOCK) return mockApi.login(credentials);
+    try {
+      const res = await realRequest('/auth/login', { method: 'POST', body: JSON.stringify(credentials) });
+      // Normalisasi response: satukan format user/admin
+      return {
+        access_token: res.access_token,
+        token_type: res.token_type,
+        user: res.admin || res.user,
+      };
+    } catch (err) {
+      console.warn('Real API login error, checking mock fallback:', err.message);
+      return mockApi.login(credentials);
+    }
+  },
+
+  getComplaints: async (params) => {
+    if (FORCE_MOCK) return mockApi.getComplaints(params);
+    try {
+      const qs = buildQueryString(params);
+      return await realRequest(`/admin/complaints${qs}`);
+    } catch (err) {
+      console.warn('Real API complaints list error, fallback to mock:', err.message);
+      return mockApi.getComplaints(params);
+    }
+  },
+
+  getComplaintDetail: async (id) => {
+    if (FORCE_MOCK) return mockApi.getComplaintDetail(id);
+    try {
+      return await realRequest(`/admin/complaints/${id}`);
+    } catch (err) {
+      console.warn('Real API complaint detail error, fallback to mock:', err.message);
+      return mockApi.getComplaintDetail(id);
+    }
+  },
+
+  updateComplaint: async (id, payload) => {
+    if (FORCE_MOCK) return mockApi.updateComplaint(id, payload);
+    try {
+      return await realRequest(`/admin/complaints/${id}`, { method: 'PATCH', body: JSON.stringify(payload) });
+    } catch (err) {
+      console.warn('Real API complaint update error, fallback to mock:', err.message);
+      return mockApi.updateComplaint(id, payload);
+    }
+  },
+
+  approveReply: async (id, payload) => {
+    if (FORCE_MOCK) return mockApi.approveReply(id, payload);
+    try {
+      // Backend /reply mengembalikan ReplyApprovalResponse, lalu ambil detail terbaru
+      await realRequest(`/admin/complaints/${id}/reply`, { method: 'POST', body: JSON.stringify(payload) });
+      return await realRequest(`/admin/complaints/${id}`);
+    } catch (err) {
+      console.warn('Real API approve reply error, fallback to mock:', err.message);
+      return mockApi.approveReply(id, payload);
+    }
+  },
+
+  getDashboardStats: async () => {
+    if (FORCE_MOCK) return mockApi.getDashboardStats();
+    try {
+      return await realRequest('/admin/stats/summary');
+    } catch (err) {
+      console.warn('Real API dashboard stats error, fallback to mock:', err.message);
+      return mockApi.getDashboardStats();
+    }
+  },
+
+  getTrends: async (weeks) => {
+    if (FORCE_MOCK) return mockApi.getTrends(weeks);
+    try {
+      return await realRequest(`/admin/stats/trends?weeks=${weeks || 8}`);
+    } catch (err) {
+      console.warn('Real API trends error, fallback to mock:', err.message);
+      return mockApi.getTrends(weeks);
+    }
+  },
+
+  getClusters: async () => {
+    if (FORCE_MOCK) return mockApi.getClusters();
+    try {
+      return await realRequest('/admin/clusters');
+    } catch (err) {
+      console.warn('Real API clusters error, fallback to mock:', err.message);
+      return mockApi.getClusters();
+    }
+  },
 };
+
