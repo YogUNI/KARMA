@@ -277,15 +277,15 @@ Agar pemahaman model LLM/NLP benar-benar matang, tajam, dan mampu menangani vari
 | **Step 12** | Integrasi Jembatan Frontend (Frontend-Backend Full Wiring) | **Done** ✅ | Yoga |
 | **Step 13** | Deteksi Duplikat Semantik & Pengelompokan Cluster | **Done** ✅ | Haikal / Lukman |
 | **Step 14** | Fondasi Blueprint Generator & Skema Dataset 7 Biro | **Done** ✅ | Haikal / Yoga |
-| **Step 14A** | **Dataset Masif Biro Sarana & Prasarana (`BSP` - 1.000+ data)** | **Sedang Dikerjakan (Next)** 🚀 | Haikal |
-| **Step 14B** | Dataset Masif Biro Administrasi Pembelajaran (`BAP` - 1.000+ data) | Todo | Haikal |
-| **Step 14C** | Dataset Masif Biro Penjaminan Mutu & Dosen (`BPM` - 1.000+ data) | Todo | Haikal |
-| **Step 14D** | Dataset Masif Biro Teknologi Informasi (`BTI` - 1.000+ data) | Todo | Haikal |
-| **Step 14E** | Dataset Masif Biro Administrasi Keuangan (`BAK` - 1.000+ data) | Todo | Haikal |
-| **Step 14F** | Dataset Masif Biro Kemahasiswaan (`BIMA` - 1.000+ data) | Todo | Haikal |
-| **Step 14G** | Dataset Masif Satgas PPKS Kasus Sensitif (`PPKS` - 1.000+ data) | Todo | Haikal |
-| **Step 15** | Injeksi Domain Knowledge & Profil Biro KARMA (`prompts/knowledge/`) | Todo | Lukman |
-| **Step 16** | NLP Model: Information Extraction (Core Subject) & Biro Routing | Todo | Lukman / Yoga |
+| **Step 14A** | Dataset Masif Biro Sarana & Prasarana (`BSP` - 1.050 data) | **Done** ✅ | Haikal |
+| **Step 14B** | Dataset Masif Biro Administrasi Pembelajaran (`BAP` - 1.050 data) | **Done** ✅ | Haikal |
+| **Step 14C** | Dataset Masif Biro Penjaminan Mutu & Dosen (`BPM` - 1.050 data) | **Done** ✅ | Haikal |
+| **Step 14D** | Dataset Masif Biro Teknologi Informasi (`BTI` - 1.050 data) | **Done** ✅ | Haikal |
+| **Step 14E** | Dataset Masif Biro Administrasi Keuangan (`BAK` - 1.050 data) | **Done** ✅ | Haikal |
+| **Step 14F** | Dataset Masif Biro Kemahasiswaan (`BIMA` - 1.050 data) | **Done** ✅ | Haikal |
+| **Step 14G** | Dataset Masif Satgas PPKS Kasus Sensitif (`PPKS` - 1.050 data) | **Done** ✅ | Haikal |
+| **Step 15** | Injeksi Domain Knowledge & Profil Biro KARMA (`prompts/knowledge/`) | **Done** ✅ | Lukman |
+| **Step 16** | **NLP Model: Information Extraction (Core Subject) & Biro Routing** | **Sedang Dikerjakan (Next)** 🚀 | Lukman / Yoga |
 | **Step 17** | Topic Modeling Statistik (LDA/LSA) & Mindmap Isu Kampus | Todo | Haikal |
 | **Step 18** | Penyelarasan Frontend Admin: Tampilan Inti Keluhan & Disposisi | Todo | Yoga |
 | **Step 19** | Verifikasi Akhir, Audit Keamanan & Demo Readiness Check | Todo | All |
