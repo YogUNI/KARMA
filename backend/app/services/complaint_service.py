@@ -136,6 +136,18 @@ async def create_and_process_complaint(
         )
         db.add(db_analysis)
 
+    # 6. Tahap Deteksi Keluhan Mirip & Klaster Semantik (Step 13 - docs/06 §6)
+    # Gagal embedding/clustering tidak boleh membatalkan pipeline pengiriman tiket
+    try:
+        from app.services.duplicates import get_or_create_complaint_embedding, find_similar_complaints, assign_or_create_cluster
+        emb = get_or_create_complaint_embedding(complaint.id, text_masked, db)
+        similar_items = find_similar_complaints(complaint.id, emb.vector, db)
+        if similar_items:
+            assign_or_create_cluster(complaint, emb.vector, similar_items, db)
+    except Exception as exc:
+        logger.warning(f"Gagal saat proses ekstraksi embedding/cluster untuk tiket {ticket_code}: {exc}")
+
     db.commit()
     db.refresh(complaint)
     return complaint
+

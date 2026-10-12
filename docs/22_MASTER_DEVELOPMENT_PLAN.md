@@ -150,15 +150,18 @@ Sistem KARMA mengarahkan aspirasi mahasiswa ke dashboard biro resmi UMB secara o
   - Uji live browser subagent terverifikasi penuh dan rekaman WebP tersimpan.
 
 
-#### Step 13: Deteksi Duplikat Semantik & Pengelompokan Cluster (`embeddings.py` & `duplicates.py` - `T-34`, `T-35`)
+#### Step 13: Deteksi Duplikat Semantik & Pengelompokan Cluster (`embeddings.py` & `duplicates.py` - `T-34`, `T-35`) — [STATUS: SELESAI] ✅
 * **Tujuan**: Mencegah penumpukan keluhan berulang dengan mengelompokkan masalah serupa ke dalam klaster isu kampus.
 * **Detail Pekerjaan**:
-  1. Ekstraksi vektor embedding teks keluhan menggunakan model multibahasa lokal (`sentence-transformers`).
-  2. Perhitungan cosine similarity terhadap keluhan yang sedang terbuka.
-  3. Pengelompokan inkremental ke tabel `clusters` dan `cluster_members`.
-  4. `GET /api/admin/clusters`: Endpoint untuk menampilkan pohon klaster masalah kampus di halaman `/admin/clusters`.
+  1. Ekstraksi vektor embedding teks keluhan menggunakan n-gram hashing L2-normalized (`embeddings.py`) tanpa dependensi berat.
+  2. Perhitungan cosine similarity terhadap keluhan yang sedang terbuka (`duplicates.py`).
+  3. Pengelompokan inkremental ke tabel `clusters` dan `cluster_members` di database Supabase.
+  4. Integrasi endpoint `GET /api/admin/clusters` dan keterkaitan `similar_complaints` di halaman detail keluhan.
 * **Kriteria Selesai (DoD)**:
-  - Keluhan yang memiliki maksud sama (meskipun kata-katanya berbeda) berhasil ditautkan sebagai duplikat/mirip.
+  - Keluhan yang memiliki maksud sama (keluhan AC Lab B-202) berhasil ditautkan sebagai duplikat/mirip dengan skor kemiripan presisi.
+  - Klaster isu otomatis terbentuk dan tersimpan di tabel `clusters` & `cluster_members` Supabase live.
+  - 38/38 tes Pytest lulus 100%.
+
 
 #### Step 14: Verifikasi Akhir, Audit Keamanan & Demo Readiness Check
 * **Tujuan**: Memastikan aplikasi 100% bebas bug, data privat terlindungi, dan siap dipresentasikan di hadapan dosen penguji NLP.

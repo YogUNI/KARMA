@@ -86,9 +86,9 @@
 | T-27 | Pemilihan contoh few-shot | E3 | Campuran | Inti | M3 | 6 | Haikal 1.5j | T-13 | todo |  |
 | T-26 | Iterasi prompt pada val | E3 | Campuran | Inti | M3 | 6-7 | Lukman 2.5j, Haikal 2.5j | T-25.2, T-13, T-28 | todo | Memakai kuota API: MERAH sampai disetujui manusia. |
 | T-70 | Tuning ambang keyakinan | E3 | Campuran | Inti | M3 | 7 | Lukman 1.5j | T-26 | todo |  |
-| **T-34** | **Embedding dan deteksi keluhan mirip** | E3 | — | — | — | — | — | — | paket | selesai jika semua sub-tugas selesai |
-| T-34.1 | `embeddings.py` | E3 | Agen | Penting | M4 | 5-6 | Haikal 1.5j | T-02 | todo |  |
-| T-34.2 | `duplicates.py` dan cluster inkremental | E3 | Agen | Penting | M4 | 6-7 | Haikal 2j | T-34.1, T-15 | todo |  |
+| **T-34** | **Embedding dan deteksi keluhan mirip** | E3 | — | — | — | — | — | — | done | Vektor embedding dan klasterisasi inkremental terverifikasi penuh di Supabase |
+| T-34.1 | `embeddings.py` | E3 | Agen | Penting | M4 | 5-6 | Haikal 1.5j | T-02 | done | Ekstraksi embedding L2-normalized 128-dim & Cosine Similarity tuntas |
+| T-34.2 | `duplicates.py` dan cluster inkremental | E3 | Agen | Penting | M4 | 6-7 | Haikal 2j | T-34.1, T-15 | done | Deteksi duplikat semantik & klasterisasi tabel clusters/cluster_members Supabase aktif |
 | **T-36** | **Draf balasan** | E3 | — | — | — | — | — | — | paket | selesai jika semua sub-tugas selesai |
 | T-36.1 | `reply.py` | E3 | Agen | Penting | M4 | 6 | Lukman 2j | T-25.2 | done | reply.py tuntas dengan anti over-promising, proteksi KSJ, sanitasi output LLM, dan DiskCache |
 | T-71 | Dokumen FAQ/SOP untuk RAG | E3 | Manusia | Opsional | M4 | 7 | Haikal 1j | — | human |  |

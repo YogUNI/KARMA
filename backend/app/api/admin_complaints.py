@@ -221,6 +221,15 @@ def get_complaint_detail(
         for ov in complaint.overrides
     ]
 
+    # Ambil keluhan mirip (Step 13 - Deteksi Duplikat)
+    similar_list = []
+    try:
+        from app.services.duplicates import get_or_create_complaint_embedding, find_similar_complaints
+        emb = get_or_create_complaint_embedding(complaint.id, complaint.text_masked, db)
+        similar_list = find_similar_complaints(complaint.id, emb.vector, db, limit=5)
+    except Exception as exc:
+        logger.warning(f"Gagal mengambil similar complaints untuk ID {id}: {exc}")
+
     return ComplaintDetailResponse(
         id=complaint.id,
         ticket_code=complaint.ticket_code,
@@ -234,6 +243,7 @@ def get_complaint_detail(
         analysis=analysis_resp,
         reply=reply_data,
         overrides=overrides_data,
+        similar_complaints=similar_list,
     )
 
 

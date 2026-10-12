@@ -40,6 +40,12 @@ class Settings(BaseSettings):
     PROMPT_VERSION: str = "v1"
     FEWSHOT_VERSION: str = "v1"
 
+    # Embedding & Duplicate Detection Settings (docs/06 §4)
+    EMBEDDING_MODEL: str = "paraphrase-multilingual-MiniLM-L12-v2"
+    EMBEDDING_DIM: int = 128
+    DUP_THRESHOLD_HIGH: float = 0.85
+    DUP_THRESHOLD_LOW: float = 0.65
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",

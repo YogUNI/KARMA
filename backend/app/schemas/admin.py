@@ -80,6 +80,7 @@ class ComplaintDetailResponse(BaseModel):
     analysis: Optional[AnalysisDetailResponse] = None
     reply: Optional[Dict[str, Any]] = None
     overrides: List[Dict[str, Any]] = []
+    similar_complaints: List[Dict[str, Any]] = []
 
 
 class ComplaintUpdateRequest(BaseModel):

@@ -2,7 +2,7 @@ import logging
 from typing import Optional, List, Dict
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy import select, func
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from app.db.session import get_db
 from app.db.models import Admin, Complaint, Analysis, Issue
@@ -129,28 +129,73 @@ def get_clusters(
 
     clusters: List[ClusterItem] = []
 
-    # Klaster Sarana & Prasarana
-    fas_members = [
-        ClusterMemberItem(
-            id=c.id,
-            ticket_code=c.ticket_code,
-            summary=c.analyses[0].summary if c.analyses and c.analyses[0].summary else c.text_masked[:80],
-            similarity=0.94,
+    # 1. Coba baca dari tabel clusters dan cluster_members di database
+    from app.db.models import Cluster, ClusterMember
+    db_clusters = db.execute(
+        select(Cluster)
+        .options(
+            selectinload(Cluster.members).selectinload(ClusterMember.complaint).selectinload(Complaint.analyses)
         )
-        for c in complaints
-        if any(iss.category == "FAS" for a in c.analyses for iss in a.issues)
-    ]
+    ).scalars().all()
 
-    if fas_members:
-        clusters.append(
-            ClusterItem(
-                id=1,
-                label="Lonjakan Isu Pendingin Ruangan (AC) & Sarana Kelas Gedung Kampus",
-                category="FAS",
-                biro_name="Biro Sarana & Prasarana (BSP)",
-                size=len(fas_members),
-                members=fas_members,
+    biro_name_map = {
+        "FAS": "Biro Sarana & Prasarana (BSP)",
+        "AKD": "Biro Administrasi Pembelajaran (BAP)",
+        "DSN": "Biro Penjaminan Mutu & Audit (BPM)",
+        "ADM": "Biro Teknologi Informasi (BTI)",
+        "KEU": "Biro Administrasi Keuangan (BAK)",
+        "KMH": "Biro Kemahasiswaan & Konseling (BIMA)",
+        "KSJ": "Satgas PPKS Universitas Mercu Buana",
+    }
+
+    if db_clusters:
+        for cl in db_clusters:
+            m_items = []
+            for m in cl.members:
+                if m.complaint:
+                    m_items.append(
+                        ClusterMemberItem(
+                            id=m.complaint.id,
+                            ticket_code=m.complaint.ticket_code,
+                            summary=m.complaint.analyses[-1].summary if m.complaint.analyses else m.complaint.text_masked[:80],
+                            similarity=round(m.similarity, 2),
+                        )
+                    )
+            clusters.append(
+                ClusterItem(
+                    id=cl.id,
+                    label=cl.label or "Klaster Isu Kampus Terpadu",
+                    category=cl.category or "GEN",
+                    biro_name=biro_name_map.get(cl.category, "Biro Layanan Terpadu UMB"),
+                    size=len(m_items),
+                    members=m_items,
+                )
             )
-        )
+
+    # 2. Jika tabel clusters masih kosong, bentuk kelompok dari isu complaints
+    if not clusters:
+        fas_members = [
+            ClusterMemberItem(
+                id=c.id,
+                ticket_code=c.ticket_code,
+                summary=c.analyses[0].summary if c.analyses and c.analyses[0].summary else c.text_masked[:80],
+                similarity=0.94,
+            )
+            for c in complaints
+            if any(iss.category == "FAS" for a in c.analyses for iss in a.issues)
+        ]
+
+        if fas_members:
+            clusters.append(
+                ClusterItem(
+                    id=1,
+                    label="Lonjakan Isu Pendingin Ruangan (AC) & Sarana Kelas Gedung Kampus",
+                    category="FAS",
+                    biro_name="Biro Sarana & Prasarana (BSP)",
+                    size=len(fas_members),
+                    members=fas_members,
+                )
+            )
 
     return clusters
+
