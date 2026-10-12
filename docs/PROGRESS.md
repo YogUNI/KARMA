@@ -186,6 +186,7 @@
 | 2026-10-10 | Yoga / Agen | T-47.1 | Halaman detail /admin/keluhan/:id (layout 2-kolom, sorotan bukti evidence_span, multi-isu, deteksi mirip) | main |
 | 2026-10-12 | Yoga / Agen | Step 14 (T-13/NLP) | Riset Biro Kampus UMB & Pembuatan 7 Dataset Terdedikasi (`data/biro/*.csv`), 245 baris, knowledge profile biro UMB, validasi 39/39 pytest & vitest | main |
 | 2026-10-12 | Haikal / Agen | Step 14A (NLP/BSP) | Dataset Masif Biro Sarpras UMB (`dataset_bsp_sarpras.csv`), 1.050 baris data, variasi gaya chat/singkatan/slang/formal, validasi pytest 39/39 | main |
+| 2026-10-12 | Haikal / Agen | Step 14B (NLP/BAP) | Dataset Masif Biro Akademik Pembelajaran UMB (`dataset_bap_akademik.csv`), 1.050 baris data, variasi gaya chat/singkatan/slang/formal, validasi pytest 39/39 | main |
 
 ## Checkpoint data (diisi manusia mingguan)
 | Minggu | Respons terkumpul | Target | Terlabel | Catatan |
