@@ -74,7 +74,7 @@
 | T-66 | Ukur latensi ujung ke ujung dan putuskan sinkron/background | E2 | Campuran | Penting | M4 | 7-8 | Lukman 1j | T-38.2 | todo |  |
 | T-43.2 | CORS, header keamanan, validasi dan sanitasi input | E2 | Agen | Inti | M6 | 8 | Lukman 1.5j | T-43.1 | todo |  |
 | T-68 | Retensi, penghapusan data, dan reset demo | E2 | Agen | Penting | M6 | 8 | Haikal 1.5j | T-17 | todo |  |
-| T-22 | `masking.py` | E3 | Agen | Inti | M2 | 2-3 | Lukman 2.5j | T-02 | todo |  |
+| T-22 | `masking.py` | E3 | Agen | Inti | M2 | 2-3 | Lukman 2.5j | T-02 | done | 100% lulus 150 kasus uji dataset sintetis, multi-gelar dosen & tricky cases |
 | **T-23** | **Lapisan penyedia LLM** | E3 | — | — | — | — | — | — | paket | selesai jika semua sub-tugas selesai |
 | T-23.1 | Abstraksi provider, Gemini, cache, retry | E3 | Agen | Inti | M2 | 3 | Lukman 2.5j | T-14, T-03 | todo |  |
 | T-23.2 | OpenAI, DeepSeek, fallback, pencatatan biaya | E3 | Agen | Penting | M3 | 6 | Lukman 1.5j | T-23.1 | todo |  |
