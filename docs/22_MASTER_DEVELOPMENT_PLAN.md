@@ -150,24 +150,61 @@ Sistem KARMA mengarahkan aspirasi mahasiswa ke dashboard biro resmi UMB secara o
   - Uji live browser subagent terverifikasi penuh dan rekaman WebP tersimpan.
 
 
-#### Step 14: Riset & Pembuatan Dataset Terdedikasi Per Biro UMB (`data/biro/*.csv`)
-* **Tujuan**: Membangun dataset berlabel khusus untuk 7 biro Universitas Mercu Buana dengan variasi gaya bahasa mahasiswa (slang Jakarta, singkatan kampus, typo, campur kode, keluhan multi-isu).
-* **Detail Pekerjaan**:
-  1. Riset konteks layanan & SOP resmi tiap biro UMB:
-     - `dataset_bsp_sarpras.csv`: Biro Sarana & Prasarana (AC, proyektor, lift, lab komputer, kelistrikan Gedung D/Menara).
-     - `dataset_bap_akademik.csv`: Biro Administrasi Pembelajaran (SIA, KRS, KHS, kuota kelas, transkrip nilai, jadwal ujian).
-     - `dataset_bpm_mutudosen.csv`: Biro Penjaminan Mutu & Audit (kinerja dosen, kehadiran dosen, metode ajar, transparansi nilai).
-     - `dataset_bti_teknologi.csv`: Biro Teknologi Informasi (akun SSO, WiFi kampus, email student, server portal down).
-     - `dataset_bak_keuangan.csv`: Biro Administrasi Keuangan (validasi UKT/SPP, virtual account bank, dispensasi cicilan).
-     - `dataset_bima_kemahasiswaan.csv`: Biro Kemahasiswaan & Konseling (dana ormawa/BEM, dispensasi lomba, poin SKP, beasiswa).
-     - `dataset_ppks_satgas.csv`: Satgas PPKS (pelecehan seksual verbal/fisik, kekerasan, perundungan ekstrim - privasi ketat).
-  2. Standarisasi skema CSV dataset per biro:
-     `id,text_raw,text_masked,target_biro,topic_category,core_subject,entities_json,evidence_span,priority,emotion,linguistic_style`
-  3. Skrip validasi integritas dataset (`scripts/validate_biro_datasets.py`) memastikan tidak ada kebocoran PII dan format evidence span valid.
-* **Kriteria Selesai (DoD)**:
-  - 7 file CSV terdedikasi per biro tersimpan rapi di folder `data/biro/`.
-  - Tiap dataset memuat minimal variasi representatif dari kasus nyata kampus.
-  - Skrip validator memverifikasi validitas 100% data.
+#### Step 14: Fondasi & Blueprint Generator Dataset Skala Masif 7 Biro UMB — [STATUS: SELESAI] ✅
+* **Tujuan**: Membangun arsitektur skema data (`core_subject`, `evidence_span`, `target_biro`), profil knowledge 7 biro UMB (`prompts/knowledge/umb_biro_knowledge.json`), engine generator, dan test suite validasi integritas data (`backend/tests/test_biro_datasets.py`).
+* **Hasil**: Fondasi engine teruji 100% dan terhubung ke git remote `main`.
+
+---
+
+### 📚 FASE 4: PEMBUATAN DATASET TERDEDIKASI PER BIRO KAMPUS UMB (MASIF & KOMPLEKS)
+
+Agar pemahaman model LLM/NLP benar-benar matang, tajam, dan mampu menangani variasi bahasa mahasiswa yang kompleks (slang Jakarta, singkatan SMS/chat ekstrem, campur kode Indo-English, kalimat bertele-tele, gaya formal santun, hingga sarkasme), setiap biro dikembangkan secara terfokus satu per satu menjadi **dataset skala masif (ribuan baris)**:
+
+#### [CURRENT STEP] Step 14A: Dataset Masif Biro Sarana & Prasarana (`BSP` - `FAS`) 🚀
+* **Tujuan**: Membangun dataset masif khusus keluhan fisik/sarpras kampus UMB (Gedung D, Menara Tower, Lab B-202, AC mati, proyektor kedap-kedip, lift macet, toilet rusak, parkiran semrawut).
+* **Kompleksitas Bahasa**: Slang Jaksel (*literally, which is, engap*), singkatan chat (*ac d r.302 mati dr kmrn tlg bgt d bnerin*), keluhan formal, dan sarkasme fasilitas.
+* **Volume Target**: Minimal 1.000+ data baris terstandarisasi dengan `core_subject` presisi dan `evidence_span` otentik.
+* **File Target**: `data/biro/dataset_bsp_sarpras.csv`
+
+#### Step 14B: Dataset Masif Biro Administrasi Pembelajaran (`BAP` - `AKD`)
+* **Tujuan**: Membangun dataset masif keluhan akademik kurikulum (KRS error/penuh, kuota kelas bentrok, KHS nilai belum keluar, verifikasi sidang skripsi lama, salah cetak transkrip nilai).
+* **Kompleksitas Bahasa**: Emosi panik tenggat waktu KRS/KPRS, singkatan matkul (*strukdat, AI, metpen*), bahasa sopan ke staf biro vs emosi di grup mahasiswa.
+* **Volume Target**: Minimal 1.000+ data baris terstandarisasi.
+* **File Target**: `data/biro/dataset_bap_akademik.csv`
+
+#### Step 14C: Dataset Masif Biro Penjaminan Mutu & Kinerja Dosen (`BPM` - `DSN`)
+* **Tujuan**: Membangun dataset masif terkait audit mutu pembelajaran (dosen sering telat >45 menit, dosen cuma kasih tugas tanpa mengajar RPS, penilaian tidak transparan, penolakan izin sakit).
+* **Kompleksitas Bahasa**: Bahasa implisit/sungkan, curhatan frustrasi nilai mahasiswa tingkat akhir, aduan formal etik perkuliahan.
+* **Volume Target**: Minimal 1.000+ data baris terstandarisasi.
+* **File Target**: `data/biro/dataset_bpm_mutudosen.csv`
+
+#### Step 14D: Dataset Masif Biro Operasional Teknologi Informasi (`BTI` - `ADM`/`SIS`)
+* **Tujuan**: Membangun dataset masif insiden infrastruktur IT kampus (Portal SIA down 504 Gateway saat war KRS, WiFi @UMB-Hotspot no internet, akun SSO terkunci, aktivasi email student gagal).
+* **Kompleksitas Bahasa**: Istilah teknis bercampur slang emosi, typo kepanikan (*error 504 ga bs login krs*, *wifi lemot parah*).
+* **Volume Target**: Minimal 1.000+ data baris terstandarisasi.
+* **File Target**: `data/biro/dataset_bti_teknologi.csv`
+
+#### Step 14E: Dataset Masif Biro Administrasi Keuangan (`BAK` - `KEU`)
+* **Tujuan**: Membangun dataset masif seputar administrasi keuangan mahasiswa (status UKT via VA BCA belum sinkron lunas, tagihan ganda praktikum, permohonan dispensasi cicilan kuliah, denda membengkak).
+* **Kompleksitas Bahasa**: Permohonan santun penuh harap keluarga mahasiswa, kepanikan terancam cuti akademik akibat sistem bank belum update.
+* **Volume Target**: Minimal 1.000+ data baris terstandarisasi.
+* **File Target**: `data/biro/dataset_bak_keuangan.csv`
+
+#### Step 14F: Dataset Masif Biro Kemahasiswaan & Alumni (`BIMA` - `KMH`)
+* **Tujuan**: Membangun dataset masif kegiatan mahasiswa & ormawa (dana proposal BEM/HIMA belum cair H-2 acara, surat izin dispensasi lomba nasional mandek, verifikasi SKP ditolak tanpa keterangan, beasiswa internal).
+* **Kompleksitas Bahasa**: Bahasa aktivis mahasiswa kampus, nada desakan urgensi acara, pertanyaan birokrasi kemahasiswaan.
+* **Volume Target**: Minimal 1.000+ data baris terstandarisasi.
+* **File Target**: `data/biro/dataset_bima_kemahasiswaan.csv`
+
+#### Step 14G: Dataset Masif Satgas Pencegahan & Penanganan Kekerasan Seksual (`PPKS` - `KSJ`)
+* **Tujuan**: Membangun dataset masif aduan kasus sensitif (pelecehan seksual verbal/fisik, pemerasan nilai berkedok ajakan tidak wajar, perundungan/bullying, perlindungan saksi/whistleblower).
+* **Kompleksitas Bahasa**: Bahasa trauma, ketakutan mendalam, pesan rahasia, permintaan jaminan anonimitas dan pendampingan psikologis.
+* **Volume Target**: Minimal 1.000+ data baris terstandarisasi.
+* **File Target**: `data/biro/dataset_ppks_satgas.csv`
+
+---
+
+### 🧠 FASE 5: INJEKSI DOMAIN KNOWLEDGE & ENHANCEMENT ENGINE NLP
 
 #### Step 15: Injeksi Domain Knowledge & Profil Biro KARMA (`prompts/knowledge/`)
 * **Tujuan**: Memberikan pemahaman mendalam (*Domain Knowledge Injection / Pre-knowledge*) ke sistem LLM NLP tentang katalog layanan, batasan wewenang biro, dan entitas resmi kampus UMB.
@@ -195,7 +232,7 @@ Sistem KARMA mengarahkan aspirasi mahasiswa ke dashboard biro resmi UMB secara o
 * **Tujuan**: Menyediakan analisis ilmiah NLP berbasis Topic Modeling (LDA / LSA / BERTopic) untuk memetakan distribusi kata-topik dan mindmap isu kampus secara akademis.
 * **Detail Pekerjaan**:
   1. Skrip pemodelan topik `ml/topic_modeling/run_topic_model.py`:
-     - Pra-proses teks berbahasa Indonesia (stopword removal, stemming/lemmatization ringan, normalisasi slang).
+     - Pra-proses teks berbahasa Indonesia (stopword removal, normalisasi slang).
      - Ekstraksi topik berbasis TF-IDF + TruncatedSVD (LSA) atau N-gram clustering.
      - Penemuan tema-tema tersembunyi (*latent topics*) dari seluruh corpus keluhan mahasiswa.
   2. Pembuatan visualisasi mindmap interaktif topik keluhan kampus untuk laporan penelitian dan presentasi dosen.
@@ -221,31 +258,33 @@ Sistem KARMA mengarahkan aspirasi mahasiswa ke dashboard biro resmi UMB secara o
   2. Pengujian end-to-end smoke test lintas 7 biro (uji login tiap biro, uji kasus darurat KSJ, uji keluhan multi-isu).
   3. Dokumentasi panduan demo interaktif di `README.md`.
 * **Kriteria Selesai (DoD)**:
-  - Seluruh 19 langkah tuntas, seluruh test suite hijau, aplikasi siap pakai dan siap demo.
+  - Seluruh langkah tuntas, seluruh test suite hijau, aplikasi siap pakai dan siap demo.
 
 ---
 
-## 🚦 Status Pengerjaan Saat Ini
+## 🚦 Status Pengerjaan Terkini
 
 | Step | Deskripsi | Status | Penanggung Jawab |
 | :--- | :--- | :--- | :--- |
-| **Step 1** | Halaman Sukses Tanda Terima Berkas Resmi (`/sukses`) | **Done** ✅ | Yoga (Fullstack Lead) |
-| **Step 2** | Halaman Admin Login & Portal Keamanan (`/admin/login`) | **Done** ✅ | Yoga |
-| **Step 3** | Halaman Detail & Dashboard Verifikasi Biro | **Done** ✅ | Yoga |
-| **Step 4** | Scaffold Backend FastAPI (`T-14`) | **Done** ✅ | Lukman / Yoga |
-| **Step 5** | Database PostgreSQL Supabase, SQLAlchemy 2 & Alembic (`T-15`) | **Done** ✅ | Lukman |
-| **Step 6** | Modul Privasi & Penyamaran Identitas (`masking.py` - `T-22`) | **Done** ✅ | Lukman |
-| **Step 7** | Abstraksi LLM Provider & Disk Cache (`llm_provider.py` - `T-23.1`) | **Done** ✅ | Lukman |
-| **Step 8** | Triase Otomatis & Validator Pydantic (`analyzer.py` - `T-24`, `T-25`) | **Done** ✅ | Lukman |
-| **Step 9** | Endpoint Publik Aspirasi & Persistensi Supabase (`T-39`, `T-38.1`) | **Done** ✅ | Yoga |
+| **Step 1 - 3** | Frontend UI & Desain Portal Mahasiswa & Admin | **Done** ✅ | Yoga (Fullstack Lead) |
+| **Step 4 - 6** | Backend FastAPI, Database Supabase, PII Masking | **Done** ✅ | Lukman / Yoga |
+| **Step 7 - 9** | LLM Provider, Disk Cache, Analyzer Pydantic, Public API | **Done** ✅ | Lukman / Yoga |
 | **Step 10** | Autentikasi Admin JWT & Multi-Tenant Biro Kampus UMB | **Done** ✅ | Yoga / Lukman |
 | **Step 11** | Modul Draf Balasan Resmi & Persetujuan Admin (`reply.py`) | **Done** ✅ | Lukman / Yoga |
 | **Step 12** | Integrasi Jembatan Frontend (Frontend-Backend Full Wiring) | **Done** ✅ | Yoga |
 | **Step 13** | Deteksi Duplikat Semantik & Pengelompokan Cluster | **Done** ✅ | Haikal / Lukman |
-| **Step 14** | **Riset & Pembuatan Dataset Terdedikasi Per Biro UMB (`data/biro/*.csv`)** | **Sedang Dikerjakan (Next)** 🚀 | Haikal / Yoga |
+| **Step 14** | Fondasi Blueprint Generator & Skema Dataset 7 Biro | **Done** ✅ | Haikal / Yoga |
+| **Step 14A** | **Dataset Masif Biro Sarana & Prasarana (`BSP` - 1.000+ data)** | **Sedang Dikerjakan (Next)** 🚀 | Haikal |
+| **Step 14B** | Dataset Masif Biro Administrasi Pembelajaran (`BAP` - 1.000+ data) | Todo | Haikal |
+| **Step 14C** | Dataset Masif Biro Penjaminan Mutu & Dosen (`BPM` - 1.000+ data) | Todo | Haikal |
+| **Step 14D** | Dataset Masif Biro Teknologi Informasi (`BTI` - 1.000+ data) | Todo | Haikal |
+| **Step 14E** | Dataset Masif Biro Administrasi Keuangan (`BAK` - 1.000+ data) | Todo | Haikal |
+| **Step 14F** | Dataset Masif Biro Kemahasiswaan (`BIMA` - 1.000+ data) | Todo | Haikal |
+| **Step 14G** | Dataset Masif Satgas PPKS Kasus Sensitif (`PPKS` - 1.000+ data) | Todo | Haikal |
 | **Step 15** | Injeksi Domain Knowledge & Profil Biro KARMA (`prompts/knowledge/`) | Todo | Lukman |
 | **Step 16** | NLP Model: Information Extraction (Core Subject) & Biro Routing | Todo | Lukman / Yoga |
 | **Step 17** | Topic Modeling Statistik (LDA/LSA) & Mindmap Isu Kampus | Todo | Haikal |
 | **Step 18** | Penyelarasan Frontend Admin: Tampilan Inti Keluhan & Disposisi | Todo | Yoga |
 | **Step 19** | Verifikasi Akhir, Audit Keamanan & Demo Readiness Check | Todo | All |
+
 
