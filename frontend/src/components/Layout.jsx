@@ -49,16 +49,17 @@ function DesktopNav({ isHomePage, navItems, activeSection, location }) {
 
         <span className="text-slate-300">/</span>
 
-        <span
+        <Link
+          to="/kirim"
           className={`px-3 py-1.5 rounded-lg font-bold flex items-center gap-1.5 transition-colors ${
             isKirimPage
               ? 'bg-amber-100/90 text-brand-950 border border-amber-300/80 shadow-2xs'
-              : 'text-slate-600 hover:text-slate-900'
+              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
           }`}
         >
-          <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+          {isKirimPage && <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>}
           <span>Formulir Aspirasi</span>
-        </span>
+        </Link>
 
         <Link
           to="/status"
