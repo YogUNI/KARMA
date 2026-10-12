@@ -1,0 +1,450 @@
+import abc
+import hashlib
+import json
+import logging
+import os
+import time
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any, Dict, Optional
+
+import httpx
+
+from app.core.config import settings
+
+logger = logging.getLogger(__name__)
+
+
+@dataclass
+class LLMResponse:
+    content: str
+    provider: str
+    model_name: str
+    latency_ms: int
+    tokens_in: int = 0
+    tokens_out: int = 0
+    cached: bool = False
+    cost_estimate: float = 0.0
+    error: Optional[str] = None
+    raw: Optional[Dict[str, Any]] = field(default=None, repr=False)
+
+
+class DiskCache:
+    """
+    Disk-based cache untuk panggilan LLM berbasis SHA-256 hash.
+    Kunci = sha256(provider | model | prompt_version | fewshot_flag | temperature | max_tokens | text_masked)
+    Sesuai docs/06 §2.4.
+    """
+
+    def __init__(self, cache_dir: Optional[str] = None):
+        self.cache_dir = Path(cache_dir or settings.LLM_CACHE_DIR)
+        self.cache_dir.mkdir(parents=True, exist_ok=True)
+
+    def _generate_key(
+        self,
+        provider: str,
+        model: str,
+        prompt_version: str,
+        fewshot_flag: bool,
+        temperature: float,
+        max_tokens: int,
+        text_masked: str,
+    ) -> str:
+        raw_key = (
+            f"{provider}|{model}|{prompt_version}|{fewshot_flag}|"
+            f"{temperature:.2f}|{max_tokens}|{text_masked}"
+        )
+        return hashlib.sha256(raw_key.encode("utf-8")).hexdigest()
+
+    def get(
+        self,
+        provider: str,
+        model: str,
+        prompt_version: str,
+        fewshot_flag: bool,
+        temperature: float,
+        max_tokens: int,
+        text_masked: str,
+    ) -> Optional[LLMResponse]:
+        key = self._generate_key(
+            provider, model, prompt_version, fewshot_flag, temperature, max_tokens, text_masked
+        )
+        file_path = self.cache_dir / f"{key}.json"
+        if not file_path.exists():
+            return None
+
+        try:
+            with open(file_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            return LLMResponse(
+                content=data["content"],
+                provider=data.get("provider", provider),
+                model_name=data.get("model_name", model),
+                latency_ms=data.get("latency_ms", 0),
+                tokens_in=data.get("tokens_in", 0),
+                tokens_out=data.get("tokens_out", 0),
+                cached=True,
+                cost_estimate=data.get("cost_estimate", 0.0),
+                error=data.get("error"),
+                raw=data.get("raw"),
+            )
+        except Exception as e:
+            logger.warning(f"Gagal membaca cache dari {file_path}: {e}")
+            return None
+
+    def set(
+        self,
+        provider: str,
+        model: str,
+        prompt_version: str,
+        fewshot_flag: bool,
+        temperature: float,
+        max_tokens: int,
+        text_masked: str,
+        response: LLMResponse,
+    ) -> None:
+        key = self._generate_key(
+            provider, model, prompt_version, fewshot_flag, temperature, max_tokens, text_masked
+        )
+        file_path = self.cache_dir / f"{key}.json"
+        try:
+            data = {
+                "content": response.content,
+                "provider": response.provider,
+                "model_name": response.model_name,
+                "latency_ms": response.latency_ms,
+                "tokens_in": response.tokens_in,
+                "tokens_out": response.tokens_out,
+                "cost_estimate": response.cost_estimate,
+                "error": response.error,
+                "cached_at": time.time(),
+            }
+            with open(file_path, "w", encoding="utf-8") as f:
+                json.dump(data, f, ensure_ascii=False, indent=2)
+        except Exception as e:
+            logger.warning(f"Gagal menulis cache ke {file_path}: {e}")
+
+
+class LLMProvider(abc.ABC):
+    """
+    Kelas abstrak untuk seluruh penyedia LLM di KARMA.
+    Mendukung retry eksponensial untuk kode status 429 dan 5xx.
+    """
+
+    def __init__(
+        self,
+        model_name: str,
+        temperature: float = 0.1,
+        max_tokens: int = 1024,
+        timeout_seconds: int = 30,
+        cache: Optional[DiskCache] = None,
+    ):
+        self.model_name = model_name
+        self.temperature = temperature
+        self.max_tokens = max_tokens
+        self.timeout_seconds = timeout_seconds
+        self.cache = cache or DiskCache()
+
+    @property
+    @abc.abstractmethod
+    def provider_name(self) -> str:
+        """Nama unik penyedia: 'mock', 'gemini', 'openai', dll."""
+        pass
+
+    @abc.abstractmethod
+    async def _call_api(self, prompt: str, system_instruction: Optional[str] = None) -> LLMResponse:
+        """Implementasi spesifik panggilan API ke penyedia."""
+        pass
+
+    async def generate(
+        self,
+        prompt: str,
+        text_masked: str,
+        system_instruction: Optional[str] = None,
+        prompt_version: str = "v1",
+        fewshot_flag: bool = True,
+        use_cache: bool = True,
+        max_retries: int = 2,
+    ) -> LLMResponse:
+        """
+        Pintu gerbang terpadu pemanggilan LLM dengan Disk Cache dan Retry Backoff.
+        """
+        # 1. Cek Disk Cache
+        if use_cache and self.cache:
+            cached_resp = self.cache.get(
+                provider=self.provider_name,
+                model=self.model_name,
+                prompt_version=prompt_version,
+                fewshot_flag=fewshot_flag,
+                temperature=self.temperature,
+                max_tokens=self.max_tokens,
+                text_masked=text_masked,
+            )
+            if cached_resp is not None:
+                return cached_resp
+
+        # 2. Panggilan API dengan Exponential Backoff untuk 429/5xx
+        attempt = 0
+        backoff_delay = 1.0  # detik
+        last_error = None
+
+        while attempt <= max_retries:
+            try:
+                start_time = time.perf_counter()
+                response = await self._call_api(prompt, system_instruction)
+                latency_ms = int((time.perf_counter() - start_time) * 1000)
+                response.latency_ms = latency_ms
+
+                # Simpan ke cache bila sukses
+                if use_cache and self.cache and not response.error:
+                    self.cache.set(
+                        provider=self.provider_name,
+                        model=self.model_name,
+                        prompt_version=prompt_version,
+                        fewshot_flag=fewshot_flag,
+                        temperature=self.temperature,
+                        max_tokens=self.max_tokens,
+                        text_masked=text_masked,
+                        response=response,
+                    )
+
+                return response
+
+            except httpx.HTTPStatusError as exc:
+                last_error = f"HTTP {exc.response.status_code}: {exc.response.text}"
+                # Retry hanya untuk rate limit (429) atau server errors (5xx)
+                if exc.response.status_code in (429, 500, 502, 503, 504) and attempt < max_retries:
+                    logger.warning(
+                        f"Retry {attempt + 1}/{max_retries} for {self.provider_name} "
+                        f"after HTTP {exc.response.status_code}. Waiting {backoff_delay}s."
+                    )
+                    time.sleep(backoff_delay)
+                    backoff_delay *= 2.0
+                    attempt += 1
+                    continue
+                break
+
+            except (httpx.TimeoutException, httpx.RequestError) as exc:
+                last_error = f"Network/Timeout error: {str(exc)}"
+                if attempt < max_retries:
+                    logger.warning(
+                        f"Retry {attempt + 1}/{max_retries} for {self.provider_name} "
+                        f"after network exception. Waiting {backoff_delay}s."
+                    )
+                    time.sleep(backoff_delay)
+                    backoff_delay *= 2.0
+                    attempt += 1
+                    continue
+                break
+
+            except Exception as exc:
+                last_error = f"Unexpected error: {str(exc)}"
+                break
+
+        # Bila seluruh percobaan gagal
+        return LLMResponse(
+            content="",
+            provider=self.provider_name,
+            model_name=self.model_name,
+            latency_ms=0,
+            error=last_error or "Unknown failure",
+        )
+
+
+class MockProvider(LLMProvider):
+    """
+    MockProvider untuk pengujian otomatis, CI/CD, dan walking skeleton tanpa biaya.
+    Mengembalikan format JSON analisis atau draf balasan yang realistis dan valid.
+    """
+
+    def __init__(
+        self,
+        model_name: str = "mock-triase-v1",
+        temperature: float = 0.0,
+        max_tokens: int = 512,
+        cache: Optional[DiskCache] = None,
+        mock_response_content: Optional[str] = None,
+        should_fail: bool = False,
+    ):
+        super().__init__(
+            model_name=model_name,
+            temperature=temperature,
+            max_tokens=max_tokens,
+            cache=cache,
+        )
+        self.mock_response_content = mock_response_content
+        self.should_fail = should_fail
+
+    @property
+    def provider_name(self) -> str:
+        return "mock"
+
+    async def _call_api(self, prompt: str, system_instruction: Optional[str] = None) -> LLMResponse:
+        if self.should_fail:
+            raise httpx.RequestError("Mock network failure triggered for testing")
+
+        # Jika ada mock konten kustom yang ditentukan
+        if self.mock_response_content:
+            content = self.mock_response_content
+        else:
+            # Default respons JSON terstruktur triase KARMA yang valid
+            mock_data = {
+                "issues": [
+                    {
+                        "category": "FAS",
+                        "detail": "Fasilitas AC di ruang kelas tidak berfungsi dengan baik",
+                        "entities": {
+                            "dosen": None,
+                            "mata_kuliah": None,
+                            "unit": "Fasilitas Kampus",
+                            "waktu": "Semester ini",
+                        },
+                        "evidence_span": "AC rusak",
+                    }
+                ],
+                "emotion": "kecewa",
+                "sarcasm": False,
+                "priority": "Sedang",
+                "priority_reason": "Mengganggu kenyamanan kegiatan belajar mengajar",
+                "sensitive": False,
+                "summary": "Mahasiswa mengeluhkan fasilitas pendingin ruangan yang rusak di ruang kelas.",
+                "missing_info": [],
+                "confidence": 0.95,
+                "needs_human_review": False,
+            }
+            content = json.dumps(mock_data, ensure_ascii=False)
+
+        return LLMResponse(
+            content=content,
+            provider=self.provider_name,
+            model_name=self.model_name,
+            latency_ms=15,
+            tokens_in=120,
+            tokens_out=85,
+        )
+
+
+class GeminiProvider(LLMProvider):
+    """
+    Implementasi Google Gemini API via official HTTP REST API (v1beta).
+    Endpoint: https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent
+    Mendukung Structured Output JSON (response_mime_type="application/json").
+    """
+
+    def __init__(
+        self,
+        api_key: Optional[str] = None,
+        model_name: Optional[str] = None,
+        temperature: Optional[float] = None,
+        max_tokens: Optional[int] = None,
+        timeout_seconds: Optional[int] = None,
+        cache: Optional[DiskCache] = None,
+    ):
+        model = model_name or settings.LLM_MODEL or "gemini-1.5-flash"
+        temp = temperature if temperature is not None else settings.LLM_TEMPERATURE
+        max_tok = max_tokens if max_tokens is not None else settings.LLM_MAX_TOKENS
+        timeout = timeout_seconds if timeout_seconds is not None else settings.LLM_TIMEOUT_SECONDS
+
+        super().__init__(
+            model_name=model,
+            temperature=temp,
+            max_tokens=max_tok,
+            timeout_seconds=timeout,
+            cache=cache,
+        )
+        self.api_key = api_key or settings.GEMINI_API_KEY
+        self.base_url = "https://generativelanguage.googleapis.com/v1beta"
+
+    @property
+    def provider_name(self) -> str:
+        return "gemini"
+
+    async def _call_api(self, prompt: str, system_instruction: Optional[str] = None) -> LLMResponse:
+        if not self.api_key:
+            raise ValueError(
+                "GEMINI_API_KEY belum disetel. Isi GEMINI_API_KEY di file .env lokal Anda."
+            )
+
+        url = f"{self.base_url}/models/{self.model_name}:generateContent"
+        params = {"key": self.api_key}
+
+        # Format request payload sesuai Google Gemini REST API v1beta
+        contents = [
+            {
+                "parts": [
+                    {"text": prompt}
+                ]
+            }
+        ]
+
+        generation_config: Dict[str, Any] = {
+            "temperature": self.temperature,
+            "maxOutputTokens": self.max_tokens,
+            "responseMimeType": "application/json",
+        }
+
+        payload: Dict[str, Any] = {
+            "contents": contents,
+            "generationConfig": generation_config,
+        }
+
+        if system_instruction:
+            payload["systemInstruction"] = {
+                "parts": [{"text": system_instruction}]
+            }
+
+        async with httpx.AsyncClient(timeout=self.timeout_seconds) as client:
+            response = await client.post(url, params=params, json=payload)
+            response.raise_for_status()
+            data = response.json()
+
+        # Ekstraksi respons teks dari struktur candidates Gemini
+        content_text = ""
+        tokens_in = 0
+        tokens_out = 0
+
+        try:
+            candidates = data.get("candidates", [])
+            if candidates and "content" in candidates[0]:
+                parts = candidates[0]["content"].get("parts", [])
+                if parts:
+                    content_text = parts[0].get("text", "")
+
+            usage = data.get("usageMetadata", {})
+            tokens_in = usage.get("promptTokenCount", 0)
+            tokens_out = usage.get("candidatesTokenCount", 0)
+
+        except Exception as e:
+            logger.error(f"Gagal mem-parsing payload respons Gemini: {e}")
+            raise ValueError(f"Malformed Gemini API response: {e}")
+
+        return LLMResponse(
+            content=content_text,
+            provider=self.provider_name,
+            model_name=self.model_name,
+            latency_ms=0,
+            tokens_in=tokens_in,
+            tokens_out=tokens_out,
+            raw=data,
+        )
+
+
+def get_llm_provider(
+    provider_name: Optional[str] = None,
+    cache: Optional[DiskCache] = None,
+    **kwargs: Any,
+) -> LLMProvider:
+    """
+    Factory function untuk mendapatkan instans LLMProvider sesuai konfigurasi.
+    """
+    selected = (provider_name or settings.LLM_PROVIDER or "mock").lower()
+
+    if selected == "gemini":
+        return GeminiProvider(cache=cache, **kwargs)
+    elif selected == "mock":
+        return MockProvider(cache=cache, **kwargs)
+    else:
+        logger.warning(
+            f"Provider '{selected}' belum didukung penuh atau belum dikonfigurasi. Menggunakan MockProvider."
+        )
+        return MockProvider(cache=cache, **kwargs)

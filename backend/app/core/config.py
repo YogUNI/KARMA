@@ -24,6 +24,22 @@ class Settings(BaseSettings):
     JWT_ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
     
+    # LLM Settings
+    LLM_PROVIDER: str = "gemini"
+    LLM_MODEL: str = "gemini-1.5-flash"
+    LLM_FALLBACK_PROVIDER: str = "mock"
+    LLM_FALLBACK_MODEL: str = "mock-model"
+    GEMINI_API_KEY: str | None = None
+    OPENAI_API_KEY: str | None = None
+    DEEPSEEK_API_KEY: str | None = None
+    LLM_TEMPERATURE: float = 0.1
+    LLM_MAX_TOKENS: int = 1024
+    LLM_TIMEOUT_SECONDS: int = 30
+    LLM_DAILY_LIMIT: int = 500
+    LLM_CACHE_DIR: str = ".cache/llm"
+    PROMPT_VERSION: str = "v1"
+    FEWSHOT_VERSION: str = "v1"
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",

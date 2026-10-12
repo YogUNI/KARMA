@@ -76,7 +76,7 @@
 | T-68 | Retensi, penghapusan data, dan reset demo | E2 | Agen | Penting | M6 | 8 | Haikal 1.5j | T-17 | todo |  |
 | T-22 | `masking.py` | E3 | Agen | Inti | M2 | 2-3 | Lukman 2.5j | T-02 | done | 100% lulus 150 kasus uji dataset sintetis, multi-gelar dosen & tricky cases |
 | **T-23** | **Lapisan penyedia LLM** | E3 | — | — | — | — | — | — | paket | selesai jika semua sub-tugas selesai |
-| T-23.1 | Abstraksi provider, Gemini, cache, retry | E3 | Agen | Inti | M2 | 3 | Lukman 2.5j | T-14, T-03 | todo |  |
+| T-23.1 | Abstraksi provider, Gemini, cache, retry | E3 | Agen | Inti | M2 | 3 | Lukman 2.5j | T-14, T-03 | done | llm_provider.py selesai (MockProvider, Gemini REST API, DiskCache SHA-256, retry backoff), 100% test lulus |
 | T-23.2 | OpenAI, DeepSeek, fallback, pencatatan biaya | E3 | Agen | Penting | M3 | 6 | Lukman 1.5j | T-23.1 | todo |  |
 | T-24 | Skema analisis dan validator | E3 | Agen | Inti | M2 | 3 | Lukman 2j | T-06 | todo |  |
 | **T-25** | **Analyzer** | E3 | — | — | — | — | — | — | paket | selesai jika semua sub-tugas selesai |
