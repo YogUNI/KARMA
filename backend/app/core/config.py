@@ -37,8 +37,8 @@ class Settings(BaseSettings):
     LLM_TIMEOUT_SECONDS: int = 30
     LLM_DAILY_LIMIT: int = 500
     LLM_CACHE_DIR: str = ".cache/llm"
-    PROMPT_VERSION: str = "v1"
-    FEWSHOT_VERSION: str = "v1"
+    PROMPT_VERSION: str = "v2"
+    FEWSHOT_VERSION: str = "v2"
 
     # Embedding & Duplicate Detection Settings (docs/06 §4)
     EMBEDDING_MODEL: str = "paraphrase-multilingual-MiniLM-L12-v2"

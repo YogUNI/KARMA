@@ -1,0 +1,74 @@
+{
+  "benchmark_name": "KARMA UMB 7-Biro Routing & Core Subject Ground Truth",
+  "total_corpus_size": 7350,
+  "total_biros": 7,
+  "biro_distribution": {
+    "BAK": 1050,
+    "BAP": 1050,
+    "BIMA": 1050,
+    "BPM": 1050,
+    "BSP": 1050,
+    "BTI": 1050,
+    "PPKS": 1050
+  },
+  "priority_distribution": {
+    "Tinggi": 4013,
+    "Sedang": 2415,
+    "Rendah": 922
+  },
+  "linguistic_styles_covered": 5,
+  "style_distribution": {
+    "formal_santun": 1655,
+    "slang_jakarta": 2194,
+    "typo_singkatan": 3212,
+    "sarkasme": 242,
+    "campur_kode": 47
+  },
+  "evidence_exact_match_rate": 1.0,
+  "core_subject_coverage": 1.0,
+  "per_biro_summary": [
+    {
+      "biro": "BAK",
+      "filename": "dataset_bak_keuangan.csv",
+      "total_samples": 1050,
+      "evidence_match_rate": 1.0
+    },
+    {
+      "biro": "BAP",
+      "filename": "dataset_bap_akademik.csv",
+      "total_samples": 1050,
+      "evidence_match_rate": 1.0
+    },
+    {
+      "biro": "BIMA",
+      "filename": "dataset_bima_kemahasiswaan.csv",
+      "total_samples": 1050,
+      "evidence_match_rate": 1.0
+    },
+    {
+      "biro": "BPM",
+      "filename": "dataset_bpm_mutudosen.csv",
+      "total_samples": 1050,
+      "evidence_match_rate": 1.0
+    },
+    {
+      "biro": "BSP",
+      "filename": "dataset_bsp_sarpras.csv",
+      "total_samples": 1050,
+      "evidence_match_rate": 1.0
+    },
+    {
+      "biro": "BTI",
+      "filename": "dataset_bti_teknologi.csv",
+      "total_samples": 1050,
+      "evidence_match_rate": 1.0
+    },
+    {
+      "biro": "PPKS",
+      "filename": "dataset_ppks_satgas.csv",
+      "total_samples": 1050,
+      "evidence_match_rate": 1.0
+    }
+  ],
+  "academic_conclusion": "Dataset 7 biro UMB (7.350 sampel) memiliki 100% konsistensi ground truth biro target, 100% verifikasi otentisitas kutipan bukti (evidence span), dan cakupan ekstraksi inti masalah (core subject) 1 kalimat padat untuk seluruh kategori biro kampus."
+}

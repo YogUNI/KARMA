@@ -101,3 +101,44 @@ async def test_create_and_process_complaint_service_logic(mock_db_session):
     # Pastikan data tersimpan via db.add & commit dipanggil
     assert mock_db_session.add.call_count >= 3  # complaint, analysis, issue
     assert mock_db_session.commit.called is True
+
+
+@pytest.mark.asyncio
+async def test_create_and_process_complaint_v2_routing(mock_db_session):
+    v2_payload = {
+        "issues": [
+            {
+                "category": "AKD",
+                "target_biro": "BAP",
+                "core_subject": "Kendala kuota kelas mata kuliah KRS penuh",
+                "detail": "KRS mata kuliah Pemrograman Web kelas paralel penuh",
+                "entities": {"dosen": None, "mata_kuliah": "Pemrograman Web", "unit": "BAP", "waktu": None},
+                "evidence_span": "kuota kelas Pemrograman Web penuh",
+            }
+        ],
+        "target_biro": "BAP",
+        "core_subject": "Kendala kuota kelas mata kuliah KRS penuh",
+        "emotion": "cemas",
+        "sarcasm": False,
+        "priority": "Tinggi",
+        "priority_reason": "Batas pengisian KRS tinggal 1 hari",
+        "sensitive": False,
+        "summary": "Mahasiswa mengeluhkan kuota kelas KRS Pemrograman Web penuh.",
+        "missing_info": [],
+        "confidence": 0.98,
+        "needs_human_review": False,
+    }
+    mock = MockProvider(mock_response_content=json.dumps(v2_payload))
+
+    req = ComplaintCreateRequest(
+        text="Halo min kuota kelas Pemrograman Web penuh padahal besok batas akhir KRS tolong buka kelas tambahan.",
+        is_anonymous=True,
+    )
+
+    complaint = await create_and_process_complaint(req, mock_db_session, provider_override=mock)
+
+    assert complaint.priority == "Tinggi"
+    assert complaint.sensitive is False
+    assert complaint.needs_human_review is False
+    assert mock_db_session.add.call_count >= 3
+

@@ -114,9 +114,14 @@ def list_complaints(
     for c in complaints:
         cats: List[str] = []
         summary_text: Optional[str] = None
+        target_biro_val: Optional[str] = None
+        core_subject_val: Optional[str] = None
         if c.analyses:
             latest_analysis = c.analyses[-1]
             summary_text = latest_analysis.summary
+            if latest_analysis.result_json and isinstance(latest_analysis.result_json, dict):
+                target_biro_val = latest_analysis.result_json.get("target_biro")
+                core_subject_val = latest_analysis.result_json.get("core_subject")
             for issue in latest_analysis.issues:
                 if issue.category not in cats:
                     cats.append(issue.category)
@@ -130,6 +135,8 @@ def list_complaints(
                 sensitive=c.sensitive,
                 needs_human_review=c.needs_human_review,
                 categories=cats,
+                target_biro=target_biro_val,
+                core_subject=core_subject_val,
                 summary=summary_text,
                 created_at=c.created_at,
                 similar_count=0,
@@ -176,22 +183,45 @@ def get_complaint_detail(
     analysis_resp: Optional[AnalysisDetailResponse] = None
     if complaint.analyses:
         latest = complaint.analyses[-1]
-        issue_items = [
-            IssueDetailItem(
-                id=iss.id,
-                category=iss.category,
-                detail=iss.detail,
-                entities=iss.entities_json,
-                evidence_span=iss.evidence_span,
-                evidence_ok=iss.evidence_ok,
+        raw_target_biro = None
+        raw_core_subject = None
+        if latest.result_json and isinstance(latest.result_json, dict):
+            raw_target_biro = latest.result_json.get("target_biro")
+            raw_core_subject = latest.result_json.get("core_subject")
+
+        issue_items = []
+        for idx, iss in enumerate(latest.issues):
+            iss_target_biro = None
+            iss_core_subject = None
+            if (
+                latest.result_json
+                and isinstance(latest.result_json, dict)
+                and "issues" in latest.result_json
+                and isinstance(latest.result_json["issues"], list)
+                and idx < len(latest.result_json["issues"])
+            ):
+                iss_target_biro = latest.result_json["issues"][idx].get("target_biro")
+                iss_core_subject = latest.result_json["issues"][idx].get("core_subject")
+
+            issue_items.append(
+                IssueDetailItem(
+                    id=iss.id,
+                    category=iss.category,
+                    target_biro=iss_target_biro,
+                    core_subject=iss_core_subject,
+                    detail=iss.detail,
+                    entities=iss.entities_json,
+                    evidence_span=iss.evidence_span,
+                    evidence_ok=iss.evidence_ok,
+                )
             )
-            for iss in latest.issues
-        ]
 
         analysis_resp = AnalysisDetailResponse(
             provider=latest.provider,
             model_name=latest.model_name,
             prompt_version=latest.prompt_version,
+            target_biro=raw_target_biro,
+            core_subject=raw_core_subject,
             confidence=latest.confidence,
             emotion=latest.emotion,
             sarcasm=latest.sarcasm,
