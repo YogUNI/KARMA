@@ -83,25 +83,25 @@ export default function PageTransitionLoader() {
         }`} 
       />
 
-      {/* 2. CARD MODAL DIALOG ULTRA TRANSLUCENT FROSTED GLASS (KACA ES EMBUN NYATA) */}
+      {/* 2. CARD MODAL DIALOG FROSTED GLASS SIMETRIS & SEIMBANG */}
       <div 
-        className={`relative z-10 w-full max-w-md bg-white/30 backdrop-blur-2xl rounded-3xl p-6 sm:p-7 space-y-4.5 transition-all duration-200 ease-out shadow-[0_20px_50px_-10px_rgba(0,0,0,0.3),inset_0_1px_1.5px_rgba(255,255,255,0.7),inset_0_-1px_1px_rgba(255,255,255,0.2)] border border-white/50 ring-1 ring-white/20 ${
+        className={`relative z-10 w-full max-w-lg bg-white/45 backdrop-blur-2xl rounded-3xl p-7 sm:p-8 space-y-6 transition-all duration-200 ease-out shadow-[0_25px_60px_-15px_rgba(0,0,0,0.35),inset_0_1px_2px_rgba(255,255,255,0.8),inset_0_-1px_1px_rgba(255,255,255,0.3)] border border-white/60 ring-1 ring-white/30 text-center ${
           isFadingOut ? 'scale-[0.98] opacity-0' : 'scale-100 opacity-100 animate-in zoom-in-95'
         }`}
       >
-        {/* Teks Pesan Pengguna (Elegan, Tajam & Mudah Dibaca di Atas Kaca Embun) */}
-        <div className="space-y-1.5 text-center sm:text-left">
-          <h3 className="font-heading font-extrabold text-sm sm:text-base text-slate-950 leading-snug tracking-tight drop-shadow-[0_1px_1px_rgba(255,255,255,0.8)]">
+        {/* Teks Pesan Pengguna (Center Aligned, Hirarki Jelas & Bernapas) */}
+        <div className="space-y-2 max-w-md mx-auto">
+          <h3 className="font-heading font-black text-base sm:text-lg text-slate-950 tracking-tight leading-snug">
             Mohon tunggu, permintaan Anda sedang diproses...
           </h3>
-          <p className="text-xs text-slate-800 font-sans font-medium leading-relaxed drop-shadow-[0_1px_1px_rgba(255,255,255,0.6)]">
+          <p className="text-xs sm:text-sm text-slate-700 font-sans font-medium leading-relaxed">
             {statusText}
           </p>
         </div>
 
-        {/* Progress Bar Sutra Biru Navy UMB & Emas dengan Efek Mengalir (Flowing Stream) */}
-        <div className="space-y-2 pt-1">
-          <div className="w-full h-2.5 rounded-full bg-slate-900/10 backdrop-blur-md overflow-hidden p-0.5 border border-white/60 relative shadow-[inset_0_1px_2px_rgba(0,0,0,0.15)]">
+        {/* Progress Bar Sutra Biru Navy UMB & Emas dengan Tata Letak Proporsional */}
+        <div className="space-y-2.5 pt-1">
+          <div className="w-full h-2 sm:h-2.5 rounded-full bg-slate-900/10 backdrop-blur-md overflow-hidden p-0.5 border border-white/70 relative shadow-[inset_0_1px_2px_rgba(0,0,0,0.12)]">
             <div
               className="h-full rounded-full bg-gradient-to-r from-brand-950 via-amber-500 to-brand-900 shadow-sm transition-all duration-300 ease-out animate-flowing-shimmer relative overflow-hidden"
               style={{ width: `${progress}%` }}
@@ -110,9 +110,13 @@ export default function PageTransitionLoader() {
               <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/50 to-transparent animate-flowing-shimmer" />
             </div>
           </div>
-          <div className="flex items-center justify-between text-[11px] font-mono text-slate-700 font-semibold tracking-tight drop-shadow-[0_1px_1px_rgba(255,255,255,0.6)]">
-            <span>Sistem Triase Cerdas Terpadu</span>
-            <span className="font-bold text-slate-950 transition-all duration-200">{progress}%</span>
+
+          <div className="flex items-center justify-between text-[11px] font-mono text-slate-600 font-medium px-0.5">
+            <span className="flex items-center gap-1.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
+              Sistem Triase Kampus UMB
+            </span>
+            <span className="font-bold text-slate-950 text-xs">{progress}%</span>
           </div>
         </div>
       </div>
