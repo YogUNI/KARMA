@@ -166,5 +166,27 @@ export const api = {
       return mockApi.getClusters();
     }
   },
+
+  // Sinkronisasi Pemeliharaan Sistem Universal (Server-Backed Kill Switch)
+  getMaintenanceStatus: async () => {
+    try {
+      return await realRequest('/system/maintenance');
+    } catch (err) {
+      return null;
+    }
+  },
+
+  updateMaintenanceStatus: async (payload) => {
+    try {
+      return await realRequest('/admin/maintenance', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
+    } catch (err) {
+      console.warn('Gagal sinkronisasi maintenance ke server:', err.message);
+      return null;
+    }
+  },
 };
+
 

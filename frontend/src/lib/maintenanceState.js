@@ -1,8 +1,4 @@
-/**
- * maintenanceState.js — Kontrak & State Manager Pemeliharaan Sistem KARMA
- * Bertanggung jawab mengelola sakelar server (Kill-Switch) secara persisten,
- * reaktif, dan tersinkronisasi lintas-tab secara real-time.
- */
+import { api } from './api';
 
 const STORAGE_KEY = 'karma_maintenance_state';
 const CUSTOM_EVENT_NAME = 'karma_maintenance_change';
@@ -44,8 +40,7 @@ export function getMaintenanceState() {
 }
 
 /**
- * Memperbarui status pemeliharaan (Menghidupkan / Mematikan Server)
- * Memicu event sinkronisasi seketika di tab yang sama dan lintas-tab.
+ * Memperbarui status pemeliharaan lokal & memicu event sinkronisasi seketika
  * @param {object} updates Objek pembaruan status
  * @returns {object} State terbaru setelah disimpan
  */
@@ -75,51 +70,88 @@ export function setMaintenanceState(updates = {}) {
 }
 
 /**
+ * Sinkronkan status pemeliharaan dari Central Backend API
+ * Berjalan otomatis di semua browser mahasiswa (Chrome lain, Edge, Incognito, HP)
+ * @returns {Promise<object>} Status terbaru dari server
+ */
+export async function syncMaintenanceWithServer() {
+  try {
+    const remote = await api.getMaintenanceStatus();
+    if (remote && typeof remote.is_active === 'boolean') {
+      const nextState = setMaintenanceState({
+        isActive: remote.is_active,
+        title: remote.title || DEFAULT_MAINTENANCE_CONFIG.title,
+        reason: remote.reason || DEFAULT_MAINTENANCE_CONFIG.reason,
+        estimatedEnd: remote.estimated_end || DEFAULT_MAINTENANCE_CONFIG.estimatedEnd,
+        emergencyContact: remote.emergency_contact || DEFAULT_MAINTENANCE_CONFIG.emergencyContact,
+        activatedAt: remote.activated_at,
+        activatedBy: remote.activated_by,
+      });
+      return nextState;
+    }
+  } catch (err) {
+    // Jika koneksi gagal, tetap gunakan local fallback
+  }
+  return getMaintenanceState();
+}
+
+/**
  * Mengaktifkan Maintenance Mode (Kill-Switch ON)
- * @param {string} reason Alasan teknis pemeliharaan
- * @param {string} estimatedEnd Estimasi durasi perbaikan
- * @param {string} adminEmail Email admin yang mengeksekusi
+ * Mengembalikan state terkini secara langsung dan menyinkronkan ke Central Server di latar belakang.
  */
 export function activateMaintenance(
   reason = DEFAULT_MAINTENANCE_CONFIG.reason,
   estimatedEnd = DEFAULT_MAINTENANCE_CONFIG.estimatedEnd,
   adminEmail = 'super_admin@karma.ac.id'
 ) {
-  return setMaintenanceState({
+  const local = setMaintenanceState({
     isActive: true,
     reason,
     estimatedEnd,
     activatedAt: new Date().toISOString(),
     activatedBy: adminEmail
   });
+
+  // Kirim ke Central Server Backend (Fire & Forget di background)
+  api.updateMaintenanceStatus({
+    is_active: true,
+    reason,
+    estimated_end: estimatedEnd,
+  }).catch(() => {});
+
+  return local;
 }
 
 /**
  * Menonaktifkan Maintenance Mode (Server Kembali Normal / ONLINE)
+ * Mengembalikan state terkini secara langsung dan menyinkronkan ke Central Server di latar belakang.
  */
 export function deactivateMaintenance() {
-  return setMaintenanceState({
+  const local = setMaintenanceState({
     isActive: false,
     activatedAt: null,
     activatedBy: null
   });
+
+  // Kirim ke Central Server Backend (Fire & Forget di background)
+  api.updateMaintenanceStatus({
+    is_active: false
+  }).catch(() => {});
+
+  return local;
 }
 
 /**
  * Helper listener untuk komponen React:
  * Memantau perubahan status pemeliharaan baik dari tab ini maupun tab lain.
- * @param {function} callback Fungsi yang dijalankan saat state berubah
- * @returns {function} Fungsi unsubscribe
  */
 export function subscribeMaintenanceState(callback) {
   if (typeof window === 'undefined') return () => {};
 
-  // 1. Handler untuk perubahan di tab yang sama via CustomEvent
   const handleCustomEvent = (e) => {
     callback(e.detail || getMaintenanceState());
   };
 
-  // 2. Handler untuk perubahan dari tab lain via window StorageEvent
   const handleStorageEvent = (e) => {
     if (e.key === STORAGE_KEY) {
       callback(getMaintenanceState());

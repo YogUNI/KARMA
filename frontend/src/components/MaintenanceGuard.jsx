@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useLocation, useNavigate, Navigate } from 'react-router-dom';
-import { getMaintenanceState, subscribeMaintenanceState } from '../lib/maintenanceState';
+import { getMaintenanceState, subscribeMaintenanceState, syncMaintenanceWithServer } from '../lib/maintenanceState';
 
 /**
  * MaintenanceGuard — Global Route Guard Pemeliharaan Sistem
@@ -21,28 +21,29 @@ export default function MaintenanceGuard({ children }) {
   const navigate = useNavigate();
   const [maintenance, setMaintenance] = useState(getMaintenanceState());
 
-  // 1. Selalu periksa dan sinkronkan state terkini dari localStorage setiap rute berubah
+  // 1. Selalu periksa dan sinkronkan state terkini dari localStorage & server setiap rute berubah
   useEffect(() => {
     const currentState = getMaintenanceState();
     setMaintenance(currentState);
+    syncMaintenanceWithServer().then((serverState) => {
+      if (serverState) setMaintenance(serverState);
+    });
   }, [location.pathname]);
 
-  // 2. Berlangganan event sinkronisasi (CustomEvent tab saat ini & StorageEvent lintas tab)
-  // Dilengkapi polling berkala (1000ms) untuk memastikan tab yang tidak aktif langsung teralihkan
+  // 2. Berlangganan event sinkronisasi lokal dan server polling (lintas semua profil browser & perangkat)
   useEffect(() => {
     const unsubscribe = subscribeMaintenanceState((nextState) => {
       setMaintenance(nextState);
     });
 
+    // Polling server terpusat berkala (setiap 2 detik)
     const intervalId = setInterval(() => {
-      const fresh = getMaintenanceState();
-      setMaintenance((prev) => {
-        if (prev.isActive !== fresh.isActive || prev.updatedAt !== fresh.updatedAt) {
-          return fresh;
+      syncMaintenanceWithServer().then((serverState) => {
+        if (serverState) {
+          setMaintenance(serverState);
         }
-        return prev;
       });
-    }, 1000);
+    }, 2000);
 
     return () => {
       unsubscribe();

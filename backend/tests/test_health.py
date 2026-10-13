@@ -24,3 +24,15 @@ async def test_root_endpoint():
         data = response.json()
         assert data["app"] == "KARMA API"
         assert data["health"] == "/api/health"
+
+
+@pytest.mark.asyncio
+async def test_system_maintenance_endpoint():
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        response = await client.get("/api/system/maintenance")
+        assert response.status_code == 200
+        data = response.json()
+        assert "is_active" in data
+        assert "title" in data
+        assert "emergency_contact" in data
