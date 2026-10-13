@@ -50,14 +50,16 @@ export default function AdminLogin() {
         biro: email.includes('mercubuana') ? 'BSP' : 'ALL',
         biro_label: email.includes('mercubuana') ? 'Biro Sarana & Prasarana Kampus Meruya' : 'Seluruh Biro & Unit Kampus UMB'
       };
+      
+      // Buka gate dan simpan token
+      sessionStorage.setItem('karma_gate_unlocked', 'true');
       login(res.access_token, userData);
       
-      // Delay halus 450ms agar animasi feedback login mengalir natural ke rute tujuan
-      setTimeout(() => {
-        navigate(from, { replace: true });
-      }, 450);
+      // Arahkan langsung ke dashboard/inbox
+      navigate(from, { replace: true });
     } catch (err) {
       setError(err.message || 'Kredensial tidak valid. Pastikan email biro dan kata sandi sudah benar.');
+    } finally {
       setIsLoading(false);
     }
   };
