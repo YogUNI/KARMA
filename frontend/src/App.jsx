@@ -13,6 +13,7 @@ import Inbox from './pages/Inbox';
 import Detail from './pages/Detail';
 import Dashboard from './pages/Dashboard';
 import Clusters from './pages/Clusters';
+import Operations from './pages/Operations';
 
 import Maintenance from './pages/Maintenance';
 import MaintenanceGuard from './components/MaintenanceGuard';
@@ -63,6 +64,14 @@ export default function App() {
           element={
             <ProtectedRoute>
               <Clusters />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/operations"
+          element={
+            <ProtectedRoute>
+              <Operations />
             </ProtectedRoute>
           }
         />

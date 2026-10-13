@@ -323,7 +323,7 @@ Fase ini mengimplementasikan konsol kendali misi (*Mission Control*) khusus **Ti
   3. Pengujian unit test lulus 100% (11/11 Vitest passing).
 * **Kriteria Selesai (DoD)**: Navigasi publik otomatis terkunci saat mode maintenance aktif, dan langsung terbuka kembali saat dinonaktifkan.
 
-#### [CURRENT STEP] Step 23: Dashboard Pengendali Tim KARMA: Sakelar Server & Simulator Pemeliharaan 🚀
+#### Step 23: Dashboard Pengendali Tim KARMA: Sakelar Server & Simulator Pemeliharaan — [STATUS: SELESAI] ✅
 * **Tujuan**: Menyediakan antarmuka sakelar kendali server yang mudah digunakan oleh Tim KARMA.
 * **Detail Pekerjaan**:
   1. Buat halaman kendali `frontend/src/pages/Operations.jsx` (Bagian Kontrol Server):
@@ -331,9 +331,10 @@ Fase ini mengimplementasikan konsol kendali misi (*Mission Control*) khusus **Ti
      - Formulir pengubahan pesan pemeliharaan, estimasi selesai, dan alasan teknis secara langsung (*live edit*).
      - Tombol uji coba pratinjau: *"Lihat Tampilan Mahasiswa"*.
   2. Tambahkan navigasi menu **"Pengendalian & Traffic"** di sidebar `AdminLayout.jsx` khusus untuk akun `role === 'super_admin'` (Tim KARMA), disembunyikan dari staf biro biasa (`biro_officer`).
+  3. Mendaftarkan rute terlindungi `/admin/operations` di `App.jsx`.
 * **Kriteria Selesai (DoD)**: Tim KARMA dapat mematikan dan menghidupkan server cukup dengan 1 klik, tersinkronisasi langsung ke seluruh website.
 
-#### Step 24: Telemetri Lalu Lintas Web (Web Traffic Analytics Ala Vercel / Datadog)
+#### [CURRENT STEP] Step 24: Telemetri Lalu Lintas Web (Web Traffic Analytics Ala Vercel / Datadog) 🚀
 * **Tujuan**: Menyajikan metrik lalu lintas website secara mendalam, visual, dan akurat di halaman Operasional.
 * **Detail Pekerjaan**:
   1. Implementasikan visualisasi analitik lalu lintas di `frontend/src/pages/Operations.jsx` (Bagian Telemetri):
