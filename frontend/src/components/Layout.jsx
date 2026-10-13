@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { getMaintenanceState } from '../lib/maintenanceState';
 
 function DesktopNav({ isHomePage, navItems, activeSection, location }) {
   const [bubbleStyle, setBubbleStyle] = useState({ left: 0, width: 0, opacity: 0 });
@@ -561,6 +562,23 @@ export function Footer() {
 }
 
 export function Layout({ children }) {
+  const location = useLocation();
+  const maintenance = getMaintenanceState();
+
+  // Jika maintenance mode sedang aktif dan halaman bukan bypass/bukan /maintenance,
+  // langsung redirect secara instan di level Layout
+  if (maintenance.isActive) {
+    const path = location.pathname;
+    const isMaintenancePage = path === '/maintenance';
+    const isBypass = path.startsWith('/portal-biro') || path.startsWith('/admin') || path === '/404';
+    if (!isMaintenancePage && !isBypass) {
+      if (typeof window !== 'undefined') {
+        window.location.replace('/maintenance');
+      }
+      return null;
+    }
+  }
+
   return (
     <div className="min-h-screen flex flex-col bg-slate-50/50 text-slate-900 font-sans">
       <Navbar />
