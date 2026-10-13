@@ -83,36 +83,36 @@ export default function PageTransitionLoader() {
         }`} 
       />
 
-      {/* 2. CARD MODAL DIALOG BERSIH BERUKURAN PAS & MINIMALIS */}
+      {/* 2. CARD MODAL DIALOG FROSTED GLASS TRANSPARAN (LUXURY GLASSMORPHISM) */}
       <div 
-        className={`relative z-10 w-full max-w-md bg-white rounded-2xl shadow-[0_25px_60px_-15px_rgba(15,23,42,0.35)] border border-slate-200/90 p-6 sm:p-7 space-y-4 transition-all duration-200 ease-out ${
+        className={`relative z-10 w-full max-w-md bg-white/75 backdrop-blur-xl rounded-2xl shadow-[0_25px_60px_-12px_rgba(15,23,42,0.3)] border border-white/80 ring-1 ring-slate-900/5 p-6 sm:p-7 space-y-4 transition-all duration-200 ease-out ${
           isFadingOut ? 'scale-[0.98] opacity-0' : 'scale-100 opacity-100 animate-in zoom-in-95'
         }`}
       >
-        {/* Teks Pesan Pengguna (Bersih, Rapi & Ramah) */}
+        {/* Teks Pesan Pengguna (Elegan, Tajam & Mudah Dibaca) */}
         <div className="space-y-1.5 text-center sm:text-left">
-          <h3 className="font-heading font-bold text-sm sm:text-base text-slate-900 leading-snug">
+          <h3 className="font-heading font-bold text-sm sm:text-base text-slate-900 leading-snug tracking-tight">
             Mohon tunggu, permintaan Anda sedang diproses...
           </h3>
-          <p className="text-xs text-slate-500 font-sans leading-relaxed">
+          <p className="text-xs text-slate-600 font-sans leading-relaxed">
             {statusText}
           </p>
         </div>
 
         {/* Progress Bar Sutra Biru Navy UMB & Emas dengan Efek Mengalir (Flowing Stream) */}
         <div className="space-y-1.5 pt-1">
-          <div className="w-full h-2 rounded-full bg-slate-100 overflow-hidden p-0.5 border border-slate-200/60 relative">
+          <div className="w-full h-2 rounded-full bg-slate-200/60 backdrop-blur-sm overflow-hidden p-0.5 border border-white/80 relative shadow-inner">
             <div
               className="h-full rounded-full bg-gradient-to-r from-brand-950 via-amber-500 to-brand-900 shadow-sm transition-all duration-300 ease-out animate-flowing-shimmer relative overflow-hidden"
               style={{ width: `${progress}%` }}
             >
               {/* Garis kilau air sutra bergerak di atas progress bar */}
-              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/35 to-transparent animate-flowing-shimmer" />
+              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/40 to-transparent animate-flowing-shimmer" />
             </div>
           </div>
-          <div className="flex items-center justify-between text-[10px] font-mono text-slate-400">
+          <div className="flex items-center justify-between text-[10px] font-mono text-slate-500 font-medium">
             <span>Sistem Triase Cerdas Terpadu</span>
-            <span className="font-bold text-slate-600 transition-all duration-200">{progress}%</span>
+            <span className="font-bold text-slate-700 transition-all duration-200">{progress}%</span>
           </div>
         </div>
       </div>
