@@ -31,12 +31,13 @@ const CONTOH_ASPIRASI = [
 ];
 
 const DAFTAR_BIRO = [
-  { kode: 'BSP', nama: 'Biro Sarana & Prasarana', desc: 'AC ruang kuliah, proyektor, lift, kelistrikan & toilet kampus Meruya/Menteng.' },
-  { kode: 'BAP', nama: 'Biro Administrasi Pembelajaran', desc: 'Registrasi KRS di SIA, kurikulum, perbaikan KHS, dan transkrip nilai.' },
-  { kode: 'BOP', nama: 'Biro Operasional Perkuliahan', desc: 'Jadwal kuliah harian, presensi dosen/mahasiswa, loket operasional Gedung D.' },
-  { kode: 'BAK', nama: 'Biro Administrasi Keuangan', desc: 'Pembayaran UKT/SPP, verifikasi virtual account, cicilan uang kuliah.' },
-  { kode: 'BIRMAWA', nama: 'Biro Kemahasiswaan', desc: 'Organisasi mahasiswa (BEM/HIMA/UKM), beasiswa, SKP, dispensasi lomba.' },
-  { kode: 'BTI', nama: 'Biro Teknologi Informasi', desc: 'WiFi kampus, reset password SSO/SIA UMB, akun email @student.mercubuana.ac.id.' },
+  { kode: 'BSP', nama: 'Biro Sarana & Prasarana', desc: 'AC ruang kuliah, proyektor, lift Menara UMB, kelistrikan & toilet kampus Meruya/Menteng.' },
+  { kode: 'BAP', nama: 'Biro Administrasi Pembelajaran', desc: 'Registrasi KRS di SIA, kuota kelas, kurikulum, perbaikan KHS, dan transkrip nilai.' },
+  { kode: 'BPM', nama: 'Biro Penjaminan Mutu (LPM)', desc: 'Audit mutu dosen, kehadiran jam mengajar, transparansi nilai, dan silabus RPS.' },
+  { kode: 'BTI', nama: 'Biro Teknologi Informasi', desc: 'Server portal SIA down, koneksi WiFi kampus, akun SSO terkunci, dan email student.' },
+  { kode: 'BAK', nama: 'Biro Administrasi Keuangan', desc: 'Validasi lunas UKT/SPP, kendala nomor Virtual Account, dan dispensasi cicilan kuliah.' },
+  { kode: 'BIMA', nama: 'Biro Kemahasiswaan', desc: 'Organisasi kemahasiswaan (BEM/HIMA/UKM), beasiswa, SKP, dan dispensasi lomba.' },
+  { kode: 'PPKS', nama: 'Satgas PPKS UMB', desc: 'Ruang aman pelaporan kasus kekerasan, pelecehan, dan perundungan (whistleblower).' },
 ];
 
 export default function Kirim() {
@@ -280,7 +281,7 @@ export default function Kirim() {
                   </h3>
                 </div>
                 <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-brand-50 text-brand-900 border border-brand-200">
-                  6 Unit
+                  7 Biro UMB
                 </span>
               </div>
 

@@ -36,44 +36,55 @@ function DesktopNav({ isHomePage, navItems, activeSection, location }) {
     const isStatusPage = location.pathname === '/status';
 
     return (
-      <nav className="hidden lg:flex items-center gap-2 text-xs font-heading font-medium">
+      <nav className="hidden lg:flex items-center gap-3 text-xs font-heading font-medium">
         <Link
           to="/"
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-slate-600 hover:text-brand-950 hover:bg-slate-100 transition-colors"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-slate-500 hover:text-brand-950 hover:bg-slate-100 transition-colors"
         >
           <svg className="w-3.5 h-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
           </svg>
-          <span>Beranda UMB</span>
+          <span>Beranda Kampus</span>
         </Link>
 
-        <span className="text-slate-300">/</span>
+        {/* Segmented Dual Tab: Portal Layanan Mahasiswa (1 Lapak yang Menyatu) */}
+        <div className="flex items-center p-1 bg-slate-100/90 border border-slate-200/90 rounded-xl shadow-2xs">
+          <Link
+            to="/kirim"
+            className={`px-3 py-1.5 rounded-lg text-xs font-heading transition-all duration-200 flex items-center gap-1.5 ${
+              isKirimPage
+                ? 'bg-white text-brand-950 font-bold shadow-xs border border-slate-200/60'
+                : 'text-slate-600 hover:text-brand-950 hover:bg-white/50'
+            }`}
+          >
+            {isKirimPage ? (
+              <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+            ) : (
+              <svg className="w-3.5 h-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+              </svg>
+            )}
+            <span>Formulir Aspirasi</span>
+          </Link>
 
-        <Link
-          to="/kirim"
-          className={`px-3 py-1.5 rounded-lg font-bold flex items-center gap-1.5 transition-colors ${
-            isKirimPage
-              ? 'bg-amber-100/90 text-brand-950 border border-amber-300/80 shadow-2xs'
-              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-          }`}
-        >
-          {isKirimPage && <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>}
-          <span>Formulir Aspirasi</span>
-        </Link>
-
-        <Link
-          to="/status"
-          className={`px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 ${
-            isStatusPage
-              ? 'bg-brand-50 text-brand-950 font-bold border border-brand-200'
-              : 'text-slate-600 hover:text-brand-950 hover:bg-slate-100'
-          }`}
-        >
-          <svg className="w-3.5 h-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-          </svg>
-          <span>Pantau Status Tiket</span>
-        </Link>
+          <Link
+            to="/status"
+            className={`px-3 py-1.5 rounded-lg text-xs font-heading transition-all duration-200 flex items-center gap-1.5 ${
+              isStatusPage
+                ? 'bg-white text-brand-950 font-bold shadow-xs border border-slate-200/60'
+                : 'text-slate-600 hover:text-brand-950 hover:bg-white/50'
+            }`}
+          >
+            {isStatusPage ? (
+              <span className="w-1.5 h-1.5 rounded-full bg-brand-950"></span>
+            ) : (
+              <svg className="w-3.5 h-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+              </svg>
+            )}
+            <span>Pantau Status Tiket</span>
+          </Link>
+        </div>
       </nav>
     );
   }
@@ -246,38 +257,40 @@ export function Navbar() {
 
           {/* Right Action Controls (Desktop) */}
           <div className="hidden sm:flex items-center gap-2.5">
-            {location.pathname !== '/status' && (
-              <Link
-                to="/status"
-                className="inline-flex items-center justify-center gap-1.5 text-xs font-heading font-bold px-3.5 py-2.5 text-slate-700 hover:text-brand-950 hover:bg-slate-100 rounded-xl transition-all border border-slate-300/90 whitespace-nowrap leading-none shadow-2xs hover:shadow-xs"
-              >
-                <svg className="w-3.5 h-3.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                </svg>
-                <span>Lacak Kode Tiket</span>
-              </Link>
-            )}
-
-            {location.pathname !== '/kirim' ? (
-              <Link
-                to="/kirim"
-                className="inline-flex items-center justify-center gap-2 text-xs font-heading font-bold px-4 py-2.5 bg-brand-900 text-white hover:bg-brand-950 rounded-xl transition-all shadow-soft-sm hover:shadow-soft-md group whitespace-nowrap leading-none"
-              >
-                <span>Tulis Keluhan</span>
-                <svg
-                  className="w-3.5 h-3.5 text-amber-300 transition-transform duration-200 group-hover:translate-x-0.5 shrink-0"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  strokeWidth="2.5"
+            {isHomePage ? (
+              <>
+                <Link
+                  to="/status"
+                  className="inline-flex items-center justify-center gap-1.5 text-xs font-heading font-bold px-3.5 py-2.5 text-slate-700 hover:text-brand-950 hover:bg-slate-100 rounded-xl transition-all border border-slate-300/90 whitespace-nowrap leading-none shadow-2xs hover:shadow-xs"
                 >
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                </svg>
-              </Link>
+                  <svg className="w-3.5 h-3.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                  </svg>
+                  <span>Lacak Kode Tiket</span>
+                </Link>
+
+                <Link
+                  to="/kirim"
+                  className="inline-flex items-center justify-center gap-2 text-xs font-heading font-bold px-4 py-2.5 bg-brand-900 text-white hover:bg-brand-950 rounded-xl transition-all shadow-soft-sm hover:shadow-soft-md group whitespace-nowrap leading-none"
+                >
+                  <span>Tulis Keluhan</span>
+                  <svg
+                    className="w-3.5 h-3.5 text-amber-300 transition-transform duration-200 group-hover:translate-x-0.5 shrink-0"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                  >
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                  </svg>
+                </Link>
+              </>
             ) : (
-              <div className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200/90 text-emerald-800 text-xs font-heading font-bold">
-                <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-                <span>Mode Form Aktif</span>
+              /* Indikator Status Portal Mahasiswa Terintegrasi UMB (1 Lapak Bersih Tanpa Dobel) */
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200/90 text-slate-700 text-xs font-mono font-medium shadow-2xs">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span className="font-heading font-bold text-slate-900">Portal Layanan Terhubung</span>
+                <span className="text-[10px] text-slate-400 font-mono hidden xl:inline">• Civitas UMB</span>
               </div>
             )}
           </div>
