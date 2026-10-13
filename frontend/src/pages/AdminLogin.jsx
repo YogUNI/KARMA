@@ -51,10 +51,13 @@ export default function AdminLogin() {
         biro_label: email.includes('mercubuana') ? 'Biro Sarana & Prasarana Kampus Meruya' : 'Seluruh Biro & Unit Kampus UMB'
       };
       login(res.access_token, userData);
-      navigate(from, { replace: true });
+      
+      // Delay halus 450ms agar animasi feedback login mengalir natural ke rute tujuan
+      setTimeout(() => {
+        navigate(from, { replace: true });
+      }, 450);
     } catch (err) {
       setError(err.message || 'Kredensial tidak valid. Pastikan email biro dan kata sandi sudah benar.');
-    } finally {
       setIsLoading(false);
     }
   };
