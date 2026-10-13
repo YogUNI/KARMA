@@ -15,6 +15,15 @@ export default defineConfig({
       '/api': {
         target: 'http://localhost:8000',
         changeOrigin: true,
+        configure: (proxy, _options) => {
+          proxy.on('error', (err, _req, res) => {
+            // Tangani koneksi backend offline dengan anggun (graceful fallback)
+            if (res && !res.headersSent && typeof res.writeHead === 'function') {
+              res.writeHead(503, { 'Content-Type': 'application/json' });
+              res.end(JSON.stringify({ error: 'Backend API sedang tidak aktif', offline: true }));
+            }
+          });
+        },
       }
     }
   }
