@@ -40,8 +40,8 @@ async function realRequest(endpoint, options = {}) {
     const res = await fetch(url, { ...options, headers });
     if (res.status === 401) {
       sessionStorage.removeItem('karma_admin_token');
-      if (window.location.pathname.startsWith('/admin') && window.location.pathname !== '/admin/login') {
-        window.location.href = '/admin/login';
+      if (window.location.pathname.startsWith('/admin')) {
+        window.location.href = '/portal-biro-umb';
       }
     }
     const data = await res.json().catch(() => null);

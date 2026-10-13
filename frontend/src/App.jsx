@@ -6,6 +6,7 @@ import Home from './pages/Home';
 import Kirim from './pages/Kirim';
 import Sukses from './pages/Sukses';
 import Status from './pages/Status';
+import NotFound from './pages/NotFound';
 import AdminLogin from './pages/AdminLogin';
 import Inbox from './pages/Inbox';
 import Detail from './pages/Detail';
@@ -22,8 +23,11 @@ export default function App() {
         <Route path="/sukses" element={<Sukses />} />
         <Route path="/status" element={<Status />} />
 
-        {/* Portal Login Admin */}
-        <Route path="/admin/login" element={<AdminLogin />} />
+        {/* Portal Gerbang Rahasia Staf Biro & Tim KARMA (Secret Key Guarded) */}
+        <Route path="/portal-biro-umb" element={<AdminLogin />} />
+
+        {/* Jalur Tebakan Publik (/admin/login) Disamarkan Total Menjadi 404 */}
+        <Route path="/admin/login" element={<NotFound />} />
 
         {/* Rute Terlindungi Admin (Protected) */}
         <Route
@@ -59,8 +63,11 @@ export default function App() {
           }
         />
 
-        {/* Fallback */}
-        <Route path="*" element={<Navigate to="/" replace />} />
+        {/* Halaman 404 Resmi Kampus */}
+        <Route path="/404" element={<NotFound />} />
+
+        {/* Catch-All Fallback ke Halaman 404 */}
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </AuthProvider>
   );

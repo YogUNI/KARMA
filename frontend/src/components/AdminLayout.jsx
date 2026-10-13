@@ -8,7 +8,7 @@ export default function AdminLayout({ children }) {
 
   const handleLogout = () => {
     logout();
-    navigate('/admin/login');
+    navigate('/portal-biro-umb');
   };
 
   const navItems = [

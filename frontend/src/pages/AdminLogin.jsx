@@ -1,12 +1,31 @@
-import { useState } from 'react';
-import { useNavigate, useLocation, Link } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { useNavigate, useLocation, useSearchParams, Link, Navigate } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
 import { api } from '../lib/api';
+
+const SECRET_GATEWAY_KEY = 'umb2026';
 
 export default function AdminLogin() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { login } = useAuth();
+  const [searchParams] = useSearchParams();
+  const { login, isAuthenticated } = useAuth();
+
+  // Validasi Kunci Gerbang Rahasia (Secret Key via URL atau Session)
+  const queryKey = searchParams.get('auth_key');
+  const storedGate = typeof window !== 'undefined' ? sessionStorage.getItem('karma_gate_unlocked') : null;
+  const isGateUnlocked = queryKey === SECRET_GATEWAY_KEY || storedGate === 'true' || isAuthenticated;
+
+  useEffect(() => {
+    if (queryKey === SECRET_GATEWAY_KEY) {
+      sessionStorage.setItem('karma_gate_unlocked', 'true');
+    }
+  }, [queryKey]);
+
+  // Jika kunci tidak valid, tolak dan alihkan ke 404 (menyamar seolah rute tidak ada)
+  if (!isGateUnlocked) {
+    return <Navigate to="/404" replace />;
+  }
 
   const [email, setEmail] = useState('admin@karma.ac.id');
   const [password, setPassword] = useState('admin123');
