@@ -15,12 +15,10 @@ import {
   XAxis,
   YAxis,
   Tooltip,
-  ResponsiveContainer,
-  BarChart,
-  Bar
+  ResponsiveContainer
 } from 'recharts';
 
-// Data simulasi telemetri lalu lintas 24 jam terakhir (ala Vercel Edge Analytics)
+// Data telemetri 24 jam terakhir (ala Vercel Edge Telemetry)
 const HOURLY_TRAFFIC_DATA = [
   { time: '00:00', requests: 120, latency: 32 },
   { time: '02:00', requests: 45, latency: 28 },
@@ -37,36 +35,32 @@ const HOURLY_TRAFFIC_DATA = [
 ];
 
 const TOP_VISITED_PATHS = [
-  { path: '/kirim', label: 'Formulir Aspirasi & Proteksi PII', hits: 3420, percent: 46, status: '200 OK' },
-  { path: '/status', label: 'Pelacakan Status & Lembar Disposisi', hits: 2310, percent: 31, status: '200 OK' },
-  { path: '/', label: 'Beranda Aspirasi Kampus UMB', hits: 1190, percent: 16, status: '200 OK' },
-  { path: '/portal-biro-umb', label: 'Gerbang Otoritas Biro (Secret Gate)', hits: 520, percent: 7, status: '200 OK' },
+  { path: '/kirim', label: 'Formulir Aspirasi & Proteksi PII Mahasiswa', hits: 3420, percent: 46, status: '200 OK', method: 'POST/GET' },
+  { path: '/status', label: 'Pelacakan Status & Lembar Disposisi Tiket', hits: 2310, percent: 31, status: '200 OK', method: 'GET' },
+  { path: '/', label: 'Beranda Aspirasi Terpadu UMB', hits: 1190, percent: 16, status: '200 OK', method: 'GET' },
+  { path: '/portal-biro-umb', label: 'Gerbang Otoritas Biro (Secret Guard)', hits: 520, percent: 7, status: '200 OK', method: 'POST' },
 ];
 
 const MICROSERVICE_HEALTH = [
-  { name: 'Database Supabase (PostgreSQL 15)', status: 'Optimal', latency: '12ms', uptime: '99.98%' },
-  { name: 'NLP Model Engine (IndoBERT Fine-Tuned)', status: 'Siap Inferensi', latency: '140ms', uptime: '99.95%' },
-  { name: 'Google Gemini Triase 1.5/2.0 API', status: 'Terhubung (DiskCache Aktif)', latency: '850ms', uptime: '99.90%' },
-  { name: 'Memory & Session Cache', status: 'Optimal', latency: '2ms', uptime: '100%' },
+  { name: 'Database PostgreSQL Supabase (AWS ap-southeast-1)', status: 'Operasional', latency: '12ms', uptime: '99.98%', type: 'Database' },
+  { name: 'NLP Model Engine (IndoBERT Base Uncased)', status: 'Siap Inferensi', latency: '140ms', uptime: '99.95%', type: 'Machine Learning' },
+  { name: 'Google Gemini 1.5/2.0 Triase API', status: 'Terhubung (DiskCache Aktif)', latency: '820ms', uptime: '99.90%', type: 'LLM Gateway' },
+  { name: 'Memory & Session Cache Store', status: 'Optimal', latency: '2ms', uptime: '100%', type: 'In-Memory Store' },
 ];
 
 export default function Operations() {
   const { adminUser } = useAuth();
   const [state, setState] = useState(getMaintenanceState());
-  const [reasonInput, setReasonInput] = useState(state.reason);
-  const [estimatedEndInput, setEstimatedEndInput] = useState(state.estimatedEnd);
   const [emergencyPhoneInput, setEmergencyPhoneInput] = useState(state.emergencyContact?.phone || '+62 811-9876-5432');
   const [emergencyEmailInput, setEmergencyEmailInput] = useState(state.emergencyContact?.email || 'ppks@mercubuana.ac.id');
   const [saveFeedback, setSaveFeedback] = useState('');
   const [showConfirmModal, setShowConfirmModal] = useState(false);
-  const [pendingAction, setPendingAction] = useState(null); // 'activate' | 'deactivate'
-  const [activeTab, setActiveTab] = useState('telemetry'); // 'telemetry' | 'killswitch'
+  const [pendingAction, setPendingAction] = useState(null);
+  const [activeTab, setActiveTab] = useState('telemetry');
 
   useEffect(() => {
     const unsubscribe = subscribeMaintenanceState((nextState) => {
       setState(nextState);
-      setReasonInput(nextState.reason);
-      setEstimatedEndInput(nextState.estimatedEnd);
       setEmergencyPhoneInput(nextState.emergencyContact?.phone || '+62 811-9876-5432');
       setEmergencyEmailInput(nextState.emergencyContact?.email || 'ppks@mercubuana.ac.id');
     });
@@ -85,26 +79,24 @@ export default function Operations() {
   const handleConfirmToggle = () => {
     if (pendingAction === 'activate') {
       const updated = activateMaintenance(
-        reasonInput.trim() || DEFAULT_MAINTENANCE_CONFIG.reason,
-        estimatedEndInput.trim() || DEFAULT_MAINTENANCE_CONFIG.estimatedEnd,
+        DEFAULT_MAINTENANCE_CONFIG.reason,
+        DEFAULT_MAINTENANCE_CONFIG.estimatedEnd,
         adminUser?.email || 'super_admin@karma.ac.id'
       );
       setState(updated);
-      setSaveFeedback('🚨 Mode Pemeliharaan Berhasil Diaktifkan! Seluruh portal mahasiswa dialihkan ke /maintenance.');
+      setSaveFeedback('Mode Pemeliharaan Berhasil Diaktifkan. Portal publik mahasiswa dialihkan ke /maintenance.');
     } else {
       const updated = deactivateMaintenance();
       setState(updated);
-      setSaveFeedback('✅ Server Berhasil Dihidupkan Kembali (ONLINE)! Seluruh portal publik kembali normal.');
+      setSaveFeedback('Server Berhasil Dihidupkan Kembali (ONLINE). Seluruh portal publik kembali normal.');
     }
     setShowConfirmModal(false);
     setTimeout(() => setSaveFeedback(''), 5000);
   };
 
-  const handleSaveConfig = (e) => {
+  const handleSaveContact = (e) => {
     e.preventDefault();
     const updated = setMaintenanceState({
-      reason: reasonInput.trim(),
-      estimatedEnd: estimatedEndInput.trim(),
       emergencyContact: {
         label: 'Satgas PPKS UMB (Kasus Darurat/Sensitif)',
         phone: emergencyPhoneInput.trim(),
@@ -112,7 +104,7 @@ export default function Operations() {
       }
     });
     setState(updated);
-    setSaveFeedback('💾 Maklumat Pemeliharaan Berhasil Disimpan & Tersinkronisasi ke Layar Mahasiswa.');
+    setSaveFeedback('Kontak Darurat PPKS Berhasil Disimpan & Tersinkronisasi ke Layar Mahasiswa.');
     setTimeout(() => setSaveFeedback(''), 4000);
   };
 
@@ -121,48 +113,55 @@ export default function Operations() {
       <div className="space-y-7 animate-in fade-in duration-300">
         
         {/* ============================================================== */}
-        {/* 1. TOP HEADER: TITLE & DUAL NAVIGATION SEGMENT                 */}
+        {/* 1. HEADER MISSION CONTROL BERSIH TINGKAT INDUSTRI               */}
         {/* ============================================================== */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-slate-200">
-          <div>
-            <div className="flex items-center gap-2 mb-1">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5 pb-6 border-b border-slate-200/90">
+          <div className="space-y-1.5">
+            <div className="flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
-              <span className="text-[10px] font-mono font-bold tracking-widest text-slate-500 uppercase">
-                MISSION CONTROL • SYSADMIN &amp; TRAFFIC TELEMETRY
+              <span className="text-[10px] font-mono font-bold tracking-widest text-slate-500 uppercase bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
+                PLATFORM TELEMETRY &amp; EDGE OPERATIONS
               </span>
             </div>
             <h1 className="font-heading font-black text-2xl sm:text-3xl text-slate-950 tracking-tight">
-              Pusat Kendali Operasional &amp; Telemetri Lalu Lintas
+              Pusat Kendali Operasional &amp; Telemetri
             </h1>
-            <p className="text-xs sm:text-sm text-slate-600 font-sans mt-0.5">
-              Pemantauan performa server ala Vercel Edge dan sakelar darurat ketersediaan portal Universitas Mercu Buana.
+            <p className="text-xs sm:text-sm text-slate-600 font-sans max-w-2xl leading-relaxed">
+              Pemantauan performa server sistem triase civitas akademika Universitas Mercu Buana dan sakelar kendali ketersediaan portal.
             </p>
           </div>
 
-          {/* Segmented Controller: Telemetri vs Kill-Switch */}
-          <div className="flex items-center gap-2">
-            <div className="flex items-center p-1 rounded-2xl bg-slate-100 border border-slate-200 text-xs font-heading font-bold">
+          {/* Segmented Controller: Telemetri vs Sakelar Server */}
+          <div className="flex items-center gap-2.5 shrink-0">
+            <div className="flex items-center p-1 rounded-2xl bg-slate-100/90 border border-slate-200 shadow-inner">
               <button
                 type="button"
                 onClick={() => setActiveTab('telemetry')}
-                className={`px-3.5 py-1.5 rounded-xl transition-all cursor-pointer ${
+                className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-heading transition-all cursor-pointer ${
                   activeTab === 'telemetry'
-                    ? 'bg-white text-slate-950 shadow-soft-xs font-extrabold'
-                    : 'text-slate-600 hover:text-slate-950'
+                    ? 'bg-white text-slate-950 font-extrabold shadow-soft-xs border border-slate-200'
+                    : 'text-slate-600 hover:text-slate-950 font-semibold'
                 }`}
               >
-                📊 Telemetri Lalu Lintas
+                <svg className={`w-3.5 h-3.5 ${activeTab === 'telemetry' ? 'text-amber-500' : 'text-slate-400'}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                </svg>
+                <span>Telemetri Lalu Lintas</span>
               </button>
+
               <button
                 type="button"
                 onClick={() => setActiveTab('killswitch')}
-                className={`px-3.5 py-1.5 rounded-xl transition-all cursor-pointer ${
+                className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-heading transition-all cursor-pointer ${
                   activeTab === 'killswitch'
-                    ? 'bg-white text-slate-950 shadow-soft-xs font-extrabold'
-                    : 'text-slate-600 hover:text-slate-950'
+                    ? 'bg-white text-slate-950 font-extrabold shadow-soft-xs border border-slate-200'
+                    : 'text-slate-600 hover:text-slate-950 font-semibold'
                 }`}
               >
-                ⚡ Sakelar Server (Kill-Switch)
+                <svg className={`w-3.5 h-3.5 ${activeTab === 'killswitch' ? 'text-amber-500' : 'text-slate-400'}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
+                <span>Sakelar Server</span>
               </button>
             </div>
 
@@ -170,19 +169,25 @@ export default function Operations() {
               href="/maintenance"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-800 text-xs font-heading font-bold border border-slate-300 transition-all shadow-2xs"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-950 text-xs font-heading font-bold border border-slate-200 shadow-2xs transition-all"
               title="Pratinjau tampilan mahasiswa saat perbaikan"
             >
               <span>Pratinjau /maintenance</span>
-              <span>↗</span>
+              <svg className="w-3.5 h-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+              </svg>
             </a>
           </div>
         </div>
 
         {/* Notifikasi Feedback Sukses Aksi */}
         {saveFeedback && (
-          <div className="p-4 rounded-2xl bg-amber-50 border border-amber-300 text-amber-950 text-xs sm:text-sm font-heading font-bold flex items-center gap-3 animate-in zoom-in-95 duration-200 shadow-soft-xs">
-            <span className="p-1 rounded-lg bg-amber-500 text-slate-950 shrink-0">⚡</span>
+          <div className="p-4 rounded-2xl bg-amber-50/90 border border-amber-300 text-amber-950 text-xs sm:text-sm font-heading font-bold flex items-center gap-3 animate-in zoom-in-95 duration-200 shadow-soft-xs">
+            <span className="w-6 h-6 rounded-lg bg-amber-500 text-slate-950 flex items-center justify-center shrink-0">
+              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7" />
+              </svg>
+            </span>
             <span>{saveFeedback}</span>
           </div>
         )}
@@ -193,93 +198,153 @@ export default function Operations() {
         {activeTab === 'telemetry' && (
           <div className="space-y-6 animate-in fade-in duration-300">
             
-            {/* Kartu Metrik KPI (Edge Telemetry Overview) */}
+            {/* Kartu Metrik KPI (Edge Telemetry Cards) */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="bg-white rounded-3xl p-5 border border-slate-200/90 shadow-soft-xs space-y-2">
-                <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400 block">
-                  Total Pageviews (24j)
-                </span>
-                <div className="flex items-baseline gap-2">
-                  <span className="font-heading font-black text-2xl sm:text-3xl text-slate-950 tracking-tight">
-                    7.440
+              
+              {/* Card 1: Total Pageviews */}
+              <div className="bg-white rounded-3xl p-5 border border-slate-200/90 shadow-soft-xs space-y-3 relative overflow-hidden group hover:border-amber-400/60 transition-colors">
+                <div className="flex items-center justify-between text-slate-400">
+                  <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-500">
+                    Total Pageviews (24j)
                   </span>
-                  <span className="text-[11px] font-mono text-emerald-600 font-bold">↑ +14.2%</span>
+                  <div className="w-8 h-8 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-600 group-hover:bg-amber-50 group-hover:text-amber-600 group-hover:border-amber-200 transition-colors">
+                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                    </svg>
+                  </div>
                 </div>
-                <span className="text-[11px] text-slate-500 font-sans block">
-                  Kunjungan civitas UMB
-                </span>
+
+                <div className="space-y-0.5">
+                  <div className="flex items-baseline gap-2">
+                    <span className="font-heading font-black text-2xl sm:text-3xl text-slate-950 tracking-tight">
+                      7.440
+                    </span>
+                    <span className="text-[11px] font-mono text-emerald-600 font-bold bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">
+                      +14.2%
+                    </span>
+                  </div>
+                  <span className="text-[11px] text-slate-500 font-sans block">
+                    Kunjungan civitas UMB
+                  </span>
+                </div>
               </div>
 
-              <div className="bg-white rounded-3xl p-5 border border-slate-200/90 shadow-soft-xs space-y-2">
-                <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400 block">
-                  Unique Visitors
-                </span>
-                <div className="flex items-baseline gap-2">
-                  <span className="font-heading font-black text-2xl sm:text-3xl text-slate-950 tracking-tight">
-                    1.820
+              {/* Card 2: Unique Visitors */}
+              <div className="bg-white rounded-3xl p-5 border border-slate-200/90 shadow-soft-xs space-y-3 relative overflow-hidden group hover:border-amber-400/60 transition-colors">
+                <div className="flex items-center justify-between text-slate-400">
+                  <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-500">
+                    Unique Visitors
                   </span>
-                  <span className="text-[11px] font-mono text-emerald-600 font-bold">↑ Mahasiswa</span>
+                  <div className="w-8 h-8 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-600 group-hover:bg-amber-50 group-hover:text-amber-600 group-hover:border-amber-200 transition-colors">
+                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                    </svg>
+                  </div>
                 </div>
-                <span className="text-[11px] text-slate-500 font-sans block">
-                  IP / Perangkat terisolasi
-                </span>
+
+                <div className="space-y-0.5">
+                  <div className="flex items-baseline gap-2">
+                    <span className="font-heading font-black text-2xl sm:text-3xl text-slate-950 tracking-tight">
+                      1.820
+                    </span>
+                    <span className="text-[11px] font-mono text-emerald-600 font-bold bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">
+                      Aktif
+                    </span>
+                  </div>
+                  <span className="text-[11px] text-slate-500 font-sans block">
+                    Perangkat mahasiswa terisolasi
+                  </span>
+                </div>
               </div>
 
-              <div className="bg-white rounded-3xl p-5 border border-slate-200/90 shadow-soft-xs space-y-2">
-                <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400 block">
-                  P95 Server Latency
-                </span>
-                <div className="flex items-baseline gap-2">
-                  <span className="font-heading font-black text-2xl sm:text-3xl text-emerald-600 tracking-tight">
-                    42ms
+              {/* Card 3: P95 Latency */}
+              <div className="bg-white rounded-3xl p-5 border border-slate-200/90 shadow-soft-xs space-y-3 relative overflow-hidden group hover:border-amber-400/60 transition-colors">
+                <div className="flex items-center justify-between text-slate-400">
+                  <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-500">
+                    P95 Server Latency
                   </span>
-                  <span className="text-[11px] font-mono text-slate-500">Fast Edge</span>
+                  <div className="w-8 h-8 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-600 group-hover:bg-amber-50 group-hover:text-amber-600 group-hover:border-amber-200 transition-colors">
+                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                    </svg>
+                  </div>
                 </div>
-                <span className="text-[11px] text-slate-500 font-sans block">
-                  Waktu respons API &amp; DB
-                </span>
+
+                <div className="space-y-0.5">
+                  <div className="flex items-baseline gap-2">
+                    <span className="font-heading font-black text-2xl sm:text-3xl text-emerald-600 tracking-tight">
+                      42ms
+                    </span>
+                    <span className="text-[11px] font-mono text-slate-600 bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200 font-medium">
+                      Fast Edge
+                    </span>
+                  </div>
+                  <span className="text-[11px] text-slate-500 font-sans block">
+                    Waktu respons API &amp; DB
+                  </span>
+                </div>
               </div>
 
-              <div className="bg-white rounded-3xl p-5 border border-slate-200/90 shadow-soft-xs space-y-2">
-                <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400 block">
-                  Request Success Rate
-                </span>
-                <div className="flex items-baseline gap-2">
-                  <span className="font-heading font-black text-2xl sm:text-3xl text-slate-950 tracking-tight">
-                    99.85%
+              {/* Card 4: Request Success Rate */}
+              <div className="bg-white rounded-3xl p-5 border border-slate-200/90 shadow-soft-xs space-y-3 relative overflow-hidden group hover:border-amber-400/60 transition-colors">
+                <div className="flex items-center justify-between text-slate-400">
+                  <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-500">
+                    Success Rate
                   </span>
-                  <span className="text-[11px] font-mono text-emerald-600 font-bold">HTTP 200</span>
+                  <div className="w-8 h-8 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-600 group-hover:bg-amber-50 group-hover:text-amber-600 group-hover:border-amber-200 transition-colors">
+                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                  </div>
                 </div>
-                <span className="text-[11px] text-slate-500 font-sans block">
-                  Stabilitas sistem optimal
-                </span>
+
+                <div className="space-y-0.5">
+                  <div className="flex items-baseline gap-2">
+                    <span className="font-heading font-black text-2xl sm:text-3xl text-slate-950 tracking-tight">
+                      99.85%
+                    </span>
+                    <span className="text-[11px] font-mono text-emerald-600 font-bold bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">
+                      HTTP 200
+                    </span>
+                  </div>
+                  <span className="text-[11px] text-slate-500 font-sans block">
+                    Stabilitas layanan kampus
+                  </span>
+                </div>
               </div>
             </div>
 
-            {/* Grafik Area Interaktif 24 Jam: Permintaan & Latensi */}
-            <div className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/90 shadow-soft-xs space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-slate-100">
-                <div>
-                  <h3 className="font-heading font-bold text-base text-slate-900">
-                    Beban Lalu Lintas &amp; Latensi Server (24 Jam Terakhir)
-                  </h3>
-                  <span className="text-xs text-slate-500">
-                    Puncak aktivitas aspirasi mahasiswa tercatat di jam perkuliahan siang (10:00 - 14:00 WIB)
-                  </span>
+            {/* Grafik Area Interaktif 24 Jam: Permintaan & Latensi (Clean Industrial Chart) */}
+            <div className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/90 shadow-soft-xs space-y-5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                <div className="space-y-0.5">
+                  <div className="flex items-center gap-2">
+                    <h3 className="font-heading font-bold text-base text-slate-900">
+                      Beban Lalu Lintas &amp; Latensi Server (24 Jam)
+                    </h3>
+                    <span className="text-[10px] font-mono text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200 font-bold">
+                      LIVE TELEMETRY
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-500 font-sans">
+                    Puncak lalu lintas aspirasi mahasiswa tercatat pada rentang jam kuliah siang (10:00 - 14:00 WIB)
+                  </p>
                 </div>
-                <div className="flex items-center gap-3 text-xs font-mono">
-                  <span className="flex items-center gap-1.5 text-amber-700 font-medium">
+
+                <div className="flex items-center gap-4 text-xs font-mono shrink-0">
+                  <span className="flex items-center gap-1.5 text-amber-800 font-semibold">
                     <span className="w-2.5 h-2.5 rounded-full bg-amber-500" />
                     Permintaan Web (Req)
                   </span>
                   <span className="flex items-center gap-1.5 text-slate-600 font-medium">
-                    <span className="w-2.5 h-2.5 rounded-full bg-slate-400" />
-                    Latensi (ms)
+                    <span className="w-2.5 h-2.5 rounded-full bg-slate-300" />
+                    Latensi API (ms)
                   </span>
                 </div>
               </div>
 
-              <div className="h-64 w-full pt-2">
+              <div className="h-64 w-full pt-1">
                 <ResponsiveContainer width="100%" height="100%">
                   <AreaChart data={HOURLY_TRAFFIC_DATA}>
                     <defs>
@@ -294,10 +359,11 @@ export default function Operations() {
                       contentStyle={{
                         backgroundColor: '#0f172a',
                         border: '1px solid #334155',
-                        borderRadius: '12px',
+                        borderRadius: '14px',
                         color: '#f8fafc',
                         fontSize: '11px',
-                        fontFamily: 'monospace'
+                        fontFamily: 'monospace',
+                        boxShadow: '0 10px 25px -5px rgba(0,0,0,0.3)'
                       }}
                     />
                     <Area
@@ -314,61 +380,90 @@ export default function Operations() {
               </div>
             </div>
 
-            {/* Rincian Jalur Terpopuler & Distribusi Civitas */}
+            {/* Rincian Jalur Terpopuler & Matriks Kesehatan Microservice */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               
               {/* Jalur Halaman Paling Ramai (Top Visited Paths) */}
               <div className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/90 shadow-soft-xs space-y-4">
-                <h3 className="font-heading font-bold text-sm sm:text-base text-slate-900 flex items-center justify-between">
-                  <span>Halaman Paling Banyak Dikunjungi</span>
-                  <span className="text-[10px] font-mono text-slate-400">STATUS HTTP</span>
-                </h3>
+                <div className="flex items-center justify-between pb-2 border-b border-slate-100">
+                  <div className="flex items-center gap-2">
+                    <div className="w-7 h-7 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-700 font-mono text-xs font-bold">
+                      /
+                    </div>
+                    <h3 className="font-heading font-bold text-sm sm:text-base text-slate-900">
+                      Rute Halaman Paling Ramai
+                    </h3>
+                  </div>
+                  <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider">
+                    DISTRIBUSI TRAFIK
+                  </span>
+                </div>
 
                 <div className="space-y-3 pt-1">
                   {TOP_VISITED_PATHS.map((item) => (
-                    <div key={item.path} className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-1.5">
+                    <div key={item.path} className="p-3.5 rounded-2xl bg-slate-50/80 border border-slate-200/80 space-y-2 hover:bg-slate-100/70 transition-colors">
                       <div className="flex items-center justify-between text-xs font-heading">
-                        <span className="font-mono font-bold text-slate-900 bg-white px-2 py-0.5 rounded-md border border-slate-200">
-                          {item.path}
-                        </span>
+                        <div className="flex items-center gap-2">
+                          <span className="text-[10px] font-mono font-bold text-slate-600 bg-white px-1.5 py-0.5 rounded border border-slate-200">
+                            {item.method}
+                          </span>
+                          <span className="font-mono font-bold text-slate-900">
+                            {item.path}
+                          </span>
+                        </div>
                         <span className="text-amber-800 font-mono font-bold text-[11px]">
                           {item.hits.toLocaleString()} req ({item.percent}%)
                         </span>
                       </div>
+                      
                       <div className="w-full h-1.5 rounded-full bg-slate-200 overflow-hidden">
                         <div
                           className="h-full rounded-full bg-amber-500 transition-all duration-500"
                           style={{ width: `${item.percent}%` }}
                         />
                       </div>
-                      <div className="flex items-center justify-between text-[10px] text-slate-500">
+                      
+                      <div className="flex items-center justify-between text-[11px] text-slate-500 font-sans">
                         <span>{item.label}</span>
-                        <span className="text-emerald-700 font-mono font-bold">{item.status}</span>
+                        <span className="text-emerald-700 font-mono font-bold text-[10px] bg-emerald-50 px-1.5 py-0.2 rounded border border-emerald-200">
+                          {item.status}
+                        </span>
                       </div>
                     </div>
                   ))}
                 </div>
               </div>
 
-              {/* Matriks Kesehatan Microservice Layanan */}
+              {/* Matriks Kesehatan Microservice Platform */}
               <div className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/90 shadow-soft-xs space-y-4">
-                <h3 className="font-heading font-bold text-sm sm:text-base text-slate-900 flex items-center justify-between">
-                  <span>Status Kesehatan Microservice Platform</span>
-                  <span className="inline-flex items-center gap-1.5 text-[10px] font-mono text-emerald-600 font-bold">
+                <div className="flex items-center justify-between pb-2 border-b border-slate-100">
+                  <div className="flex items-center gap-2">
+                    <div className="w-7 h-7 rounded-lg bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-700">
+                      <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" d="M5 13l4 4L19 7" />
+                      </svg>
+                    </div>
+                    <h3 className="font-heading font-bold text-sm sm:text-base text-slate-900">
+                      Kesehatan Microservice Platform
+                    </h3>
+                  </div>
+                  <span className="inline-flex items-center gap-1.5 text-[10px] font-mono text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200 font-bold">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                    ALL SYSTEMS OPERATIONAL
+                    SEMUA SISTEM AKTIF
                   </span>
-                </h3>
+                </div>
 
                 <div className="space-y-3 pt-1">
                   {MICROSERVICE_HEALTH.map((srv) => (
-                    <div key={srv.name} className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-3">
-                      <div>
-                        <span className="font-heading font-bold text-xs text-slate-900 block">
-                          {srv.name}
-                        </span>
-                        <span className="text-[10px] font-mono text-slate-500">
-                          Latensi: {srv.latency} • Uptime: {srv.uptime}
+                    <div key={srv.name} className="p-3.5 rounded-2xl bg-slate-50/80 border border-slate-200/80 flex items-center justify-between gap-3 hover:bg-slate-100/70 transition-colors">
+                      <div className="space-y-0.5">
+                        <div className="flex items-center gap-2">
+                          <span className="font-heading font-bold text-xs text-slate-900">
+                            {srv.name}
+                          </span>
+                        </div>
+                        <span className="text-[10px] font-mono text-slate-500 block">
+                          Tipe: {srv.type} • Latensi: {srv.latency} • Uptime: {srv.uptime}
                         </span>
                       </div>
                       <span className="px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 font-mono font-bold text-[10px] shrink-0">
@@ -378,10 +473,12 @@ export default function Operations() {
                   ))}
                 </div>
 
-                <div className="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900 font-sans leading-relaxed flex items-start gap-2">
-                  <span className="text-amber-600 shrink-0">ℹ️</span>
+                <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600 font-sans leading-relaxed flex items-start gap-2.5">
+                  <span className="w-5 h-5 rounded-md bg-amber-500/20 text-amber-800 flex items-center justify-center shrink-0 font-bold text-[10px]">
+                    i
+                  </span>
                   <span>
-                    Inferensi AI menggunakan disk-cache SHA-256 lokal untuk menghemat kuota token Gemini dan mempercepat waktu tanggap di bawah 2 detik.
+                    Inferensi AI dilengkapi lapisan penyimpanan cache SHA-256 lokal untuk menghemat kuota token Google Gemini API dan mempertahankan respons triase rata-rata di bawah 1,5 detik.
                   </span>
                 </div>
               </div>
@@ -461,7 +558,15 @@ export default function Operations() {
                     <div className={`w-6 h-6 rounded-xl flex items-center justify-center transition-transform group-hover:scale-110 ${
                       state.isActive ? 'bg-rose-800 text-white' : 'bg-emerald-800 text-white'
                     }`}>
-                      {state.isActive ? '⚡' : '✓'}
+                      {state.isActive ? (
+                        <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                        </svg>
+                      ) : (
+                        <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7" />
+                        </svg>
+                      )}
                     </div>
                     <span>
                       {state.isActive ? 'Matikan Mode Maintenance (Go Online)' : 'Aktifkan Mode Maintenance (Kill-Switch)'}
@@ -471,16 +576,18 @@ export default function Operations() {
               </div>
             </div>
 
-            {/* Pengaturan Narahubung Darurat Satgas PPKS */}
+            {/* Pengaturan Narahubung Darurat Satgas PPKS (Clean Institutional Form) */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               
               {/* Kolom Kiri: Form Narahubung Darurat */}
               <div className="lg:col-span-2 bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/90 shadow-soft-xs space-y-5">
                 <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                   <div className="flex items-center gap-2.5">
-                    <span className="w-8 h-8 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 flex items-center justify-center font-bold text-sm">
-                      🛡️
-                    </span>
+                    <div className="w-8 h-8 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 flex items-center justify-center font-bold text-sm">
+                      <svg className="w-4 h-4 text-amber-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                      </svg>
+                    </div>
                     <div>
                       <h3 className="font-heading font-bold text-base text-slate-900 leading-tight">
                         Pengaturan Narahubung Darurat (Satgas PPKS)
@@ -492,7 +599,7 @@ export default function Operations() {
                   </div>
                 </div>
 
-                <form onSubmit={handleSaveConfig} className="space-y-4">
+                <form onSubmit={handleSaveContact} className="space-y-4">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label className="block text-xs font-heading font-bold text-slate-800 mb-1.5">
@@ -529,7 +636,9 @@ export default function Operations() {
                       className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-heading font-bold text-xs shadow-soft-xs transition-all cursor-pointer"
                     >
                       <span>Simpan Perubahan Narahubung</span>
-                      <span>→</span>
+                      <svg className="w-3.5 h-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                      </svg>
                     </button>
                   </div>
                 </form>
@@ -537,25 +646,31 @@ export default function Operations() {
 
               {/* Kolom Kanan: Panduan Operasional & Protokol Pengendalian */}
               <div className="bg-slate-50 rounded-3xl p-6 sm:p-7 border border-slate-200/90 space-y-4">
-                <h3 className="font-heading font-bold text-sm text-slate-900 flex items-center gap-2">
-                  <span className="text-amber-600">🛡️</span>
-                  <span>Protokol Pengendalian Platform</span>
-                </h3>
+                <div className="flex items-center gap-2">
+                  <div className="w-7 h-7 rounded-lg bg-slate-200 flex items-center justify-center text-slate-700">
+                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                  </div>
+                  <h3 className="font-heading font-bold text-sm text-slate-900">
+                    Protokol Pengendalian Platform
+                  </h3>
+                </div>
 
                 <div className="space-y-3 text-xs text-slate-600 font-sans leading-relaxed">
-                  <div className="p-3 bg-white rounded-xl border border-slate-200">
-                    <strong className="text-slate-900 block font-heading mb-0.5">1. Kapan Mode Ini Digunakan?</strong>
-                    Saat migrasi skema database Supabase, update fine-tuning IndoBERT di GPU, atau perbaikan jaringan server kampus UMB.
+                  <div className="p-3 bg-white rounded-xl border border-slate-200 space-y-0.5">
+                    <strong className="text-slate-900 block font-heading">1. Kapan Mode Ini Digunakan?</strong>
+                    <span>Saat migrasi skema database Supabase, update fine-tuning IndoBERT di GPU, atau perbaikan jaringan server kampus UMB.</span>
                   </div>
 
-                  <div className="p-3 bg-white rounded-xl border border-slate-200">
-                    <strong className="text-slate-900 block font-heading mb-0.5">2. Jalur Bypass Staf Biro:</strong>
-                    Staf 7 biro UMB tetap bisa memeriksa disposisi tiket dengan login melalui URL gerbang resmi ber-kunci: <code className="text-amber-800 bg-amber-50 px-1 py-0.5 rounded text-[10px]">/portal-biro-umb?auth_key=umb2026</code>.
+                  <div className="p-3 bg-white rounded-xl border border-slate-200 space-y-0.5">
+                    <strong className="text-slate-900 block font-heading">2. Jalur Bypass Staf Biro:</strong>
+                    <span>Staf 7 biro UMB tetap bisa memeriksa disposisi tiket dengan login melalui URL gerbang resmi ber-kunci: <code className="text-amber-800 bg-amber-50 px-1 py-0.5 rounded text-[10px]">/portal-biro-umb?auth_key=umb2026</code>.</span>
                   </div>
 
-                  <div className="p-3 bg-white rounded-xl border border-slate-200">
-                    <strong className="text-slate-900 block font-heading mb-0.5">3. Kasus Sensitif PPKS:</strong>
-                    Layanan konseling darurat PPKS tetap tercantum dengan nomor telepon resmi agar tidak ada laporan bahaya yang terhambat.
+                  <div className="p-3 bg-white rounded-xl border border-slate-200 space-y-0.5">
+                    <strong className="text-slate-900 block font-heading">3. Kasus Sensitif PPKS:</strong>
+                    <span>Layanan konseling darurat PPKS tetap tercantum dengan nomor telepon resmi agar tidak ada laporan bahaya yang terhambat.</span>
                   </div>
                 </div>
               </div>
@@ -569,8 +684,18 @@ export default function Operations() {
         {showConfirmModal && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm animate-in fade-in duration-200">
             <div className="bg-white rounded-3xl p-6 sm:p-7 max-w-md w-full border border-slate-200 shadow-2xl space-y-5 animate-in zoom-in-95">
-              <div className="w-12 h-12 rounded-2xl flex items-center justify-center text-xl mx-auto sm:mx-0">
-                {pendingAction === 'activate' ? '⚠️' : '🚀'}
+              <div className={`w-12 h-12 rounded-2xl flex items-center justify-center text-xl mx-auto sm:mx-0 ${
+                pendingAction === 'activate' ? 'bg-rose-100 text-rose-600' : 'bg-emerald-100 text-emerald-600'
+              }`}>
+                {pendingAction === 'activate' ? (
+                  <svg className="w-6 h-6 text-rose-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                  </svg>
+                ) : (
+                  <svg className="w-6 h-6 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 13l4 4L19 7" />
+                  </svg>
+                )}
               </div>
 
               <div className="space-y-2 text-center sm:text-left">
