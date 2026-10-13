@@ -110,40 +110,38 @@ export default function Maintenance() {
           </svg>
         </div>
 
-        {/* Judul & Alasan Resmi */}
+        {/* Judul & Pesan Maklumat Resmi Mahasiswa */}
         <div className="space-y-3">
           <div className="inline-block px-3 py-1 rounded-md bg-white/10 border border-white/20 text-[11px] font-mono uppercase tracking-widest text-slate-300 backdrop-blur-xs">
-            Maklumat Pemeliharaan Infrastruktur Kampus
+            Maklumat Civitas Akademika Universitas Mercu Buana
           </div>
           <h1 className="font-heading font-black text-2xl sm:text-3xl lg:text-4xl text-white tracking-tight leading-tight">
-            Sistem Sedang Dalam Pembaruan Berkala
+            Sistem Sedang Dalam Pemeliharaan Berkala
           </h1>
           <p className="text-xs sm:text-sm text-slate-300 max-w-lg mx-auto font-sans leading-relaxed">
-            {config.reason}
+            Portal aspirasi mahasiswa dan formulir aduan sedang menjalani peningkatan kualitas sistem dan sinkronisasi server kampus. Layanan akan segera dapat diakses kembali.
           </p>
         </div>
 
-        {/* Panel Rincian: Estimasi & Saluran Darurat (Frosted Card) */}
+        {/* Panel Informasi Ringkas & Saluran Darurat PPKS (Frosted Card) */}
         <div className="bg-slate-900/70 backdrop-blur-xl rounded-2xl border border-white/15 p-5 sm:p-6 text-left space-y-4 shadow-2xl">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pb-4 border-b border-white/10">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-white/10">
             <div>
               <span className="text-[10px] font-mono uppercase text-slate-400 tracking-wider block">
-                Estimasi Waktu Selesai:
+                Status Layanan Kampus:
               </span>
-              <span className="font-heading font-bold text-sm sm:text-base text-amber-400 flex items-center gap-1.5 mt-0.5">
-                <svg className="w-4 h-4 text-amber-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                {config.estimatedEnd || 'Segera Kembali'}
+              <span className="font-heading font-bold text-sm text-amber-400 flex items-center gap-2 mt-0.5">
+                <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
+                Peningkatan Infrastruktur Triase Berlangsung
               </span>
             </div>
 
-            <div>
+            <div className="text-left sm:text-right">
               <span className="text-[10px] font-mono uppercase text-slate-400 tracking-wider block">
-                Cakupan Pemeliharaan:
+                Cakupan Sistem:
               </span>
-              <span className="font-heading font-semibold text-xs sm:text-sm text-slate-200 mt-0.5 block truncate">
-                Seluruh Portal Aspirasi &amp; Form Mahasiswa
+              <span className="font-mono text-xs text-slate-300 mt-0.5 block">
+                Seluruh 7 Biro UMB
               </span>
             </div>
           </div>
@@ -155,14 +153,14 @@ export default function Maintenance() {
             </span>
             <div className="text-xs space-y-0.5">
               <span className="font-heading font-bold text-amber-300 block">
-                Pengecualian Laporan Darurat / Kasus Sensitif (PPKS):
+                Pengecualian Laporan Darurat / Kasus Sensitif (Satgas PPKS):
               </span>
               <p className="text-slate-300 text-[11px] leading-relaxed">
-                Aduan kekerasan seksual, perundungan, atau darurat keselamatan tidak boleh tertunda. Hubungi langsung Satgas PPKS UMB di hotline{' '}
+                Aduan kekerasan seksual, perundungan, atau darurat keselamatan tidak boleh tertunda. Hubungi langsung Satgas PPKS UMB melalui hotline WhatsApp / Telepon{' '}
                 <a href={`tel:${config.emergencyContact?.phone || '+6281198765432'}`} className="text-amber-400 underline font-mono font-bold hover:text-amber-300">
                   {config.emergencyContact?.phone || '+62 811-9876-5432'}
                 </a>{' '}
-                atau email{' '}
+                atau email pengaduan{' '}
                 <a href={`mailto:${config.emergencyContact?.email || 'ppks@mercubuana.ac.id'}`} className="text-amber-400 underline font-mono hover:text-amber-300">
                   {config.emergencyContact?.email || 'ppks@mercubuana.ac.id'}
                 </a>.

@@ -471,66 +471,52 @@ export default function Operations() {
               </div>
             </div>
 
-            {/* Maklumat Configuration Form */}
+            {/* Pengaturan Narahubung Darurat Satgas PPKS */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               
-              {/* Kolom Kiri: Form Konfigurasi Alasan & Durasi */}
+              {/* Kolom Kiri: Form Narahubung Darurat */}
               <div className="lg:col-span-2 bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/90 shadow-soft-xs space-y-5">
                 <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                   <div className="flex items-center gap-2.5">
                     <span className="w-8 h-8 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 flex items-center justify-center font-bold text-sm">
-                      📝
+                      🛡️
                     </span>
                     <div>
                       <h3 className="font-heading font-bold text-base text-slate-900 leading-tight">
-                        Pengaturan Pesan Maklumat Pemeliharaan
+                        Pengaturan Narahubung Darurat (Satgas PPKS)
                       </h3>
                       <span className="text-[11px] text-slate-500 font-sans">
-                        Informasi yang akan dibaca oleh mahasiswa saat mengakses website dalam mode perbaikan
+                        Kontak hotline darurat yang selalu aktif dan ditampilkan bagi mahasiswa saat mode pemeliharaan
                       </span>
                     </div>
                   </div>
                 </div>
 
                 <form onSubmit={handleSaveConfig} className="space-y-4">
-                  <div>
-                    <label className="block text-xs font-heading font-bold text-slate-800 mb-1.5">
-                      Alasan Teknis Pemeliharaan (Ditampilkan ke Mahasiswa):
-                    </label>
-                    <textarea
-                      rows={3}
-                      value={reasonInput}
-                      onChange={(e) => setReasonInput(e.target.value)}
-                      placeholder="Contoh: Penyelarasan Klaster Model AI & Peningkatan Infrastruktur Triase Biro UMB..."
-                      className="w-full p-3.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-sans focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 bg-slate-50/50"
-                      required
-                    />
-                  </div>
-
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label className="block text-xs font-heading font-bold text-slate-800 mb-1.5">
-                        Estimasi Waktu Selesai:
-                      </label>
-                      <input
-                        type="text"
-                        value={estimatedEndInput}
-                        onChange={(e) => setEstimatedEndInput(e.target.value)}
-                        placeholder="Contoh: 30 Menit Kedepan / Pukul 15:00 WIB"
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-sans focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 bg-slate-50/50"
-                        required
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-heading font-bold text-slate-800 mb-1.5">
-                        Narahubung Darurat (Hotline PPKS):
+                        Hotline WhatsApp / Telepon Satgas PPKS:
                       </label>
                       <input
                         type="text"
                         value={emergencyPhoneInput}
                         onChange={(e) => setEmergencyPhoneInput(e.target.value)}
                         placeholder="+62 811-9876-5432"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-mono focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 bg-slate-50/50"
+                        required
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-heading font-bold text-slate-800 mb-1.5">
+                        Email Resmi Pengaduan PPKS UMB:
+                      </label>
+                      <input
+                        type="email"
+                        value={emergencyEmailInput}
+                        onChange={(e) => setEmergencyEmailInput(e.target.value)}
+                        placeholder="ppks@mercubuana.ac.id"
                         className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-mono focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 bg-slate-50/50"
                         required
                       />
@@ -542,7 +528,7 @@ export default function Operations() {
                       type="submit"
                       className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-heading font-bold text-xs shadow-soft-xs transition-all cursor-pointer"
                     >
-                      <span>Simpan Perubahan Maklumat</span>
+                      <span>Simpan Perubahan Narahubung</span>
                       <span>→</span>
                     </button>
                   </div>
