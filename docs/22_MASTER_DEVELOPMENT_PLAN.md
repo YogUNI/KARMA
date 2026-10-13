@@ -259,14 +259,90 @@ Agar pemahaman model LLM/NLP benar-benar matang, tajam, dan mampu menangani vari
   - Di browser admin, staf biro dapat langsung membaca intisari masalah dalam 3 detik tanpa perlu membaca paragraf panjang mahasiswa.
   - Verifikasi browser end-to-end terkonfirmasi.
 
-#### [CURRENT STEP] Step 19: Verifikasi Akhir, Audit Keamanan & Demo Readiness Check (Final Polish) 🚀
+#### [CURRENT STEP] Step 19: Verifikasi Akhir, Audit Keamanan & Demo Readiness Check (Final Polish) ✅
 * **Tujuan**: Memastikan seluruh sistem dari ujung ke ujung (Dataset, Model NLP, Backend, Supabase, Frontend) 100% bebas error, bebas kebocoran data, dan siap diuji coba di hadapan dosen penguji NLP.
 * **Detail Pekerjaan**:
   1. Audit keamanan: Verifikasi tidak ada API Key, password, atau teks keluhan mentah yang bocor di log maupun Git commit.
   2. Pengujian end-to-end smoke test lintas 7 biro (uji login tiap biro, uji kasus darurat KSJ, uji keluhan multi-isu).
   3. Dokumentasi panduan demo interaktif di `README.md`.
 * **Kriteria Selesai (DoD)**:
-  - Seluruh langkah tuntas, seluruh test suite hijau, aplikasi siap pakai dan siap demo.
+  - Seluruh langkah tuntas, seluruh test suite hijau (44/44 pytest, 6/6 vitest), aplikasi siap pakai dan siap demo.
+
+---
+
+## 🎛️ FASE TAMBAHAN: Platform Operations, Emergency Kill-Switch & Telemetry Console
+
+Fase ini mengimplementasikan konsol kendali misi (*Mission Control*) khusus **Tim Inti KARMA (Super Admin)** untuk memelihara ketersediaan sistem, mengendalikan status aktif/pemeliharaan server, dan memantau analitik lalu lintas (*traffic telemetry*) secara mendalam ala Vercel / Cloudflare:
+
+```
+[KONSOL TIM KARMA: /admin/operations]
+   │
+   ├─► [KILL-SWITCH: SAKELAR MAINTENANCE SERVER]
+   │     ├─ On  ──► Mahasiswa auto-redirect ke /maintenance (sinematik, estimasi durasi, kontak darurat)
+   │     └─ Off ──► Seluruh portal publik normal kembali
+   │
+   └─► [TRAFFIC TELEMETRY & APM MONITORING]
+         ├─ KPI: Pageviews, Unique Visitors, P95 Latency (ms), Error Rate (%)
+         ├─ Chart: Interaktif Tren Kunjungan & Beban Inferensi AI (Recharts)
+         ├─ Breakdown: Jalur Terpopuler, Perangkat Civitas, Jaringan Kampus vs Luar
+         └─ Service Health: PostgreSQL, Model IndoBERT, Gemini Triase, Redis Cache
+```
+
+#### Step 20: Rancangan Kontrak State Maintenance & Modul Service Guard (Fase Fondasi)
+* **Tujuan**: Membangun mekanisme state pemeliharaan (*maintenance state*) terpusat yang persisten dan cepat diakses oleh seluruh lapisan aplikasi.
+* **Detail Pekerjaan**:
+  1. Buat modul state manager pemeliharaan di `frontend/src/lib/maintenanceState.js` yang mengelola:
+     - `isActive` (boolean): Status server hidup/mati.
+     - `reason` (string): Alasan pemeliharaan (default: *"Pembaruan Model NLP & Penyelarasan Server Triase Biro UMB"*).
+     - `estimatedEnd` (string/timestamp): Estimasi waktu selesai pengerjaan.
+     - `emergencyContact` (string): Narahubung darurat (PPKS / Helpdesk BTI).
+  2. Implementasikan *event listener* sinkronisasi lintas-tab (`window.addEventListener('storage')`) agar ketika Admin mengaktifkan maintenance di tab konsol, tab mahasiswa yang sedang terbuka langsung merespons seketika.
+  3. Pengujian isolasi unit test logic guard.
+* **Kriteria Selesai (DoD)**: State tersimpan aman, dapat dibaca dan diperbarui secara instan.
+
+#### Step 21: Halaman Mahasiswa `/maintenance` (Desain Sinematik & Standar Industri)
+* **Tujuan**: Menyediakan antarmuka pemeliharaan darurat yang profesional dan ramah mahasiswa ketika server dimatikan.
+* **Detail Pekerjaan**:
+  1. Buat komponen halaman di `frontend/src/pages/Maintenance.jsx`:
+     - Latar belakang sinematik video kampus UMB dengan lapisan smoke kaca gelap (*cinematic overlay*).
+     - Indikator status radar berdenyut (*pulsing radar status ring*) warna kuning emas amber / rose.
+     - Pesan resmi civitas akademika dan estimasi hitung mundur (*countdown timer*) penyelesaian perbaikan.
+     - Nomor saluran darurat tetap aktif untuk Satgas PPKS (kekerasan seksual/perundungan tidak boleh tertunda).
+     - Tombol interaktif: "Periksa Sambungan Sekarang" (melakukan *ping* otomatis ke server).
+  2. Mendaftarkan rute publik `/maintenance` di `App.jsx`.
+* **Kriteria Selesai (DoD)**: Halaman tampil estetik, responsif di HP/desktop, tidak menggunakan template generik AI, dan memberikan ketenangan bagi mahasiswa.
+
+#### Step 22: Global Maintenance Route Guard di Frontend & Bypass Otoritas Biro
+* **Tujuan**: Mencegah mahasiswa mengakses formulir keluhan saat pemeliharaan, namun memberikan jalur bypass bagi Tim KARMA dan staf biro.
+* **Detail Pekerjaan**:
+  1. Buat komponen pelindung `frontend/src/components/MaintenanceGuard.jsx`:
+     - Mengawasi seluruh navigasi rute publik (`/`, `/kirim`, `/status`, `/sukses`).
+     - Jika `maintenanceState.isActive === true`, otomatis redirect navigasi mahasiswa ke `/maintenance`.
+     - Pengecualian (*Bypass Key*): Rute gerbang otentikasi biro (`/portal-biro-umb`) dan rute admin terautentikasi (`/admin/*`) **TIDAK DIBLOKIR**, agar Tim KARMA dan staf biro tetap bisa login dan memperbaiki sistem.
+  2. Integrasikan `MaintenanceGuard` ke dalam struktur `App.jsx`.
+* **Kriteria Selesai (DoD)**: Navigasi publik otomatis terkunci saat mode maintenance aktif, dan langsung terbuka kembali saat dinonaktifkan.
+
+#### Step 23: Dashboard Pengendali Tim KARMA: Sakelar Server & Simulator Pemeliharaan
+* **Tujuan**: Menyediakan antarmuka sakelar kendali server yang mudah digunakan oleh Tim KARMA.
+* **Detail Pekerjaan**:
+  1. Buat halaman kendali `frontend/src/pages/Operations.jsx` (Bagian Kontrol Server):
+     - Sakelar tombol besar interaktif *Kill-Switch*: **"STATUS SISTEM: ONLINE / MAINTENANCE"** dengan dialog konfirmasi keamanan ganda.
+     - Formulir pengubahan pesan pemeliharaan, estimasi selesai, dan alasan teknis secara langsung (*live edit*).
+     - Tombol uji coba pratinjau: *"Lihat Tampilan Mahasiswa"*.
+  2. Tambahkan navigasi menu **"Pengendalian & Traffic"** di sidebar `AdminLayout.jsx` khusus untuk akun `role === 'super_admin'` (Tim KARMA), disembunyikan dari staf biro biasa (`biro_officer`).
+* **Kriteria Selesai (DoD)**: Tim KARMA dapat mematikan dan menghidupkan server cukup dengan 1 klik, tersinkronisasi langsung ke seluruh website.
+
+#### Step 24: Telemetri Lalu Lintas Web (Web Traffic Analytics Ala Vercel / Datadog)
+* **Tujuan**: Menyajikan metrik lalu lintas website secara mendalam, visual, dan akurat di halaman Operasional.
+* **Detail Pekerjaan**:
+  1. Implementasikan visualisasi analitik lalu lintas di `frontend/src/pages/Operations.jsx` (Bagian Telemetri):
+     - **Kartu Metrik KPI**: Total Pageviews (24j), Unique Visitors, P95 Server Latency (`38ms`), HTTP Success Rate (`99.8%`), AI Inference Time (`1.2s`).
+     - **Grafik Tren Waktu Interaktif (Recharts)**: Grafik fluktuasi kunjungan per jam dengan area gradien lembut ala Vercel.
+     - **Tabel Jalur Terpopuler (*Top Paths*)**: Persentase trafik ke `/kirim` (Formulir), `/status` (Pelacakan Tiket), `/portal-biro` (Verifikator).
+     - **Distribusi Perangkat & Akses Civitas**: Perangkat mahasiswa (Mobile vs Desktop) dan sumber jaringan (WiFi Kampus Meruya / Menteng vs Seluler Luar).
+     - **Matriks Kesehatan Microservice**: Status operasional Database PostgreSQL, Model NLP IndoBERT, Gemini Triase, dan Cache.
+  2. Verifikasi seluruh tes suite dan pastikan performa render tetap ringan dan mulus.
+* **Kriteria Selesai (DoD)**: Seluruh grafik dan data telemetri tampil estetis, informatif, interaktif, dan siap dipresentasikan di hadapan dosen penguji.
 
 ---
 
@@ -293,6 +369,12 @@ Agar pemahaman model LLM/NLP benar-benar matang, tajam, dan mampu menangani vari
 | **Step 16** | NLP Model: Information Extraction (Core Subject) & Biro Routing | **Done** ✅ | Lukman / Yoga |
 | **Step 17** | Topic Modeling Statistik (LDA/LSA) & Mindmap Isu Kampus | **Done** ✅ | Haikal |
 | **Step 18** | Penyelarasan Frontend Admin: Tampilan Inti Keluhan & Disposisi | **Done** ✅ | Yoga |
-| **Step 19** | **Verifikasi Akhir, Audit Keamanan & Demo Readiness Check** | **Sedang Dikerjakan (Next)** 🚀 | All |
+| **Step 19** | Verifikasi Akhir, Audit Keamanan & Demo Readiness Check | **Done** ✅ | All |
+| **Step 20** | **Rancangan Kontrak State Maintenance & Modul Service Guard** | **Siap Dikerjakan (Next)** 🚀 | Yoga / Lukman |
+| **Step 21** | **Halaman Mahasiswa `/maintenance` (Desain Sinematik & Standar Industri)** | **Todo** ⏳ | Yoga |
+| **Step 22** | **Global Maintenance Route Guard di Frontend & Bypass Otoritas Biro** | **Todo** ⏳ | Yoga |
+| **Step 23** | **Dashboard Pengendali Tim KARMA: Sakelar Server & Simulator** | **Todo** ⏳ | Yoga |
+| **Step 24** | **Telemetri Lalu Lintas Web (Web Traffic Analytics Ala Vercel / Datadog)** | **Todo** ⏳ | Yoga |
+
 
 

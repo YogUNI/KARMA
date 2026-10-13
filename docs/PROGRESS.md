@@ -5,11 +5,11 @@
 > Terakhir diperbarui: 2026-10-10 oleh Yoga (Agent Onboarding)
 
 ## Ringkasan saat ini
-- Milestone aktif: M2/M4 Terintegrasi & Penguatan NLP Topic Classification & Information Extraction
-- Dokumen rencana master step-by-step: `docs/22_MASTER_DEVELOPMENT_PLAN.md` (19 Steps terstruktur komprehensif)
-- Tugas sedang dikerjakan: Step 19 — Verifikasi Akhir, Audit Keamanan & Demo Readiness Check (Final Polish)
-- Selesai baru saja: Step 18 — Penyelarasan Frontend Admin: Tampilan Inti Keluhan & Disposisi Otomatis Biro (BiroBadge, Core Subject highlight di Inbox & Executive Banner di Detail, 6/6 vitest passing)
-- Arahan Dosen NLP: Fokus Topic Classification, Information Extraction (Core Subject), Biro Routing Otomatis, Domain Knowledge Injection, dan Topic Modeling Mindmap.
+- Milestone aktif: M6/M7 Peluncuran Sistem & Konsol Operasional Platform (Mission Control)
+- Dokumen rencana master step-by-step: `docs/22_MASTER_DEVELOPMENT_PLAN.md` (Step 20 - 24 Fase Operasional Sistem)
+- Tugas sedang dikerjakan: Step 20 — Rancangan Kontrak State Maintenance & Modul Service Guard (Fase Fondasi)
+- Selesai baru saja: Step 19 — Verifikasi Akhir, Audit Keamanan & Demo Readiness Check (44/44 pytest, 6/6 vitest passing)
+- Arahan Dosen NLP & Kebutuhan Demo: Manajemen Ketersediaan Server (Kill-Switch Maintenance), Redirect Mahasiswa Otomatis, dan Telemetri Lalu Lintas Web Interaktif Ala Vercel.
 - Hambatan: —
 - Keputusan menunggu manusia: —
 
