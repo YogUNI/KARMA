@@ -2,18 +2,15 @@ import { useState, useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 
 /**
- * PageTransitionLoader — Transisi Antar Halaman Tingkat Industri
- * Memberikan feedback visual yang halus, mewah, dan otentik dengan identitas UMB & KARMA.
- * Menghindari spinner generic AI dengan konsep:
- * 1. Progress Bar Sutra di paling atas (Top Pace Bar)
- * 2. Glassmorphism Hub Capsule di tengah layar dengan dual-logo berdenyut & radar ring
- * 3. Teks status protokol triase yang dinamis dan berwibawa
+ * PageTransitionLoader — Dialog Loading Institusional Kampus UMB
+ * Gaya: Modal dialog bersih dengan latar belakang smoke gelap (backdrop-blur),
+ * logo resmi KARMA x UMB, teks proses akademis, dan progress bar sutra khas SIA UMB.
  */
 export default function PageTransitionLoader() {
   const location = useLocation();
   const [isLoading, setIsLoading] = useState(false);
   const [progress, setProgress] = useState(0);
-  const [statusText, setStatusText] = useState('Menghubungkan Sentra Triase...');
+  const [statusText, setStatusText] = useState('Mohon tunggu, permintaan Anda sedang diproses...');
   const isFirstRender = useRef(true);
 
   useEffect(() => {
@@ -23,28 +20,28 @@ export default function PageTransitionLoader() {
       return;
     }
 
-    // Tentukan pesan status berdasarkan rute tujuan
+    // Pesan kontekstual sesuai rute tujuan yang sedang dituju mahasiswa
     const path = location.pathname;
-    let label = 'Memuat Layanan Civitas...';
-    if (path === '/') label = 'Membuka Beranda Terpadu UMB...';
-    else if (path === '/kirim') label = 'Menyiapkan Lembar Aspirasi Mahasiswa...';
-    else if (path === '/status') label = 'Menghubungkan Buku Register Triase...';
-    else if (path === '/sukses') label = 'Menerbitkan Tanda Terima Digital...';
-    else if (path.startsWith('/portal-biro')) label = 'Verifikasi Otoritas Konsol Biro...';
-    else if (path.startsWith('/admin')) label = 'Menyelaraskan Dashboard Biro UMB...';
+    let label = 'Mohon tunggu, data sedang diselaraskan dengan server kampus...';
+    if (path === '/') label = 'Membuka portal aspirasi terpadu Universitas Mercu Buana...';
+    else if (path === '/kirim') label = 'Menyiapkan lembar formulir aspirasi & proteksi privasi...';
+    else if (path === '/status') label = 'Menghubungkan ke buku register pelacakan triase biro...';
+    else if (path === '/sukses') label = 'Menerbitkan tanda terima digital & resi tiket resmi...';
+    else if (path.startsWith('/portal-biro')) label = 'Memvalidasi kredensial otoritas verifikator biro...';
+    else if (path.startsWith('/admin')) label = 'Menyiapkan konsol tindak lanjut & disposisi tiket...';
 
     setStatusText(label);
     setIsLoading(true);
     setProgress(15);
 
-    // Timeline animasi transisi halus (smooth pacing curve)
-    const t1 = setTimeout(() => setProgress(55), 70);
-    const t2 = setTimeout(() => setProgress(88), 160);
-    const t3 = setTimeout(() => setProgress(100), 240);
+    // Animasi progress line mulus bertahap
+    const t1 = setTimeout(() => setProgress(50), 90);
+    const t2 = setTimeout(() => setProgress(85), 200);
+    const t3 = setTimeout(() => setProgress(100), 320);
     const tEnd = setTimeout(() => {
       setIsLoading(false);
       setProgress(0);
-    }, 340);
+    }, 450);
 
     return () => {
       clearTimeout(t1);
@@ -61,53 +58,63 @@ export default function PageTransitionLoader() {
       role="status"
       aria-live="polite"
       aria-label="Memuat Halaman"
-      className="fixed inset-0 z-[9999] pointer-events-none select-none flex flex-col justify-between"
+      className="fixed inset-0 z-[9999] flex items-center justify-center p-4 select-none"
     >
-      {/* 1. TOP PROGRESS PACE BAR (Emas Amber UMB) */}
-      <div className="w-full h-[3px] bg-transparent overflow-hidden">
-        <div
-          className="h-full bg-gradient-to-r from-amber-500 via-amber-400 to-amber-300 shadow-[0_0_12px_rgba(245,158,11,0.85)] transition-all duration-200 ease-out"
-          style={{ width: `${progress}%` }}
-        />
-      </div>
+      {/* 1. LATAR BELAKANG GELAP SMOKE (DARK SMOKE BACKDROP BLUR) */}
+      <div className="absolute inset-0 bg-slate-950/45 backdrop-blur-[3px] transition-opacity duration-300 animate-in fade-in" />
 
-      {/* 2. CENTER INDUSTRIAL GLASS CAPSULE */}
-      <div className="mx-auto my-auto flex flex-col items-center animate-in fade-in zoom-in-95 duration-200">
-        <div className="relative px-5 py-4 rounded-2xl bg-slate-950/85 backdrop-blur-xl border border-slate-700/80 shadow-[0_20px_50px_rgba(15,23,42,0.45)] flex items-center gap-4 text-white">
-          
-          {/* Dual Ring Radar & Shield Emblem */}
-          <div className="relative w-11 h-11 flex items-center justify-center shrink-0">
-            {/* Spinning Orbital Dash Ring */}
-            <div className="absolute inset-0 rounded-full border-2 border-dashed border-amber-400/60 animate-spin [animation-duration:3s]" />
-            {/* Ambient Pulse Aura */}
-            <div className="absolute inset-1 rounded-full bg-amber-500/15 animate-ping [animation-duration:2s]" />
-            {/* Inner Shield Logo Emblem */}
-            <div className="relative w-8 h-8 rounded-xl bg-gradient-to-br from-brand-950 to-slate-900 border border-amber-400/40 flex items-center justify-center shadow-inner">
-              <img
-                src="/logo.png"
-                alt="KARMA Emblem"
-                className="w-5 h-5 object-contain"
-              />
-            </div>
+      {/* 2. CARD MODAL DIALOG BERSIH BERUKURAN PAS KHAS SISTEM KAMPUS */}
+      <div className="relative z-10 w-full max-w-lg bg-white rounded-2xl shadow-[0_25px_60px_-15px_rgba(15,23,42,0.35)] border border-slate-200/90 p-6 sm:p-7 space-y-5 animate-in zoom-in-95 fade-in duration-200">
+        
+        {/* Header Dialog: Co-Branding Logo & Indikator */}
+        <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+          <div className="flex items-center gap-2.5">
+            <img
+              src="/logo.png"
+              alt="Logo KARMA"
+              className="h-7 w-7 object-contain drop-shadow-2xs"
+            />
+            <span className="h-4 w-[1.5px] bg-slate-200 rounded-full" />
+            <img
+              src="/logo_mercubuana.png"
+              alt="Logo UMB"
+              className="h-6 w-auto object-contain"
+            />
+            <span className="font-heading font-black text-xs text-brand-950 tracking-tight pl-1">
+              KARMA <span className="text-[10px] font-mono font-medium text-slate-400">• UMB</span>
+            </span>
           </div>
 
-          {/* Institutional Status Typography */}
-          <div className="text-left space-y-0.5 pr-2">
-            <div className="flex items-center gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              <span className="font-mono text-[9px] font-bold uppercase tracking-widest text-amber-300">
-                KARMA • SISTEM TRIASE UMB
-              </span>
-            </div>
-            <p className="font-heading font-extrabold text-xs text-white tracking-wide">
-              {statusText}
-            </p>
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200/80 text-[10px] font-mono font-bold text-amber-900">
+            <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
+            MEMPROSES
+          </span>
+        </div>
+
+        {/* Teks Pesan Pengguna (Sesuai Referensi Pengguna yang Rapi & Ramah) */}
+        <div className="space-y-1.5 text-center sm:text-left pt-1">
+          <h3 className="font-heading font-bold text-sm sm:text-base text-slate-900 leading-snug">
+            Mohon tunggu, permintaan Anda sedang diproses...
+          </h3>
+          <p className="text-xs text-slate-500 font-sans leading-relaxed">
+            {statusText}
+          </p>
+        </div>
+
+        {/* Progress Bar Sutra Biru Navy UMB & Emas */}
+        <div className="space-y-1.5 pt-1">
+          <div className="w-full h-2 rounded-full bg-slate-100 overflow-hidden p-0.5 border border-slate-200/60">
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-brand-950 via-brand-900 to-amber-500 shadow-sm transition-all duration-300 ease-out"
+              style={{ width: `${progress}%` }}
+            />
+          </div>
+          <div className="flex items-center justify-between text-[10px] font-mono text-slate-400">
+            <span>Sistem Triase Cerdas Terpadu</span>
+            <span className="font-bold text-slate-600">{progress}%</span>
           </div>
         </div>
       </div>
-
-      {/* Bottom Spacer agar posisi center benar-benar simetris */}
-      <div className="h-6" />
     </aside>
   );
 }
