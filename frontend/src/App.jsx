@@ -14,12 +14,17 @@ import Detail from './pages/Detail';
 import Dashboard from './pages/Dashboard';
 import Clusters from './pages/Clusters';
 
+import Maintenance from './pages/Maintenance';
+
 export default function App() {
   return (
     <AuthProvider>
       {/* Transisi Halus & Feedback Visual Antar Halaman Tingkat Industri */}
       <PageTransitionLoader />
       <Routes>
+        {/* Halaman Resmi Pemeliharaan Server Sistem */}
+        <Route path="/maintenance" element={<Maintenance />} />
+
         {/* Rute Publik Mahasiswa */}
         <Route path="/" element={<Home />} />
         <Route path="/kirim" element={<Kirim />} />

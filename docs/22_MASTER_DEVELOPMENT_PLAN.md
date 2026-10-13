@@ -300,7 +300,7 @@ Fase ini mengimplementasikan konsol kendali misi (*Mission Control*) khusus **Ti
   3. Pengujian isolasi unit test logic guard di `frontend/src/test/maintenance.test.jsx` (4/4 test lulus 100%).
 * **Kriteria Selesai (DoD)**: State tersimpan aman, dapat dibaca dan diperbarui secara instan.
 
-#### [CURRENT STEP] Step 21: Halaman Mahasiswa `/maintenance` (Desain Sinematik & Standar Industri) 🚀
+#### Step 21: Halaman Mahasiswa `/maintenance` (Desain Sinematik & Standar Industri) — [STATUS: SELESAI] ✅
 * **Tujuan**: Menyediakan antarmuka pemeliharaan darurat yang profesional dan ramah mahasiswa ketika server dimatikan.
 * **Detail Pekerjaan**:
   1. Buat komponen halaman di `frontend/src/pages/Maintenance.jsx`:
@@ -312,7 +312,7 @@ Fase ini mengimplementasikan konsol kendali misi (*Mission Control*) khusus **Ti
   2. Mendaftarkan rute publik `/maintenance` di `App.jsx`.
 * **Kriteria Selesai (DoD)**: Halaman tampil estetik, responsif di HP/desktop, tidak menggunakan template generik AI, dan memberikan ketenangan bagi mahasiswa.
 
-#### Step 22: Global Maintenance Route Guard di Frontend & Bypass Otoritas Biro
+#### [CURRENT STEP] Step 22: Global Maintenance Route Guard di Frontend & Bypass Otoritas Biro 🚀
 * **Tujuan**: Mencegah mahasiswa mengakses formulir keluhan saat pemeliharaan, namun memberikan jalur bypass bagi Tim KARMA dan staf biro.
 * **Detail Pekerjaan**:
   1. Buat komponen pelindung `frontend/src/components/MaintenanceGuard.jsx`:

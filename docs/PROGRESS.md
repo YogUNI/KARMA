@@ -7,8 +7,8 @@
 ## Ringkasan saat ini
 - Milestone aktif: M6/M7 Peluncuran Sistem & Konsol Operasional Platform (Mission Control)
 - Dokumen rencana master step-by-step: `docs/22_MASTER_DEVELOPMENT_PLAN.md` (Step 20 - 24 Fase Operasional Sistem)
-- Tugas sedang dikerjakan: Step 21 — Halaman Mahasiswa `/maintenance` (Desain Sinematik & Standar Industri)
-- Selesai baru saja: Step 20 — Rancangan Kontrak State Maintenance & Modul Service Guard (10/10 vitest passing)
+- Tugas sedang dikerjakan: Step 22 — Global Maintenance Route Guard di Frontend & Bypass Otoritas Biro
+- Selesai baru saja: Step 21 — Halaman Mahasiswa `/maintenance` (Desain Sinematik & Standar Industri, 10/10 vitest passing)
 - Arahan Dosen NLP & Kebutuhan Demo: Manajemen Ketersediaan Server (Kill-Switch Maintenance), Redirect Mahasiswa Otomatis, dan Telemetri Lalu Lintas Web Interaktif Ala Vercel.
 - Hambatan: —
 - Keputusan menunggu manusia: —
