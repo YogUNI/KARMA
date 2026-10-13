@@ -288,19 +288,19 @@ Fase ini mengimplementasikan konsol kendali misi (*Mission Control*) khusus **Ti
          └─ Service Health: PostgreSQL, Model IndoBERT, Gemini Triase, Redis Cache
 ```
 
-#### Step 20: Rancangan Kontrak State Maintenance & Modul Service Guard (Fase Fondasi)
+#### Step 20: Rancangan Kontrak State Maintenance & Modul Service Guard (Fase Fondasi) — [STATUS: SELESAI] ✅
 * **Tujuan**: Membangun mekanisme state pemeliharaan (*maintenance state*) terpusat yang persisten dan cepat diakses oleh seluruh lapisan aplikasi.
 * **Detail Pekerjaan**:
   1. Buat modul state manager pemeliharaan di `frontend/src/lib/maintenanceState.js` yang mengelola:
      - `isActive` (boolean): Status server hidup/mati.
-     - `reason` (string): Alasan pemeliharaan (default: *"Pembaruan Model NLP & Penyelarasan Server Triase Biro UMB"*).
+     - `reason` (string): Alasan pemeliharaan (default: *"Penyelarasan Klaster Model AI & Peningkatan Infrastruktur Triase Biro UMB"*).
      - `estimatedEnd` (string/timestamp): Estimasi waktu selesai pengerjaan.
-     - `emergencyContact` (string): Narahubung darurat (PPKS / Helpdesk BTI).
-  2. Implementasikan *event listener* sinkronisasi lintas-tab (`window.addEventListener('storage')`) agar ketika Admin mengaktifkan maintenance di tab konsol, tab mahasiswa yang sedang terbuka langsung merespons seketika.
-  3. Pengujian isolasi unit test logic guard.
+     - `emergencyContact` (string): Narahubung darurat Satgas PPKS / Helpdesk BTI.
+  2. Implementasikan *event listener* sinkronisasi lintas-tab (`window.addEventListener('storage')` & `CustomEvent`) agar ketika Admin mengaktifkan maintenance di tab konsol, tab mahasiswa yang sedang terbuka langsung merespons seketika.
+  3. Pengujian isolasi unit test logic guard di `frontend/src/test/maintenance.test.jsx` (4/4 test lulus 100%).
 * **Kriteria Selesai (DoD)**: State tersimpan aman, dapat dibaca dan diperbarui secara instan.
 
-#### Step 21: Halaman Mahasiswa `/maintenance` (Desain Sinematik & Standar Industri)
+#### [CURRENT STEP] Step 21: Halaman Mahasiswa `/maintenance` (Desain Sinematik & Standar Industri) 🚀
 * **Tujuan**: Menyediakan antarmuka pemeliharaan darurat yang profesional dan ramah mahasiswa ketika server dimatikan.
 * **Detail Pekerjaan**:
   1. Buat komponen halaman di `frontend/src/pages/Maintenance.jsx`:
@@ -370,8 +370,8 @@ Fase ini mengimplementasikan konsol kendali misi (*Mission Control*) khusus **Ti
 | **Step 17** | Topic Modeling Statistik (LDA/LSA) & Mindmap Isu Kampus | **Done** ✅ | Haikal |
 | **Step 18** | Penyelarasan Frontend Admin: Tampilan Inti Keluhan & Disposisi | **Done** ✅ | Yoga |
 | **Step 19** | Verifikasi Akhir, Audit Keamanan & Demo Readiness Check | **Done** ✅ | All |
-| **Step 20** | **Rancangan Kontrak State Maintenance & Modul Service Guard** | **Siap Dikerjakan (Next)** 🚀 | Yoga / Lukman |
-| **Step 21** | **Halaman Mahasiswa `/maintenance` (Desain Sinematik & Standar Industri)** | **Todo** ⏳ | Yoga |
+| **Step 20** | Rancangan Kontrak State Maintenance & Modul Service Guard | **Done** ✅ | Yoga / Lukman |
+| **Step 21** | **Halaman Mahasiswa `/maintenance` (Desain Sinematik & Standar Industri)** | **Siap Dikerjakan (Next)** 🚀 | Yoga |
 | **Step 22** | **Global Maintenance Route Guard di Frontend & Bypass Otoritas Biro** | **Todo** ⏳ | Yoga |
 | **Step 23** | **Dashboard Pengendali Tim KARMA: Sakelar Server & Simulator** | **Todo** ⏳ | Yoga |
 | **Step 24** | **Telemetri Lalu Lintas Web (Web Traffic Analytics Ala Vercel / Datadog)** | **Todo** ⏳ | Yoga |
