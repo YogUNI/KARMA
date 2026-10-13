@@ -238,36 +238,114 @@ export default function AdminLogin() {
           {/* Quick-Fill Demo Credentials untuk Evaluasi Dosen / Sidang */}
           <div className="pt-4 border-t border-slate-800/80 space-y-2">
             <span className="text-[10px] font-heading font-bold uppercase tracking-wider text-slate-400 block">
-              Pintasan Akun Presentasi &amp; Sidang (Demo):
+              Pintasan Akun Presentasi &amp; 7 Biro UMB (Demo):
             </span>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 max-h-36 overflow-y-auto pr-1">
               <button
                 type="button"
                 onClick={() => setDemoCredentials('admin@karma.ac.id', 'admin123')}
-                className="p-2 rounded-lg bg-slate-950 border border-slate-800 hover:border-slate-700 text-left transition-colors cursor-pointer group"
+                className="p-1.5 rounded-lg bg-slate-950 border border-slate-800 hover:border-amber-400/50 text-left transition-colors cursor-pointer group"
               >
-                <span className="text-[10px] font-mono text-amber-400 block group-hover:text-amber-300">
-                  ● Admin Pusat Triase
+                <span className="text-[9px] font-mono text-amber-400 block font-bold truncate">
+                  ● Super Admin
                 </span>
-                <span className="text-[11px] text-slate-300 block truncate">
+                <span className="text-[10px] text-slate-300 block truncate font-mono">
                   admin@karma.ac.id
                 </span>
               </button>
 
               <button
                 type="button"
-                onClick={() => setDemoCredentials('biro.umb@mercubuana.ac.id', 'admin123')}
-                className="p-2 rounded-lg bg-slate-950 border border-slate-800 hover:border-slate-700 text-left transition-colors cursor-pointer group"
+                onClick={() => setDemoCredentials('biro.sarana@mercubuana.ac.id', 'admin123')}
+                className="p-1.5 rounded-lg bg-slate-950 border border-slate-800 hover:border-amber-400/50 text-left transition-colors cursor-pointer group"
               >
-                <span className="text-[10px] font-mono text-emerald-400 block group-hover:text-emerald-300">
-                  ● Pejabat Biro Terpadu
+                <span className="text-[9px] font-mono text-emerald-400 block font-bold truncate">
+                  ● Sarpras (BSP)
                 </span>
-                <span className="text-[11px] text-slate-300 block truncate">
-                  biro.umb@mercubuana.ac.id
+                <span className="text-[10px] text-slate-300 block truncate font-mono">
+                  biro.sarana@...
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setDemoCredentials('biro.akademik@mercubuana.ac.id', 'admin123')}
+                className="p-1.5 rounded-lg bg-slate-950 border border-slate-800 hover:border-amber-400/50 text-left transition-colors cursor-pointer group"
+              >
+                <span className="text-[9px] font-mono text-sky-400 block font-bold truncate">
+                  ● Akademik (BAP)
+                </span>
+                <span className="text-[10px] text-slate-300 block truncate font-mono">
+                  biro.akademik@...
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setDemoCredentials('biro.keuangan@mercubuana.ac.id', 'admin123')}
+                className="p-1.5 rounded-lg bg-slate-950 border border-slate-800 hover:border-amber-400/50 text-left transition-colors cursor-pointer group"
+              >
+                <span className="text-[9px] font-mono text-emerald-400 block font-bold truncate">
+                  ● Keuangan (BAK)
+                </span>
+                <span className="text-[10px] text-slate-300 block truncate font-mono">
+                  biro.keuangan@...
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setDemoCredentials('biro.ti@mercubuana.ac.id', 'admin123')}
+                className="p-1.5 rounded-lg bg-slate-950 border border-slate-800 hover:border-amber-400/50 text-left transition-colors cursor-pointer group"
+              >
+                <span className="text-[9px] font-mono text-cyan-400 block font-bold truncate">
+                  ● TI & SIA (BTI)
+                </span>
+                <span className="text-[10px] text-slate-300 block truncate font-mono">
+                  biro.ti@...
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setDemoCredentials('biro.mutu@mercubuana.ac.id', 'admin123')}
+                className="p-1.5 rounded-lg bg-slate-950 border border-slate-800 hover:border-amber-400/50 text-left transition-colors cursor-pointer group"
+              >
+                <span className="text-[9px] font-mono text-purple-400 block font-bold truncate">
+                  ● Mutu Dosen (BPM)
+                </span>
+                <span className="text-[10px] text-slate-300 block truncate font-mono">
+                  biro.mutu@...
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setDemoCredentials('biro.kemahasiswaan@mercubuana.ac.id', 'admin123')}
+                className="p-1.5 rounded-lg bg-slate-950 border border-slate-800 hover:border-amber-400/50 text-left transition-colors cursor-pointer group"
+              >
+                <span className="text-[9px] font-mono text-rose-400 block font-bold truncate">
+                  ● Kemahasiswaan (BIMA)
+                </span>
+                <span className="text-[10px] text-slate-300 block truncate font-mono">
+                  biro.kemahasiswaan@...
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setDemoCredentials('satgas.ppks@mercubuana.ac.id', 'admin123')}
+                className="p-1.5 rounded-lg bg-slate-950 border border-slate-800 hover:border-rose-400/50 text-left transition-colors cursor-pointer group"
+              >
+                <span className="text-[9px] font-mono text-rose-400 block font-bold truncate">
+                  ● Satgas PPKS
+                </span>
+                <span className="text-[10px] text-slate-300 block truncate font-mono">
+                  satgas.ppks@...
                 </span>
               </button>
             </div>
-            <p className="text-[10px] text-slate-500 text-center pt-1 font-mono">
+            <p className="text-[10px] text-slate-500 text-center pt-0.5 font-mono">
               Kata sandi default: <span className="text-slate-300 font-bold">admin123</span>
             </p>
           </div>

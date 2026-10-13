@@ -163,25 +163,37 @@ export const mockApi = {
       };
     }
 
-    // 2. Akun Pejabat Biro Terpadu UMB
-    if (cleanEmail === 'biro.umb@mercubuana.ac.id' && password === 'admin123') {
-      const token = 'mock-jwt-token-karma-biro-umb';
+    // 2. Akun Biro-Biro Resmi Universitas Mercu Buana (UMB)
+    const BIRO_MOCK_MAP = {
+      'biro.sarana@mercubuana.ac.id': { biro: 'BSP', name: 'Biro Sarana dan Prasarana (BSP UMB)', label: 'Biro Sarana & Prasarana Kampus Meruya' },
+      'biro.akademik@mercubuana.ac.id': { biro: 'BAP', name: 'Biro Administrasi Pembelajaran (BAP UMB)', label: 'Biro Administrasi Pembelajaran & Kurikulum' },
+      'biro.keuangan@mercubuana.ac.id': { biro: 'BAK', name: 'Biro Administrasi Keuangan (BAK UMB)', label: 'Biro Administrasi Keuangan Kampus' },
+      'biro.ti@mercubuana.ac.id': { biro: 'BTI', name: 'Biro Teknologi Informasi (BTI UMB)', label: 'Biro Operasional TI & SIAKAD' },
+      'biro.mutu@mercubuana.ac.id': { biro: 'BPM', name: 'Biro Penjaminan Mutu (BPM UMB)', label: 'Lembaga Penjaminan Mutu & Audit Dosen' },
+      'biro.kemahasiswaan@mercubuana.ac.id': { biro: 'BIMA', name: 'Biro Kemahasiswaan & Ormawa (BIMA UMB)', label: 'Biro Kemahasiswaan, Prestasi & Beasiswa' },
+      'satgas.ppks@mercubuana.ac.id': { biro: 'PPKS', name: 'Satgas PPKS Kampus UMB', label: 'Satgas Pencegahan & Penanganan Kekerasan Seksual' },
+      'biro.umb@mercubuana.ac.id': { biro: 'BSP', name: 'Dr. Ir. Suharyanto, M.T. (Biro Terpadu UMB)', label: 'Biro Sarana & Prasarana (BSP) Kampus Meruya' },
+    };
+
+    if (BIRO_MOCK_MAP[cleanEmail] && password === 'admin123') {
+      const info = BIRO_MOCK_MAP[cleanEmail];
+      const token = `mock-jwt-token-karma-${info.biro.toLowerCase()}`;
       sessionStorage.setItem('karma_admin_token', token);
       return {
         access_token: token,
         token_type: 'bearer',
         expires_in: 3600,
         user: {
-          email: 'biro.umb@mercubuana.ac.id',
-          name: 'Dr. Ir. Suharyanto, M.T. (Biro Terpadu UMB)',
+          email: cleanEmail,
+          name: info.name,
           role: 'biro_officer',
-          biro: 'BSP', // Default focus ke Sarana & Prasarana
-          biro_label: 'Biro Sarana & Prasarana (BSP) Kampus Meruya'
-        }
+          biro: info.biro,
+          biro_label: info.label,
+        },
       };
     }
 
-    throw new Error('Email atau kata sandi salah. Silakan gunakan tombol pintasan demo di bawah.');
+    throw new Error('Email atau kata sandi salah. Silakan periksa kembali email biro dan kata sandi.');
   },
 
   // GET /api/admin/complaints
