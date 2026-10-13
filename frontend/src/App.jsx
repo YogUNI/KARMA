@@ -1,6 +1,7 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './lib/auth';
 import ProtectedRoute from './components/ProtectedRoute';
+import PageTransitionLoader from './components/PageTransitionLoader';
 
 import Home from './pages/Home';
 import Kirim from './pages/Kirim';
@@ -16,6 +17,8 @@ import Clusters from './pages/Clusters';
 export default function App() {
   return (
     <AuthProvider>
+      {/* Transisi Halus & Feedback Visual Antar Halaman Tingkat Industri */}
+      <PageTransitionLoader />
       <Routes>
         {/* Rute Publik Mahasiswa */}
         <Route path="/" element={<Home />} />
