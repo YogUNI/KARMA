@@ -22,10 +22,10 @@ export default function NotFound() {
             className="w-full h-full object-cover"
           />
         </video>
-        {/* Dark Vignette & Glass Blur Overlay Khas Kampus Prestisius */}
-        <div className="absolute inset-0 bg-slate-950/75 backdrop-blur-[2px]"></div>
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/60 to-slate-950/80"></div>
-        <div className="absolute inset-0 bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:28px_28px] opacity-[0.06]"></div>
+        {/* Cinematic Film Overlay Seimbang: Video tampak hidup, terang & jelas bergerak */}
+        <div className="absolute inset-0 bg-slate-950/40"></div>
+        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/20 to-slate-950/60"></div>
+        <div className="absolute inset-0 bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:28px_28px] opacity-[0.04]"></div>
       </div>
 
       {/* Header Kecil Atas: Co-Branding Logo KARMA & UMB */}
