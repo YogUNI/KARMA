@@ -27,6 +27,11 @@ export default function AdminLogin() {
     return <Navigate to="/404" replace />;
   }
 
+  // Jika sudah terotentikasi (sudah login), langsung teruskan ke halaman admin
+  if (isAuthenticated) {
+    return <Navigate to={from} replace />;
+  }
+
   const [email, setEmail] = useState('admin@karma.ac.id');
   const [password, setPassword] = useState('admin123');
   const [showPassword, setShowPassword] = useState(false);
