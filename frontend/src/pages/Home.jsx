@@ -760,20 +760,21 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ================= KSJ (EDITORIAL INSTITUTIONAL DESIGN - COMPACT & AUTHENTIC CAMPUS WATERMARK) ================= */}
-      <section id="keamanan" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 scroll-mt-24 reveal-on-scroll">
-        {/* Kontainer Editorial Ramping & Padat */}
-        <div className="bg-[#FAF8F5] border-t-4 border-t-[#711D34] border-x border-b border-[#E5E1DE] rounded-2xl p-5 sm:p-6 lg:p-7 shadow-xs relative overflow-hidden space-y-5">
-          {/* Foto Gedung Menara Rektorat UMB Penuh di Seluruh Kontainer (Kiri, Tengah, Kanan) */}
-          <div className="pointer-events-none absolute inset-0 -z-0 overflow-hidden select-none">
-            <img
-              src="/images/umb_bundaran_hd.jpg"
-              alt="Gedung Menara Tower Rektorat Universitas Mercu Buana"
-              className="w-full h-full object-cover object-center opacity-40 scale-105"
-            />
-            {/* Overlay seragam tipis: foto gedung terlihat di seluruh area tanpa tertutup putih */}
-            <div className="absolute inset-0 bg-[#FAF8F5]/80 backdrop-blur-[0.5px]"></div>
-          </div>
+      {/* ================= KSJ (EDITORIAL INSTITUTIONAL DESIGN - FULL-WIDTH STRIP HEROIC CONTAINER) ================= */}
+      <section id="keamanan" className="w-full py-8 sm:py-12 scroll-mt-24 reveal-on-scroll bg-gradient-to-b from-[#F5F1EB]/70 via-[#FAF8F5] to-[#F5F1EB]/70 border-y border-[#E5DFD7]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          {/* Kontainer Memanjang dengan Foto Gedung Kampus UMB & Bingkai Institusional */}
+          <div className="bg-[#FAF8F5]/95 border-t-4 border-t-[#711D34] border-x border-b border-[#DCD5C8] rounded-2xl sm:rounded-3xl p-6 sm:p-8 lg:p-10 shadow-sm relative overflow-hidden space-y-6">
+            {/* Foto Gedung Menara Rektorat UMB Penuh di Seluruh Kontainer Memanjang */}
+            <div className="pointer-events-none absolute inset-0 -z-0 overflow-hidden select-none">
+              <img
+                src="/images/umb_bundaran_hd.jpg"
+                alt="Gedung Menara Tower Rektorat Universitas Mercu Buana"
+                className="w-full h-full object-cover object-center opacity-35 scale-105"
+              />
+              {/* Overlay seragam tipis: foto gedung terlihat di seluruh bentangan kiri-ke-kanan */}
+              <div className="absolute inset-0 bg-[#FAF8F5]/85 backdrop-blur-[0.5px]"></div>
+            </div>
 
           {/* 1. HEADER SECTION: Ramping & Proporsional */}
           <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-[#E5E1DE]/80 pb-4">
@@ -1030,6 +1031,7 @@ export default function Home() {
               </div>
             </div>
           </div>
+        </div>
         </div>
       </section>
 
