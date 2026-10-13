@@ -15,15 +15,19 @@ import Dashboard from './pages/Dashboard';
 import Clusters from './pages/Clusters';
 
 import Maintenance from './pages/Maintenance';
+import MaintenanceGuard from './components/MaintenanceGuard';
 
 export default function App() {
   return (
     <AuthProvider>
       {/* Transisi Halus & Feedback Visual Antar Halaman Tingkat Industri */}
       <PageTransitionLoader />
-      <Routes>
-        {/* Halaman Resmi Pemeliharaan Server Sistem */}
-        <Route path="/maintenance" element={<Maintenance />} />
+      
+      {/* Penjaga Global Status Pemeliharaan Server (Kill-Switch Guard) */}
+      <MaintenanceGuard>
+        <Routes>
+          {/* Halaman Resmi Pemeliharaan Server Sistem */}
+          <Route path="/maintenance" element={<Maintenance />} />
 
         {/* Rute Publik Mahasiswa */}
         <Route path="/" element={<Home />} />
@@ -77,6 +81,7 @@ export default function App() {
         {/* Catch-All Fallback ke Halaman 404 */}
         <Route path="*" element={<NotFound />} />
       </Routes>
+      </MaintenanceGuard>
     </AuthProvider>
   );
 }

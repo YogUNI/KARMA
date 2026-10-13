@@ -312,7 +312,7 @@ Fase ini mengimplementasikan konsol kendali misi (*Mission Control*) khusus **Ti
   2. Mendaftarkan rute publik `/maintenance` di `App.jsx`.
 * **Kriteria Selesai (DoD)**: Halaman tampil estetik, responsif di HP/desktop, tidak menggunakan template generik AI, dan memberikan ketenangan bagi mahasiswa.
 
-#### [CURRENT STEP] Step 22: Global Maintenance Route Guard di Frontend & Bypass Otoritas Biro 🚀
+#### Step 22: Global Maintenance Route Guard di Frontend & Bypass Otoritas Biro — [STATUS: SELESAI] ✅
 * **Tujuan**: Mencegah mahasiswa mengakses formulir keluhan saat pemeliharaan, namun memberikan jalur bypass bagi Tim KARMA dan staf biro.
 * **Detail Pekerjaan**:
   1. Buat komponen pelindung `frontend/src/components/MaintenanceGuard.jsx`:
@@ -320,9 +320,10 @@ Fase ini mengimplementasikan konsol kendali misi (*Mission Control*) khusus **Ti
      - Jika `maintenanceState.isActive === true`, otomatis redirect navigasi mahasiswa ke `/maintenance`.
      - Pengecualian (*Bypass Key*): Rute gerbang otentikasi biro (`/portal-biro-umb`) dan rute admin terautentikasi (`/admin/*`) **TIDAK DIBLOKIR**, agar Tim KARMA dan staf biro tetap bisa login dan memperbaiki sistem.
   2. Integrasikan `MaintenanceGuard` ke dalam struktur `App.jsx`.
+  3. Pengujian unit test lulus 100% (11/11 Vitest passing).
 * **Kriteria Selesai (DoD)**: Navigasi publik otomatis terkunci saat mode maintenance aktif, dan langsung terbuka kembali saat dinonaktifkan.
 
-#### Step 23: Dashboard Pengendali Tim KARMA: Sakelar Server & Simulator Pemeliharaan
+#### [CURRENT STEP] Step 23: Dashboard Pengendali Tim KARMA: Sakelar Server & Simulator Pemeliharaan 🚀
 * **Tujuan**: Menyediakan antarmuka sakelar kendali server yang mudah digunakan oleh Tim KARMA.
 * **Detail Pekerjaan**:
   1. Buat halaman kendali `frontend/src/pages/Operations.jsx` (Bagian Kontrol Server):

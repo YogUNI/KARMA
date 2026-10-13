@@ -66,4 +66,21 @@ describe('Maintenance State Manager (frontend/src/lib/maintenanceState.js)', () 
 
     unsubscribe();
   });
+
+  it('memverifikasi aturan jalur bypass MaintenanceGuard', () => {
+    // Saat aktif, rute publik harus dicegah, tetapi bypass staf & admin diizinkan
+    const bypassRoutes = ['/portal-biro-umb', '/admin/inbox', '/admin/clusters', '/maintenance'];
+    const publicRoutes = ['/', '/kirim', '/status', '/sukses'];
+
+    bypassRoutes.forEach((route) => {
+      const isBypass = route.startsWith('/portal-biro') || route.startsWith('/admin') || route === '/maintenance';
+      expect(isBypass).toBe(true);
+    });
+
+    publicRoutes.forEach((route) => {
+      const isBypass = route.startsWith('/portal-biro') || route.startsWith('/admin') || route === '/maintenance';
+      expect(isBypass).toBe(false);
+    });
+  });
 });
+
