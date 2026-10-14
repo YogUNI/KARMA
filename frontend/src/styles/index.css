@@ -320,15 +320,29 @@ html {
     filter: blur(0px);
   }
   30% {
-    opacity: 1;
-    transform: scale(0.96);
+    opacity: 0.95;
+    transform: scale(1.02);
+    filter: blur(2px);
   }
   100% {
     opacity: 0;
-    transform: scale(1.35);
-    filter: blur(20px);
+    transform: scale(1.08);
+    filter: blur(10px);
     visibility: hidden;
     pointer-events: none;
+  }
+}
+
+@keyframes landingCinematicEntrance {
+  0% {
+    opacity: 0.85;
+    transform: scale(0.985);
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0px);
   }
 }
 
@@ -365,7 +379,14 @@ html {
 }
 
 .animate-flutter-warp-exit {
-  animation: flutterWarpExit 0.75s cubic-bezier(0.32, 0.72, 0, 1) forwards;
+  animation: flutterWarpExit 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity, filter;
 }
+
+.animate-landing-reveal {
+  animation: landingCinematicEntrance 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity, filter;
+}
+
 
 

@@ -420,8 +420,9 @@ export default function Home() {
     <>
       {showSplash && <SplashScreen onFinish={handleSplashFinish} />}
 
-      <Layout>
-        {/* ================= HERO & TOP NAVBAR BACKDROP ================= */}
+      <div className={showSplash ? '' : 'animate-landing-reveal'}>
+        <Layout>
+          {/* ================= HERO & TOP NAVBAR BACKDROP ================= */}
       <section id="hero" className="relative overflow-hidden bg-slate-900 scroll-mt-24 -mt-20 sm:-mt-24 pt-24 sm:pt-28">
         {/* Video Latar Belakang Penuh Kampus UMB (Sumber Asli: portal.mercubuana.ac.id) */}
         <div className="pointer-events-none absolute inset-0 -z-0 overflow-hidden">
@@ -1159,6 +1160,7 @@ export default function Home() {
         </div>
       </section>
     </Layout>
+    </div>
     </>
   );
 }

@@ -42,15 +42,15 @@ export default function SplashScreen({ onFinish }) {
       setStage('ready');
     }, 1750);
 
-    // 2. Mulai Cinematic Warp Exit
+    // 2. Mulai Cinematic Smooth Aperture Exit
     const exitTimer = setTimeout(() => {
       setStage('exiting');
-    }, 2100);
+    }, 2000);
 
-    // 3. Selesai dan unmount dari DOM
+    // 3. Selesai dan unmount dari DOM tepat saat animasi exit selesai
     const finishTimer = setTimeout(() => {
       if (onFinish) onFinish();
-    }, 2800);
+    }, 2650);
 
     return () => {
       clearTimeout(step1);
