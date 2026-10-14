@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { Layout } from '../components/Layout';
+import SplashScreen from '../components/SplashScreen';
 import { CATEGORIES } from '../lib/constants';
 
 // Teks tampilan per kategori (hanya copy UI, tidak mengubah kontrak taksonomi)
@@ -327,6 +328,20 @@ const ROTATING_HERO_PHRASES = [
 export default function Home() {
   const [openFaq, setOpenFaq] = useState(0);
   const [activeTabKsj, setActiveTabKsj] = useState('privasi');
+  const [showSplash, setShowSplash] = useState(() => {
+    if (typeof window !== 'undefined') {
+      return !sessionStorage.getItem('karma_splash_seen');
+    }
+    return false;
+  });
+
+  const handleSplashFinish = () => {
+    setShowSplash(false);
+    if (typeof window !== 'undefined') {
+      sessionStorage.setItem('karma_splash_seen', '1');
+    }
+  };
+
   const notes = Object.values(CATEGORIES).filter((c) => !c.sensitive);
 
   // Typewriter Dynamic Headline State
@@ -398,8 +413,11 @@ export default function Home() {
   }, []);
 
   return (
-    <Layout>
-      {/* ================= HERO & TOP NAVBAR BACKDROP ================= */}
+    <>
+      {showSplash && <SplashScreen onFinish={handleSplashFinish} />}
+
+      <Layout>
+        {/* ================= HERO & TOP NAVBAR BACKDROP ================= */}
       <section id="hero" className="relative overflow-hidden bg-slate-900 scroll-mt-24 -mt-20 sm:-mt-24 pt-24 sm:pt-28">
         {/* Video Latar Belakang Penuh Kampus UMB (Sumber Asli: portal.mercubuana.ac.id) */}
         <div className="pointer-events-none absolute inset-0 -z-0 overflow-hidden">
@@ -1137,5 +1155,6 @@ export default function Home() {
         </div>
       </section>
     </Layout>
+    </>
   );
 }

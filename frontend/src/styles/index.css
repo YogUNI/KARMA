@@ -201,3 +201,107 @@ html {
   animation: toastProgress 4.2s linear forwards;
 }
 
+/* ============================================================== */
+/* FLUTTER / SWIFTUI-INSPIRED ENTRANCE SPLASH MOTION             */
+/* ============================================================== */
+
+@keyframes flutterEntranceScale {
+  0% {
+    opacity: 0;
+    transform: scale(0.88) translateY(12px);
+    filter: blur(8px);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.02) translateY(-2px);
+    filter: blur(0px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+    filter: blur(0px);
+  }
+}
+
+@keyframes flutterExitCurtain {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0);
+  }
+  40% {
+    opacity: 0.95;
+    transform: scale(1.04);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.12);
+    filter: blur(12px);
+    pointer-events: none;
+    visibility: hidden;
+  }
+}
+
+@keyframes flutterBadgeReveal {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+    letter-spacing: 0.15em;
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+    letter-spacing: 0.28em;
+  }
+}
+
+@keyframes flutterLiquidProgress {
+  0% {
+    width: 0%;
+    transform: scaleX(0.2);
+  }
+  45% {
+    width: 65%;
+    transform: scaleX(1);
+  }
+  85% {
+    width: 92%;
+    transform: scaleX(1.02);
+  }
+  100% {
+    width: 100%;
+    transform: scaleX(1);
+  }
+}
+
+@keyframes flutterHaloPulse {
+  0%, 100% {
+    transform: scale(0.92);
+    opacity: 0.35;
+  }
+  50% {
+    transform: scale(1.15);
+    opacity: 0.75;
+  }
+}
+
+.animate-flutter-scale {
+  animation: flutterEntranceScale 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-flutter-badge {
+  animation: flutterBadgeReveal 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.3s forwards;
+}
+
+.animate-flutter-progress {
+  animation: flutterLiquidProgress 1.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-flutter-halo {
+  animation: flutterHaloPulse 2.4s ease-in-out infinite;
+}
+
+.animate-flutter-exit {
+  animation: flutterExitCurtain 0.65s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
