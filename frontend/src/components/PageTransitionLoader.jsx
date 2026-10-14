@@ -22,8 +22,14 @@ export default function PageTransitionLoader() {
       return;
     }
 
-    // Pesan kontekstual sesuai rute tujuan yang sedang dituju mahasiswa
     const path = location.pathname;
+
+    // Jika menuju beranda '/' dan ada splash screen, lewati loader transisi agar tidak tumpang tindih
+    if (path === '/' && typeof window !== 'undefined' && !sessionStorage.getItem('karma_splash_seen')) {
+      return;
+    }
+
+    // Pesan kontekstual sesuai rute tujuan yang sedang dituju mahasiswa
     let label = 'Mohon tunggu, data sedang diselaraskan dengan server kampus...';
     if (path === '/') label = 'Membuka portal aspirasi terpadu Universitas Mercu Buana...';
     else if (path === '/kirim') label = 'Menyiapkan lembar formulir aspirasi & proteksi privasi...';

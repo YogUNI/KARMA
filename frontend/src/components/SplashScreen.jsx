@@ -35,7 +35,7 @@ export default function SplashScreen({ onFinish }) {
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex items-center justify-center bg-slate-950 overflow-hidden select-none ${
+      className={`fixed inset-0 z-[100000] flex items-center justify-center bg-slate-950 overflow-hidden select-none ${
         stage === 'exiting' ? 'animate-flutter-exit pointer-events-none' : ''
       }`}
       aria-hidden="true"
