@@ -27,6 +27,9 @@ export default function AdminLogin() {
     return <Navigate to="/404" replace />;
   }
 
+  // Jika ada redirect dari route yang diproteksi
+  const from = location.state?.from?.pathname || '/admin/inbox';
+
   // Jika sudah terotentikasi (sudah login), langsung teruskan ke halaman admin
   if (isAuthenticated) {
     return <Navigate to={from} replace />;
@@ -37,9 +40,6 @@ export default function AdminLogin() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-
-  // Jika ada redirect dari route yang diproteksi
-  const from = location.state?.from?.pathname || '/admin/inbox';
 
   const handleSubmit = async (e) => {
     e.preventDefault();

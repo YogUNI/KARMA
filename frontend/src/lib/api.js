@@ -36,12 +36,19 @@ async function realRequest(endpoint, options = {}) {
     ...options.headers,
   };
 
+  const timeoutMs = options.timeout || 3500;
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+
   try {
-    const res = await fetch(url, { ...options, headers });
+    const res = await fetch(url, { ...options, headers, signal: controller.signal });
+    clearTimeout(timeoutId);
+
     if (res.status === 401) {
+      const hadToken = Boolean(sessionStorage.getItem('karma_admin_token'));
       sessionStorage.removeItem('karma_admin_token');
-      if (window.location.pathname.startsWith('/admin')) {
-        window.location.href = '/portal-biro-umb';
+      if (hadToken && window.location.pathname.startsWith('/admin')) {
+        window.location.href = '/portal-biro-umb?auth_key=umb2026';
       }
     }
     const data = await res.json().catch(() => null);
@@ -51,6 +58,7 @@ async function realRequest(endpoint, options = {}) {
     }
     return data;
   } catch (err) {
+    clearTimeout(timeoutId);
     throw err;
   }
 }

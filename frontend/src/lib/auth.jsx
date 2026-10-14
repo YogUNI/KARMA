@@ -28,6 +28,7 @@ export function AuthProvider({ children }) {
   const logout = () => {
     sessionStorage.removeItem('karma_admin_token');
     sessionStorage.removeItem('karma_admin_user');
+    sessionStorage.removeItem('karma_gate_unlocked');
     setToken(null);
     setAdminUser(null);
   };

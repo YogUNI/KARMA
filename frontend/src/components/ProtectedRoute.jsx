@@ -6,13 +6,9 @@ export default function ProtectedRoute({ children }) {
   const location = useLocation();
 
   if (!isAuthenticated) {
-    // Jika gerbang rahasia biro belum dibuka atau dicoba tembak langsung oleh mahasiswa, samarkan sebagai 404
-    const isGateUnlocked = typeof window !== 'undefined' && sessionStorage.getItem('karma_gate_unlocked') === 'true';
-    if (!isGateUnlocked) {
-      return <Navigate to="/404" replace />;
-    }
-    // Jika staf biro sebelumnya sudah membuka kunci gerbang tapi session habis, arahkan ke login gerbang
-    return <Navigate to="/portal-biro-umb" state={{ from: location }} replace />;
+    // Siapapun yang belum terotentikasi dan mencoba mengakses /admin/* langsung dibuang ke 404
+    // Mahasiswa atau pihak luar tidak boleh melihat bahwa rute admin ini ada
+    return <Navigate to="/404" replace />;
   }
 
   return children;

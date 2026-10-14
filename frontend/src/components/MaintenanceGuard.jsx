@@ -21,44 +21,51 @@ export default function MaintenanceGuard({ children }) {
   const navigate = useNavigate();
   const [maintenance, setMaintenance] = useState(getMaintenanceState());
 
-  // 1. Selalu periksa dan sinkronkan state terkini dari localStorage & server setiap rute berubah
+  // Cek apakah rute saat ini adalah rute yang dikecualikan (Bypass)
+  const isMaintenancePage = location.pathname === '/maintenance';
+  const isBypassRoute = 
+    location.pathname.startsWith('/portal-biro') || 
+    location.pathname.startsWith('/admin') ||
+    location.pathname === '/404';
+
+  // 1. Selalu periksa dan sinkronkan state terkini dari localStorage & server jika bukan bypass route
   useEffect(() => {
     const currentState = getMaintenanceState();
     setMaintenance(currentState);
-    syncMaintenanceWithServer().then((serverState) => {
-      if (serverState) setMaintenance(serverState);
-    });
-  }, [location.pathname]);
+    if (!isBypassRoute) {
+      syncMaintenanceWithServer().then((serverState) => {
+        if (serverState) setMaintenance(serverState);
+      });
+    }
+  }, [location.pathname, isBypassRoute]);
 
-  // 2. Berlangganan event sinkronisasi lokal dan server polling (lintas semua profil browser & perangkat)
+  // 2. Berlangganan event sinkronisasi lokal dan server polling (hanya untuk pengunjung publik)
   useEffect(() => {
     const unsubscribe = subscribeMaintenanceState((nextState) => {
       setMaintenance(nextState);
     });
 
-    // Polling server terpusat berkala (setiap 2 detik)
+    // Jika di halaman portal admin / biro, jangan lakukan polling server sama sekali
+    if (isBypassRoute) {
+      return unsubscribe;
+    }
+
+    // Polling server terpusat berkala untuk halaman publik mahasiswa (setiap 12 detik)
     const intervalId = setInterval(() => {
       syncMaintenanceWithServer().then((serverState) => {
         if (serverState) {
           setMaintenance(serverState);
         }
       });
-    }, 2000);
+    }, 12000);
 
     return () => {
       unsubscribe();
       clearInterval(intervalId);
     };
-  }, []);
+  }, [isBypassRoute]);
 
   const path = location.pathname;
-
-  // Cek apakah rute saat ini adalah rute yang dikecualikan (Bypass)
-  const isMaintenancePage = path === '/maintenance';
-  const isBypassRoute = 
-    path.startsWith('/portal-biro') || 
-    path.startsWith('/admin') ||
-    path === '/404';
 
   // 3. Efek navigasi imperatif seketika (Memastikan peramban langsung berpindah tanpa menunggu interaksi)
   useEffect(() => {
