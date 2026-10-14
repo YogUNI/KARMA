@@ -329,14 +329,17 @@ export default function Home() {
   const [openFaq, setOpenFaq] = useState(0);
   const [activeTabKsj, setActiveTabKsj] = useState('privasi');
   const [showSplash, setShowSplash] = useState(() => {
-    if (typeof window !== 'undefined') {
-      const alreadySeen = sessionStorage.getItem('karma_splash_seen');
-      if (alreadySeen) return false;
-      // Kunci langsung di memori sesi saat pertama kali diakses agar tidak pernah tertrigger ulang
-      sessionStorage.setItem('karma_splash_seen', '1');
-      return true;
+    if (typeof window === 'undefined') return false;
+    
+    // Cek apakah navigasi berasal dari link internal router aplikasi
+    const fromInternalNav = sessionStorage.getItem('karma_internal_nav') === '1';
+    if (fromInternalNav) {
+      // Hapus flag agar jika user me-reload browser di kemudian hari, splash tetap bisa dinikmati
+      sessionStorage.removeItem('karma_internal_nav');
+      return false;
     }
-    return false;
+    
+    return true;
   });
 
   const handleSplashFinish = () => {

@@ -40,6 +40,9 @@ function DesktopNav({ isHomePage, navItems, activeSection, location }) {
       <nav className="hidden lg:flex items-center gap-3 text-xs font-heading font-medium">
         <Link
           to="/"
+          onClick={() => {
+            if (typeof window !== 'undefined') sessionStorage.setItem('karma_internal_nav', '1');
+          }}
           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-slate-500 hover:text-brand-950 hover:bg-slate-100 transition-colors"
         >
           <svg className="w-3.5 h-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
