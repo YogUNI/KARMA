@@ -406,48 +406,89 @@ html {
 }
 
 /* ============================================================== */
-/* THEATRE / CONCERT GRAND CURTAIN ENGINE                         */
+/* THEATRE / CONCERT GRAND CURTAIN ENGINE (WIND FLUTTER FABRIC)   */
 /* ============================================================== */
 
-/* Tekstur lipatan kain gorden teater velvet realistis */
+/* Tekstur lipatan kain gorden teater velvet realistis dengan depth */
 .curtain-fabric-texture {
-  background-color: #0b1120;
-  background-image: repeating-linear-gradient(
-    90deg,
-    rgba(15, 23, 42, 0.98) 0px,
-    rgba(30, 41, 59, 0.95) 18px,
-    rgba(15, 23, 42, 0.98) 36px,
-    rgba(2, 6, 23, 0.99) 54px
-  );
-  box-shadow: inset 0 0 100px rgba(0, 0, 0, 0.85);
+  background-color: #080d1a;
+  background-image: 
+    repeating-linear-gradient(
+      90deg,
+      rgba(8, 13, 26, 0.99) 0px,
+      rgba(23, 37, 84, 0.85) 15px,
+      rgba(30, 41, 59, 0.92) 28px,
+      rgba(8, 13, 26, 0.99) 42px,
+      rgba(2, 6, 23, 1) 56px
+    );
+  box-shadow: inset 0 0 120px rgba(0, 0, 0, 0.9);
 }
 
-@keyframes curtainOpenLeft {
-  0% {
-    transform: translateX(0%);
-    box-shadow: 12px 0 45px rgba(0, 0, 0, 0.85);
+/* Gelombang tiupan angin halus saat tirai tertutup di awal */
+@keyframes curtainWindFlutterLeft {
+  0%, 100% {
+    transform: skewY(0deg) scaleX(1);
   }
   30% {
-    transform: translateX(-15%);
+    transform: skewY(0.7deg) scaleX(1.015);
+  }
+  65% {
+    transform: skewY(-0.5deg) scaleX(0.99);
+  }
+}
+
+@keyframes curtainWindFlutterRight {
+  0%, 100% {
+    transform: skewY(0deg) scaleX(1);
+  }
+  35% {
+    transform: skewY(-0.7deg) scaleX(1.015);
+  }
+  70% {
+    transform: skewY(0.5deg) scaleX(0.99);
+  }
+}
+
+/* Tirai ditarik ke kiri dengan efek kain mengkerut & mengombak (accordion ripple) */
+@keyframes curtainGatherOpenLeft {
+  0% {
+    transform: translateX(0%) scaleX(1) skewY(0deg);
+    box-shadow: 25px 0 60px rgba(0, 0, 0, 0.95);
+  }
+  25% {
+    transform: translateX(-12%) scaleX(0.92) skewY(1.8deg);
+  }
+  60% {
+    transform: translateX(-55%) scaleX(0.65) skewY(-1.2deg);
+  }
+  85% {
+    transform: translateX(-88%) scaleX(0.35) skewY(0.6deg);
   }
   100% {
-    transform: translateX(-105%);
+    transform: translateX(-110%) scaleX(0.2) skewY(0deg);
     box-shadow: 0 0 0 transparent;
     visibility: hidden;
     pointer-events: none;
   }
 }
 
-@keyframes curtainOpenRight {
+/* Tirai ditarik ke kanan dengan efek kain mengkerut & mengombak (accordion ripple) */
+@keyframes curtainGatherOpenRight {
   0% {
-    transform: translateX(0%);
-    box-shadow: -12px 0 45px rgba(0, 0, 0, 0.85);
+    transform: translateX(0%) scaleX(1) skewY(0deg);
+    box-shadow: -25px 0 60px rgba(0, 0, 0, 0.95);
   }
-  30% {
-    transform: translateX(15%);
+  25% {
+    transform: translateX(12%) scaleX(0.92) skewY(-1.8deg);
+  }
+  60% {
+    transform: translateX(55%) scaleX(0.65) skewY(1.2deg);
+  }
+  85% {
+    transform: translateX(88%) scaleX(0.35) skewY(-0.6deg);
   }
   100% {
-    transform: translateX(105%);
+    transform: translateX(110%) scaleX(0.2) skewY(0deg);
     box-shadow: 0 0 0 transparent;
     visibility: hidden;
     pointer-events: none;
@@ -460,28 +501,41 @@ html {
     transform: scale(1);
     filter: blur(0px);
   }
-  60% {
-    opacity: 0.3;
-    transform: scale(0.96);
+  50% {
+    opacity: 0.25;
+    transform: scale(0.95);
   }
   100% {
     opacity: 0;
-    transform: scale(0.92);
-    filter: blur(6px);
+    transform: scale(0.9);
+    filter: blur(8px);
     pointer-events: none;
     visibility: hidden;
   }
 }
 
+.animate-curtain-flutter-left {
+  animation: curtainWindFlutterLeft 3.6s ease-in-out infinite;
+  transform-origin: top left;
+}
+
+.animate-curtain-flutter-right {
+  animation: curtainWindFlutterRight 3.8s ease-in-out infinite;
+  transform-origin: top right;
+}
+
 .animate-curtain-open-left {
-  animation: curtainOpenLeft 0.85s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+  animation: curtainGatherOpenLeft 0.95s cubic-bezier(0.45, 0, 0.2, 1) forwards;
+  transform-origin: left center;
   will-change: transform;
 }
 
 .animate-curtain-open-right {
-  animation: curtainOpenRight 0.85s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+  animation: curtainGatherOpenRight 0.95s cubic-bezier(0.45, 0, 0.2, 1) forwards;
+  transform-origin: right center;
   will-change: transform;
 }
+
 
 .animate-curtain-content-fade {
   animation: curtainContentFadeOut 0.45s cubic-bezier(0.25, 1, 0.5, 1) forwards;

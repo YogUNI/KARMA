@@ -1,32 +1,32 @@
 import { useState, useEffect } from 'react';
 
 /**
- * SplashScreen Component — Grand Concert / Theatre Curtain Reveal Experience
+ * SplashScreen Component — Real Theatre & Concert Curtain Physics Experience
  * 
- * Konsep Unik:
- * 1. Panggung megah konser/teater tertutup oleh dua sayap gorden beludru bertekstur lipatan realistis (kiri & kanan).
- * 2. Lambang resmi UMB & KARMA bercahaya di tengah panggung dengan animasi spring entrance.
- * 3. Ketika sistem siap (stage === 'opening'), gorden fisik membuka ke kiri dan ke kanan secara dramatis dan mulus,
- *    langsung mengekspos video kampus UMB di landing page bagaikan konser dimulai!
+ * Fitur Fisika Kain Realistis:
+ * 1. Selama tirai tertutup, kain sayap kiri & kanan berombak dan bergoyang lembut tertiup angin (wind flutter ripple).
+ * 2. Terdapat lipatan vertikal bayangan beludru 3D berulang yang nyata.
+ * 3. Ketika tirai dibuka (stage === 'opening'), kain mengkerut secara akordeon (accordion gather)
+ *    dengan distorsi gelombang (skew) alami seperti saat tali penarik panggung ditarik cepat oleh kru teater.
  */
 export default function SplashScreen({ onFinish }) {
   const [stage, setStage] = useState('entering'); // 'entering' | 'ready' | 'opening'
 
   useEffect(() => {
-    // 1. Durasi panggung tertutup & presentasi brand (1.5 detik)
+    // 1. Durasi panggung tertutup & presentasi brand (1.55 detik)
     const readyTimer = setTimeout(() => {
       setStage('ready');
-    }, 1500);
+    }, 1550);
 
-    // 2. Mulai hordeng teater terbuka ke kiri & kanan (1.75 detik)
+    // 2. Mulai hordeng teater terbuka ke kiri & kanan (1.80 detik)
     const openTimer = setTimeout(() => {
       setStage('opening');
-    }, 1750);
+    }, 1800);
 
-    // 3. Unmount bersih dari DOM setelah gorden terbuka sempurna (2.65 detik)
+    // 3. Unmount bersih dari DOM setelah gorden mengkerut & terbuka sempurna (2.75 detik)
     const finishTimer = setTimeout(() => {
       if (onFinish) onFinish();
-    }, 2650);
+    }, 2750);
 
     return () => {
       clearTimeout(readyTimer);
@@ -43,33 +43,33 @@ export default function SplashScreen({ onFinish }) {
       aria-hidden="true"
     >
       {/* ============================================================== */}
-      {/* SAYAP GORDEN KIRI (THEATRE VELVET DRAPE LEFT)                 */}
+      {/* SAYAP GORDEN KIRI (THEATRE VELVET DRAPE LEFT - WITH WIND SWAY) */}
       {/* ============================================================== */}
       <div
-        className={`absolute inset-y-0 left-0 w-1/2 curtain-fabric-texture z-20 border-r border-amber-500/30 transition-transform ${
-          isOpening ? 'animate-curtain-open-left' : 'translate-x-0'
+        className={`absolute inset-y-0 left-0 w-1/2 curtain-fabric-texture z-20 border-r border-amber-500/40 will-change-transform ${
+          isOpening ? 'animate-curtain-open-left' : 'animate-curtain-flutter-left'
         }`}
       >
         {/* Shadow lipatan vertikal dramatis gorden kiri */}
-        <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-transparent to-black/80 pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-transparent to-black/85 pointer-events-none" />
         
         {/* Aksen renda emas tipis di tepian pembuka gorden kiri */}
-        <div className="absolute top-0 bottom-0 right-0 w-[3px] bg-gradient-to-b from-amber-400/40 via-amber-300 to-amber-500/40 shadow-[0_0_12px_rgba(251,191,36,0.6)]" />
+        <div className="absolute top-0 bottom-0 right-0 w-[3px] bg-gradient-to-b from-amber-400/50 via-amber-300 to-amber-500/50 shadow-[0_0_15px_rgba(251,191,36,0.7)]" />
       </div>
 
       {/* ============================================================== */}
-      {/* SAYAP GORDEN KANAN (THEATRE VELVET DRAPE RIGHT)               */}
+      {/* SAYAP GORDEN KANAN (THEATRE VELVET DRAPE RIGHT - WITH WIND SWAY)*/}
       {/* ============================================================== */}
       <div
-        className={`absolute inset-y-0 right-0 w-1/2 curtain-fabric-texture z-20 border-l border-amber-500/30 transition-transform ${
-          isOpening ? 'animate-curtain-open-right' : 'translate-x-0'
+        className={`absolute inset-y-0 right-0 w-1/2 curtain-fabric-texture z-20 border-l border-amber-500/40 will-change-transform ${
+          isOpening ? 'animate-curtain-open-right' : 'animate-curtain-flutter-right'
         }`}
       >
         {/* Shadow lipatan vertikal dramatis gorden kanan */}
-        <div className="absolute inset-0 bg-gradient-to-l from-black/60 via-transparent to-black/80 pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-l from-black/70 via-transparent to-black/85 pointer-events-none" />
 
         {/* Aksen renda emas tipis di tepian pembuka gorden kanan */}
-        <div className="absolute top-0 bottom-0 left-0 w-[3px] bg-gradient-to-b from-amber-400/40 via-amber-300 to-amber-500/40 shadow-[0_0_12px_rgba(251,191,36,0.6)]" />
+        <div className="absolute top-0 bottom-0 left-0 w-[3px] bg-gradient-to-b from-amber-400/50 via-amber-300 to-amber-500/50 shadow-[0_0_15px_rgba(251,191,36,0.7)]" />
       </div>
 
       {/* ============================================================== */}
