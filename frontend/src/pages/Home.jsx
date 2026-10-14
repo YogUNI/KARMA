@@ -330,16 +330,17 @@ export default function Home() {
   const [activeTabKsj, setActiveTabKsj] = useState('privasi');
   const [showSplash, setShowSplash] = useState(() => {
     if (typeof window !== 'undefined') {
-      return !sessionStorage.getItem('karma_splash_seen');
+      const alreadySeen = sessionStorage.getItem('karma_splash_seen');
+      if (alreadySeen) return false;
+      // Kunci langsung di memori sesi saat pertama kali diakses agar tidak pernah tertrigger ulang
+      sessionStorage.setItem('karma_splash_seen', '1');
+      return true;
     }
     return false;
   });
 
   const handleSplashFinish = () => {
     setShowSplash(false);
-    if (typeof window !== 'undefined') {
-      sessionStorage.setItem('karma_splash_seen', '1');
-    }
   };
 
   const notes = Object.values(CATEGORIES).filter((c) => !c.sensitive);
