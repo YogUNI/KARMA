@@ -169,3 +169,35 @@ html {
   animation: pulseGlow 2s ease-in-out infinite;
 }
 
+/* Animasi Ceklis Mengalir Halus (Smooth SVG Checkmark Draw) */
+@keyframes drawCheckmark {
+  0% {
+    stroke-dashoffset: 36;
+    opacity: 0.2;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+.animate-draw-check {
+  stroke-dasharray: 36;
+  stroke-dashoffset: 36;
+  animation: drawCheckmark 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.15s forwards;
+}
+
+/* Progress bar waktu toast mengalir */
+@keyframes toastProgress {
+  0% {
+    width: 100%;
+  }
+  100% {
+    width: 0%;
+  }
+}
+
+.animate-toast-progress {
+  animation: toastProgress 4.2s linear forwards;
+}
+
