@@ -285,20 +285,49 @@ html {
   }
 }
 
-@keyframes flutterCharFly {
+@keyframes flutterHeroSpringEntrance {
   0% {
     opacity: 0;
-    transform: translateY(22px) scale(0.7) rotateX(40deg);
-    filter: blur(6px);
+    transform: scale(0.72) translateY(28px);
+    filter: blur(10px);
   }
-  70% {
+  60% {
     opacity: 1;
-    transform: translateY(-2px) scale(1.05) rotateX(0deg);
+    transform: scale(1.03) translateY(-4px);
     filter: blur(0px);
+  }
+  82% {
+    transform: scale(0.99) translateY(1px);
   }
   100% {
     opacity: 1;
-    transform: translateY(0) scale(1) rotateX(0deg);
+    transform: scale(1) translateY(0);
+    filter: blur(0px);
+  }
+}
+
+@keyframes flutterElementStagger {
+  0% {
+    opacity: 0;
+    transform: translateY(18px);
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0px);
+  }
+}
+
+@keyframes flutterCharFly {
+  0% {
+    opacity: 0;
+    transform: translateY(18px);
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
     filter: blur(0px);
   }
 }
@@ -328,15 +357,18 @@ html {
 @keyframes flutterSeamlessDissolve {
   0% {
     opacity: 1;
-    transform: translateY(0);
+    transform: scale(1);
+    filter: blur(0px);
   }
   100% {
     opacity: 0;
-    transform: translateY(-8px);
+    transform: scale(1.05);
+    filter: blur(6px);
     pointer-events: none;
     visibility: hidden;
   }
 }
+
 
 @keyframes landingSeamlessFadeUp {
   0% {
