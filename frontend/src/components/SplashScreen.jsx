@@ -1,108 +1,144 @@
 import { useState, useEffect } from 'react';
 
 /**
- * SplashScreen Component — Clean Industrial Mobile Motion (Flutter / SwiftUI Precision)
+ * SplashScreen Component — Grand Concert / Theatre Curtain Reveal Experience
  * 
- * Filosofi Desain:
- * - Clean, cinematic, zero-slop UI (tanpa radar murahan, tanpa persentase palsu).
- * - Entrance: Flutter Spring Physics (Scale-up + Soft Unblur) pada emblem utama.
- * - Staggered choreography: Emblem -> Title -> Subtitle -> Micro line progress.
- * - Exit: Natural optical expansion dissolve langsung menembus ke landing page hero.
+ * Konsep Unik:
+ * 1. Panggung megah konser/teater tertutup oleh dua sayap gorden beludru bertekstur lipatan realistis (kiri & kanan).
+ * 2. Lambang resmi UMB & KARMA bercahaya di tengah panggung dengan animasi spring entrance.
+ * 3. Ketika sistem siap (stage === 'opening'), gorden fisik membuka ke kiri dan ke kanan secara dramatis dan mulus,
+ *    langsung mengekspos video kampus UMB di landing page bagaikan konser dimulai!
  */
 export default function SplashScreen({ onFinish }) {
-  const [stage, setStage] = useState('entering'); // 'entering' | 'ready' | 'exiting'
+  const [stage, setStage] = useState('entering'); // 'entering' | 'ready' | 'opening'
 
   useEffect(() => {
-    // 1. Tampilan tenang berwibawa (1.5 detik)
+    // 1. Durasi panggung tertutup & presentasi brand (1.5 detik)
     const readyTimer = setTimeout(() => {
       setStage('ready');
     }, 1500);
 
-    // 2. Mulai transisi keluar mulus (1.75 detik)
-    const exitTimer = setTimeout(() => {
-      setStage('exiting');
+    // 2. Mulai hordeng teater terbuka ke kiri & kanan (1.75 detik)
+    const openTimer = setTimeout(() => {
+      setStage('opening');
     }, 1750);
 
-    // 3. Unmount bersih dari DOM setelah animasi exit selesai (2.25 detik)
+    // 3. Unmount bersih dari DOM setelah gorden terbuka sempurna (2.65 detik)
     const finishTimer = setTimeout(() => {
       if (onFinish) onFinish();
-    }, 2250);
+    }, 2650);
 
     return () => {
       clearTimeout(readyTimer);
-      clearTimeout(exitTimer);
+      clearTimeout(openTimer);
       clearTimeout(finishTimer);
     };
   }, [onFinish]);
 
+  const isOpening = stage === 'opening';
+
   return (
     <div
-      className={`fixed inset-0 z-[100000] flex flex-col items-center justify-between py-12 px-6 bg-[#060a12] text-white overflow-hidden select-none ${
-        stage === 'exiting' ? 'animate-flutter-warp-exit pointer-events-none' : ''
-      }`}
+      className="fixed inset-0 z-[100000] overflow-hidden select-none pointer-events-none"
       aria-hidden="true"
     >
-      {/* Subtle atmospheric vignette */}
-      <div className="absolute inset-0 bg-radial-gradient from-transparent via-[#060a12]/70 to-[#03060a] pointer-events-none" />
-
-      {/* Top Bar: Label Pengenal Resmi UMB */}
-      <div className="relative z-10 opacity-0 animate-[flutterElementStagger_0.7s_cubic-bezier(0.16,1,0.3,1)_0.1s_forwards] flex items-center gap-2">
-        <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
-        <span className="text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.25em] text-slate-400 font-medium">
-          Universitas Mercu Buana
-        </span>
-      </div>
-
-      {/* Middle Stage: Dual Brand Identity & Wordmark */}
-      <div className="relative z-10 flex flex-col items-center text-center max-w-sm w-full my-auto">
+      {/* ============================================================== */}
+      {/* SAYAP GORDEN KIRI (THEATRE VELVET DRAPE LEFT)                 */}
+      {/* ============================================================== */}
+      <div
+        className={`absolute inset-y-0 left-0 w-1/2 curtain-fabric-texture z-20 border-r border-amber-500/30 transition-transform ${
+          isOpening ? 'animate-curtain-open-left' : 'translate-x-0'
+        }`}
+      >
+        {/* Shadow lipatan vertikal dramatis gorden kiri */}
+        <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-transparent to-black/80 pointer-events-none" />
         
-        {/* Brand Emblem Container — Hero Spring Entrance Physics */}
-        <div className="relative mb-6 opacity-0 animate-[flutterHeroSpringEntrance_0.9s_cubic-bezier(0.16,1,0.3,1)_0.15s_forwards]">
-          {/* Subtle Ambient Back-Glow */}
-          <div className="absolute -inset-3 rounded-3xl bg-amber-500/10 blur-xl pointer-events-none" />
+        {/* Aksen renda emas tipis di tepian pembuka gorden kiri */}
+        <div className="absolute top-0 bottom-0 right-0 w-[3px] bg-gradient-to-b from-amber-400/40 via-amber-300 to-amber-500/40 shadow-[0_0_12px_rgba(251,191,36,0.6)]" />
+      </div>
+
+      {/* ============================================================== */}
+      {/* SAYAP GORDEN KANAN (THEATRE VELVET DRAPE RIGHT)               */}
+      {/* ============================================================== */}
+      <div
+        className={`absolute inset-y-0 right-0 w-1/2 curtain-fabric-texture z-20 border-l border-amber-500/30 transition-transform ${
+          isOpening ? 'animate-curtain-open-right' : 'translate-x-0'
+        }`}
+      >
+        {/* Shadow lipatan vertikal dramatis gorden kanan */}
+        <div className="absolute inset-0 bg-gradient-to-l from-black/60 via-transparent to-black/80 pointer-events-none" />
+
+        {/* Aksen renda emas tipis di tepian pembuka gorden kanan */}
+        <div className="absolute top-0 bottom-0 left-0 w-[3px] bg-gradient-to-b from-amber-400/40 via-amber-300 to-amber-500/40 shadow-[0_0_12px_rgba(251,191,36,0.6)]" />
+      </div>
+
+      {/* ============================================================== */}
+      {/* KONTEN LOGO & PRESENTASI PANGGUNG TENGAH                       */}
+      {/* ============================================================== */}
+      <div
+        className={`absolute inset-0 z-30 flex flex-col items-center justify-between py-12 px-6 pointer-events-none ${
+          isOpening ? 'animate-curtain-content-fade' : ''
+        }`}
+      >
+        {/* Top Header: Badge Universitas Mercu Buana */}
+        <div className="opacity-0 animate-[flutterElementStagger_0.7s_cubic-bezier(0.16,1,0.3,1)_0.1s_forwards] flex items-center gap-2">
+          <span className="w-1.5 h-1.5 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.8)]" />
+          <span className="text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.28em] text-amber-200/90 font-semibold drop-shadow">
+            Universitas Mercu Buana
+          </span>
+        </div>
+
+        {/* Middle Stage: Dual Brand Emblem & Title */}
+        <div className="flex flex-col items-center text-center max-w-sm w-full my-auto">
           
-          <div className="relative flex items-center gap-4 px-6 py-4 rounded-2xl bg-white/[0.04] border border-white/10 shadow-[0_16px_36px_rgba(0,0,0,0.5)] backdrop-blur-md">
-            <img
-              src="/logo.png"
-              alt="Logo KARMA"
-              className="w-11 h-11 object-contain drop-shadow"
-            />
-            <div className="w-[1px] h-8 bg-white/15" />
-            <img
-              src="/logo_mercubuana.png"
-              alt="Logo UMB"
-              className="w-11 h-11 object-contain drop-shadow"
-            />
+          {/* Emblem Ganda Melayang di Depan Tirai */}
+          <div className="relative mb-6 opacity-0 animate-[flutterHeroSpringEntrance_0.9s_cubic-bezier(0.16,1,0.3,1)_0.15s_forwards]">
+            {/* Spotlight Back-Glow */}
+            <div className="absolute -inset-4 rounded-3xl bg-amber-500/20 blur-2xl pointer-events-none" />
+            
+            <div className="relative flex items-center gap-4 px-6 py-4 rounded-2xl bg-slate-900/90 border border-amber-400/30 shadow-[0_20px_50px_rgba(0,0,0,0.8)] backdrop-blur-xl ring-1 ring-white/10">
+              <img
+                src="/logo.png"
+                alt="Logo KARMA"
+                className="w-11 h-11 object-contain drop-shadow-[0_4px_10px_rgba(251,191,36,0.5)]"
+              />
+              <div className="w-[1.5px] h-8 bg-gradient-to-b from-transparent via-amber-400/50 to-transparent" />
+              <img
+                src="/logo_mercubuana.png"
+                alt="Logo UMB"
+                className="w-11 h-11 object-contain drop-shadow-[0_4px_10px_rgba(56,189,248,0.5)]"
+              />
+            </div>
           </div>
+
+          {/* Judul KARMA */}
+          <div className="opacity-0 animate-[flutterElementStagger_0.7s_cubic-bezier(0.16,1,0.3,1)_0.35s_forwards] space-y-1.5 mb-6">
+            <h1 className="font-heading font-black text-3xl sm:text-4xl tracking-tight text-white flex items-center justify-center gap-1.5 drop-shadow-lg">
+              <span>KARMA</span>
+              <span className="text-amber-400 font-sans font-light">.</span>
+            </h1>
+            <p className="text-xs sm:text-sm text-slate-300 font-sans tracking-normal max-w-[290px] drop-shadow">
+              Keluhan Akademik & Respons Mahasiswa Otomatis
+            </p>
+          </div>
+
+          {/* Garis Progres Emas Mewah */}
+          <div className="w-48 opacity-0 animate-[flutterElementStagger_0.7s_cubic-bezier(0.16,1,0.3,1)_0.5s_forwards]">
+            <div className="h-[2px] w-full bg-white/15 rounded-full overflow-hidden relative shadow-inner">
+              <div className="h-full bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 rounded-full animate-[flutterLiquidProgress_1.5s_cubic-bezier(0.25,1,0.5,1)_forwards] shadow-[0_0_10px_rgba(251,191,36,0.9)]" />
+            </div>
+          </div>
+
         </div>
 
-        {/* Brand Title: KARMA */}
-        <div className="opacity-0 animate-[flutterElementStagger_0.7s_cubic-bezier(0.16,1,0.3,1)_0.35s_forwards] space-y-1.5 mb-6">
-          <h1 className="font-heading font-black text-3xl sm:text-4xl tracking-tight text-white flex items-center justify-center gap-1.5">
-            <span>KARMA</span>
-            <span className="text-amber-400 font-sans font-light">.</span>
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-400 font-sans tracking-normal max-w-[280px]">
-            Keluhan Akademik & Respons Mahasiswa Otomatis
-          </p>
-        </div>
-
-        {/* Minimal Precision Progress Track */}
-        <div className="w-44 opacity-0 animate-[flutterElementStagger_0.7s_cubic-bezier(0.16,1,0.3,1)_0.5s_forwards]">
-          <div className="h-[2px] w-full bg-white/10 rounded-full overflow-hidden relative">
-            <div className="h-full bg-gradient-to-r from-amber-400 to-amber-300 rounded-full animate-[flutterLiquidProgress_1.5s_cubic-bezier(0.25,1,0.5,1)_forwards]" />
-          </div>
+        {/* Bottom Footer: Ekosistem Kampus */}
+        <div className="opacity-0 animate-[flutterElementStagger_0.6s_cubic-bezier(0.16,1,0.3,1)_0.6s_forwards] flex items-center gap-3 text-[10px] font-mono text-slate-400 tracking-wider">
+          <span>SISTEM TRIASE CERDAS</span>
+          <span>•</span>
+          <span>MERUYA • MENTENG • PEJATEN</span>
         </div>
 
       </div>
-
-      {/* Bottom Footer: Ekosistem Kampus */}
-      <div className="relative z-10 opacity-0 animate-[flutterElementStagger_0.6s_cubic-bezier(0.16,1,0.3,1)_0.6s_forwards] flex items-center gap-3 text-[10px] font-mono text-slate-500 tracking-wider">
-        <span>SISTEM TRIASE CERDAS</span>
-        <span>•</span>
-        <span>MERUYA • MENTENG • PEJATEN</span>
-      </div>
-
     </div>
   );
 }

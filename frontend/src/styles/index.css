@@ -405,12 +405,87 @@ html {
   animation: flutterCardHero 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-.animate-flutter-badge-glow {
-  animation: flutterBadgeGlow 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.4s forwards;
+/* ============================================================== */
+/* THEATRE / CONCERT GRAND CURTAIN ENGINE                         */
+/* ============================================================== */
+
+/* Tekstur lipatan kain gorden teater velvet realistis */
+.curtain-fabric-texture {
+  background-color: #0b1120;
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(15, 23, 42, 0.98) 0px,
+    rgba(30, 41, 59, 0.95) 18px,
+    rgba(15, 23, 42, 0.98) 36px,
+    rgba(2, 6, 23, 0.99) 54px
+  );
+  box-shadow: inset 0 0 100px rgba(0, 0, 0, 0.85);
 }
 
-.animate-flutter-shimmer {
-  animation: flutterShimmerRay 2s ease-in-out infinite;
+@keyframes curtainOpenLeft {
+  0% {
+    transform: translateX(0%);
+    box-shadow: 12px 0 45px rgba(0, 0, 0, 0.85);
+  }
+  30% {
+    transform: translateX(-15%);
+  }
+  100% {
+    transform: translateX(-105%);
+    box-shadow: 0 0 0 transparent;
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+
+@keyframes curtainOpenRight {
+  0% {
+    transform: translateX(0%);
+    box-shadow: -12px 0 45px rgba(0, 0, 0, 0.85);
+  }
+  30% {
+    transform: translateX(15%);
+  }
+  100% {
+    transform: translateX(105%);
+    box-shadow: 0 0 0 transparent;
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+
+@keyframes curtainContentFadeOut {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0px);
+  }
+  60% {
+    opacity: 0.3;
+    transform: scale(0.96);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.92);
+    filter: blur(6px);
+    pointer-events: none;
+    visibility: hidden;
+  }
+}
+
+.animate-curtain-open-left {
+  animation: curtainOpenLeft 0.85s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+  will-change: transform;
+}
+
+.animate-curtain-open-right {
+  animation: curtainOpenRight 0.85s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+  will-change: transform;
+}
+
+.animate-curtain-content-fade {
+  animation: curtainContentFadeOut 0.45s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+  will-change: transform, opacity, filter;
 }
 
 .animate-flutter-warp-exit {
@@ -419,9 +494,10 @@ html {
 }
 
 .animate-landing-reveal {
-  animation: landingSeamlessFadeUp 0.6s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+  animation: landingSeamlessFadeUp 0.8s cubic-bezier(0.25, 1, 0.5, 1) forwards;
   will-change: transform, opacity;
 }
+
 
 
 
