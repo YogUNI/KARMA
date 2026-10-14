@@ -202,19 +202,69 @@ html {
 }
 
 /* ============================================================== */
-/* FLUTTER / SWIFTUI-INSPIRED ENTRANCE SPLASH MOTION             */
+/* FLUTTER / DART KINETIC SPLASH SCREEN ENGINE                   */
 /* ============================================================== */
 
-@keyframes flutterEntranceScale {
+@keyframes flutterBeaconPulse {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.3;
+  }
+  50% {
+    transform: scale(1.18);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(0.85);
+    opacity: 0.3;
+  }
+}
+
+@keyframes flutterRadarPing {
+  0% {
+    transform: scale(0.5);
+    opacity: 0.8;
+  }
+  80% {
+    opacity: 0.2;
+  }
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+@keyframes flutterHexSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes flutterHexSpinReverse {
+  0% {
+    transform: rotate(360deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes flutterCardHero {
   0% {
     opacity: 0;
-    transform: scale(0.88) translateY(12px);
-    filter: blur(8px);
+    transform: scale(0.65) translateY(24px);
+    filter: blur(14px);
   }
   60% {
     opacity: 1;
-    transform: scale(1.02) translateY(-2px);
+    transform: scale(1.04) translateY(-3px);
     filter: blur(0px);
+  }
+  85% {
+    transform: scale(0.99) translateY(1px);
   }
   100% {
     opacity: 1;
@@ -223,29 +273,28 @@ html {
   }
 }
 
-@keyframes flutterExitCurtain {
+@keyframes flutterCharFly {
   0% {
-    opacity: 1;
-    transform: scale(1);
-    filter: blur(0);
+    opacity: 0;
+    transform: translateY(22px) scale(0.7) rotateX(40deg);
+    filter: blur(6px);
   }
-  40% {
-    opacity: 0.95;
-    transform: scale(1.04);
+  70% {
+    opacity: 1;
+    transform: translateY(-2px) scale(1.05) rotateX(0deg);
+    filter: blur(0px);
   }
   100% {
-    opacity: 0;
-    transform: scale(1.12);
-    filter: blur(12px);
-    pointer-events: none;
-    visibility: hidden;
+    opacity: 1;
+    transform: translateY(0) scale(1) rotateX(0deg);
+    filter: blur(0px);
   }
 }
 
-@keyframes flutterBadgeReveal {
+@keyframes flutterBadgeGlow {
   0% {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(10px);
     letter-spacing: 0.15em;
   }
   100% {
@@ -255,53 +304,68 @@ html {
   }
 }
 
-@keyframes flutterLiquidProgress {
+@keyframes flutterShimmerRay {
   0% {
-    width: 0%;
-    transform: scaleX(0.2);
-  }
-  45% {
-    width: 65%;
-    transform: scaleX(1);
-  }
-  85% {
-    width: 92%;
-    transform: scaleX(1.02);
+    transform: translateX(-150%) skewX(-20deg);
   }
   100% {
-    width: 100%;
-    transform: scaleX(1);
+    transform: translateX(250%) skewX(-20deg);
   }
 }
 
-@keyframes flutterHaloPulse {
-  0%, 100% {
-    transform: scale(0.92);
-    opacity: 0.35;
+@keyframes flutterWarpExit {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0px);
   }
-  50% {
-    transform: scale(1.15);
-    opacity: 0.75;
+  30% {
+    opacity: 1;
+    transform: scale(0.96);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.35);
+    filter: blur(20px);
+    visibility: hidden;
+    pointer-events: none;
   }
 }
 
-.animate-flutter-scale {
-  animation: flutterEntranceScale 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+.animate-flutter-beacon {
+  animation: flutterBeaconPulse 3.5s ease-in-out infinite;
 }
 
-.animate-flutter-badge {
-  animation: flutterBadgeReveal 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.3s forwards;
+.animate-flutter-ping-1 {
+  animation: flutterRadarPing 2.4s cubic-bezier(0, 0.2, 0.8, 1) infinite;
 }
 
-.animate-flutter-progress {
-  animation: flutterLiquidProgress 1.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+.animate-flutter-ping-2 {
+  animation: flutterRadarPing 2.4s cubic-bezier(0, 0.2, 0.8, 1) 0.8s infinite;
 }
 
-.animate-flutter-halo {
-  animation: flutterHaloPulse 2.4s ease-in-out infinite;
+.animate-flutter-spin-slow {
+  animation: flutterHexSpin 18s linear infinite;
 }
 
-.animate-flutter-exit {
-  animation: flutterExitCurtain 0.65s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+.animate-flutter-spin-reverse {
+  animation: flutterHexSpinReverse 22s linear infinite;
 }
+
+.animate-flutter-card {
+  animation: flutterCardHero 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-flutter-badge-glow {
+  animation: flutterBadgeGlow 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.4s forwards;
+}
+
+.animate-flutter-shimmer {
+  animation: flutterShimmerRay 2s ease-in-out infinite;
+}
+
+.animate-flutter-warp-exit {
+  animation: flutterWarpExit 0.75s cubic-bezier(0.32, 0.72, 0, 1) forwards;
+}
+
 
