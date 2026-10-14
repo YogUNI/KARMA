@@ -273,6 +273,18 @@ html {
   }
 }
 
+@keyframes flutterLiquidProgress {
+  0% {
+    width: 0%;
+  }
+  50% {
+    width: 65%;
+  }
+  100% {
+    width: 100%;
+  }
+}
+
 @keyframes flutterCharFly {
   0% {
     opacity: 0;
@@ -313,36 +325,27 @@ html {
   }
 }
 
-@keyframes flutterWarpExit {
+@keyframes flutterSeamlessDissolve {
   0% {
     opacity: 1;
-    transform: scale(1);
-    filter: blur(0px);
-  }
-  30% {
-    opacity: 0.95;
-    transform: scale(1.02);
-    filter: blur(2px);
+    transform: translateY(0);
   }
   100% {
     opacity: 0;
-    transform: scale(1.08);
-    filter: blur(10px);
-    visibility: hidden;
+    transform: translateY(-8px);
     pointer-events: none;
+    visibility: hidden;
   }
 }
 
-@keyframes landingCinematicEntrance {
+@keyframes landingSeamlessFadeUp {
   0% {
-    opacity: 0.85;
-    transform: scale(0.985);
-    filter: blur(4px);
+    opacity: 0.92;
+    transform: translateY(6px);
   }
   100% {
     opacity: 1;
-    transform: scale(1);
-    filter: blur(0px);
+    transform: translateY(0);
   }
 }
 
@@ -379,14 +382,15 @@ html {
 }
 
 .animate-flutter-warp-exit {
-  animation: flutterWarpExit 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  will-change: transform, opacity, filter;
+  animation: flutterSeamlessDissolve 0.5s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+  will-change: transform, opacity;
 }
 
 .animate-landing-reveal {
-  animation: landingCinematicEntrance 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  will-change: transform, opacity, filter;
+  animation: landingSeamlessFadeUp 0.6s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+  will-change: transform, opacity;
 }
+
 
 
 
