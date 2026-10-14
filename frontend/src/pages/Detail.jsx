@@ -121,7 +121,7 @@ export default function Detail() {
         )}
 
         {/* ============================================================== */}
-        {/* TOP DOCKET NAVIGATION & EXECUTIVE FILE HEADER */}
+        {/* 1. TOP DOCKET NAVIGATION & EXECUTIVE FILE HEADER              */}
         {/* ============================================================== */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-7 shadow-soft-xs">
           <div className="space-y-3">
@@ -151,7 +151,7 @@ export default function Detail() {
               {complaint.is_anonymous ? (
                 <span className="inline-flex items-center gap-1.5 text-emerald-800 font-mono font-bold bg-emerald-50 px-2.5 py-0.5 rounded-lg border border-emerald-200">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
-                  Anonim Civitas (PII Cleaned)
+                  Identitas Mahasiswa Terlindungi (Anonim)
                 </span>
               ) : (
                 <span className="text-slate-700 font-mono">
@@ -165,7 +165,7 @@ export default function Detail() {
             {complaint.needs_human_review && (
               <span className="inline-flex items-center gap-1.5 text-xs font-heading font-extrabold text-amber-900 bg-amber-50 px-3.5 py-2 rounded-2xl border border-amber-300 shadow-soft-xs">
                 <span className="w-2 h-2 rounded-full bg-amber-500 animate-ping"></span>
-                PERLU ADJUDIKASI PEJABAT BIRO
+                MEMERLUKAN PERSETUJUAN PEJABAT BIRO
               </span>
             )}
             <span className="text-[11px] font-mono text-slate-400 bg-slate-50 px-3 py-1 rounded-xl border border-slate-200">
@@ -175,274 +175,180 @@ export default function Detail() {
         </div>
 
         {/* ============================================================== */}
-        {/* EXECUTIVE DISPOSITION & CORE SUBJECT AI BANNER (STEP 18) */}
+        {/* 2. EXECUTIVE DISPOSITION SUMMARY (CLEAN & TERANG)            */}
         {/* ============================================================== */}
-        <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white rounded-3xl p-6 sm:p-7 shadow-lg border border-indigo-900/40 relative overflow-hidden">
-          <div className="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
-          
-          <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-5">
-            <div className="space-y-2.5 max-w-3xl">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold tracking-wider uppercase bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">
-                  <span className="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-pulse"></span>
-                  DISPOSISI OTOMATIS AI BIRO UMB
-                </span>
-                {complaint.analysis?.target_biro && (
-                  <BiroBadge biro={complaint.analysis.target_biro} showLabel={true} className="bg-white/10 text-white border-white/20" />
-                )}
-              </div>
-
-              <div>
-                <span className="text-[11px] font-mono font-bold text-slate-400 uppercase tracking-wider block mb-1">
-                  Inti Masalah Pokok (Core Subject):
-                </span>
-                <h2 className="text-lg sm:text-xl font-heading font-black text-white leading-snug tracking-tight">
-                  "{complaint.analysis?.core_subject || complaint.analysis?.summary || 'Sedang dianalisis oleh sistem NLP KARMA'}"
-                </h2>
-              </div>
+        <div className="bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-7 shadow-soft-xs relative overflow-hidden space-y-4">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-mono font-bold uppercase tracking-wider bg-amber-50 text-amber-900 border border-amber-200">
+                <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+                Rekomendasi Disposisi Biro
+              </span>
+              {complaint.analysis?.target_biro && (
+                <BiroBadge biro={complaint.analysis.target_biro} showLabel={true} />
+              )}
             </div>
 
-            <div className="shrink-0 flex md:flex-col items-center md:items-end justify-between border-t md:border-t-0 border-white/10 pt-3 md:pt-0 gap-2">
-              <span className="text-xs font-mono text-indigo-300">Akurasi Keyakinan Model</span>
-              <span className="text-2xl font-mono font-black text-emerald-400 bg-emerald-950/60 border border-emerald-500/30 px-3.5 py-1 rounded-2xl">
-                {complaint.analysis?.confidence ? `${(complaint.analysis.confidence * 100).toFixed(0)}%` : '100%'}
+            <div className="flex items-center gap-2 text-xs font-mono">
+              <span className="text-slate-500">Tingkat Keyakinan AI:</span>
+              <span className="font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-lg">
+                {complaint.analysis?.confidence ? `${(complaint.analysis.confidence * 100).toFixed(0)}% Sesuai` : 'Tinggi'}
+              </span>
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <span className="text-[11px] font-mono uppercase tracking-wider text-slate-400 font-bold block">
+              Pokok Masalah Mahasiswa:
+            </span>
+            <h2 className="text-lg sm:text-xl font-heading font-black text-slate-900 leading-snug tracking-tight">
+              "{complaint.analysis?.core_subject || complaint.analysis?.summary || 'Sedang dianalisis oleh sistem KARMA'}"
+            </h2>
+          </div>
+
+          {/* Rasionalisasi & Emosi Mahasiswa dalam 1 Baris Ringkas */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 text-xs">
+            <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
+              <span className="text-[10px] font-mono uppercase text-slate-400 font-bold block">Sikap / Emosi Mahasiswa:</span>
+              <span className="font-heading font-bold text-slate-800 text-sm">
+                {EMOTIONS[complaint.analysis?.emotion] || complaint.analysis?.emotion || 'Wajar'}
+                {complaint.analysis?.sarcasm ? ' (Sarkasme)' : ''}
+              </span>
+            </div>
+
+            <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 sm:col-span-2">
+              <span className="text-[10px] font-mono uppercase text-slate-400 font-bold block">Alasan Penentuan Prioritas:</span>
+              <span className="font-sans text-slate-700 leading-relaxed block truncate" title={complaint.analysis?.priority_reason}>
+                {complaint.analysis?.priority_reason || 'Keluhan ditangani sesuai standar operasional biro.'}
               </span>
             </div>
           </div>
         </div>
 
         {/* ============================================================== */}
-        {/* 2-COLUMN DOCKET WORKSPACE */}
+        {/* 3. ALUR KERJA 2 KOLOM: DOKUMEN ADUAN (KIRI) & AKSI BIRO (KANAN)*/}
         {/* ============================================================== */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8">
-          {/* Kolom Kiri: Teks Keluhan Tersamar + Bukti + Deteksi Duplikat (5 Kolom) */}
-          <div className="lg:col-span-5 space-y-6">
-            <div className="bg-white border border-slate-200/90 rounded-3xl p-6 shadow-soft-xs space-y-4">
-              <div className="flex justify-between items-center border-b border-slate-100 pb-3">
-                <span className="text-xs font-heading font-extrabold text-slate-700 uppercase tracking-wider flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-                  Naskah Aspirasi Mahasiswa (Tersamar)
-                </span>
-                <span className="text-[10px] text-emerald-800 font-mono bg-emerald-50 px-2 py-0.5 rounded-lg border border-emerald-200 font-bold">
-                  100% PII CLEANSED
-                </span>
-              </div>
-
-              {/* Teks Naskah dengan Highlighter Bukti */}
-              <div className="p-5 bg-slate-50/70 border border-slate-200/90 rounded-2xl text-xs sm:text-sm leading-relaxed text-slate-900 font-serif">
-                <ComplaintText text={complaint.text_masked} evidenceSpans={evidenceSpans} />
-              </div>
-
-              <div className="p-4 bg-amber-50/60 border border-amber-200 rounded-2xl text-xs text-amber-950 flex items-start gap-3">
-                <div className="w-6 h-6 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center shrink-0 font-bold">
-                  <svg className="w-3.5 h-3.5 text-amber-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                </div>
-                <p className="leading-relaxed text-[11px] text-amber-900 font-sans">
-                  Teks berstabilo <mark className="bg-amber-200 text-amber-950 px-1 py-0.5 rounded font-semibold font-mono">kuning</mark> merupakan kutipan persis bukti kalimat (<em>evidence span</em>) yang diekstraksi mesin NLP sebagai rujukan disposisi biro terkait.
-                </p>
-              </div>
-
-              {/* Deteksi Keluhan Serupa / Duplikat (FR-23) */}
-              <div className="pt-4 border-t border-slate-100 space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-heading font-extrabold text-slate-800 uppercase tracking-wider flex items-center gap-2">
-                    <svg className="w-4 h-4 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                    </svg>
-                    Pencocokan Semantik (Vector Similarity)
-                  </span>
-                  <span className="text-[10px] font-mono text-slate-400 bg-slate-100 px-2 py-0.5 rounded">AMBANG &gt; 80%</span>
-                </div>
-
-                {complaint.similar && complaint.similar.length > 0 ? (
-                  <div className="space-y-2">
-                    {complaint.similar.map((sim) => (
-                      <div
-                        key={sim.id}
-                        className="p-3.5 bg-slate-50 border border-slate-200 rounded-2xl flex justify-between items-center text-xs hover:border-slate-300 transition-colors"
-                      >
-                        <div className="flex items-center gap-2">
-                          <span className="font-mono font-bold text-slate-900">#{sim.ticket_code}</span>
-                          <span className="text-[10px] uppercase font-mono font-bold px-2 py-0.5 bg-slate-200/80 text-slate-800 rounded">
-                            {sim.label || 'KLASTER'}
-                          </span>
-                        </div>
-                        <span className="font-mono font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded text-xs">
-                          {((sim.similarity || sim.score || 0.85) * 100).toFixed(0)}% kemiripan
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <div className="text-xs text-slate-500 bg-slate-50 p-4 rounded-2xl border border-slate-200/70 font-sans flex items-center gap-2">
-                    <svg className="w-4 h-4 text-slate-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
-                    </svg>
-                    <span>Tidak terdeteksi keluhan duplikat semantik pada semester berjalan.</span>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Koreksi & Override Klasifikasi Manual oleh Admin (FR-20) */}
-            <div className="bg-white border border-slate-200/90 rounded-3xl p-6 shadow-soft-xs">
-              <AdminCorrectionForm
-                complaint={complaint}
-                onSave={handleCorrectionSave}
-                isSaving={isUpdating}
-              />
-            </div>
-          </div>
-
-          {/* Kolom Kanan: Analisis Terstruktur NLP + Editor Tanggapan (7 Kolom) */}
-          <div className="lg:col-span-7 space-y-6">
-            {/* Kartu Ringkasan & Parameter Model */}
-            <div className="bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-7 shadow-soft-xs space-y-5">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
-                <span className="text-xs font-heading font-extrabold text-slate-800 uppercase tracking-wider flex items-center gap-2">
-                  <svg className="w-4 h-4 text-slate-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                  </svg>
-                  Diagnosis Triase NLP &amp; LLM
-                </span>
-                <span className="text-xs font-mono font-bold text-slate-800 bg-slate-100 border border-slate-200 px-3 py-1 rounded-xl self-start sm:self-auto">
-                  Keyakinan Model: {(complaint.analysis?.confidence * 100).toFixed(0)}%
-                </span>
-              </div>
-
-              {/* Ringkasan Eksekutif */}
-              <div className="space-y-2">
-                <span className="text-[11px] font-heading font-extrabold text-slate-500 uppercase tracking-wider">
-                  Ringkasan Pokok Masalah Civitas:
-                </span>
-                <p className="text-xs sm:text-sm font-sans text-slate-900 leading-relaxed bg-slate-50 p-4 rounded-2xl border border-slate-200/80 font-medium">
-                  {complaint.analysis?.summary || '-'}
-                </p>
-              </div>
-
-              {/* Indikator Emosi & Sarkasme */}
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
-                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
-                  <span className="text-slate-400 block text-[10px] font-mono font-bold uppercase tracking-wider">
-                    Sentimen / Emosi
-                  </span>
-                  <span className="font-heading font-extrabold text-slate-900 capitalize text-sm block">
-                    {EMOTIONS[complaint.analysis?.emotion] || complaint.analysis?.emotion || 'Netral'}
-                  </span>
-                </div>
-
-                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
-                  <span className="text-slate-400 block text-[10px] font-mono font-bold uppercase tracking-wider">
-                    Sarkasme Civitas
-                  </span>
-                  <span className={`font-heading font-extrabold text-sm block ${complaint.analysis?.sarcasm ? 'text-amber-800' : 'text-slate-900'}`}>
-                    {complaint.analysis?.sarcasm ? 'Terdeteksi' : 'Normal / Lugas'}
-                  </span>
-                </div>
-
-                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 col-span-2 sm:col-span-1 space-y-1">
-                  <span className="text-slate-400 block text-[10px] font-mono font-bold uppercase tracking-wider">
-                    Mesin Pemroses
-                  </span>
-                  <span className="font-mono text-slate-800 font-semibold block truncate text-xs" title={complaint.analysis?.model_name}>
-                    {complaint.analysis?.model_name || 'Gemini 1.5 Flash'}
-                  </span>
-                </div>
-              </div>
-
-              {/* Alasan Penentuan Prioritas */}
-              <div className="space-y-1.5 p-4 bg-slate-50 rounded-2xl border border-slate-200/70">
-                <span className="text-[10px] font-heading font-extrabold text-slate-500 uppercase tracking-wider block">
-                  Rasionalisasi Prioritas ({complaint.priority}):
-                </span>
-                <p className="text-xs text-slate-700 leading-relaxed font-sans">
-                  "{complaint.analysis?.priority_reason || '-'}"
-                </p>
-              </div>
-            </div>
-
-            {/* Pemecahan Multi-Isu Terstruktur (FR-12 & FR-13) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
+          
+          {/* KOLOM KIRI (6 Kolom): DOKUMEN & BUKTI ADUAN MAHASISWA */}
+          <div className="lg:col-span-6 space-y-6">
+            
+            {/* Kartu Naskah Asli Mahasiswa */}
             <div className="bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-7 shadow-soft-xs space-y-4">
               <div className="flex justify-between items-center border-b border-slate-100 pb-3">
                 <span className="text-xs font-heading font-extrabold text-slate-800 uppercase tracking-wider flex items-center gap-2">
-                  <svg className="w-4 h-4 text-slate-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-                  </svg>
-                  Daftar Disposisi Multi-Isu ({complaint.analysis?.issues?.length || 0})
+                  <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
+                  Isi Pengaduan Mahasiswa
                 </span>
-                <span className="text-[10px] text-slate-400 font-mono">TAKSONOMI BIRO UMB</span>
+                <span className="text-[10px] text-slate-500 font-mono bg-slate-50 px-2.5 py-0.5 rounded-lg border border-slate-200">
+                  Tersamar Otomatis
+                </span>
               </div>
 
-              <div className="space-y-3">
-                {(complaint.analysis?.issues || []).map((issue, idx) => (
-                  <div
-                    key={idx}
-                    className="p-4 sm:p-5 rounded-2xl border border-slate-200 bg-slate-50/60 hover:border-slate-300 transition-all space-y-3 shadow-2xs"
-                  >
-                    <div className="flex justify-between items-start gap-2">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="w-6 h-6 rounded-xl bg-slate-200 text-slate-800 font-mono text-xs font-bold flex items-center justify-center">
-                          {idx + 1}
-                        </span>
-                        {issue.target_biro && (
-                          <BiroBadge biro={issue.target_biro} showLabel={true} />
-                        )}
-                        <CategoryBadge code={issue.category} />
-                      </div>
-                      {issue.evidence_ok ? (
-                        <span className="inline-flex items-center gap-1.5 text-[10px] font-mono font-bold text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">
-                          <svg className="w-3 h-3 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7" />
-                          </svg>
-                          BUKTI TERVERIFIKASI
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-mono font-bold text-rose-800 bg-rose-50 px-2 py-0.5 rounded-lg border border-rose-200">
-                          KUTIPAN TIDAK COCOK
-                        </span>
-                      )}
-                    </div>
-
-                    {issue.core_subject && (
-                      <div className="p-2.5 rounded-xl bg-white border border-slate-200/90 text-xs">
-                        <span className="text-[10px] font-mono font-bold text-indigo-700 uppercase block tracking-wider">
-                          🎯 Inti Masalah Isu:
-                        </span>
-                        <span className="font-heading font-bold text-slate-900 block">
-                          {issue.core_subject}
-                        </span>
-                      </div>
-                    )}
-
-                    <p className="text-xs font-heading font-extrabold text-slate-900">{issue.detail}</p>
-
-                    {issue.evidence_span && (
-                      <div className="text-xs bg-white p-3 rounded-xl border border-slate-200 text-slate-600">
-                        <span className="text-[10px] font-heading font-bold text-slate-400 block uppercase">Kutipan Sumber Kalimat:</span>
-                        <span className="italic font-medium text-slate-900">"{issue.evidence_span}"</span>
-                      </div>
-                    )}
-
-                    {/* Entitas Terdeteksi */}
-                    {issue.entities && Object.keys(issue.entities).length > 0 && (
-                      <div className="flex flex-wrap gap-1.5 pt-1">
-                        {Object.entries(issue.entities).map(([key, val]) =>
-                          val ? (
-                            <span key={key} className="text-[10px] px-2.5 py-1 bg-white rounded-lg text-slate-700 font-mono border border-slate-200">
-                              {key}: <strong className="text-slate-900">{val}</strong>
-                            </span>
-                          ) : null
-                        )}
-                      </div>
-                    )}
-                  </div>
-                ))}
+              {/* Teks Naskah */}
+              <div className="p-5 bg-slate-50/80 border border-slate-200/90 rounded-2xl text-xs sm:text-sm leading-relaxed text-slate-900 font-sans">
+                <ComplaintText text={complaint.text_masked} evidenceSpans={evidenceSpans} />
               </div>
+
+              <p className="text-[11px] text-slate-500 font-sans leading-relaxed">
+                Teks berstabilo <mark className="bg-amber-200 text-amber-950 px-1 py-0.5 rounded font-mono font-bold">kuning</mark> adalah kalimat kunci yang dijadikan dasar penentuan unit biro oleh sistem.
+              </p>
             </div>
 
-            {/* Tanggapan Resmi Kampus: Editor & Persetujuan (FR-21 & FR-22) */}
+            {/* Rincian Masalah & Lokasi / Fasilitas Kampus */}
+            {complaint.analysis?.issues && complaint.analysis.issues.length > 0 && (
+              <div className="bg-white border border-slate-200/90 rounded-3xl p-6 shadow-soft-xs space-y-4">
+                <div className="flex justify-between items-center border-b border-slate-100 pb-3">
+                  <span className="text-xs font-heading font-extrabold text-slate-800 uppercase tracking-wider flex items-center gap-2">
+                    <svg className="w-4 h-4 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                    </svg>
+                    Rincian Masalah ({complaint.analysis.issues.length} Hal)
+                  </span>
+                  <span className="text-[10px] text-slate-400 font-mono">DETAIL OPERASIONAL</span>
+                </div>
+
+                <div className="space-y-3">
+                  {complaint.analysis.issues.map((issue, idx) => (
+                    <div key={idx} className="p-4 rounded-2xl border border-slate-200/90 bg-slate-50 space-y-2.5">
+                      <div className="flex items-center gap-2 flex-wrap justify-between">
+                        <div className="flex items-center gap-2">
+                          <span className="w-5 h-5 rounded-lg bg-slate-200 text-slate-800 font-mono text-[11px] font-bold flex items-center justify-center">
+                            {idx + 1}
+                          </span>
+                          <CategoryBadge code={issue.category} />
+                        </div>
+                        {issue.evidence_ok && (
+                          <span className="text-[10px] font-mono font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                            Terverifikasi
+                          </span>
+                        )}
+                      </div>
+
+                      <p className="text-xs font-heading font-bold text-slate-900">{issue.detail}</p>
+
+                      {/* Entitas Lokasi / Ruangan Kampus */}
+                      {issue.entities && Object.keys(issue.entities).length > 0 && (
+                        <div className="flex flex-wrap gap-1.5 pt-1">
+                          {Object.entries(issue.entities).map(([key, val]) =>
+                            val ? (
+                              <span key={key} className="text-[10.5px] px-2.5 py-0.5 bg-white rounded-md text-slate-700 font-mono border border-slate-200">
+                                {key}: <strong className="text-slate-950">{val}</strong>
+                              </span>
+                            ) : null
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Riwayat Laporan Serupa Terkait */}
+            <div className="bg-white border border-slate-200/90 rounded-3xl p-6 shadow-soft-xs space-y-3">
+              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                <span className="text-xs font-heading font-extrabold text-slate-800 uppercase tracking-wider flex items-center gap-2">
+                  <svg className="w-4 h-4 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                  </svg>
+                  Laporan Serupa Terkait
+                </span>
+                <span className="text-[10px] font-mono text-slate-400">RIWAYAT KAMPUS</span>
+              </div>
+
+              {complaint.similar && complaint.similar.length > 0 ? (
+                <div className="space-y-2">
+                  {complaint.similar.map((sim) => (
+                    <div
+                      key={sim.id}
+                      className="p-3 bg-slate-50 border border-slate-200 rounded-xl flex justify-between items-center text-xs"
+                    >
+                      <div className="flex items-center gap-2">
+                        <span className="font-mono font-bold text-slate-900">#{sim.ticket_code}</span>
+                        <span className="text-[10px] uppercase font-mono font-bold px-1.5 py-0.5 bg-slate-200 text-slate-800 rounded">
+                          {sim.label || 'KLASTER'}
+                        </span>
+                      </div>
+                      <span className="font-mono font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded text-[11px]">
+                        {((sim.similarity || sim.score || 0.85) * 100).toFixed(0)}% serupa
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-xs text-slate-500 bg-slate-50 p-3.5 rounded-xl border border-slate-200/70 font-sans">
+                  Tidak ada laporan serupa sebelumnya. Ini keluhan baru pada periode ini.
+                </p>
+              )}
+            </div>
+
+          </div>
+
+          {/* KOLOM KANAN (6 Kolom): TINDAKAN PEJABAT BIRO & TANGGAPAN RESMI */}
+          <div className="lg:col-span-6 space-y-6">
+            
+            {/* Editor Tanggapan Resmi Mahasiswa (FR-21 & FR-22) */}
             <div className="bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-7 shadow-soft-xs">
               <AdminReplyEditor
                 complaint={complaint}
@@ -450,7 +356,18 @@ export default function Detail() {
                 isSubmitting={isSubmittingReply}
               />
             </div>
+
+            {/* Konfirmasi Disposisi / Pengalihan Biro (FR-20) */}
+            <div className="bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-7 shadow-soft-xs">
+              <AdminCorrectionForm
+                complaint={complaint}
+                onSave={handleCorrectionSave}
+                isSaving={isUpdating}
+              />
+            </div>
+
           </div>
+
         </div>
       </div>
     </AdminLayout>
