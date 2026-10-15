@@ -347,6 +347,115 @@ Fase ini mengimplementasikan konsol kendali misi (*Mission Control*) khusus **Ti
 
 ---
 
+#### Step 25: Arsitektur Persona, Prompt Anti-Halusinasi & Mesin Morfologi Bahasa Bebas (`prompts/chatbot_v1.txt`) — [STATUS: IN PROGRESS] ⏳
+* **Tujuan**: Merancang fondasi kognitif AI Chatbot KARMA ("KARMA AI Assistant") yang menguasai seluruh variasi gaya pengetikan mahasiswa Indonesia (slang, typo, singkatan, campur kode) dengan jaminan anti-halusinasi 100%.
+* **Detail Pekerjaan**:
+  1. Buat berkas prompt utama `prompts/chatbot_v1.txt`:
+     - **Persona Karakter ("Sobat Kampus UMB")**: Asisten cerdas, tanggap, empatik, berwibawa, dan solutif. Bukan robot birokrasi kaku, melainkan representasi sahabat kampus yang menguasai seluk-beluk UMB luar dalam.
+     - **Injeksi Domain Knowledge UMB**: Mengintegrasikan katalog wewenang 7 biro resmi UMB (`BSP`, `BAP`, `BPM`, `BTI`, `BAK`, `BIMA`, `PPKS`), lokasi fisik kampus (Meruya, Menteng, Buncit, Kranggan, Menara Tower, Gedung D, B, C, Lab Komputer), dan sistem digital kampus (`SIA`, `SSO`, `Postiga`, `Kuliah Online Moodle`, `Eduroam`).
+     - **Mesin Dekoder Morfologi & Variasi Bahasa Mahasiswa**:
+       * *Slang Gaul Jaksel & Jakarta*: Pemahaman istilah gaul (*literally, which is, kek, anjir, gils, woy, skuy, kicep, mager, kzl*).
+       * *Singkatan Chat SMS/WA Ekstrem*: Pemetaan otomatis (*dgn, yg, kpn, bgt, tdk, kmrn, gmn, sy, lu, gw, klo, jgn, udh, blm, trs, pls*).
+       * *Typo & Fat-Finger Robustness*: Toleransi salah ketik keyboard (*akademk, prasarana, kuoota, elearng, siakad, menra twer, gdung d, labmultimed*).
+       * *Campur Kode Inggris-Indonesia (Code-Switching)*: Pemahaman kalimat bilingual (*"bro wifi nya can't connect pas lagi mau submit assignment"*).
+       * *Afiks & Imbuhan Non-Standar*: Pemahaman kata bentukan gaul (*kebentrok, ke-cancel, nge-drop, di-pending, ke-logout, ngelag, bap-in*).
+       * *Partikel Bahasa Daerah Populer*: Resepsi partikel Sunda (*mah, teh, atuh*), Betawi (*sih, dong, deh*), dan Jawa (*rek, ora*).
+       * *Spektrum Emosi*: Deteksi keluhan santai, curhat bertele-tele, emosional/panik, hingga sarkasme (*"keren bgt lift menara mati pas kuis lantai 8"*).
+     - **Aturan Batas Ketat Anti-Halusinasi (Strict Boundary Guardrails)**:
+       * *Out-of-Scope Rule*: Menolak sopan segala topik non-kampus (kodingan umum, resep masakan, politik nasional, astronomi) dan mengarahkan kembali ke wewenang KARMA & UMB.
+       * *Zero-Speculation Rule*: Jika informasi faktual tertentu tidak ada di berkas knowledge base resmi (misal nomor telepon pribadi dosen atau jadwal tahun depan), AI dilarang menebak dan wajib mengarahkan ke sekretariat biro terkait.
+       * *Emergency KSJ Bypass Protocol*: Deteksi kasus kekerasan seksual atau intimidasi langsung mengaktifkan protokol khusus hotline Satgas PPKS UMB dan rute pengaduan darurat terlindungi.
+* **Kriteria Selesai (DoD)**: Prompt sistem tervalidasi lengkap, mencakup seluruh aturan batas, tanpa kontradiksi, dan teruji menguraikan kalimat ambigu.
+
+#### Step 26: Dynamic Tone Mirroring & Adaptive Persona Engine — [STATUS: PLANNED] 📋
+* **Tujuan**: Membuat Chatbot mampu menyesuaikan nada bicara (*tone mirroring*) secara dinamis mengikuti gaya mahasiswa yang bertanya agar interaksi terasa hidup dan manusiawi.
+* **Detail Pekerjaan**:
+  1. Implementasikan logika Dynamic Tone Mirroring di prompt dan parser:
+     - **Mode Santai / Gaul**: Jika mahasiswa menyapa dengan gaya santai (*"halo bro / min, mau tanya dong..."*), bot membalas dengan gaya santai, hangat, dan luwes tanpa meninggalkan akurasi fakta dan solusi terstruktur.
+     - **Mode Formal / Akademis**: Jika mahasiswa bertanya formal (*"Selamat pagi admin, mohon izin menanyakan prosedur..."*), bot membalas secara formal, santun, teratur, dan profesional.
+     - **Mode De-Eskalasi (Emosional / Panik / Marah)**: Jika mahasiswa mengeluh dengan frustrasi tinggi (*"gimana sih server SIA down mulu gw gabisa bayar UKT denda nih!"*), bot merespons dengan empati tinggi, menenangkan situasi (*de-escalation tone*), tidak mendebat, dan langsung memberikan instruksi langkah darurat serta biro penanggung jawabnya (BAK & BTI).
+  2. Susun 10 exemplar multi-turn few-shot (*few-shot exemplars*) yang mendemonstrasikan transisi tone mirroring ini secara konsisten.
+* **Kriteria Selesai (DoD)**: Model LLM secara konsisten memantulkan tone pengguna tanpa melanggar tata karma akademis dan tanpa halusinasi.
+
+#### Step 27: Backend Service & Skema Kontrak API Chatbot (`app/schemas/chat.py` & `app/services/chat_service.py`) — [STATUS: PLANNED] 📋
+* **Tujuan**: Membangun modul backend pemrosesan pesan chat, validasi Pydantic v2, sliding window konteks, dan PII masking.
+* **Detail Pekerjaan**:
+  1. Buat skema kontrak data di `backend/app/schemas/chat.py`:
+     - `ChatMessage`: `role` ("user" | "assistant"), `content`, `timestamp`.
+     - `ChatRequest`: `session_id` (UUID), `message` (1-1000 karakter), `history` (maks 6 riwayat terakhir untuk token efficiency).
+     - `ChatAction`: `label`, `action_type` ("link" | "query"), `payload`.
+     - `ChatResponse`: `reply`, `detected_biro` (`BSP`, `BAP`, dll), `suggested_followups` (list 2-3 pertanyaan cepat), `action_buttons`, `latency_ms`.
+     - `ChatFeedbackRequest`: `session_id`, `message_index`, `rating` (+1 / -1), `comment`.
+  2. Buat service inti di `backend/app/services/chat_service.py`:
+     - Integrasikan `GeminiProvider` dengan `settings.GEMINI_API_KEY`.
+     - Parameter generasi: `temperature: 0.25` (faktual, deterministik, bebas halusinasi), `max_tokens: 800`.
+     - Integrasikan `services/masking.py` untuk menyensor otomatis NIM, Nama, No HP sebelum teks user diproses.
+     - Sistem sliding-window context buffer: membatasi maksimal 3 pasang pesan (6 percakapan) agar performa secepat kilat dan hemat kuota token.
+* **Kriteria Selesai (DoD)**: Unit service menghasilkan respons valid dalam waktu rata-rata < 1.5 detik, PII tersensor sempurna, dan context window terjaga.
+
+#### Step 28: Endpoint REST FastAPI, Rate Limiter & Integrasi Provider (`app/api/chat.py`) — [STATUS: PLANNED] 📋
+* **Tujuan**: Mengekspos endpoint API publik chat yang aman, tahan banjir request (anti-abuse), dan terintegrasi ke server utama.
+* **Detail Pekerjaan**:
+  1. Buat router endpoint di `backend/app/api/chat.py`:
+     - `POST /api/v1/chat`: Endpoint interaksi chat publik untuk landing page.
+     - `POST /api/v1/chat/feedback`: Endpoint rating respon untuk evaluasi kepuasan mahasiswa.
+     - `GET /api/v1/chat/starters`: Endpoint penyedia daftar pertanyaan pemantik (*starter question pills*) dinamis berdasarkan isu kampus terkini.
+  2. Implementasikan rate limiter in-memory (maksimal 15 request per menit per alamat IP) untuk mencegah eksploitasi API key Gemini.
+  3. Daftarkan router di `backend/app/main.py` di bawah prefix `/api/v1`.
+* **Kriteria Selesai (DoD)**: Endpoint dapat diakses via Swagger `/docs` dan curl/Postman, mengembalikan JSON terstruktur sesuai skema.
+
+#### Step 29: Frontend Floating Action Button (FAB) & Desain Sinematik Chat Window (`ChatBotWidget.jsx`) — [STATUS: PLANNED] 📋
+* **Tujuan**: Merancang antarmuka widget chat melayang (*floating widget*) kelas dunia di landing page yang memikat secara visual (*rich aesthetics*) dan mudah digunakan.
+* **Detail Pekerjaan**:
+  1. Buat komponen `frontend/src/components/ChatBotWidget.jsx`:
+     - **Floating Action Button (FAB)**:
+       * Posisi di pojok kanan bawah (`fixed bottom-6 right-6 z-50`).
+       * Lingkaran mewah dark navy `#070e1e` dengan pinstripe emas dan glow hijau emerald.
+       * Indikator status *pulsing green dot* ("Online 24/7").
+       * Badge tooltip animasi: *"Ada pertanyaan tentang KARMA? Tanya AI"* (bisa ditutup otomatis).
+     - **Chat Window Container**:
+       * Card glassmorphism (`bg-[#070e1e]/95 backdrop-blur-xl border border-white/10 shadow-2xl`).
+       * Header elegan: Avatar bot glowing, judul *"KARMA AI Assistant"*, badge *"Universitas Mercu Buana"*, tombol Reset Sesi, dan tombol Minimize.
+       * Area Percakapan: Scrollable container dengan scrollbar ramping bernuansa dark.
+       * Chat Bubble Mahasiswa: Navy gradient elegan di sisi kanan.
+       * Chat Bubble AI: Slate glassmorphism di sisi kiri dengan typography bersih, rendering Markdown lengkap (bold, list nomor, tautan resmi).
+       * Typing Indicator: Animasi tiga titik berdenyut halus (*bouncing dots pulse*) ketika AI sedang berpikir.
+       * Tombol Aksi Cepat (*Quick Action Pills*): Tombol instan seperti *"Lapor ke BSP Sekarang"*, *"Cek Status Tiket"*, atau *"Hubungi PPKS"*.
+       * Input Box: Input field modern dengan tombol kirim bergradasi, auto-focus, dan micro-disclaimer perlindungan privasi.
+     - **Adaptasi Mobile Responsive**: Otomatis bertransformasi menjadi modal layar penuh (*bottom-sheet drawer*) pada layar smartphone (< 768px).
+* **Kriteria Selesai (DoD)**: Tampilan visual memukau, responsif di semua ukuran layar, animasi 60 FPS tanpa lag, dan konsisten dengan tema KARMA.
+
+#### Step 30: Integrasi State Percakapan, Starter Chips & Quick Action Pills di Landing Page (`Home.jsx`) — [STATUS: PLANNED] 📋
+* **Tujuan**: Mengintegrasikan widget ke halaman depan KARMA dengan interaktivitas penuh, persistensi lokal, dan integrasi navigasi rute.
+* **Detail Pekerjaan**:
+  1. Pasang `ChatBotWidget` di `frontend/src/pages/Home.jsx`.
+  2. Implementasikan *Session Persistence* via `localStorage` (agar riwayat chat tidak hilang saat mahasiswa me-refresh halaman, namun dapat di-reset dengan tombol *Clear*).
+  3. Siapkan 4 *Starter Question Chips* siap klik:
+     - *"Apa itu KARMA dan bagaimana cara kerjanya?"*
+     - *"AC di kelas rusak / tidak dingin, harus lapor ke mana?"*
+     - *"KRS bentrok atau kuota kelas habis, biro apa yang urus?"*
+     - *"Apakah data dan identitas saya benar-benar anonim?"*
+  4. Wiring tombol aksi navigasi dari respon chat ke rute aplikasi (misal tombol *"Buat Laporan"* langsung meluncur ke rute `/kirim?biro=BSP`).
+* **Kriteria Selesai (DoD)**: Widget berfungsi mulus di landing page, starter chips memicu respon instan, dan navigasi aplikasi terhubung sempurna.
+
+#### Step 31: Pengujian Otomatis Backend, Stress-Test Anti-Halusinasi & Uji Gaya Bahasa Mahasiswa (`test_chat.py`) — [STATUS: PLANNED] 📋
+* **Tujuan**: Menguji ketangguhan sistem chat melalui test suite otomatis dan matriks evaluasi multi-skenario.
+* **Detail Pekerjaan**:
+  1. Buat unit test backend di `backend/tests/test_chat.py` (LLM di-mock sesuai Aturan WAJIB nomor 10 di `AGENTS.md`):
+     - Uji validasi payload request dan respon JSON.
+     - Uji batasan sliding window riwayat chat.
+     - Uji rate limiter IP address.
+     - Uji masking PII (NIM / No HP) pada input chat.
+  2. Lakukan evaluasi kualitatif dan grounding stress-test (20 kasus uji):
+     - *Uji 7 Biro UMB*: Memastikan pertanyaan fasilitas ke BSP, akademik ke BAP, dosen ke BPM, WiFi/SIA ke BTI, SPP/UKT ke BAK, ormawa ke BIMA, pelecehan ke PPKS.
+     - *Uji Slang & Typo*: *"bro ac menra lt 4 mti neh gerah bgt wkwk"* -> Terdeteksi akurat ke BSP.
+     - *Uji Jebakan Halusinasi (Out-of-Scope)*: Pertanyaan koding Python, resep masakan, cuaca Tokyo -> Ditolak santun dan diarahkan ke KARMA UMB.
+     - *Uji Kasus Darurat KSJ*: Pengaduan tindakan asusila -> Mengeluarkan nomor darurat PPKS langsung.
+     - *Uji Tone Mirroring*: Memvalidasi gaya bahasa bot menyesuaikan gaya penanya.
+* **Kriteria Selesai (DoD)**: Seluruh tes pytest lulus 100%, evaluasi 20 skenario mencatat akurasi grounding > 95%, dan tingkat halusinasi 0%.
+
+---
+
 ## 🚦 Status Pengerjaan Terkini
 
 | Step | Deskripsi | Status | Penanggung Jawab |
@@ -376,6 +485,13 @@ Fase ini mengimplementasikan konsol kendali misi (*Mission Control*) khusus **Ti
 | **Step 22** | Global Maintenance Route Guard di Frontend & Bypass Otoritas Biro | **Done** ✅ | Yoga |
 | **Step 23** | Dashboard Pengendali Tim KARMA: Sakelar Server & Simulator | **Done** ✅ | Yoga |
 | **Step 24** | Telemetri Lalu Lintas Web (Web Traffic Analytics Ala Vercel / Datadog) | **Done** ✅ | Yoga |
+| **Step 25** | Persona, Prompt Anti-Halusinasi & Mesin Morfologi Bahasa Bebas | **In Progress** ⏳ | Lukman |
+| **Step 26** | Dynamic Tone Mirroring & Adaptive Persona Engine | **Planned** 📋 | Lukman |
+| **Step 27** | Backend Service & Skema Kontrak API Chatbot (`chat.py`) | **Planned** 📋 | Lukman / Yoga |
+| **Step 28** | Endpoint REST FastAPI, Rate Limiter & Integrasi Gemini | **Planned** 📋 | Lukman / Yoga |
+| **Step 29** | Frontend Floating Action Button (FAB) & Desain Sinematik Chat Window | **Planned** 📋 | Yoga |
+| **Step 30** | Integrasi State Percakapan, Starter Chips & Quick Action Pills | **Planned** 📋 | Yoga |
+| **Step 31** | Pengujian Otomatis Backend, Stress-Test Anti-Halusinasi & Uji Gaya | **Planned** 📋 | Haikal / All |
 
 
 

@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+﻿import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { Layout } from '../components/Layout';
 import SplashScreen from '../components/SplashScreen';
@@ -420,7 +420,7 @@ export default function Home() {
     <>
       {showSplash && <SplashScreen onFinish={handleSplashFinish} />}
 
-      <div className={showSplash ? '' : 'animate-landing-reveal'}>
+      <div>
         <Layout>
           {/* ================= HERO & TOP NAVBAR BACKDROP ================= */}
       <section id="hero" className="relative overflow-hidden bg-slate-900 scroll-mt-24 -mt-20 sm:-mt-24 pt-24 sm:pt-28">
@@ -783,151 +783,192 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ================= KSJ (EDITORIAL INSTITUTIONAL DESIGN - SEAMLESS INTEGRATED SECTION) ================= */}
-      <section id="keamanan" className="w-full py-8 sm:py-10 scroll-mt-24 reveal-on-scroll bg-[#F7F4EE] border-y border-[#DDD6C8] relative overflow-hidden">
-        {/* Subtle Guilloche Security Micro-Pattern di Latar Belakang Krem */}
-        <div 
-          className="absolute inset-0 opacity-[0.035] pointer-events-none select-none"
+      {/* ================= KSJ (SECURITY VAULT — IMMERSIVE DARK 3-COL) ================= */}
+      <section id="keamanan" className="w-full scroll-mt-24 reveal-on-scroll relative overflow-hidden bg-[#070e1e]">
+        {/* Pola guilloche halus */}
+        <div
+          className="absolute inset-0 pointer-events-none opacity-[0.03]"
           style={{
-            backgroundImage: `radial-gradient(#711D34 1px, transparent 1px), radial-gradient(#1E3A8A 1px, #F7F4EE 1px)`,
-            backgroundSize: '24px 24px',
-            backgroundPosition: '0 0, 12px 12px'
+            backgroundImage: `radial-gradient(rgba(214,170,85,0.5) 1px, transparent 1px)`,
+            backgroundSize: '24px 24px'
           }}
         />
+        {/* Ambient glow atas */}
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[900px] h-[320px] bg-[radial-gradient(ellipse_at_50%_0%,rgba(30,64,175,0.12),transparent_70%)] pointer-events-none" />
 
-        {/* Asset Pemanis 1: Watermark Menara Tower Kampus UMB Halus di Sisi Kanan Latar */}
-        <div className="pointer-events-none absolute right-[-2rem] top-1/2 -translate-y-1/2 w-96 h-96 opacity-[0.045] select-none rounded-full overflow-hidden mix-blend-multiply">
-          <img
-            src="/images/umb_tower_asli.jpg"
-            alt="Tower UMB"
-            className="w-full h-full object-cover filter contrast-125"
-          />
-        </div>
-
-        {/* Asset Pemanis 2: Ornamen Segel Geometris Kampus di Latar Belakang */}
-        <div className="pointer-events-none absolute left-12 -bottom-10 opacity-[0.03] text-[#711D34] select-none">
-          <svg className="w-56 h-56" viewBox="0 0 100 100" fill="currentColor">
-            <circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" strokeWidth="2.5" strokeDasharray="3 2" />
-            <circle cx="50" cy="50" r="38" fill="none" stroke="currentColor" strokeWidth="1.5" />
-            <path d="M50 16 L53 25 L62 25 L55 31 L58 40 L50 34 L42 40 L45 31 L38 25 L47 25 Z" />
-            <path d="M50 84 L47 75 L38 75 L45 69 L42 60 L50 66 L58 60 L55 69 L62 75 L53 75 Z" />
-          </svg>
-        </div>
-
-        {/* Konten Utama Terbentang Rapi Langsung di Latar Krem Tanpa Kotak Card Bertumpuk */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-6">
-          {/* Header Section: Menyatu Langsung dengan Latar Krem */}
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 pb-5 border-b border-[#E4DDD0]">
-            <div className="space-y-2 max-w-3xl">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-[#711D34] animate-pulse"></span>
-                <span className="font-mono text-[9px] font-black tracking-widest text-[#711D34] uppercase bg-[#711D34]/10 px-2.5 py-0.5 rounded-md border border-[#711D34]/20">
-                  RUANG AMAN MAHASISWA &bull; SATGAS PPKS UMB
+        {/* ── Header Row: narasi + CTA sejajar ── */}
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 sm:pt-16 pb-8">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+            <div className="space-y-3 max-w-2xl">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span className="inline-flex items-center gap-1.5 font-mono text-[9px] font-black tracking-widest text-[#d6aa55] uppercase bg-[#d6aa55]/10 px-2.5 py-1 rounded-md border border-[#d6aa55]/20">
+                  <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
+                  PRIVASI &amp; KESELAMATAN JIWA
                 </span>
-                <span className="text-slate-400 hidden sm:inline">&bull;</span>
-                <span className="font-mono text-[9px] font-semibold text-slate-500 hidden sm:inline">
-                  Dasar Hukum: Permendikbudristek No. 30/2021
+                <span className="font-mono text-[8px] text-slate-600 hidden sm:inline">
+                  Permendikbudristek No. 30/2021
                 </span>
               </div>
-              <h2 className="font-heading text-xl sm:text-2xl lg:text-3xl font-black text-[#1E1E24] tracking-tight">
-                Perlindungan Privasi Bebas Ancaman &amp; Konseling Tertutup
+              <h2 className="font-heading text-2xl sm:text-3xl lg:text-[2rem] font-black text-white tracking-tight leading-[1.2]">
+                Perlindungan Privasi <span className="text-[#d6aa55]">Bebas Ancaman</span> & Konseling Tertutup
               </h2>
-              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-sans">
-                Kanal perlindungan etis bagi korban maupun saksi perundungan, kekerasan fisik, dan pelecehan seksual di lingkungan UMB. Identitas disanitasi otomatis secara lokal, tanpa campur tangan bot, dan ditangani langsung oleh konselor resmi rektorat.
+              <p className="text-[13px] text-slate-400 leading-relaxed max-w-xl">
+                Kanal perlindungan etis bagi korban maupun saksi perundungan, kekerasan fisik, dan pelecehan seksual di lingkungan UMB. Identitas disanitasi otomatis, ditangani langsung oleh konselor resmi.
               </p>
             </div>
 
-            {/* Aksi Cepat & Posko Fisik */}
-            <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <div className="flex flex-col items-start lg:items-end gap-3 shrink-0">
               <Link
                 to="/kirim"
                 state={{ prefillText: '[Kanal Tertutup Satgas PPKS UMB] Saya ingin menyampaikan kendala kekerasan/pelecehan yang terjadi di lingkungan kampus...' }}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#711D34] to-[#581528] hover:from-[#581528] hover:to-[#400F1D] text-white font-heading font-extrabold text-xs shadow-soft-xs hover:shadow-soft-sm transition-all duration-200 group border border-[#8C2945]"
+                className="inline-flex items-center gap-2.5 px-6 py-3 rounded-xl bg-[#d6aa55] hover:bg-[#c49a48] text-[#070e1e] font-heading font-extrabold text-xs shadow-[0_4px_24px_rgba(214,170,85,0.2)] hover:shadow-[0_6px_32px_rgba(214,170,85,0.3)] transition-all duration-200 group"
               >
-                <svg className="w-4 h-4 text-rose-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                 </svg>
-                <span>Lapor Rahasia</span>
-                <span className="text-rose-300 group-hover:translate-x-1 transition-transform">&rarr;</span>
+                Lapor Rahasia
+                <span className="group-hover:translate-x-1 transition-transform">&rarr;</span>
               </Link>
-
-              <div className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white/80 border border-[#DCD5C8] text-[11px] text-slate-700 shadow-2xs font-mono font-medium backdrop-blur-xs">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                <span>Posko: Menara Rektorat Lt. Dasar</span>
-              </div>
-            </div>
-          </div>
-
-          {/* 3 Kartu Pilar Inti: Tampil Bersih, Kokoh & Kontras di Atas Latar Krem */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
-            {/* Pilar 1: Kerahasiaan Identitas */}
-            <div className="group p-5 rounded-2xl bg-white border border-[#DDD6C8] hover:border-[#711D34]/50 hover:shadow-soft-sm transition-all duration-200 space-y-3 relative overflow-hidden">
-              <div className="flex items-center justify-between">
-                <div className="w-9 h-9 rounded-xl bg-rose-50 border border-rose-200/80 text-[#711D34] flex items-center justify-center font-bold shadow-2xs">
-                  <svg className="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                  </svg>
-                </div>
-                <span className="font-mono text-[9px] font-black text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200">
-                  100% ANONIM
-                </span>
-              </div>
-              <div className="space-y-1">
-                <h3 className="font-heading font-black text-sm text-slate-900 group-hover:text-[#711D34] transition-colors">
-                  1. Sanitasi Identitas Berlapis
-                </h3>
-                <p className="text-xs text-slate-600 leading-relaxed font-sans">
-                  Nama &amp; NIM otomatis disaring oleh modul sanitasi PII lokal sebelum diteruskan. Pelacakan murni melalui kode tiket tanpa perlu login atau menyetor data pribadi.
-                </p>
-              </div>
-            </div>
-
-            {/* Pilar 2: Human In The Loop */}
-            <div className="group p-5 rounded-2xl bg-white border border-[#DDD6C8] hover:border-[#711D34]/50 hover:shadow-soft-sm transition-all duration-200 space-y-3 relative overflow-hidden">
-              <div className="flex items-center justify-between">
-                <div className="w-9 h-9 rounded-xl bg-amber-50 border border-amber-200/80 text-amber-800 flex items-center justify-center font-bold shadow-2xs">
-                  <svg className="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-                  </svg>
-                </div>
-                <span className="font-mono text-[9px] font-black text-amber-900 bg-amber-50 px-2.5 py-1 rounded-md border border-amber-200">
-                  NO BOT / NO AI
-                </span>
-              </div>
-              <div className="space-y-1">
-                <h3 className="font-heading font-black text-sm text-slate-900 group-hover:text-[#711D34] transition-colors">
-                  2. Konselor Asli Satgas PPKS
-                </h3>
-                <p className="text-xs text-slate-600 leading-relaxed font-sans">
-                  Kasus sensitif tidak pernah dibalas otomatis oleh bot/AI. Lembar telaah langsung dialihkan ke meja konselor manusia berlisensi di ruang tertutup.
-                </p>
-              </div>
-            </div>
-
-            {/* Pilar 3: Bebas Ancaman & Pendampingan */}
-            <div className="group p-5 rounded-2xl bg-white border border-[#DDD6C8] hover:border-[#711D34]/50 hover:shadow-soft-sm transition-all duration-200 space-y-3 relative overflow-hidden">
-              <div className="flex items-center justify-between">
-                <div className="w-9 h-9 rounded-xl bg-sky-50 border border-sky-200/80 text-sky-800 flex items-center justify-center font-bold shadow-2xs">
-                  <svg className="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-                  </svg>
-                </div>
-                <span className="font-mono text-[9px] font-black text-sky-900 bg-sky-50 px-2.5 py-1 rounded-md border border-sky-200">
-                  ADVOKASI RESMI
-                </span>
-              </div>
-              <div className="space-y-1">
-                <h3 className="font-heading font-black text-sm text-slate-900 group-hover:text-[#711D34] transition-colors">
-                  3. Jaminan Studi &amp; Bukti Menyusul
-                </h3>
-                <p className="text-xs text-slate-600 leading-relaxed font-sans">
-                  Pelapor bebas ancaman nilai dan sanksi skors akademik. Bukti fisik tidak wajib di awal dan bisa dilengkapi saat sesi konseling pendampingan berjalan.
-                </p>
+              <div className="flex items-center gap-2 text-[10px] text-slate-500 font-mono">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                Posko: Menara Rektorat Lt. Dasar
               </div>
             </div>
           </div>
         </div>
+
+        {/* ── Gold Pinstripe Divider ── */}
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="h-px bg-gradient-to-r from-transparent via-[#d6aa55]/30 to-transparent" />
+        </div>
+
+        {/* ── 3 Pilar Side-by-Side Glass Cards ── */}
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 pb-14 sm:pb-20">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+
+            {/* Pilar 1 — Sanitasi Identitas */}
+            <div className="group relative rounded-2xl bg-white/[0.04] border border-white/[0.08] hover:border-[#d6aa55]/30 hover:bg-white/[0.07] backdrop-blur-sm transition-all duration-300 overflow-hidden">
+              {/* Accent bar atas */}
+              <div className="h-1 bg-gradient-to-r from-emerald-500 via-emerald-400 to-emerald-600" />
+              {/* Number watermark */}
+              <div className="absolute top-4 right-5 font-heading font-black text-[5rem] leading-none text-white/[0.03] select-none pointer-events-none">01</div>
+
+              <div className="p-6 space-y-4 relative z-10">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center shrink-0">
+                    <svg className="w-5 h-5 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                    </svg>
+                  </div>
+                  <span className="font-mono text-[8px] font-black text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20 mt-1">
+                    100% ANONIM
+                  </span>
+                </div>
+
+                <div className="space-y-2">
+                  <h3 className="font-heading font-black text-[15px] text-white group-hover:text-[#d6aa55] transition-colors leading-snug">
+                    Sanitasi Identitas Berlapis
+                  </h3>
+                  <p className="text-[12px] text-slate-400 leading-relaxed">
+                    Nama &amp; NIM otomatis disaring oleh modul sanitasi PII lokal sebelum diteruskan. Pelacakan murni melalui kode tiket tanpa perlu login atau menyetor data pribadi.
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap gap-2 pt-1">
+                  <span className="inline-flex items-center gap-1 text-[10px] text-slate-500 font-mono bg-white/[0.04] px-2 py-0.5 rounded-md">
+                    <svg className="w-3 h-3 text-emerald-500/60" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" /></svg>
+                    Masking PII
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-[10px] text-slate-500 font-mono bg-white/[0.04] px-2 py-0.5 rounded-md">
+                    <svg className="w-3 h-3 text-emerald-500/60" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" /></svg>
+                    Tanpa Login
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Pilar 2 — Konselor Satgas PPKS */}
+            <div className="group relative rounded-2xl bg-white/[0.04] border border-white/[0.08] hover:border-[#d6aa55]/30 hover:bg-white/[0.07] backdrop-blur-sm transition-all duration-300 overflow-hidden">
+              <div className="h-1 bg-gradient-to-r from-amber-500 via-amber-400 to-amber-600" />
+              <div className="absolute top-4 right-5 font-heading font-black text-[5rem] leading-none text-white/[0.03] select-none pointer-events-none">02</div>
+
+              <div className="p-6 space-y-4 relative z-10">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center shrink-0">
+                    <svg className="w-5 h-5 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                  </div>
+                  <span className="font-mono text-[8px] font-black text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20 mt-1">
+                    NO BOT / NO AI
+                  </span>
+                </div>
+
+                <div className="space-y-2">
+                  <h3 className="font-heading font-black text-[15px] text-white group-hover:text-[#d6aa55] transition-colors leading-snug">
+                    Konselor Asli Satgas PPKS
+                  </h3>
+                  <p className="text-[12px] text-slate-400 leading-relaxed">
+                    Kasus sensitif tidak pernah dibalas otomatis oleh bot/AI. Lembar telaah langsung dialihkan ke meja konselor manusia berlisensi di ruang tertutup.
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap gap-2 pt-1">
+                  <span className="inline-flex items-center gap-1 text-[10px] text-slate-500 font-mono bg-white/[0.04] px-2 py-0.5 rounded-md">
+                    <svg className="w-3 h-3 text-amber-500/60" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                    Konselor Resmi
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-[10px] text-slate-500 font-mono bg-white/[0.04] px-2 py-0.5 rounded-md">
+                    <svg className="w-3 h-3 text-amber-500/60" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
+                    Ruang Tertutup
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Pilar 3 — Jaminan Studi */}
+            <div className="group relative rounded-2xl bg-white/[0.04] border border-white/[0.08] hover:border-[#d6aa55]/30 hover:bg-white/[0.07] backdrop-blur-sm transition-all duration-300 overflow-hidden">
+              <div className="h-1 bg-gradient-to-r from-sky-500 via-sky-400 to-sky-600" />
+              <div className="absolute top-4 right-5 font-heading font-black text-[5rem] leading-none text-white/[0.03] select-none pointer-events-none">03</div>
+
+              <div className="p-6 space-y-4 relative z-10">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-sky-500/10 border border-sky-500/20 flex items-center justify-center shrink-0">
+                    <svg className="w-5 h-5 text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                    </svg>
+                  </div>
+                  <span className="font-mono text-[8px] font-black text-sky-400 bg-sky-500/10 px-2 py-0.5 rounded border border-sky-500/20 mt-1">
+                    ADVOKASI RESMI
+                  </span>
+                </div>
+
+                <div className="space-y-2">
+                  <h3 className="font-heading font-black text-[15px] text-white group-hover:text-[#d6aa55] transition-colors leading-snug">
+                    Jaminan Studi &amp; Bukti Menyusul
+                  </h3>
+                  <p className="text-[12px] text-slate-400 leading-relaxed">
+                    Pelapor bebas ancaman nilai dan sanksi skors akademik. Bukti fisik tidak wajib di awal dan bisa dilengkapi saat sesi konseling pendampingan berjalan.
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap gap-2 pt-1">
+                  <span className="inline-flex items-center gap-1 text-[10px] text-slate-500 font-mono bg-white/[0.04] px-2 py-0.5 rounded-md">
+                    <svg className="w-3 h-3 text-sky-500/60" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg>
+                    Bebas Sanksi
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-[10px] text-slate-500 font-mono bg-white/[0.04] px-2 py-0.5 rounded-md">
+                    <svg className="w-3 h-3 text-sky-500/60" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+                    Bukti Fleksibel
+                  </span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
       </section>
+
 
       {/* ================= FAQ (EDITORIAL INSTITUTIONAL DESIGN - 2-COLUMN CIVIC GUIDANCE) ================= */}
       <section id="faq" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 scroll-mt-24 reveal-on-scroll">

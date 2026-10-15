@@ -1,143 +1,161 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
+
+// Jumlah lipatan kain per sisi gorden. Makin banyak makin halus, tapi makin berat dirender.
+const FOLDS = 12;
+
+// Urutan waktu (ms) sejak splash dipasang
+const OPEN_AT = 1850; // gorden mulai ditarik ke samping
+const FINISH_AT = 3300; // splash dilepas dari DOM setelah panel keluar layar
+
+// Path tepi bawah valance berbentuk lengkung bergelombang (scallop)
+const SCALLOPS = 14;
+const scallopPath = (() => {
+  const w = 100 / SCALLOPS;
+  let d = 'M0 0 H100 V4';
+  for (let k = SCALLOPS; k > 0; k -= 1) {
+    const x = k * w;
+    d += ` Q${(x - w / 2).toFixed(2)} 11 ${(x - w).toFixed(2)} 4`;
+  }
+  return `${d} Z`;
+})();
 
 /**
- * SplashScreen Component — Real Theatre & Concert Curtain Physics Experience
- * 
- * Fitur Fisika Kain Realistis:
- * 1. Selama tirai tertutup, kain sayap kiri & kanan berombak dan bergoyang lembut tertiup angin (wind flutter ripple).
- * 2. Terdapat lipatan vertikal bayangan beludru 3D berulang yang nyata.
- * 3. Ketika tirai dibuka (stage === 'opening'), kain mengkerut secara akordeon (accordion gather)
- *    dengan distorsi gelombang (skew) alami seperti saat tali penarik panggung ditarik cepat oleh kru teater.
+ * Satu sisi gorden. Lipatan ke-0 menempel di tepi luar layar,
+ * lipatan ke-(FOLDS-1) adalah tepi yang bertemu di tengah panggung.
+ */
+function DrapePanel({ side, stage }) {
+  const dir = side === 'left' ? -1 : 1;
+  const pitch = 100 / FOLDS;
+
+  return (
+    <div
+      className={`drape-panel absolute inset-y-0 ${side === 'left' ? 'left-0' : 'right-0'} w-1/2 ${
+        stage === 'opening' ? 'is-exiting' : ''
+      }`}
+      style={{ '--dir': dir }}
+    >
+      {Array.from({ length: FOLDS }, (_, i) => {
+        const isLeading = i === FOLDS - 1;
+        return (
+          <div
+            key={i}
+            className={`drape-fold ${stage === 'opening' ? 'is-opening' : 'is-closing'}`}
+            style={{
+              [side]: `${i * pitch}%`,
+              width: `${pitch}%`,
+              zIndex: i,
+              transformOrigin: side === 'left' ? '0% 0%' : '100% 0%',
+              '--i': i,
+              '--t': i / (FOLDS - 1),
+              // Tepi tengah ditarik lebih dulu, lipatan luar menyusul
+              '--d': `${(FOLDS - 1 - i) * 0.02}s`,
+              // Fase angin bergeser per lipatan; kedua sisi simetris supaya tepi tengah berayun bersama
+              '--ph': `${-(i * 0.22)}s`,
+            }}
+          >
+            <div
+              className="drape-fold-fabric"
+              style={isLeading ? { [side === 'left' ? 'right' : 'left']: '-20%' } : undefined}
+            >
+              {isLeading && side === 'right' && (
+                <span
+                  className={`absolute inset-y-0 ${side === 'left' ? 'right-0' : 'left-0'} w-[5px] bg-gradient-to-b from-[#8a6e24] via-[#d6aa55] to-[#8a6e24]`}
+                />
+              )}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/**
+ * SplashScreen — gorden panggung beludru.
+ * Masuk: lipatan menyebar dari sisi lalu menutup, bagian bawah kain telat dan berayun.
+ * Diam: lipatan berayun tertiup angin dengan fase merambat.
+ * Keluar: lipatan ditarik dan menumpuk di sisi, lalu panel meluncur keluar ke landing page.
  */
 export default function SplashScreen({ onFinish }) {
-  const [stage, setStage] = useState('entering'); // 'entering' | 'ready' | 'opening'
+  const [stage, setStage] = useState('closed'); // 'closed' | 'opening'
+  const onFinishRef = useRef(onFinish);
+  onFinishRef.current = onFinish;
 
+  // Jadwal dikunci sekali saat mount. Home render ulang terus (animasi typewriter),
+  // jadi onFinish tidak boleh jadi dependency atau timer akan ter-reset.
   useEffect(() => {
-    // 1. Durasi panggung tertutup & presentasi brand (1.55 detik)
-    const readyTimer = setTimeout(() => {
-      setStage('ready');
-    }, 1550);
-
-    // 2. Mulai hordeng teater terbuka ke kiri & kanan (1.80 detik)
-    const openTimer = setTimeout(() => {
-      setStage('opening');
-    }, 1800);
-
-    // 3. Unmount bersih dari DOM setelah gorden mengkerut & terbuka sempurna (2.75 detik)
-    const finishTimer = setTimeout(() => {
-      if (onFinish) onFinish();
-    }, 2750);
-
+    const openTimer = setTimeout(() => setStage('opening'), OPEN_AT);
+    const finishTimer = setTimeout(() => onFinishRef.current?.(), FINISH_AT);
     return () => {
-      clearTimeout(readyTimer);
       clearTimeout(openTimer);
       clearTimeout(finishTimer);
     };
-  }, [onFinish]);
+  }, []);
 
   const isOpening = stage === 'opening';
 
   return (
-    <div
-      className="fixed inset-0 z-[100000] overflow-hidden select-none pointer-events-none"
-      aria-hidden="true"
-    >
-      {/* ============================================================== */}
-      {/* SAYAP GORDEN KIRI (THEATRE VELVET DRAPE LEFT - WITH WIND SWAY) */}
-      {/* ============================================================== */}
+    <div className="fixed inset-0 z-[100000] overflow-hidden select-none pointer-events-none" aria-hidden="true">
+      {/* Latar panggung gelap, hanya terlihat sebelum gorden menutup penuh */}
+      <div className="drape-backdrop absolute inset-0 bg-[radial-gradient(ellipse_at_50%_40%,#0c1a3a_0%,#020617_70%)]" />
+
+      <DrapePanel side="left" stage={stage} />
+      <DrapePanel side="right" stage={stage} />
+
+      {/* Valance: kain penutup atas yang menyembunyikan rel gorden */}
       <div
-        className={`absolute inset-y-0 left-0 w-1/2 curtain-fabric-texture z-20 border-r border-amber-500/40 will-change-transform ${
-          isOpening ? 'animate-curtain-open-left' : 'animate-curtain-flutter-left'
-        }`}
+        className={`drape-valance absolute top-0 inset-x-0 z-20 ${isOpening ? 'is-exiting' : ''}`}
+        style={{ height: 'clamp(44px, 8vh, 84px)' }}
       >
-        {/* Shadow lipatan vertikal dramatis gorden kiri */}
-        <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-transparent to-black/85 pointer-events-none" />
-        
-        {/* Aksen renda emas tipis di tepian pembuka gorden kiri */}
-        <div className="absolute top-0 bottom-0 right-0 w-[3px] bg-gradient-to-b from-amber-400/50 via-amber-300 to-amber-500/50 shadow-[0_0_15px_rgba(251,191,36,0.7)]" />
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'linear-gradient(180deg, rgba(0,0,0,0.5), rgba(0,0,0,0) 60%), repeating-linear-gradient(90deg, #06102a 0px, #0f2557 28px, #1a3a7a 36px, #0a1940 60px, #06102a 72px)',
+          }}
+        />
+        <svg
+          className="absolute left-0 w-full"
+          style={{ top: '100%', height: 'clamp(14px, 2.4vh, 26px)', marginTop: '-1px' }}
+          viewBox="0 0 100 11"
+          preserveAspectRatio="none"
+        >
+          <path d={scallopPath} fill="#0c1d4a" stroke="#d6aa55" strokeWidth="1.4" vectorEffect="non-scaling-stroke" />
+        </svg>
       </div>
 
-      {/* ============================================================== */}
-      {/* SAYAP GORDEN KANAN (THEATRE VELVET DRAPE RIGHT - WITH WIND SWAY)*/}
-      {/* ============================================================== */}
+      {/* Lampu sorot lembut ke tengah panggung */}
       <div
-        className={`absolute inset-y-0 right-0 w-1/2 curtain-fabric-texture z-20 border-l border-amber-500/40 will-change-transform ${
-          isOpening ? 'animate-curtain-open-right' : 'animate-curtain-flutter-right'
+        className={`absolute inset-0 z-[25] bg-[radial-gradient(ellipse_38%_45%_at_50%_52%,rgba(180,200,255,0.12),transparent_70%)] transition-opacity duration-500 ${
+          isOpening ? 'opacity-0' : 'opacity-100'
         }`}
-      >
-        {/* Shadow lipatan vertikal dramatis gorden kanan */}
-        <div className="absolute inset-0 bg-gradient-to-l from-black/70 via-transparent to-black/85 pointer-events-none" />
+      />
 
-        {/* Aksen renda emas tipis di tepian pembuka gorden kanan */}
-        <div className="absolute top-0 bottom-0 left-0 w-[3px] bg-gradient-to-b from-amber-400/50 via-amber-300 to-amber-500/50 shadow-[0_0_15px_rgba(251,191,36,0.7)]" />
-      </div>
-
-      {/* ============================================================== */}
-      {/* KONTEN LOGO & PRESENTASI PANGGUNG TENGAH                       */}
-      {/* ============================================================== */}
+      {/* Identitas di depan gorden */}
       <div
-        className={`absolute inset-0 z-30 flex flex-col items-center justify-between py-12 px-6 pointer-events-none ${
+        className={`absolute inset-0 z-30 flex flex-col items-center justify-center px-6 ${
           isOpening ? 'animate-curtain-content-fade' : ''
         }`}
       >
-        {/* Top Header: Badge Universitas Mercu Buana */}
-        <div className="opacity-0 animate-[flutterElementStagger_0.7s_cubic-bezier(0.16,1,0.3,1)_0.1s_forwards] flex items-center gap-2">
-          <span className="w-1.5 h-1.5 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.8)]" />
-          <span className="text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.28em] text-amber-200/90 font-semibold drop-shadow">
+        <div className="relative mb-6 opacity-0 animate-[flutterHeroSpringEntrance_0.9s_cubic-bezier(0.16,1,0.3,1)_0.55s_forwards]">
+          <div className="flex items-center gap-4 px-6 py-4 rounded-2xl bg-[#040a1e]/85 border border-[#d6aa55]/40 shadow-[0_24px_60px_rgba(0,0,0,0.65)]">
+            <img src="/logo.png" alt="Logo KARMA" className="w-11 h-11 object-contain" />
+            <div className="w-px h-8 bg-[#d6aa55]/40" />
+            <img src="/logo_mercubuana.png" alt="Logo UMB" className="w-11 h-11 object-contain" />
+          </div>
+        </div>
+
+        <div className="opacity-0 animate-[flutterElementStagger_0.7s_cubic-bezier(0.16,1,0.3,1)_0.75s_forwards] text-center space-y-1.5">
+          <h1 className="font-heading font-black text-3xl sm:text-4xl tracking-tight text-white drop-shadow-[0_4px_16px_rgba(0,0,0,0.7)]">
+            KARMA<span className="text-[#e6c172] font-light">.</span>
+          </h1>
+          <p className="text-xs sm:text-sm text-[#f3e3c3]/85 max-w-[290px] drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]">
+            Keluhan Akademik &amp; Respons Mahasiswa Otomatis
+          </p>
+          <p className="pt-1 text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.25em] text-[#e6c172]/80">
             Universitas Mercu Buana
-          </span>
+          </p>
         </div>
-
-        {/* Middle Stage: Dual Brand Emblem & Title */}
-        <div className="flex flex-col items-center text-center max-w-sm w-full my-auto">
-          
-          {/* Emblem Ganda Melayang di Depan Tirai */}
-          <div className="relative mb-6 opacity-0 animate-[flutterHeroSpringEntrance_0.9s_cubic-bezier(0.16,1,0.3,1)_0.15s_forwards]">
-            {/* Spotlight Back-Glow */}
-            <div className="absolute -inset-4 rounded-3xl bg-amber-500/20 blur-2xl pointer-events-none" />
-            
-            <div className="relative flex items-center gap-4 px-6 py-4 rounded-2xl bg-slate-900/90 border border-amber-400/30 shadow-[0_20px_50px_rgba(0,0,0,0.8)] backdrop-blur-xl ring-1 ring-white/10">
-              <img
-                src="/logo.png"
-                alt="Logo KARMA"
-                className="w-11 h-11 object-contain drop-shadow-[0_4px_10px_rgba(251,191,36,0.5)]"
-              />
-              <div className="w-[1.5px] h-8 bg-gradient-to-b from-transparent via-amber-400/50 to-transparent" />
-              <img
-                src="/logo_mercubuana.png"
-                alt="Logo UMB"
-                className="w-11 h-11 object-contain drop-shadow-[0_4px_10px_rgba(56,189,248,0.5)]"
-              />
-            </div>
-          </div>
-
-          {/* Judul KARMA */}
-          <div className="opacity-0 animate-[flutterElementStagger_0.7s_cubic-bezier(0.16,1,0.3,1)_0.35s_forwards] space-y-1.5 mb-6">
-            <h1 className="font-heading font-black text-3xl sm:text-4xl tracking-tight text-white flex items-center justify-center gap-1.5 drop-shadow-lg">
-              <span>KARMA</span>
-              <span className="text-amber-400 font-sans font-light">.</span>
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-300 font-sans tracking-normal max-w-[290px] drop-shadow">
-              Keluhan Akademik & Respons Mahasiswa Otomatis
-            </p>
-          </div>
-
-          {/* Garis Progres Emas Mewah */}
-          <div className="w-48 opacity-0 animate-[flutterElementStagger_0.7s_cubic-bezier(0.16,1,0.3,1)_0.5s_forwards]">
-            <div className="h-[2px] w-full bg-white/15 rounded-full overflow-hidden relative shadow-inner">
-              <div className="h-full bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 rounded-full animate-[flutterLiquidProgress_1.5s_cubic-bezier(0.25,1,0.5,1)_forwards] shadow-[0_0_10px_rgba(251,191,36,0.9)]" />
-            </div>
-          </div>
-
-        </div>
-
-        {/* Bottom Footer: Ekosistem Kampus */}
-        <div className="opacity-0 animate-[flutterElementStagger_0.6s_cubic-bezier(0.16,1,0.3,1)_0.6s_forwards] flex items-center gap-3 text-[10px] font-mono text-slate-400 tracking-wider">
-          <span>SISTEM TRIASE CERDAS</span>
-          <span>•</span>
-          <span>MERUYA • MENTENG • PEJATEN</span>
-        </div>
-
       </div>
     </div>
   );

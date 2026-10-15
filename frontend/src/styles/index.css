@@ -406,93 +406,123 @@ html {
 }
 
 /* ============================================================== */
-/* THEATRE / CONCERT GRAND CURTAIN ENGINE (WIND FLUTTER FABRIC)   */
+/* GORDEN PANGGUNG MULTI-LIPATAN                                  */
+/* Tiap panel = banyak strip lipatan kain. Variabel per strip:    */
+/*   --dir  : -1 (panel kiri) / 1 (panel kanan)                   */
+/*   --i    : indeks lipatan dari sisi luar (0..N-1)              */
+/*   --t    : --i dinormalisasi 0..1 (1 = tepi tengah panggung)   */
+/*   --d    : jeda mulai lipatan saat ditarik                     */
+/*   --ph   : fase ayunan angin (negatif agar tidak serempak)     */
 /* ============================================================== */
 
-/* Tekstur lipatan kain gorden teater velvet realistis dengan depth */
-.curtain-fabric-texture {
-  background-color: #080d1a;
-  background-image: 
-    repeating-linear-gradient(
-      90deg,
-      rgba(8, 13, 26, 0.99) 0px,
-      rgba(23, 37, 84, 0.85) 15px,
-      rgba(30, 41, 59, 0.92) 28px,
-      rgba(8, 13, 26, 0.99) 42px,
-      rgba(2, 6, 23, 1) 56px
-    );
-  box-shadow: inset 0 0 120px rgba(0, 0, 0, 0.9);
+/* Satu lipatan kain beludru: gradasi silinder gelap-terang-gelap */
+.drape-fold {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  will-change: transform;
 }
 
-/* Gelombang tiupan angin halus saat tirai tertutup di awal */
-@keyframes curtainWindFlutterLeft {
-  0%, 100% {
-    transform: skewY(0deg) scaleX(1);
+.drape-fold-fabric {
+  position: absolute;
+  inset: -2% -35% -6% -35%;
+  transform-origin: 50% 0%;
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0) 22%, rgba(0, 0, 0, 0) 70%, rgba(0, 0, 0, 0.6) 100%),
+    linear-gradient(90deg, #050a18 0%, #0c1a3a 20%, #1a3570 44%, #1e40af 50%, #132d5e 62%, #091833 84%, #04081a 100%);
+  animation: drapeWind 3.4s ease-in-out infinite;
+  animation-delay: var(--ph);
+  will-change: transform;
+}
+
+/* Angin: ayunan bawah kain dengan pivot di atas, merambat antar lipatan */
+@keyframes drapeWind {
+  0%, 100% { transform: skewX(0deg) scaleX(1); }
+  25% { transform: skewX(calc(1.6deg + var(--t) * 1.4deg)) scaleX(1.04); }
+  50% { transform: skewX(calc(-0.4deg * var(--t))) scaleX(0.97); }
+  75% { transform: skewX(calc(-1.4deg - var(--t) * 1.2deg)) scaleX(1.03); }
+}
+
+/* Masuk: lipatan menyebar dari sisi panggung lalu menutup, bawah kain telat & berayun */
+@keyframes drapeClose {
+  0% {
+    transform: translateX(calc(var(--i) * var(--dir) * 84%)) scaleX(0.5) skewX(0deg);
+  }
+  55% {
+    transform: translateX(calc(var(--i) * var(--dir) * 20%)) scaleX(0.85) skewX(calc(var(--dir) * var(--t) * 7deg));
+  }
+  80% {
+    transform: translateX(0) scaleX(1) skewX(calc(var(--dir) * var(--t) * -2.5deg));
+  }
+  100% {
+    transform: translateX(0) scaleX(1) skewX(0deg);
+  }
+}
+
+/* Buka: lipatan ditarik ke sisi & menumpuk, bawah kain tertinggal lalu memantul.
+   Durasi harus muat dalam jendela OPEN_AT→FINISH_AT (1850→3300ms = 1450ms). */
+@keyframes drapeOpen {
+  0% {
+    transform: translateX(0) scaleX(1) skewX(0deg);
   }
   30% {
-    transform: skewY(0.7deg) scaleX(1.015);
+    transform: translateX(calc(var(--i) * var(--dir) * 35%)) scaleX(0.82) skewX(calc(var(--dir) * var(--t) * -6deg));
   }
   65% {
-    transform: skewY(-0.5deg) scaleX(0.99);
-  }
-}
-
-@keyframes curtainWindFlutterRight {
-  0%, 100% {
-    transform: skewY(0deg) scaleX(1);
-  }
-  35% {
-    transform: skewY(-0.7deg) scaleX(1.015);
-  }
-  70% {
-    transform: skewY(0.5deg) scaleX(0.99);
-  }
-}
-
-/* Tirai ditarik ke kiri dengan efek kain mengkerut & mengombak (accordion ripple) */
-@keyframes curtainGatherOpenLeft {
-  0% {
-    transform: translateX(0%) scaleX(1) skewY(0deg);
-    box-shadow: 25px 0 60px rgba(0, 0, 0, 0.95);
-  }
-  25% {
-    transform: translateX(-12%) scaleX(0.92) skewY(1.8deg);
-  }
-  60% {
-    transform: translateX(-55%) scaleX(0.65) skewY(-1.2deg);
+    transform: translateX(calc(var(--i) * var(--dir) * 72%)) scaleX(0.58) skewX(calc(var(--dir) * var(--t) * 3deg));
   }
   85% {
-    transform: translateX(-88%) scaleX(0.35) skewY(0.6deg);
+    transform: translateX(calc(var(--i) * var(--dir) * 82%)) scaleX(0.5) skewX(calc(var(--dir) * var(--t) * -1deg));
   }
   100% {
-    transform: translateX(-110%) scaleX(0.2) skewY(0deg);
-    box-shadow: 0 0 0 transparent;
-    visibility: hidden;
-    pointer-events: none;
+    transform: translateX(calc(var(--i) * var(--dir) * 84%)) scaleX(0.48) skewX(0deg);
   }
 }
 
-/* Tirai ditarik ke kanan dengan efek kain mengkerut & mengombak (accordion ripple) */
-@keyframes curtainGatherOpenRight {
-  0% {
-    transform: translateX(0%) scaleX(1) skewY(0deg);
-    box-shadow: -25px 0 60px rgba(0, 0, 0, 0.95);
-  }
-  25% {
-    transform: translateX(12%) scaleX(0.92) skewY(-1.8deg);
-  }
-  60% {
-    transform: translateX(55%) scaleX(0.65) skewY(1.2deg);
-  }
-  85% {
-    transform: translateX(88%) scaleX(0.35) skewY(-0.6deg);
-  }
-  100% {
-    transform: translateX(110%) scaleX(0.2) skewY(0deg);
-    box-shadow: 0 0 0 transparent;
-    visibility: hidden;
-    pointer-events: none;
-  }
+.drape-fold.is-closing {
+  animation: drapeClose 0.95s cubic-bezier(0.33, 0, 0.2, 1) both;
+  animation-delay: var(--d);
+}
+
+.drape-fold.is-opening {
+  animation: drapeOpen 1.05s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  animation-delay: var(--d);
+}
+
+/* Setelah lipatan menumpuk, seluruh panel meluncur keluar layar */
+@keyframes drapePanelExit {
+  0% { transform: translateX(0); opacity: 1; }
+  60% { transform: translateX(calc(var(--dir) * 45%)); opacity: 0.6; }
+  100% { transform: translateX(calc(var(--dir) * 70%)); opacity: 0; }
+}
+
+.drape-panel.is-exiting {
+  animation: drapePanelExit 0.45s cubic-bezier(0.4, 0, 1, 1) 0.95s both;
+}
+
+/* Valance (kain penutup atas) ikut terangkat saat panggung terbuka */
+@keyframes valanceLift {
+  0% { transform: translateY(0); opacity: 1; }
+  100% { transform: translateY(-110%); opacity: 0; }
+}
+
+.drape-valance.is-exiting {
+  animation: valanceLift 0.4s cubic-bezier(0.4, 0, 1, 1) 0.6s both;
+}
+
+/* Latar panggung gelap memudar setelah gorden mulai terbuka */
+@keyframes stageBackdropOut {
+  to { opacity: 0; visibility: hidden; }
+}
+
+.drape-backdrop {
+  animation: stageBackdropOut 0.3s ease-out 0.7s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drape-fold-fabric { animation: none; }
+  .drape-fold.is-closing,
+  .drape-fold.is-opening { animation-duration: 0.01s; animation-delay: 0s; }
 }
 
 @keyframes curtainContentFadeOut {
@@ -512,28 +542,6 @@ html {
     pointer-events: none;
     visibility: hidden;
   }
-}
-
-.animate-curtain-flutter-left {
-  animation: curtainWindFlutterLeft 3.6s ease-in-out infinite;
-  transform-origin: top left;
-}
-
-.animate-curtain-flutter-right {
-  animation: curtainWindFlutterRight 3.8s ease-in-out infinite;
-  transform-origin: top right;
-}
-
-.animate-curtain-open-left {
-  animation: curtainGatherOpenLeft 0.95s cubic-bezier(0.45, 0, 0.2, 1) forwards;
-  transform-origin: left center;
-  will-change: transform;
-}
-
-.animate-curtain-open-right {
-  animation: curtainGatherOpenRight 0.95s cubic-bezier(0.45, 0, 0.2, 1) forwards;
-  transform-origin: right center;
-  will-change: transform;
 }
 
 
