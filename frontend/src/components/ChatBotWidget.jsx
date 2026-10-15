@@ -445,7 +445,7 @@ export default function ChatBotWidget() {
         <div
           className={`fixed z-50 flex flex-col
             max-md:inset-0 max-md:bg-[#070e1e]
-            md:bottom-24 md:right-5 lg:right-6 md:w-[420px] md:max-h-[calc(100vh-120px)] md:h-[620px] md:rounded-2xl md:bg-[#070e1e]/[0.97] md:backdrop-blur-xl md:border md:border-white/[0.08] md:shadow-[0_24px_64px_rgba(0,0,0,0.5),0_0_0_1px_rgba(255,255,255,0.04)]
+            md:bottom-[116px] md:right-5 lg:right-6 md:w-[420px] md:max-h-[calc(100vh-136px)] md:h-[590px] md:rounded-2xl md:bg-[#070e1e]/[0.97] md:backdrop-blur-xl md:border md:border-white/[0.08] md:shadow-[0_24px_64px_rgba(0,0,0,0.5),0_0_0_1px_rgba(255,255,255,0.04)]
             chat-window-enter`}
           role="dialog"
           aria-label="Asisten KARMA AI"
