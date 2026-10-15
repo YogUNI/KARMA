@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { api } from '../lib/api';
 import { ChatMarkdown } from '../lib/chatMarkdown';
 import karmaBotAvatar from '../assets/karma-bot.png';
+import karmaBotThinkingAvatar from '../assets/karma-bot-thinking.png';
 
 /**
  * Widget chat melayang (FAB + chat window) untuk landing page KARMA.
@@ -123,10 +124,37 @@ function BotAvatar({ size = 'sm', className = '', imgClassName = '', transparent
   );
 }
 
+// Asset icon bot saat mode thinking / chat terbuka
+function ThinkingBotAvatar({ size = 'lg', className = '', imgClassName = '' }) {
+  const [hasError, setHasError] = useState(false);
+  const sizeClass = size === '2xl' ? 'w-20 h-20 sm:w-24 sm:h-24' : size === 'xl' ? 'w-16 h-16 sm:w-20 sm:h-20' : size === 'lg' ? 'w-10 h-10' : 'w-7 h-7';
+
+  if (!hasError) {
+    return (
+      <div className={`relative ${sizeClass} flex items-center justify-center shrink-0 ${className}`}>
+        <img
+          src={karmaBotThinkingAvatar}
+          alt="KARMA AI Berpikir"
+          className={`w-full h-full object-contain filter drop-shadow-[0_4px_12px_rgba(0,0,0,0.25)] ${imgClassName}`}
+          onError={() => setHasError(true)}
+        />
+      </div>
+    );
+  }
+
+  return (
+    <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center bg-[#0c1629] border-2 border-slate-700/80 hover:border-amber-400/60 shadow-[0_8px_24px_rgba(0,0,0,0.5)]">
+      <svg className="w-5 h-5 text-slate-200 group-hover:text-amber-400 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+      </svg>
+    </div>
+  );
+}
+
 function TypingIndicator() {
   return (
     <div className="flex items-end gap-2.5 px-4 py-3">
-      <BotAvatar size="sm" className="mb-0.5" />
+      <ThinkingBotAvatar size="sm" className="mb-0.5" />
       <div className="px-4 py-3 rounded-2xl rounded-bl-md bg-white/[0.06] border border-white/[0.08]">
         <div className="flex items-center gap-1.5">
           <span className="w-2 h-2 rounded-full bg-slate-400 typing-dot" style={{ animationDelay: '0ms' }} />
@@ -392,31 +420,24 @@ export default function ChatBotWidget() {
       <button
         type="button"
         onClick={toggleOpen}
-        className={`fixed z-50 transition-all duration-300 cursor-pointer group focus:outline-none select-none
-          ${isOpen
-            ? 'bottom-5 right-5 sm:bottom-6 sm:right-6 w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center bg-[#0c1629] border-2 border-slate-700/80 hover:border-amber-400/60 shadow-[0_8px_24px_rgba(0,0,0,0.5)] hover:scale-105 active:scale-95'
-            : 'bottom-2 right-2 sm:bottom-3 sm:right-3 p-0 bg-transparent border-0 outline-none hover:scale-110 active:scale-95'
-          }`}
-        aria-label={isOpen ? 'Tutup chat' : 'Buka asisten KARMA'}
+        className="fixed bottom-2 right-2 sm:bottom-3 sm:right-3 z-50 p-0 bg-transparent border-0 outline-none hover:scale-110 active:scale-95 transition-all duration-300 cursor-pointer group focus:outline-none select-none"
+        aria-label={isOpen ? 'Tutup percakapan' : 'Buka asisten KARMA'}
+        title={isOpen ? 'Tutup percakapan' : 'Tanya asisten KARMA'}
       >
-        {isOpen ? (
-          <svg className="w-5 h-5 text-slate-200 group-hover:text-amber-400 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        ) : (
-          <div className="relative w-20 h-20 sm:w-24 sm:h-24 flex items-center justify-center">
-            <img
-              src={karmaBotAvatar}
-              alt="KARMA AI Assistant"
-              className="w-full h-full object-contain filter drop-shadow-[0_10px_20px_rgba(0,0,0,0.3)] group-hover:drop-shadow-[0_16px_28px_rgba(30,58,138,0.45)] transition-all duration-300 group-hover:-translate-y-1.5"
-            />
-            {/* Pulsing green dot: online indicator di samping antena robot */}
-            <span className="absolute top-2 right-3 sm:top-2.5 sm:right-3.5 flex h-4 w-4">
+        <div className="relative w-20 h-20 sm:w-24 sm:h-24 flex items-center justify-center">
+          <img
+            src={isOpen ? karmaBotThinkingAvatar : karmaBotAvatar}
+            alt={isOpen ? 'KARMA AI Thinking' : 'KARMA AI Assistant'}
+            className="w-full h-full object-contain filter drop-shadow-[0_10px_20px_rgba(0,0,0,0.3)] group-hover:drop-shadow-[0_16px_28px_rgba(30,58,138,0.45)] transition-all duration-300 group-hover:-translate-y-1.5"
+          />
+          {/* Pulsing green dot: online indicator (hanya saat idle / chat tertutup) */}
+          {!isOpen && (
+            <span className="absolute top-2 right-3 sm:top-2.5 sm:right-3.5 flex h-4 w-4 pointer-events-none">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
               <span className="relative inline-flex rounded-full h-4 w-4 bg-emerald-500 border-2 border-white shadow-md" />
             </span>
-          </div>
-        )}
+          )}
+        </div>
       </button>
 
       {/* ═══ CHAT WINDOW ═══ */}
