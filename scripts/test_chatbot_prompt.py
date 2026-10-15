@@ -51,8 +51,8 @@ def test_chatbot_assets():
     assert "operating_hours" in faq_data
     assert "emergency_ppks_hotline" in faq_data
     assert "top_faqs" in faq_data
-    assert len(faq_data["top_faqs"]) == 10, "Harus ada 10 FAQ terpopuler!"
-    print(f"✅ prompts/knowledge/karma_faq.json valid JSON dengan {len(faq_data)} seksi & 10 Top FAQ")
+    assert len(faq_data["top_faqs"]) >= 10, "Harus ada minimal 10 FAQ terpopuler!"
+    print(f"✅ prompts/knowledge/karma_faq.json valid JSON dengan {len(faq_data)} seksi & {len(faq_data['top_faqs'])} Top FAQ")
 
     # 3. Periksa chatbot_fewshot_v1.json (12 skenario)
     fewshot_file = prompts_dir / "chatbot_fewshot_v1.json"

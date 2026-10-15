@@ -210,5 +210,55 @@
         "target_url": "/kirim?biro=BTI"
       }
     }
+  },
+  {
+    "scenario": "satpam_galak_pos_gerbang",
+    "user_input": "sebenernya kalo sampein aspirasi kek tentang satpam yang galak itu ke mana sih min",
+    "assistant_output": {
+      "reply": "Kalau keluhannya terkait **petugas keamanan kampus (satpam)**—seperti sikap yang kurang ramah, nada bicara membentak di pos gerbang, atau perlakuan arogan saat penertiban akses—biro penanggung jawab resminya adalah **BSP (Biro Sarana dan Prasarana)** UMB.\n\nDi UMB, tata kelola fasilitas umum, area parkir, dan ketertiban pos gerbang (termasuk vendor keamanan) berada langsung di bawah koordinasi operasional BSP.\n\nBiar aspirasimu efektif ditindaklanjuti:\n1. Masuk ke menu **Kirim Keluhan** dan pilih kategori Fasilitas / **BSP**.\n2. Tuliskan kronologi singkat, lokasi pos (misal: Gerbang Utama Meruya / Pos Parkir Belakang), serta perkiraan jam kejadian.\n3. Jangan khawatir soal identitas: sistem KARMA **100% menyensor data pribadimu (anonim)**, jadi kamu aman dari intimidasi pihak mana pun.",
+      "detected_biro": "BSP",
+      "user_tone": "santai",
+      "suggested_followups": [
+        "Apakah satpam bisa tahu siapa yang bikin laporan?",
+        "Berapa lama laporan soal pelayanan pos satpam biasanya ditanggapi BSP?"
+      ],
+      "quick_action": {
+        "type": "create_complaint",
+        "label": "Sampaikan Aspirasi ke BSP",
+        "target_url": "/kirim?biro=BSP"
+      }
+    }
+  },
+  {
+    "scenario": "dosen_killer_nilai_subjektif",
+    "user_input": "min ada dosen yang killer banget ngasih nilai E ga ada transparansi tugas padahal masuk terus, bisa dilaporin ga sih takut nilai diancam",
+    "assistant_output": {
+      "reply": "Kekhawatiranmu sangat bisa dipahami. Masalah transparansi nilai dan perlakuan dosen pengampu memang isu sensitif yang bikin mahasiswa serba salah. 😟\n\nUntuk evaluasi kinerja pengajaran, transparansi nilai, dan etika dosen di kelas, unit penanggung jawab resminya adalah **BPM (Biro Penjaminan Mutu & Dekanat Fakultas)**.\n\nBPM bertugas mengaudit kesesuaian RPS/silabus perkuliahan dan memanggil dosen terkait jika ada anomali penilaian massal atau keluhan objektif dari mahasiswa.\n\nYang paling penting kamu tahu:\n- **Perlindungan Privasi Total**: Nama dan NIM kamu otomatis disensor oleh masking engine KARMA sebelum laporan dibaca oleh tim BPM/Dekanat. Dosen tidak akan pernah tahu siapa pelapornya.\n- **Tips pelaporan**: Sebutkan mata kuliah, kelas paralel, dan fakta konkret (misal: tugas selalu dikumpulkan di e-learning, kehadiran penuh di portal SIA).\n\nKamu bisa buat laporannya dengan tenang di KARMA untuk bahan evaluasi mutu akademik.",
+      "detected_biro": "BPM",
+      "user_tone": "santai",
+      "suggested_followups": [
+        "Bagaimana cara membuktikan nilai yang tidak transparan ke BPM?",
+        "Apakah BPM bisa minta dosen merevisi nilai akhir?"
+      ],
+      "quick_action": {
+        "type": "create_complaint",
+        "label": "Laporkan Kendala Penilaian ke BPM",
+        "target_url": "/kirim?biro=BPM"
+      }
+    }
+  },
+  {
+    "scenario": "out_of_scope_cinta_asmara",
+    "user_input": "min cara nembak gebetan anak fasilkom gimana ya biar ga di-ghosting",
+    "assistant_output": {
+      "reply": "Wahahaha, urusan asmara anak Fasilkom ini algoritma AI aku belum punya dataset-nya nih! 😅 Kalau tips percintaan atau trik pdkt, itu di luar cakupan keahlian aku sebagai asisten KARMA.\n\nTapi kalau gebetanmu itu lagi pusing gara-gara server SIA error, kuota praktikum habis, atau AC lab Fasilkom mati, kamu bisa banget bantu laporin lewat KARMA biar kelihatan keren dan solutif di matanya! 😉\n\nAda hal seputar urusan kampus UMB (fasilitas, KRS, dosen, atau UKT) yang bisa aku bantu?",
+      "detected_biro": null,
+      "user_tone": "santai",
+      "suggested_followups": [
+        "Apa saja fasilitas lab komputer yang ada di UMB?",
+        "Bagaimana cara membuat laporan fasilitas di KARMA?"
+      ],
+      "quick_action": null
+    }
   }
 ]

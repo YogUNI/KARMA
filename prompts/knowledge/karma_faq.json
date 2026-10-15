@@ -9,7 +9,7 @@
   },
   "privacy_and_security": {
     "guarantee": "100% Identitas Mahasiswa Terlindungi Secara Anonim",
-    "pii_masking": "Setiap nama lengkap, Nomor Induk Mahasiswa (NIM), nomor telepon, email, dan nama dosen otomatis disensor oleh modul regex dan masking engine sebelum keluhan disimpan atau diproses oleh model LLM.",
+    "pii_masking": "Setiap nama lengkap, Nomor Induk Mahasiswa (NIM), nomor telepon, email, dan nama dosen otomatis disensor oleh modul regex dan masking engine sebelum keluhan disimpan ke database atau dibaca oleh pihak biro.",
     "whistleblower_protection": "Pelapor kasus sensitif mendapatkan perlindungan kerahasiaan identitas tingkat tinggi. Data mentah tidak disebarluaskan ke publik maupun biro umum.",
     "admin_access": "Hanya petugas biro resmi terverifikasi yang memiliki kredensial terenkripsi untuk membaca disposisi keluhan sesuai yurisdiksi kewenangannya."
   },
@@ -65,17 +65,96 @@
     "protocol": "Laporan kekerasan seksual, pelecehan fisik/verbal, perundungan (bullying), atau ancaman fisik tidak pernah diproses dengan balasan otomatis. Sistem langsung mengalihkan penanganan ke Satgas PPKS secara tertutup."
   },
   "campus_locations": {
-    "meruya": "Kampus Utama Meruya - Jl. Meruya Selatan No. 1, Kembangan, Jakarta Barat",
-    "menteng": "Kampus Menteng - Jl. Menteng Raya No. 29, Jakarta Pusat",
-    "warung_buncit": "Kampus Warung Buncit - Jl. Warung Buncit Raya No. 98, Jakarta Selatan",
+    "meruya": "Kampus Utama Meruya - Jl. Meruya Selatan No. 1, Kembangan, Jakarta Barat (Gedung Menara Tower, Gedung D, Gedung B, Gedung C, Rektorat, Lab Fasilkom, Kantin Pusat, Parkir Timur & Barat)",
+    "menteng": "Kampus Menteng - Jl. Menteng Raya No. 29, Jakarta Pusat (Gedung Perkuliahan Menteng, Aula, Perpus Cabang)",
+    "warung_buncit": "Kampus Warung Buncit - Jl. Warung Buncit Raya No. 98, Jakarta Selatan (Kelas Karyawan & Pascasarjana)",
     "kranggan": "Kampus Kranggan / Cipayung - Jl. Raya Kranggan No. 6, Jatisampurna, Bekasi"
   },
   "digital_portals": {
-    "sia": "Portal SIAKAD (Sistem Informasi Akademik) - sia.mercubuana.ac.id (KRS, KHS, Nilai, Jadwal)",
-    "sso": "Single Sign-On UMB - sso.mercubuana.ac.id (Pusat Akses Akun Civitas)",
+    "sia": "Portal SIAKAD (Sistem Informasi Akademik) - sia.mercubuana.ac.id (KRS online, KHS, nilai semester, jadwal kuliah)",
+    "sso": "Single Sign-On UMB - sso.mercubuana.ac.id (Pusat Autentikasi Akun Civitas)",
     "postiga": "Portal Tugas Akhir & Bimbingan Skripsi - postiga.mercubuana.ac.id",
     "elearning": "Kuliah Online Moodle - elearning.mercubuana.ac.id",
-    "wifi": "Jaringan WiFi Resmi Kampus: @UMB-Hotspot dan Eduroam"
+    "wifi": "Jaringan WiFi Resmi Kampus: @UMB-Hotspot dan Eduroam (Autentikasi akun NIM SSO)"
+  },
+  "bureau_directory": {
+    "BSP": {
+      "name": "Biro Sarana dan Prasarana",
+      "scope": [
+        "Pendingin ruangan (AC) kelas, lab, aula, dan koridor mati/kurang dingin/bocor air",
+        "Operasional lift macet atau antrean ekstrim (Gedung Menara Tower Lt 1-8, Gedung D)",
+        "Proyektor HDMI/VGA ruang kuliah buram, mati lampu proyektor, audio mic kelas",
+        "Meja kursi kuliah rusak, patah, atau kekurangan kursi di kelas",
+        "Kebersihan sanitasi, toilet kotor/bau, kran mati, sabun habis",
+        "Tata kelola area parkir motor/mobil (parkir becek, penataan semrawut, helm hilang, kartu karcis)",
+        "Pelayanan petugas pos keamanan / satpam (satpam galak, tidak ramah, penertiban akses gerbang masuk)",
+        "Fasilitas umum: Musholla kampus, area kantin, lampu penerangan jalan malam hari"
+      ]
+    },
+    "BAP": {
+      "name": "Biro Administrasi Pembelajaran",
+      "scope": [
+        "Pengisian dan perubahan Kartu Rencana Studi (KRS) online",
+        "Kuota kelas mata kuliah reguler/paralel habis di portal SIA",
+        "Jadwal kuliah bentrok antar mata kuliah wajib/pilihan",
+        "Pengumuman nilai akhir semester, KHS, transkrip nilai akademik",
+        "Pengurusan surat keterangan mahasiswa aktif kuliah",
+        "Pendaftaran sidang proposal, sidang skripsi/tugas akhir, yudisium, dan wisuda",
+        "Pengajuan cuti akademik dan konversi SKS transfer"
+      ]
+    },
+    "BPM": {
+      "name": "Biro Penjaminan Mutu & Dekanat Fakultas",
+      "scope": [
+        "Kedisiplinan kehadiran dosen pengampu (dosen sering telat >30 menit, sering kosong/bolos tanpa kelas pengganti)",
+        "Kesesuaian materi perkuliahan dengan silabus / Rencana Pembelajaran Semester (RPS)",
+        "Transparansi rubrik penilaian dosen (nilai tidak kunjung diinput padahal sudah batas akhir, nilai janggal)",
+        "Etika pengajaran dosen di kelas (perlakuan diskriminatif, tugas berlebihan tidak wajar)",
+        "Audit mutu kurikulum dan evaluasi kinerja pengajar"
+      ]
+    },
+    "BTI": {
+      "name": "Biro Teknologi Informasi",
+      "scope": [
+        "Server portal SIA down, error 500/502/504 Bad Gateway, crash saat war KRS",
+        "Koneksi jaringan WiFi kampus (@UMB-Hotspot, Eduroam) lemot, can't connect, no internet",
+        "Akun SSO terkunci (locked account), reset password email student @student.mercubuana.ac.id",
+        "Kendala server e-learning Moodle (tidak bisa submit tugas kuis sebelum tenggat)",
+        "Sistem Postiga Tugas Akhir error atau gagal unggah berkas",
+        "Lisensi software resmi kampus (Microsoft 365, MATLAB, AutoCAD)"
+      ]
+    },
+    "BAK": {
+      "name": "Biro Administrasi Keuangan",
+      "scope": [
+        "Tagihan UKT/SPP semesteran yang salah nominal atau muncul tagihan ganda",
+        "Nomor Virtual Account (VA) Bank mitra (BCA, Mandiri, BNI, BRI) belum aktif atau kadaluarsa",
+        "Pembayaran sudah berhasil di m-banking tetapi status di SIA belum berubah menjadi Lunas",
+        "Permohonan dispensasi penundaan atau cicilan pembayaran UKT",
+        "Denda keterlambatan pembayaran biaya kuliah",
+        "Prosedur pengembalian dana (refund) kelebihan bayar"
+      ]
+    },
+    "BIMA": {
+      "name": "Biro Kemahasiswaan",
+      "scope": [
+        "Organisasi mahasiswa kampus: Badan Eksekutif Mahasiswa (BEM), Himpunan Mahasiswa (HIMA), Unit Kegiatan Mahasiswa (UKM)",
+        "Perizinan kegiatan kampus, peminjaman ruangan aula/lapangan untuk acara ormawa",
+        "Pencairan dana proposal kegiatan kemahasiswaan yang tertunda",
+        "Penerbitan surat dispensasi keikutsertaan lomba/kompetisi akademik & non-akademik",
+        "Satuan Kredit Partisipasi (SKP) dan verifikasi sertifikat portofolio mahasiswa",
+        "Informasi dan seleksi beasiswa prestasi, beasiswa yayasan, serta KIP-Kuliah"
+      ]
+    },
+    "PPKS": {
+      "name": "Satgas Pencegahan & Penanganan Kekerasan Seksual",
+      "scope": [
+        "Pelecehan seksual secara fisik, verbal, atau digital (catcalling, pesan asusila, sentuhan tanpa izin)",
+        "Pemerasan seksual, eksploitasi, atau relasi kuasa yang menyalahgunakan wewenang (dosen-mahasiswa, senior-junior)",
+        "Tindakan perundungan (bullying), intimidasi, pengancaman fisik di lingkungan kampus",
+        "Pendampingan psikologis, konseling trauma, dan advokasi hukum korban"
+      ]
+    }
   },
   "top_faqs": [
     {
@@ -95,6 +174,14 @@
       "a": "Lapor ke BSP (Biro Sarana dan Prasarana). Cantumkan lokasi gedung dan nomor ruang agar teknisi dapat langsung menuju lokasi."
     },
     {
+      "q": "Jika ada satpam atau petugas keamanan yang bersikap galak atau tidak sopan, lapor ke mana?",
+      "a": "Lapor ke BSP (Biro Sarana dan Prasarana) via KARMA. BSP membawahi vendor dan operasional petugas keamanan pos gerbang UMB. Laporanmu 100% anonim sehingga aman tanpa takut diintimidasi."
+    },
+    {
+      "q": "Jika parkiran motor becek, helm hilang, atau parkir semrawut, lapor ke mana?",
+      "a": "Lapor ke BSP (Biro Sarana dan Prasarana) bagian tata kelola parkir dan ketertiban area kampus."
+    },
+    {
       "q": "Jika kuota mata kuliah habis atau jadwal bentrok, lapor ke biro apa?",
       "a": "Lapor ke BAP (Biro Administrasi Pembelajaran). BAP berwenang membuka kuota kelas paralel tambahan dan menyesuaikan jadwal."
     },
@@ -107,7 +194,7 @@
       "a": "Lapor ke BTI (Biro Teknologi Informasi) yang menangani infrastruktur server, jaringan WiFi kampus, dan reset akun SSO."
     },
     {
-      "q": "Jika dosen pengampu sering tidak hadir tanpa kabar, lapor ke mana?",
+      "q": "Jika dosen pengampu sering tidak hadir tanpa kabar atau nilai janggal, lapor ke mana?",
       "a": "Lapor ke BPM (Biro Penjaminan Mutu & Dekanat Fakultas). Laporan akan digunakan sebagai audit mutu pengajaran tanpa membahayakan nilai Anda."
     },
     {
@@ -117,6 +204,14 @@
     {
       "q": "Bagaimana jika saya menjadi korban atau saksi pelecehan/kekerasan di kampus?",
       "a": "Segera hubungi Hotline Darurat Satgas PPKS UMB di nomor WA 0811-9870-7757 atau laporkan via KARMA kategori Kasus Sensitif (KSJ). Laporan ditangani langsung secara tertutup dengan pendampingan psikologis dan hukum."
+    },
+    {
+      "q": "Jika toilet kampus kotor, bau, atau air kran mati, lapor ke mana?",
+      "a": "Lapor ke BSP (Biro Sarana dan Prasarana) divisi fasilitas dan kebersihan gedung."
+    },
+    {
+      "q": "Apakah KARMA bisa menjawab pertanyaan di luar urusan kampus UMB seperti tugas sekolah atau resep masakan?",
+      "a": "Tidak. KARMA AI Assistant difokuskan secara khusus untuk urusan kampus Universitas Mercu Buana dan penanganan keluhan civitas akademika."
     }
   ]
 }
