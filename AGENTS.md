@@ -9,9 +9,11 @@ Kamu adalah **engineer pelaksana** proyek ini. Manual lengkap, Loop Kerja, cara 
 
 ## 0b. Peran tim dan Git (ringkas; detail `docs/19`)
 
-Tim: **Yoga** (Fullstack Lead: frontend, endpoint API, auth, integrasi, demo), **Haikal** (Data dan ML: data, pelabelan, baseline, IndoBERT, evaluasi, duplikat), **Lukman** (NLP/LLM + Platform/QA: masking, penyedia LLM, prompt, analyzer, DB/migrasi/pipeline, CI, keamanan). Kolom **Owner** di `docs/PROGRESS.md` menentukan pemilik tugas.
+Tim: **Yoga** (Fullstack Lead & Repo Owner: frontend, endpoint API, auth, integrasi, demo, manajemen cabang main), **Haikal** (Data dan ML: data, pelabelan, baseline, IndoBERT, evaluasi, duplikat), **Lukman** (NLP/LLM + Platform/QA: masking, penyedia LLM, prompt, analyzer, DB/migrasi/pipeline, CI, keamanan). Kolom **Owner** di `docs/PROGRESS.md` menentukan pemilik tugas.
 - Sesi kamu dijalankan oleh **satu orang** (disebut di Prompt 2). **Kerjakan hanya tugas milik orang itu** (dan tugas `All`) dan **hanya ubah folder miliknya** (`docs/19 §2`). Perlu mengubah folder milik orang lain atau kontrak → **berhenti dan usulkan** lewat `PROGRESS.md` (bagian keputusan menunggu manusia).
-- Git: kerja di cabang `feat/T-xx-nama`; **commit lokal boleh; jangan pernah `git push`, merge, atau ubah `main`**. Manusia yang membaca diff, mem-push, dan membuka PR.
+- Git:
+  - **Haikal & Lukman**: Wajib bekerja di cabang `feat/T-xx-nama`; commit lokal boleh; jangan pernah `git push` langsung ke `main`, melainkan membuka PR (Pull Request) untuk direview.
+  - **Yoga (Lead & Repo Owner)**: Berwenang mengembangkan langsung, me-review & merge PR, serta melakukan commit dan `git push` langsung ke branch `main`. AI diizinkan menjalankan `git push origin main` jika diinstruksikan eksplisit oleh Yoga.
 
 ## 1. Proyek ini apa
 
@@ -67,7 +69,7 @@ Aturan khusus per area ada di `.agents/rules/`. Prompt kerja berulang ada di `.a
 9. **Perubahan seperlunya.** Jangan menulis ulang file di luar lingkup tugas, jangan memformat ulang file lain, jangan menghapus file tanpa diminta.
 10. **LLM selalu di-mock di tes.** Tes tidak boleh memanggil API sungguhan.
 11. **Database PostgreSQL.** Skema hanya berubah lewat Alembic. Jangan menjalankan `DROP`/`TRUNCATE`/`DELETE` massal, `alembic downgrade`, `--reset`, atau `docker compose down -v` pada database `karma`; operasi destruktif hanya pada `karma_test`. Jangan menulis kredensial DB di kode atau `alembic.ini`. Query selalu berparameter (tanpa f-string SQL).
-12. **Kepemilikan.** Jangan mengubah file di folder milik peran lain (`docs/19 §2`) di luar tugas yang eksplisit; jangan `git push`; jangan bekerja langsung di `main`.
+12. **Kepemilikan & Git.** Jangan mengubah file di folder milik peran lain (`docs/19 §2`) di luar tugas yang eksplisit; Haikal & Lukman wajib kerja di branch fitur dan via PR (dilarang push ke `main`); Yoga (Repo Owner) berhak mengembangkan dan melakukan `git push` ke `main` atas instruksi eksplisit.
 13. **Taksonomi, skema JSON, dan nama endpoint adalah kontrak.** Jangan mengubahnya sendiri. Jika perlu berubah, usulkan perubahan dan tunggu persetujuan, lalu perbarui dokumen terkait dalam commit yang sama.
 
 ## 4. Protokol kerja untuk setiap tugas
