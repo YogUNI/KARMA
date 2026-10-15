@@ -25,34 +25,6 @@ function generateSessionId() {
   });
 }
 
-function loadSession() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return null;
-    const data = JSON.parse(raw);
-    if (!data.sessionId || !Array.isArray(data.messages)) return null;
-    // Buang sesi yang lebih dari 24 jam
-    if (Date.now() - (data.savedAt || 0) > 24 * 60 * 60 * 1000) {
-      localStorage.removeItem(STORAGE_KEY);
-      return null;
-    }
-    return data;
-  } catch {
-    return null;
-  }
-}
-
-function saveSession(sessionId, messages) {
-  try {
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify({ sessionId, messages, savedAt: Date.now() })
-    );
-  } catch {
-    // localStorage penuh atau diblokir — abaikan diam-diam
-  }
-}
-
 function clearSession() {
   try {
     localStorage.removeItem(STORAGE_KEY);
@@ -239,10 +211,12 @@ export default function ChatBotWidget() {
   const [isOpen, setIsOpen] = useState(false);
   const [showTooltip, setShowTooltip] = useState(true);
 
-  // Muat sesi tersimpan sekali saat mount
-  const savedRef = useRef(loadSession());
-  const [sessionId] = useState(() => savedRef.current?.sessionId || generateSessionId());
-  const [messages, setMessages] = useState(() => savedRef.current?.messages || []);
+  // Sesi percakapan bersifat ephemeral (selalu kosong dari 0 setiap user me-refresh website)
+  const [sessionId] = useState(() => {
+    clearSession();
+    return generateSessionId();
+  });
+  const [messages, setMessages] = useState([]);
 
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -269,11 +243,6 @@ export default function ChatBotWidget() {
       if (data?.starters) setStarters(data.starters);
     });
   }, [isOpen, starters.length]);
-
-  // Simpan sesi ke localStorage setiap pesan berubah
-  useEffect(() => {
-    if (messages.length > 0) saveSession(sessionId, messages);
-  }, [messages, sessionId]);
 
   // Auto-scroll ke pesan terbaru
   useEffect(() => {
