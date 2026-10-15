@@ -173,14 +173,12 @@ export default function ChatBotWidget() {
   const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
   const [showTooltip, setShowTooltip] = useState(true);
-  const [sessionId] = useState(() => {
-    const saved = loadSession();
-    return saved?.sessionId || generateSessionId();
-  });
-  const [messages, setMessages] = useState(() => {
-    const saved = loadSession();
-    return saved?.messages || [];
-  });
+
+  // Muat sesi tersimpan sekali saat mount
+  const savedRef = useRef(loadSession());
+  const [sessionId] = useState(() => savedRef.current?.sessionId || generateSessionId());
+  const [messages, setMessages] = useState(() => savedRef.current?.messages || []);
+
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [starters, setStarters] = useState([]);
@@ -305,6 +303,7 @@ export default function ChatBotWidget() {
     setError(null);
     setRateLimitRetry(null);
     setFeedbackMap({});
+    setStarters([]);
     clearSession();
   }, []);
 
@@ -319,6 +318,14 @@ export default function ChatBotWidget() {
     setIsOpen((prev) => !prev);
     setShowTooltip(false);
   };
+
+  // ESC untuk menutup chat window
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e) => { if (e.key === 'Escape') setIsOpen(false); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isOpen]);
 
   const hasMessages = messages.length > 0;
 
@@ -412,15 +419,15 @@ export default function ChatBotWidget() {
                   </svg>
                 </button>
               )}
-              {/* Minimize (hanya mobile) */}
+              {/* Tombol tutup (desktop & mobile) */}
               <button
                 type="button"
                 onClick={toggleOpen}
-                className="p-2 rounded-lg text-slate-500 hover:text-slate-300 hover:bg-white/[0.06] transition-colors cursor-pointer md:hidden"
+                className="p-2 rounded-lg text-slate-500 hover:text-slate-300 hover:bg-white/[0.06] transition-colors cursor-pointer"
                 title="Tutup"
               >
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 5.25l-7.5 7.5-7.5-7.5m15 6l-7.5 7.5-7.5-7.5" />
                 </svg>
               </button>
             </div>
