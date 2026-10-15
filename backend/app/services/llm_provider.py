@@ -368,21 +368,38 @@ class GeminiProvider(LLMProvider):
             timeout_seconds=timeout,
             cache=cache,
         )
-        self.api_key = api_key if api_key is not None else settings.GEMINI_API_KEY
+        # Inisialisasi pool API key (mendukung single key, comma-separated keys, dan GEMINI_API_KEY_2)
+        raw_keys: list[str] = []
+        if api_key is not None:
+            raw_keys.extend([k.strip() for k in api_key.split(",") if k.strip()])
+        else:
+            if settings.GEMINI_API_KEY:
+                raw_keys.extend([k.strip() for k in settings.GEMINI_API_KEY.split(",") if k.strip()])
+            if getattr(settings, "GEMINI_API_KEY_2", None):
+                raw_keys.extend([k.strip() for k in settings.GEMINI_API_KEY_2.split(",") if k.strip()])
+
+        self.api_keys = raw_keys
+        self.active_key_index = 0
         self.base_url = "https://generativelanguage.googleapis.com/v1beta"
+
+    @property
+    def api_key(self) -> str | None:
+        """Mengembalikan API key aktif saat ini untuk kompatibilitas."""
+        if self.api_keys and 0 <= self.active_key_index < len(self.api_keys):
+            return self.api_keys[self.active_key_index]
+        return None
 
     @property
     def provider_name(self) -> str:
         return "gemini"
 
     async def _call_api(self, prompt: str, system_instruction: Optional[str] = None) -> LLMResponse:
-        if not self.api_key:
+        if not self.api_keys:
             raise ValueError(
                 "GEMINI_API_KEY belum disetel. Isi GEMINI_API_KEY di file .env lokal Anda."
             )
 
         url = f"{self.base_url}/models/{self.model_name}:generateContent"
-        params = {"key": self.api_key}
 
         # Format request payload sesuai Google Gemini REST API v1beta
         contents = [
@@ -409,10 +426,31 @@ class GeminiProvider(LLMProvider):
                 "parts": [{"text": system_instruction}]
             }
 
-        async with httpx.AsyncClient(timeout=self.timeout_seconds) as client:
-            response = await client.post(url, params=params, json=payload)
-            response.raise_for_status()
-            data = response.json()
+        total_keys = len(self.api_keys)
+        data = None
+
+        for offset in range(total_keys):
+            current_idx = (self.active_key_index + offset) % total_keys
+            current_key = self.api_keys[current_idx]
+            params = {"key": current_key}
+
+            async with httpx.AsyncClient(timeout=self.timeout_seconds) as client:
+                response = await client.post(url, params=params, json=payload)
+                if response.status_code == 429 and ("RESOURCE_EXHAUSTED" in response.text or "exceeded your current quota" in response.text):
+                    if total_keys > 1 and offset < total_keys - 1:
+                        next_idx = (current_idx + 1) % total_keys
+                        logger.warning(
+                            f"Gemini API key #{current_idx + 1} kuota habis (429 RESOURCE_EXHAUSTED). "
+                            f"Otomatis beralih ke key #{next_idx + 1}..."
+                        )
+                        self.active_key_index = next_idx
+                        continue
+                    else:
+                        response.raise_for_status()
+                response.raise_for_status()
+                data = response.json()
+                self.active_key_index = current_idx
+                break
 
         # Ekstraksi respons teks dari struktur candidates Gemini
         content_text = ""

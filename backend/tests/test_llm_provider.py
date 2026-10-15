@@ -146,3 +146,10 @@ def test_factory_get_llm_provider():
 
     unknown_p = get_llm_provider("non_existent_provider")
     assert isinstance(unknown_p, MockProvider)
+
+
+def test_gemini_provider_multi_key_parsing(temp_cache_dir):
+    cache = DiskCache(cache_dir=temp_cache_dir)
+    gemini = GeminiProvider(api_key="key1, key2 , key3", cache=cache)
+    assert gemini.api_keys == ["key1", "key2", "key3"]
+    assert gemini.api_key == "key1"

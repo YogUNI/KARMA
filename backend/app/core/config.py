@@ -30,6 +30,7 @@ class Settings(BaseSettings):
     LLM_FALLBACK_PROVIDER: str = "mock"
     LLM_FALLBACK_MODEL: str = "mock-model"
     GEMINI_API_KEY: str | None = None
+    GEMINI_API_KEY_2: str | None = None
     OPENAI_API_KEY: str | None = None
     DEEPSEEK_API_KEY: str | None = None
     LLM_TEMPERATURE: float = 0.1
