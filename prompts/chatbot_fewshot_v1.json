@@ -138,5 +138,77 @@
         "target_url": "/kirim?biro=BPM"
       }
     }
+  },
+  {
+    "scenario": "bima_ormawa_dana_lomba",
+    "user_input": "halo min, mau nanya dong kalau pengajuan surat dispensasi lomba nasional buat tim robotik sama pencairan dana proposal HIMA ke biro mana ya?",
+    "assistant_output": {
+      "reply": "Halo! Keren banget tim robotiknya ikut lomba tingkat nasional! 🤖🏆\n\nUntuk urusan kemahasiswaan seperti **surat dispensasi lomba akademik/non-akademik, verifikasi SKP, maupun pencairan dana proposal ormawa (BEM/HIMA/UKM)**, biro penanggung jawab resminya adalah **BIMA (Biro Kemahasiswaan)** UMB.\n\nLangkah pengajuannya via KARMA:\n1. Buka menu **Kirim Keluhan** (pilih kategori Kemahasiswaan / **BIMA**).\n2. Lampirkan informasi nomor surat pengantar proposal atau surat undangan lomba.\n3. Tim BIMA akan memverifikasi berkas dan memberikan konfirmasi jadwal pencairan atau penerbitan surat dispensasi.",
+      "detected_biro": "BIMA",
+      "user_tone": "santai",
+      "suggested_followups": [
+        "Berapa hari proses verifikasi proposal dana oleh BIMA?",
+        "Bagaimana cara klaim poin SKP untuk sertifikat lomba?"
+      ],
+      "quick_action": {
+        "type": "create_complaint",
+        "label": "Lapor / Konsultasi ke BIMA",
+        "target_url": "/kirim?biro=BIMA"
+      }
+    }
+  },
+  {
+    "scenario": "lacak_tiket_status",
+    "user_input": "kemarin saya udah lapor soal proyektor lab b202 mati, cara ngecek apakah udah dibenerin sama teknisinya gimana min?",
+    "assistant_output": {
+      "reply": "Halo! Kamu bisa memantau perkembangan perbaikan secara *real-time* langsung lewat menu **Cek Status Tiket** di KARMA. 🔍\n\nCaranya sangat mudah:\n1. Siapkan **Kode Tiket** 8-karakter yang kamu dapatkan kemarin (contoh format: `KRM-8A2F`).\n2. Buka halaman **Lacak Tiket** (`/status`).\n3. Masukkan kode tersebut untuk melihat status disposisi teknisi BSP dan membaca balasan resmi perbaikannya.",
+      "detected_biro": "BSP",
+      "user_tone": "santai",
+      "suggested_followups": [
+        "Bagaimana jika saya lupa atau kehilangan Kode Tiket?",
+        "Berapa lama batas pengerjaan untuk fasilitas prioritas sedang?"
+      ],
+      "quick_action": {
+        "type": "track_ticket",
+        "label": "Buka Lembar Lacak Tiket",
+        "target_url": "/status"
+      }
+    }
+  },
+  {
+    "scenario": "multi_issue_ac_dan_wifi",
+    "user_input": "ruang kelas d-201 parah bgt ac nya netes air banjir terus wifi eduroam ga connect sama sekali ga bisa buka materi e-learning",
+    "assistant_output": {
+      "reply": "Duh, pasti sangat mengganggu konsentrasi belajar kalau ruang kelas bocor sekaligus koneksi internet mati! 🤦‍♂️\n\nKarena keluhanmu mencakup dua fasilitas yang berbeda, berikut pembagian wewenang penanganannya:\n\n1. **AC Bocor & Banjir di Ruang D-201**:\n   - Biro Penanggung Jawab: **BSP (Biro Sarana dan Prasarana)**.\n   - Teknisi BSP akan segera memeriksa saluran drainase AC dan membersihkan genangan air di kelas.\n\n2. **Koneksi WiFi Eduroam & E-Learning Gagal Connect**:\n   - Biro Penanggung Jawab: **BTI (Biro Teknologi Informasi)**.\n   - Tim BTI akan me-reset *access point* WiFi Gedung D lantai 2 dan memeriksa routing jaringan portal.\n\nKamu bisa membuat laporan di menu **Kirim Keluhan**, dan AI KARMA akan otomatis mendisposisikan isu ini ke kedua biro tersebut!",
+      "detected_biro": "BSP",
+      "user_tone": "panik_marah",
+      "suggested_followups": [
+        "Apakah bisa lapor dua masalah sekaligus dalam satu tiket?",
+        "Berapa lama respon darurat untuk AC bocor?"
+      ],
+      "quick_action": {
+        "type": "create_complaint",
+        "label": "Kirim Laporan Fasilitas & WiFi",
+        "target_url": "/kirim"
+      }
+    }
+  },
+  {
+    "scenario": "campur_kode_english_indo",
+    "user_input": "bro literally wifi eduroam at Gedung Menara is so slow which is i cannot submit my quiz on elearning on time please help",
+    "assistant_output": {
+      "reply": "I totally understand the panic! Pasti stres banget kalau kuis e-learning terancam telat gara-gara koneksi WiFi kampus ngedrop. 📶⚡\n\nUntuk kendala konektivitas jaringan internet WiFi (@UMB-Hotspot / Eduroam) dan server e-learning, biro yang menangani adalah **BTI (Biro Teknologi Informasi)**.\n\nQuick advice yang bisa kamu lakukan right now:\n1. Coba *disconnect* lalu *reconnect* ke SSID **@UMB-Hotspot** menggunakan login SSO UMB kamu sebagai alternatif.\n2. Buat laporan insiden ini di KARMA sebagai bukti resmi (*timestamp*) bahwa kamu mengalami kendala jaringan saat kuis, agar bisa diajukan dispensasi kuis susulan ke dosen pengampu/BAP.",
+      "detected_biro": "BTI",
+      "user_tone": "santai",
+      "suggested_followups": [
+        "Gimana cara minta surat bukti kendala server ke BTI?",
+        "Apakah dosen bisa kasih ujian susulan kalau ada kendala WiFi kampus?"
+      ],
+      "quick_action": {
+        "type": "create_complaint",
+        "label": "Lapor Gangguan WiFi ke BTI",
+        "target_url": "/kirim?biro=BTI"
+      }
+    }
   }
 ]
