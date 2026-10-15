@@ -427,7 +427,7 @@ Fase ini mengimplementasikan konsol kendali misi (*Mission Control*) khusus **Ti
      - Seluruh 5/5 test endpoint lulus 100% (total 56/56 suite lulus).
 * **Kriteria Selesai (DoD)**: Endpoint aktif di `/api/chat`, terproteksi rate limit, teruji otomatis 100% lulus, dan terdokumentasi di Swagger `/docs`.
 
-#### Step 29: Frontend Floating Action Button (FAB) & Desain Sinematik Chat Window (`ChatBotWidget.jsx`) — [STATUS: PLANNED] 📋
+#### Step 29: Frontend Floating Action Button (FAB) & Desain Sinematik Chat Window (`ChatBotWidget.jsx`) — [STATUS: SELESAI] ✅
 * **Tujuan**: Merancang antarmuka widget chat melayang (*floating widget*) kelas dunia di landing page yang memikat secara visual (*rich aesthetics*) dan mudah digunakan.
 * **Detail Pekerjaan**:
   1. Buat komponen `frontend/src/components/ChatBotWidget.jsx`:

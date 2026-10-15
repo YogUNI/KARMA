@@ -1,7 +1,8 @@
-﻿import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { Layout } from '../components/Layout';
 import SplashScreen from '../components/SplashScreen';
+import ChatBotWidget from '../components/ChatBotWidget';
 import { CATEGORIES } from '../lib/constants';
 
 // Teks tampilan per kategori (hanya copy UI, tidak mengubah kontrak taksonomi)
@@ -1201,6 +1202,7 @@ export default function Home() {
         </div>
       </section>
     </Layout>
+    <ChatBotWidget />
     </div>
     </>
   );

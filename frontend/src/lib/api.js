@@ -195,6 +195,45 @@ export const api = {
       return null;
     }
   },
+
+  // Asisten Chat KARMA (publik, landing page)
+  // Tidak ada fallback mock: jawaban asisten palsu saat offline = jawaban karangan.
+  // Error dilempar ke widget agar ditampilkan jujur beserta tombol kirim ulang.
+  chatSend: async (payload) => {
+    const res = await fetch(`${BASE_URL}/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout ? AbortSignal.timeout(45000) : undefined,
+    });
+    const data = await res.json().catch(() => null);
+    if (!res.ok) {
+      const err = new Error(
+        (typeof data?.detail === 'string' && data.detail) || `Permintaan gagal (${res.status})`
+      );
+      err.status = res.status;
+      err.retryAfter = Number(res.headers.get('Retry-After')) || null;
+      throw err;
+    }
+    return data;
+  },
+
+  chatStarters: async () => {
+    try {
+      return await realRequest('/chat/starters');
+    } catch (err) {
+      return null;
+    }
+  },
+
+  chatFeedback: async (payload) => {
+    try {
+      return await realRequest('/chat/feedback', { method: 'POST', body: JSON.stringify(payload) });
+    } catch (err) {
+      console.warn('Gagal mengirim umpan balik chat:', err.message);
+      return null;
+    }
+  },
 };
 
 

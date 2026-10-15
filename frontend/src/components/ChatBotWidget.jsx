@@ -1,0 +1,579 @@
+import { useState, useEffect, useRef, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { api } from '../lib/api';
+import { ChatMarkdown } from '../lib/chatMarkdown';
+
+/**
+ * Widget chat melayang (FAB + chat window) untuk landing page KARMA.
+ *
+ * Arsitektur:
+ *  - FAB fixed di pojok kanan bawah, idle tooltip auto-dismiss.
+ *  - Chat window: glassmorphism dark navy, header elegan, scrollable area,
+ *    starter chips, typing indicator, quick-action pills, feedback thumbs.
+ *  - Mobile < 768px: bottom-sheet full-width drawer.
+ *  - Tidak ada dangerouslySetInnerHTML — semua teks LLM lewat ChatMarkdown.
+ */
+
+function generateSessionId() {
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+    const r = (Math.random() * 16) | 0;
+    return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
+  });
+}
+
+const BIRO_ACCENT = {
+  BSP: { bg: 'bg-amber-500/15', text: 'text-amber-300', border: 'border-amber-500/30', label: 'BSP — Sarana Prasarana' },
+  BAP: { bg: 'bg-sky-500/15', text: 'text-sky-300', border: 'border-sky-500/30', label: 'BAP — Pembelajaran' },
+  BPM: { bg: 'bg-teal-500/15', text: 'text-teal-300', border: 'border-teal-500/30', label: 'BPM — Penjaminan Mutu' },
+  BTI: { bg: 'bg-cyan-500/15', text: 'text-cyan-300', border: 'border-cyan-500/30', label: 'BTI — Teknologi Informasi' },
+  BAK: { bg: 'bg-emerald-500/15', text: 'text-emerald-300', border: 'border-emerald-500/30', label: 'BAK — Keuangan' },
+  BIMA: { bg: 'bg-orange-500/15', text: 'text-orange-300', border: 'border-orange-500/30', label: 'BIMA — Kemahasiswaan' },
+  PPKS: { bg: 'bg-rose-500/15', text: 'text-rose-300', border: 'border-rose-500/30', label: 'PPKS — Keamanan' },
+};
+
+function BiroTag({ biro }) {
+  const accent = BIRO_ACCENT[biro];
+  if (!accent) return null;
+  return (
+    <span
+      className={`inline-flex items-center gap-1.5 mt-2 px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold tracking-wide border ${accent.bg} ${accent.text} ${accent.border}`}
+    >
+      <span className="w-1.5 h-1.5 rounded-full bg-current opacity-70" />
+      {accent.label}
+    </span>
+  );
+}
+
+function TypingIndicator() {
+  return (
+    <div className="flex items-end gap-3 px-4 py-3">
+      <div className="w-7 h-7 rounded-full bg-gradient-to-br from-slate-700 to-slate-800 border border-white/10 flex items-center justify-center shrink-0">
+        <svg className="w-3.5 h-3.5 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
+        </svg>
+      </div>
+      <div className="px-4 py-3 rounded-2xl rounded-bl-md bg-white/[0.06] border border-white/[0.08]">
+        <div className="flex items-center gap-1.5">
+          <span className="w-2 h-2 rounded-full bg-slate-400 typing-dot" style={{ animationDelay: '0ms' }} />
+          <span className="w-2 h-2 rounded-full bg-slate-400 typing-dot" style={{ animationDelay: '160ms' }} />
+          <span className="w-2 h-2 rounded-full bg-slate-400 typing-dot" style={{ animationDelay: '320ms' }} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function FeedbackButtons({ messageIndex, sessionId, onFeedback, feedbackGiven }) {
+  if (feedbackGiven !== null) {
+    return (
+      <div className="flex items-center gap-1.5 mt-1.5 ml-10">
+        <span className="text-[10px] text-slate-500 font-medium">
+          {feedbackGiven === 1 ? 'Terima kasih atas penilaiannya!' : 'Kami akan memperbaikinya.'}
+        </span>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex items-center gap-1 mt-1.5 ml-10">
+      <button
+        type="button"
+        onClick={() => onFeedback(messageIndex, 1)}
+        className="p-1.5 rounded-lg text-slate-500 hover:text-emerald-400 hover:bg-emerald-500/10 transition-colors cursor-pointer"
+        title="Respon membantu"
+      >
+        <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M6.633 10.5c.806 0 1.533-.446 2.031-1.08a9.041 9.041 0 012.861-2.4c.723-.384 1.35-.956 1.653-1.715a4.498 4.498 0 00.322-1.672V3a.75.75 0 01.75-.75A2.25 2.25 0 0116.5 4.5c0 1.152-.26 2.243-.723 3.218-.266.558.107 1.282.725 1.282h3.126c1.026 0 1.945.694 2.054 1.715.045.422.068.85.068 1.285a11.95 11.95 0 01-2.649 7.521c-.388.482-.987.729-1.605.729H14.23c-.483 0-.964-.078-1.423-.23l-3.114-1.04a4.501 4.501 0 00-1.423-.23H5.904M14.25 9h2.25M5.904 18.75c.083.205.173.405.27.602.197.4-.078.898-.523.898h-.908c-.889 0-1.713-.518-1.972-1.368a12 12 0 01-.521-3.507c0-1.553.295-3.036.831-4.398C3.387 9.953 4.167 9.5 5 9.5h.904" />
+        </svg>
+      </button>
+      <button
+        type="button"
+        onClick={() => onFeedback(messageIndex, -1)}
+        className="p-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer"
+        title="Respon kurang membantu"
+      >
+        <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M7.5 15h2.25m8.024-9.75c.011.05.028.1.052.148.591 1.2.924 2.55.924 3.977a8.96 8.96 0 01-.999 4.125m.023-8.25c-.076-.365.183-.75.575-.75h.908c.889 0 1.713.518 1.972 1.368.339 1.11.521 2.287.521 3.507 0 1.553-.295 3.036-.831 4.398-.306.774-1.086 1.227-1.918 1.227h-.908c-.445 0-.72-.498-.523-.898.591-1.2.924-2.55.924-3.977a8.96 8.96 0 00-.999-4.125m.023-8.25L17.5 4.5m-4.615 12.451c.198.072.4.134.604.188.756.2 1.546.306 2.361.306 3.314 0 6.15-2.098 7.235-5.037C23.663 10.797 24 9 24 9m-9.75 6h-2.25M6.75 15H5.625c-.621 0-1.218.252-1.645.729A11.95 11.95 0 011.5 9.375C1.5 8.925 1.523 8.497 1.568 8.075 1.677 7.056 2.596 6.362 3.622 6.362h3.126c.618 0 .991.724.725 1.282A7.471 7.471 0 006.75 10.89" />
+        </svg>
+      </button>
+    </div>
+  );
+}
+
+function QuickActionPill({ action, onClick }) {
+  const iconMap = {
+    create_complaint: (
+      <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" />
+      </svg>
+    ),
+    track_ticket: (
+      <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+      </svg>
+    ),
+    contact_ppks: (
+      <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126z" />
+      </svg>
+    ),
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/20 hover:border-amber-500/35 text-amber-300 text-xs font-semibold transition-all duration-200 cursor-pointer group"
+    >
+      <span className="opacity-70 group-hover:opacity-100 transition-opacity">{iconMap[action.type] || iconMap.create_complaint}</span>
+      {action.label}
+    </button>
+  );
+}
+
+export default function ChatBotWidget() {
+  const navigate = useNavigate();
+  const [isOpen, setIsOpen] = useState(false);
+  const [showTooltip, setShowTooltip] = useState(true);
+  const [sessionId] = useState(() => generateSessionId());
+  const [messages, setMessages] = useState([]);
+  const [input, setInput] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const [starters, setStarters] = useState([]);
+  const [feedbackMap, setFeedbackMap] = useState({});
+  const [error, setError] = useState(null);
+  const [rateLimitRetry, setRateLimitRetry] = useState(null);
+
+  const messagesEndRef = useRef(null);
+  const inputRef = useRef(null);
+  const chatContainerRef = useRef(null);
+
+  // Tooltip auto-dismiss setelah 8 detik
+  useEffect(() => {
+    if (!showTooltip) return;
+    const timer = setTimeout(() => setShowTooltip(false), 8000);
+    return () => clearTimeout(timer);
+  }, [showTooltip]);
+
+  // Muat starter questions saat pertama kali dibuka
+  useEffect(() => {
+    if (!isOpen || starters.length > 0) return;
+    api.chatStarters().then((data) => {
+      if (data?.starters) setStarters(data.starters);
+    });
+  }, [isOpen, starters.length]);
+
+  // Auto-scroll ke pesan terbaru
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [messages, isLoading]);
+
+  // Focus input saat window dibuka
+  useEffect(() => {
+    if (isOpen) {
+      setTimeout(() => inputRef.current?.focus(), 300);
+    }
+  }, [isOpen]);
+
+  const handleSend = useCallback(
+    async (text) => {
+      const msg = (text || input).trim();
+      if (!msg || isLoading) return;
+
+      setInput('');
+      setError(null);
+      setRateLimitRetry(null);
+
+      const userMsg = { role: 'user', content: msg, ts: Date.now() };
+      setMessages((prev) => [...prev, userMsg]);
+      setIsLoading(true);
+
+      try {
+        const history = messages.slice(-6).map((m) => ({
+          role: m.role,
+          content: m.content,
+        }));
+
+        const res = await api.chatSend({
+          session_id: sessionId,
+          message: msg,
+          history,
+        });
+
+        const assistantMsg = {
+          role: 'assistant',
+          content: res.reply,
+          detected_biro: res.detected_biro,
+          suggested_followups: res.suggested_followups || [],
+          quick_action: res.quick_action || null,
+          latency_ms: res.latency_ms,
+          ts: Date.now(),
+        };
+
+        setMessages((prev) => [...prev, assistantMsg]);
+      } catch (err) {
+        if (err.status === 429) {
+          setRateLimitRetry(err.retryAfter || 60);
+          setError('Terlalu banyak permintaan. Coba lagi sebentar ya.');
+        } else {
+          setError(err.message || 'Gagal menghubungi asisten. Coba kirim ulang.');
+        }
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [input, isLoading, messages, sessionId]
+  );
+
+  const handleFeedback = useCallback(
+    async (messageIndex, rating) => {
+      setFeedbackMap((prev) => ({ ...prev, [messageIndex]: rating }));
+      await api.chatFeedback({
+        session_id: sessionId,
+        message_index: messageIndex,
+        rating,
+      });
+    },
+    [sessionId]
+  );
+
+  const handleQuickAction = useCallback(
+    (action) => {
+      if (action.type === 'create_complaint') {
+        navigate('/kirim');
+      } else if (action.type === 'track_ticket') {
+        navigate('/status');
+      } else if (action.type === 'contact_ppks') {
+        window.open('https://ppks.mercubuana.ac.id', '_blank', 'noopener');
+      }
+    },
+    [navigate]
+  );
+
+  const handleReset = useCallback(() => {
+    setMessages([]);
+    setError(null);
+    setRateLimitRetry(null);
+    setFeedbackMap({});
+  }, []);
+
+  const handleKeyDown = (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      handleSend();
+    }
+  };
+
+  const toggleOpen = () => {
+    setIsOpen((prev) => !prev);
+    setShowTooltip(false);
+  };
+
+  const hasMessages = messages.length > 0;
+
+  return (
+    <>
+      {/* ═══ TOOLTIP BADGE ═══ */}
+      {!isOpen && showTooltip && (
+        <div className="fixed bottom-24 right-5 sm:right-6 z-[51] animate-fade-in-up">
+          <div className="relative bg-[#0c1629] text-slate-200 text-xs font-medium pl-3.5 pr-8 py-2.5 rounded-xl border border-white/10 shadow-lg max-w-[240px]">
+            <span>Ada pertanyaan tentang kampus UMB? Tanya asisten KARMA 💬</span>
+            <button
+              type="button"
+              onClick={(e) => { e.stopPropagation(); setShowTooltip(false); }}
+              className="absolute top-1.5 right-1.5 p-1 rounded-full text-slate-500 hover:text-slate-300 transition-colors cursor-pointer"
+            >
+              <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+            {/* Arrow pointer ke FAB */}
+            <div className="absolute -bottom-1.5 right-6 w-3 h-3 bg-[#0c1629] border-r border-b border-white/10 rotate-45" />
+          </div>
+        </div>
+      )}
+
+      {/* ═══ FLOATING ACTION BUTTON ═══ */}
+      <button
+        type="button"
+        onClick={toggleOpen}
+        className={`fixed bottom-5 right-5 sm:bottom-6 sm:right-6 z-50 w-14 h-14 rounded-full flex items-center justify-center transition-all duration-300 cursor-pointer group
+          ${isOpen
+            ? 'bg-white/10 backdrop-blur-md border border-white/20 shadow-lg rotate-0'
+            : 'bg-[#070e1e] border-2 border-amber-500/30 shadow-[0_0_24px_rgba(16,185,129,0.15),0_4px_14px_rgba(0,0,0,0.35)] hover:shadow-[0_0_32px_rgba(16,185,129,0.25),0_6px_20px_rgba(0,0,0,0.4)] hover:scale-105'
+          }`}
+        aria-label={isOpen ? 'Tutup chat' : 'Buka asisten KARMA'}
+      >
+        {isOpen ? (
+          <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        ) : (
+          <>
+            <svg className="w-6 h-6 text-amber-400 group-hover:text-amber-300 transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.455 2.456L21.75 6l-1.036.259a3.375 3.375 0 00-2.455 2.456z" />
+            </svg>
+            {/* Pulsing green dot: online indicator */}
+            <span className="absolute top-0 right-0 flex h-3.5 w-3.5">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-60" />
+              <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-emerald-500 border-2 border-[#070e1e]" />
+            </span>
+          </>
+        )}
+      </button>
+
+      {/* ═══ CHAT WINDOW ═══ */}
+      {isOpen && (
+        <div
+          className={`fixed z-50 flex flex-col
+            max-md:inset-0 max-md:bg-[#070e1e]
+            md:bottom-24 md:right-5 lg:right-6 md:w-[420px] md:max-h-[calc(100vh-120px)] md:h-[620px] md:rounded-2xl md:bg-[#070e1e]/[0.97] md:backdrop-blur-xl md:border md:border-white/[0.08] md:shadow-[0_24px_64px_rgba(0,0,0,0.5),0_0_0_1px_rgba(255,255,255,0.04)]
+            chat-window-enter`}
+          role="dialog"
+          aria-label="Asisten KARMA AI"
+        >
+          {/* ── HEADER ── */}
+          <div className="flex items-center justify-between gap-3 px-4 py-3.5 border-b border-white/[0.07] shrink-0">
+            <div className="flex items-center gap-3 min-w-0">
+              {/* Avatar bot */}
+              <div className="relative w-9 h-9 rounded-full bg-gradient-to-br from-slate-700 via-slate-800 to-[#070e1e] border border-amber-500/25 flex items-center justify-center shrink-0 shadow-[0_0_12px_rgba(245,158,11,0.12)]">
+                <svg className="w-4.5 h-4.5 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
+                </svg>
+                <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-500 border-2 border-[#070e1e]" />
+              </div>
+              <div className="min-w-0">
+                <h2 className="text-sm font-heading font-bold text-white truncate">KARMA AI Assistant</h2>
+                <p className="text-[10px] text-slate-400 font-medium truncate">Universitas Mercu Buana • Online</p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-1 shrink-0">
+              {hasMessages && (
+                <button
+                  type="button"
+                  onClick={handleReset}
+                  className="p-2 rounded-lg text-slate-500 hover:text-slate-300 hover:bg-white/[0.06] transition-colors cursor-pointer"
+                  title="Mulai percakapan baru"
+                >
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182" />
+                  </svg>
+                </button>
+              )}
+              {/* Minimize (hanya mobile) */}
+              <button
+                type="button"
+                onClick={toggleOpen}
+                className="p-2 rounded-lg text-slate-500 hover:text-slate-300 hover:bg-white/[0.06] transition-colors cursor-pointer md:hidden"
+                title="Tutup"
+              >
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          {/* ── MESSAGES AREA ── */}
+          <div
+            ref={chatContainerRef}
+            className="flex-1 overflow-y-auto overflow-x-hidden px-1 chat-scroll"
+          >
+            {/* State Awal: Starter Chips */}
+            {!hasMessages && !isLoading && (
+              <div className="px-4 pt-6 pb-3 space-y-5">
+                {/* Salam pembuka */}
+                <div className="flex items-start gap-3">
+                  <div className="w-8 h-8 rounded-full bg-gradient-to-br from-slate-700 to-slate-800 border border-white/10 flex items-center justify-center shrink-0 mt-0.5">
+                    <svg className="w-4 h-4 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
+                    </svg>
+                  </div>
+                  <div className="space-y-1.5">
+                    <p className="text-[13px] text-slate-200 leading-relaxed">
+                      Halo! Aku <strong className="text-white font-semibold">asisten KARMA</strong> 👋
+                    </p>
+                    <p className="text-[13px] text-slate-400 leading-relaxed">
+                      Tanya apa saja seputar layanan kampus Universitas Mercu Buana — mulai dari akademik, fasilitas, keuangan, hingga kemahasiswaan.
+                    </p>
+                  </div>
+                </div>
+
+                {/* Starter chips */}
+                {starters.length > 0 && (
+                  <div className="space-y-2">
+                    <p className="text-[10px] text-slate-500 font-mono font-bold uppercase tracking-wider pl-1">
+                      Coba tanyakan:
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {starters.map((text, i) => (
+                        <button
+                          key={i}
+                          type="button"
+                          onClick={() => handleSend(text)}
+                          className="text-left px-3 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] hover:border-white/[0.15] text-[12px] text-slate-300 hover:text-white font-medium transition-all duration-200 cursor-pointer group"
+                        >
+                          <span className="inline-block mr-1.5 text-amber-500/70 group-hover:text-amber-400 transition-colors">→</span>
+                          {text}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Rendered Messages */}
+            {messages.map((msg, i) => {
+              const isUser = msg.role === 'user';
+              return (
+                <div key={i} className={`px-4 py-2 ${i === 0 ? 'pt-4' : ''}`}>
+                  {isUser ? (
+                    /* ── Bubble Mahasiswa (kanan) ── */
+                    <div className="flex justify-end">
+                      <div className="max-w-[82%] px-4 py-2.5 rounded-2xl rounded-br-md bg-gradient-to-br from-[#1a2744] to-[#162038] border border-white/[0.08] text-[13px] text-slate-100 leading-relaxed shadow-md">
+                        {msg.content}
+                      </div>
+                    </div>
+                  ) : (
+                    /* ── Bubble Asisten (kiri) ── */
+                    <div className="flex items-start gap-2.5">
+                      <div className="w-7 h-7 rounded-full bg-gradient-to-br from-slate-700 to-slate-800 border border-white/10 flex items-center justify-center shrink-0 mt-0.5">
+                        <svg className="w-3.5 h-3.5 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
+                        </svg>
+                      </div>
+
+                      <div className="max-w-[85%] space-y-1">
+                        <div className="px-4 py-3 rounded-2xl rounded-bl-md bg-white/[0.06] border border-white/[0.08] text-[13px] text-slate-200 leading-relaxed chat-assistant-bubble">
+                          <ChatMarkdown text={msg.content} />
+                        </div>
+
+                        {/* Biro detection tag */}
+                        {msg.detected_biro && <BiroTag biro={msg.detected_biro} />}
+
+                        {/* Quick action */}
+                        {msg.quick_action && (
+                          <div className="mt-2">
+                            <QuickActionPill action={msg.quick_action} onClick={() => handleQuickAction(msg.quick_action)} />
+                          </div>
+                        )}
+
+                        {/* Suggested follow-ups */}
+                        {msg.suggested_followups?.length > 0 && (
+                          <div className="flex flex-wrap gap-1.5 mt-2">
+                            {msg.suggested_followups.map((text, fi) => (
+                              <button
+                                key={fi}
+                                type="button"
+                                onClick={() => handleSend(text)}
+                                disabled={isLoading}
+                                className="text-left px-2.5 py-1.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.07] hover:border-white/[0.14] text-[11px] text-slate-400 hover:text-slate-200 font-medium transition-all duration-200 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                              >
+                                {text}
+                              </button>
+                            ))}
+                          </div>
+                        )}
+
+                        {/* Feedback */}
+                        <FeedbackButtons
+                          messageIndex={i}
+                          sessionId={sessionId}
+                          onFeedback={handleFeedback}
+                          feedbackGiven={feedbackMap[i] ?? null}
+                        />
+
+                        {/* Latency indicator */}
+                        {msg.latency_ms && (
+                          <div className="ml-0 mt-0.5">
+                            <span className="text-[9px] text-slate-600 font-mono">
+                              {(msg.latency_ms / 1000).toFixed(1)}s
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+
+            {/* Typing indicator */}
+            {isLoading && <TypingIndicator />}
+
+            {/* Error state */}
+            {error && !isLoading && (
+              <div className="px-4 py-2">
+                <div className="flex items-start gap-2.5 ml-9">
+                  <div className="px-3.5 py-2.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-[12px] text-rose-300 font-medium">
+                    <p>{error}</p>
+                    {rateLimitRetry && (
+                      <p className="mt-1 text-[10px] text-rose-400/70">
+                        Coba lagi dalam {rateLimitRetry} detik.
+                      </p>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setError(null);
+                        const lastUser = [...messages].reverse().find((m) => m.role === 'user');
+                        if (lastUser) handleSend(lastUser.content);
+                      }}
+                      className="mt-2 text-[11px] text-amber-400 hover:text-amber-300 font-semibold cursor-pointer transition-colors"
+                    >
+                      ↻ Kirim ulang
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            <div ref={messagesEndRef} className="h-3" />
+          </div>
+
+          {/* ── INPUT BAR ── */}
+          <div className="shrink-0 px-3 pb-3 pt-2 border-t border-white/[0.06]">
+            <div className="flex items-end gap-2">
+              <div className="flex-1 relative">
+                <textarea
+                  ref={inputRef}
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  onKeyDown={handleKeyDown}
+                  placeholder="Tulis pertanyaan seputar kampus UMB..."
+                  rows={1}
+                  className="w-full resize-none rounded-xl bg-white/[0.06] border border-white/[0.1] focus:border-amber-500/40 focus:bg-white/[0.08] text-[13px] text-white placeholder:text-slate-500 px-4 py-3 pr-10 outline-none transition-all duration-200 max-h-32 chat-input-scroll"
+                  style={{ fieldSizing: 'content' }}
+                  disabled={isLoading}
+                />
+              </div>
+              <button
+                type="button"
+                onClick={() => handleSend()}
+                disabled={!input.trim() || isLoading}
+                className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 disabled:from-slate-700 disabled:to-slate-800 disabled:cursor-not-allowed flex items-center justify-center text-[#070e1e] disabled:text-slate-500 transition-all duration-200 cursor-pointer shadow-md disabled:shadow-none shrink-0"
+                title="Kirim"
+              >
+                <svg className="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" />
+                </svg>
+              </button>
+            </div>
+
+            {/* Privacy micro-disclaimer */}
+            <div className="flex items-center justify-center gap-1.5 mt-2">
+              <svg className="w-3 h-3 text-emerald-600/60" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+              </svg>
+              <span className="text-[9px] text-slate-600 font-medium">
+                Identitas otomatis tersamar. Data tidak disimpan permanen.
+              </span>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
