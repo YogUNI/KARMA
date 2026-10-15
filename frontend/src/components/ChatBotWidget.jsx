@@ -125,13 +125,14 @@ function ThinkingBotAvatar({ size = 'lg', className = '', imgClassName = '' }) {
 
 function TypingIndicator() {
   return (
-    <div className="flex items-end gap-2.5 px-4 py-3">
+    <div className="flex items-end gap-2.5 px-4 py-3 animate-fade-in-up">
       <ThinkingBotAvatar size="sm" className="mb-0.5" />
-      <div className="px-4 py-3 rounded-2xl rounded-bl-md bg-white/[0.06] border border-white/[0.08]">
-        <div className="flex items-center gap-1.5">
-          <span className="w-2 h-2 rounded-full bg-slate-400 typing-dot" style={{ animationDelay: '0ms' }} />
-          <span className="w-2 h-2 rounded-full bg-slate-400 typing-dot" style={{ animationDelay: '160ms' }} />
-          <span className="w-2 h-2 rounded-full bg-slate-400 typing-dot" style={{ animationDelay: '320ms' }} />
+      <div className="px-4 py-2.5 rounded-2xl rounded-bl-md bg-white/[0.06] border border-white/[0.08] shadow-sm flex items-center gap-2.5">
+        <span className="text-[12px] text-slate-300 font-medium">Sobat KARMA sedang merangkai jawaban</span>
+        <div className="flex items-center gap-1">
+          <span className="w-1.5 h-1.5 rounded-full bg-amber-400 typing-dot" style={{ animationDelay: '0ms' }} />
+          <span className="w-1.5 h-1.5 rounded-full bg-amber-400 typing-dot" style={{ animationDelay: '160ms' }} />
+          <span className="w-1.5 h-1.5 rounded-full bg-amber-400 typing-dot" style={{ animationDelay: '320ms' }} />
         </div>
       </div>
     </div>
@@ -228,6 +229,14 @@ export default function ChatBotWidget() {
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
   const chatContainerRef = useRef(null);
+  const typingTimerRef = useRef(null);
+
+  // Cleanup typewriter interval saat unmount
+  useEffect(() => {
+    return () => {
+      if (typingTimerRef.current) clearInterval(typingTimerRef.current);
+    };
+  }, []);
 
   // Tooltip auto-dismiss setelah 8 detik
   useEffect(() => {
@@ -265,6 +274,15 @@ export default function ChatBotWidget() {
       setError(null);
       setRateLimitRetry(null);
 
+      // Jika ada ketikan yang sedang berjalan, langsung selesaikan teksnya
+      if (typingTimerRef.current) {
+        clearInterval(typingTimerRef.current);
+        typingTimerRef.current = null;
+        setMessages((prev) =>
+          prev.map((m) => (m.isTyping ? { ...m, content: m.fullContent || m.content, isTyping: false } : m))
+        );
+      }
+
       const userMsg = { role: 'user', content: msg, ts: Date.now() };
       setMessages((prev) => [...prev, userMsg]);
       setIsLoading(true);
@@ -281,26 +299,62 @@ export default function ChatBotWidget() {
           history,
         });
 
-        const assistantMsg = {
-          role: 'assistant',
-          content: res.reply,
-          detected_biro: res.detected_biro,
-          suggested_followups: res.suggested_followups || [],
-          quick_action: res.quick_action || null,
-          latency_ms: res.latency_ms,
-          ts: Date.now(),
-        };
+        const assistantMsgId = 'asst_' + Date.now();
+        const fullReply = res.reply || '';
 
-        setMessages((prev) => [...prev, assistantMsg]);
+        // Hentikan loading umum dan pasang pesan asisten baru dengan isTyping: true
+        setIsLoading(false);
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: assistantMsgId,
+            role: 'assistant',
+            content: '',
+            fullContent: fullReply,
+            detected_biro: res.detected_biro,
+            suggested_followups: res.suggested_followups || [],
+            quick_action: res.quick_action || null,
+            latency_ms: res.latency_ms,
+            ts: Date.now(),
+            isTyping: true,
+          },
+        ]);
+
+        // Typewriter streaming loop (persis ChatGPT & Claude)
+        let currentIndex = 0;
+        const totalLength = fullReply.length;
+        const chunkSize = totalLength > 350 ? 5 : totalLength > 160 ? 3 : 2;
+        const tickSpeedMs = 16;
+
+        typingTimerRef.current = setInterval(() => {
+          currentIndex += chunkSize;
+          if (currentIndex >= totalLength) {
+            clearInterval(typingTimerRef.current);
+            typingTimerRef.current = null;
+            setMessages((prev) =>
+              prev.map((m) =>
+                m.id === assistantMsgId
+                  ? { ...m, content: fullReply, isTyping: false }
+                  : m
+              )
+            );
+          } else {
+            const partialText = fullReply.slice(0, currentIndex);
+            setMessages((prev) =>
+              prev.map((m) =>
+                m.id === assistantMsgId ? { ...m, content: partialText } : m
+              )
+            );
+          }
+        }, tickSpeedMs);
       } catch (err) {
+        setIsLoading(false);
         if (err.status === 429) {
           setRateLimitRetry(err.retryAfter || 60);
           setError('Terlalu banyak permintaan. Coba lagi sebentar ya.');
         } else {
           setError(err.message || 'Gagal menghubungi asisten. Coba kirim ulang.');
         }
-      } finally {
-        setIsLoading(false);
       }
     },
     [input, isLoading, messages, sessionId]
@@ -333,6 +387,10 @@ export default function ChatBotWidget() {
   );
 
   const handleReset = useCallback(() => {
+    if (typingTimerRef.current) {
+      clearInterval(typingTimerRef.current);
+      typingTimerRef.current = null;
+    }
     setMessages([]);
     setError(null);
     setRateLimitRetry(null);
@@ -529,49 +587,54 @@ export default function ChatBotWidget() {
                       <div className="max-w-[85%] space-y-1">
                         <div className="px-4 py-3 rounded-2xl rounded-bl-md bg-white/[0.06] border border-white/[0.08] text-[13px] text-slate-200 leading-relaxed chat-assistant-bubble">
                           <ChatMarkdown text={msg.content} />
+                          {msg.isTyping && <span className="typing-cursor" />}
                         </div>
 
-                        {/* Biro detection tag */}
-                        {msg.detected_biro && <BiroTag biro={msg.detected_biro} />}
+                        {!msg.isTyping && (
+                          <div className="animate-fade-in-simple space-y-2 pt-1">
+                            {/* Biro detection tag */}
+                            {msg.detected_biro && <BiroTag biro={msg.detected_biro} />}
 
-                        {/* Quick action */}
-                        {msg.quick_action && (
-                          <div className="mt-2">
-                            <QuickActionPill action={msg.quick_action} onClick={() => handleQuickAction(msg.quick_action, msg.detected_biro)} />
-                          </div>
-                        )}
+                            {/* Quick action */}
+                            {msg.quick_action && (
+                              <div className="mt-1.5">
+                                <QuickActionPill action={msg.quick_action} onClick={() => handleQuickAction(msg.quick_action, msg.detected_biro)} />
+                              </div>
+                            )}
 
-                        {/* Suggested follow-ups */}
-                        {msg.suggested_followups?.length > 0 && (
-                          <div className="flex flex-wrap gap-1.5 mt-2">
-                            {msg.suggested_followups.map((text, fi) => (
-                              <button
-                                key={fi}
-                                type="button"
-                                onClick={() => handleSend(text)}
-                                disabled={isLoading}
-                                className="text-left px-2.5 py-1.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.07] hover:border-white/[0.14] text-[11px] text-slate-400 hover:text-slate-200 font-medium transition-all duration-200 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-                              >
-                                {text}
-                              </button>
-                            ))}
-                          </div>
-                        )}
+                            {/* Suggested follow-ups */}
+                            {msg.suggested_followups?.length > 0 && (
+                              <div className="flex flex-wrap gap-1.5 mt-2">
+                                {msg.suggested_followups.map((text, fi) => (
+                                  <button
+                                    key={fi}
+                                    type="button"
+                                    onClick={() => handleSend(text)}
+                                    disabled={isLoading}
+                                    className="text-left px-2.5 py-1.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.07] hover:border-white/[0.14] text-[11px] text-slate-400 hover:text-slate-200 font-medium transition-all duration-200 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                                  >
+                                    {text}
+                                  </button>
+                                ))}
+                              </div>
+                            )}
 
-                        {/* Feedback */}
-                        <FeedbackButtons
-                          messageIndex={i}
-                          sessionId={sessionId}
-                          onFeedback={handleFeedback}
-                          feedbackGiven={feedbackMap[i] ?? null}
-                        />
+                            {/* Feedback */}
+                            <FeedbackButtons
+                              messageIndex={i}
+                              sessionId={sessionId}
+                              onFeedback={handleFeedback}
+                              feedbackGiven={feedbackMap[i] ?? null}
+                            />
 
-                        {/* Latency indicator */}
-                        {msg.latency_ms && (
-                          <div className="ml-0 mt-0.5">
-                            <span className="text-[9px] text-slate-600 font-mono">
-                              {(msg.latency_ms / 1000).toFixed(1)}s
-                            </span>
+                            {/* Latency indicator */}
+                            {msg.latency_ms && (
+                              <div className="ml-0 mt-0.5">
+                                <span className="text-[9px] text-slate-600 font-mono">
+                                  {(msg.latency_ms / 1000).toFixed(1)}s
+                                </span>
+                              </div>
+                            )}
                           </div>
                         )}
                       </div>

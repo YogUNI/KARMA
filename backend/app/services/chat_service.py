@@ -119,29 +119,22 @@ class ChatService:
         return self._fewshot_examples
 
     def _build_system_instruction(self) -> str:
-        """Menggabungkan instruksi persona, aturan anti-template, few-shot exemplars, dan knowledge FAQ UMB."""
+        """Menggabungkan instruksi persona, aturan anti-template, dan few-shot exemplars yang ringkas dan cepat."""
         base_prompt = self._load_prompt_template()
-        faq_json = self._load_faq_knowledge()
         fewshots = self._load_fewshots()
 
         fewshots_str = ""
         if fewshots:
+            # Ambil maksimal 4 contoh representatif agar respon LLM cepat & tidak bloat
+            compact_fewshots = fewshots[:4]
             fewshots_str = (
                 f"\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"
-                f"CONTOH PERCAKAPAN IDEAL (FEW-SHOT IN-CONTEXT LEARNING):\n"
+                f"CONTOH PERCAKAPAN IDEAL (CONCISE & FRIENDLY FEW-SHOTS):\n"
                 f"━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"
-                f"{json.dumps(fewshots, ensure_ascii=False, indent=2)}\n"
+                f"{json.dumps(compact_fewshots, ensure_ascii=False, indent=2)}\n"
             )
 
-        system_instruction = (
-            f"{base_prompt}\n\n"
-            f"━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"
-            f"BASIS PENGETAHUAN RESMI KARMA & KAMPUS UMB (TRUTH GROUNDING):\n"
-            f"━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"
-            f"{faq_json}\n"
-            f"{fewshots_str}"
-        )
-        return system_instruction
+        return f"{base_prompt}{fewshots_str}"
 
     def _format_conversation_context(
         self,
