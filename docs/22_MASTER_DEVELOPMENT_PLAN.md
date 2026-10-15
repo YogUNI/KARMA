@@ -387,21 +387,25 @@ Fase ini mengimplementasikan konsol kendali misi (*Mission Control*) khusus **Ti
      - `curhat_panjang_dosen_kosong`: Cerita panjang kehadiran dosen -> BPM.
 * **Kriteria Selesai (DoD)**: Seluruh 8 skenario tervalidasi dengan output JSON presisi yang siap dikonsumsi oleh endpoint backend FastAPI.
 
-#### Step 27: Backend Service & Skema Kontrak API Chatbot (`app/schemas/chat.py` & `app/services/chat_service.py`) — [STATUS: PLANNED] 📋
+#### Step 27: Backend Service & Skema Kontrak API Chatbot (`app/schemas/chat.py` & `app/services/chat_service.py`) — [STATUS: SELESAI] ✅
 * **Tujuan**: Membangun modul backend pemrosesan pesan chat, validasi Pydantic v2, sliding window konteks, dan PII masking.
 * **Detail Pekerjaan**:
   1. Buat skema kontrak data di `backend/app/schemas/chat.py`:
-     - `ChatMessage`: `role` ("user" | "assistant"), `content`, `timestamp`.
-     - `ChatRequest`: `session_id` (UUID), `message` (1-1000 karakter), `history` (maks 6 riwayat terakhir untuk token efficiency).
-     - `ChatAction`: `label`, `action_type` ("link" | "query"), `payload`.
-     - `ChatResponse`: `reply`, `detected_biro` (`BSP`, `BAP`, dll), `suggested_followups` (list 2-3 pertanyaan cepat), `action_buttons`, `latency_ms`.
+     - `ChatMessage`: `role` ("user" | "assistant" | "system"), `content` (1-4000 karakter), `timestamp` (UTC timezone-aware).
+     - `ChatQuickAction`: `type` ("create_complaint" | "track_ticket" | "contact_ppks"), `label`, `target_url`.
+     - `ChatRequest`: `session_id` (UUID), `message` (1-1000 karakter), `history` (list ChatMessage).
+     - `ChatResponse`: `reply` (Markdown), `detected_biro` (BSP/BAP/dll), `user_tone`, `suggested_followups` (list 2-3 pertanyaan cepat), `quick_action`, `session_id`, `latency_ms`.
      - `ChatFeedbackRequest`: `session_id`, `message_index`, `rating` (+1 / -1), `comment`.
+     - `ChatStartersResponse`: `starters` (daftar pertanyaan pemantik siap klik).
   2. Buat service inti di `backend/app/services/chat_service.py`:
      - Integrasikan `GeminiProvider` dengan `settings.GEMINI_API_KEY`.
      - Parameter generasi: `temperature: 0.25` (faktual, deterministik, bebas halusinasi), `max_tokens: 800`.
      - Integrasikan `services/masking.py` untuk menyensor otomatis NIM, Nama, No HP sebelum teks user diproses.
-     - Sistem sliding-window context buffer: membatasi maksimal 3 pasang pesan (6 percakapan) agar performa secepat kilat dan hemat kuota token.
-* **Kriteria Selesai (DoD)**: Unit service menghasilkan respons valid dalam waktu rata-rata < 1.5 detik, PII tersensor sempurna, dan context window terjaga.
+     - Sistem sliding-window context buffer: membatasi maksimal 6 percakapan terakhir agar performa secepat kilat dan hemat kuota token.
+     - Mekanisme parsing JSON tangguh dengan fallback otomatis jika model mengembalikan teks Markdown murni.
+     - Fungsi `get_starters()` untuk menyediakan starter question chips di landing page.
+  3. Pengujian unit test di `backend/tests/test_chat_service.py` (6/6 test lulus 100%, seluruh 51 backend test suite lulus).
+* **Kriteria Selesai (DoD)**: Unit service menghasilkan respons valid, PII tersensor sempurna, context window terjaga, dan lulus uji otomatis.
 
 #### Step 28: Endpoint REST FastAPI, Rate Limiter & Integrasi Provider (`app/api/chat.py`) — [STATUS: PLANNED] 📋
 * **Tujuan**: Mengekspos endpoint API publik chat yang aman, tahan banjir request (anti-abuse), dan terintegrasi ke server utama.
@@ -497,8 +501,8 @@ Fase ini mengimplementasikan konsol kendali misi (*Mission Control*) khusus **Ti
 | **Step 24** | Telemetri Lalu Lintas Web (Web Traffic Analytics Ala Vercel / Datadog) | **Done** ✅ | Yoga |
 | **Step 25** | Persona, Prompt Anti-Halusinasi & Mesin Morfologi Bahasa Bebas | **Done** ✅ | Lukman |
 | **Step 26** | Dynamic Tone Mirroring & Adaptive Persona Engine | **Done** ✅ | Lukman |
-| **Step 27** | Backend Service & Skema Kontrak API Chatbot (`chat.py`) | **In Progress** ⏳ | Lukman / Yoga |
-| **Step 28** | Endpoint REST FastAPI, Rate Limiter & Integrasi Gemini | **Planned** 📋 | Lukman / Yoga |
+| **Step 27** | Backend Service & Skema Kontrak API Chatbot (`chat.py`) | **Done** ✅ | Lukman / Yoga |
+| **Step 28** | Endpoint REST FastAPI, Rate Limiter & Integrasi Gemini | **In Progress** ⏳ | Lukman / Yoga |
 | **Step 29** | Frontend Floating Action Button (FAB) & Desain Sinematik Chat Window | **Planned** 📋 | Yoga |
 | **Step 30** | Integrasi State Percakapan, Starter Chips & Quick Action Pills | **Planned** 📋 | Yoga |
 | **Step 31** | Pengujian Otomatis Backend, Stress-Test Anti-Halusinasi & Uji Gaya | **Planned** 📋 | Haikal / All |

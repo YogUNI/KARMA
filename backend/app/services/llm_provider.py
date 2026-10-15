@@ -352,7 +352,7 @@ class GeminiProvider(LLMProvider):
             timeout_seconds=timeout,
             cache=cache,
         )
-        self.api_key = api_key or settings.GEMINI_API_KEY
+        self.api_key = api_key if api_key is not None else settings.GEMINI_API_KEY
         self.base_url = "https://generativelanguage.googleapis.com/v1beta"
 
     @property
