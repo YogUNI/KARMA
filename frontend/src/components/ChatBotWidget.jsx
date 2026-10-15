@@ -14,11 +14,49 @@ import { ChatMarkdown } from '../lib/chatMarkdown';
  *  - Tidak ada dangerouslySetInnerHTML — semua teks LLM lewat ChatMarkdown.
  */
 
+const STORAGE_KEY = 'karma_chat_session';
+
 function generateSessionId() {
   return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
     const r = (Math.random() * 16) | 0;
     return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
   });
+}
+
+function loadSession() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    const data = JSON.parse(raw);
+    if (!data.sessionId || !Array.isArray(data.messages)) return null;
+    // Buang sesi yang lebih dari 24 jam
+    if (Date.now() - (data.savedAt || 0) > 24 * 60 * 60 * 1000) {
+      localStorage.removeItem(STORAGE_KEY);
+      return null;
+    }
+    return data;
+  } catch {
+    return null;
+  }
+}
+
+function saveSession(sessionId, messages) {
+  try {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({ sessionId, messages, savedAt: Date.now() })
+    );
+  } catch {
+    // localStorage penuh atau diblokir — abaikan diam-diam
+  }
+}
+
+function clearSession() {
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // abaikan
+  }
 }
 
 const BIRO_ACCENT = {
@@ -135,8 +173,14 @@ export default function ChatBotWidget() {
   const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
   const [showTooltip, setShowTooltip] = useState(true);
-  const [sessionId] = useState(() => generateSessionId());
-  const [messages, setMessages] = useState([]);
+  const [sessionId] = useState(() => {
+    const saved = loadSession();
+    return saved?.sessionId || generateSessionId();
+  });
+  const [messages, setMessages] = useState(() => {
+    const saved = loadSession();
+    return saved?.messages || [];
+  });
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [starters, setStarters] = useState([]);
@@ -162,6 +206,11 @@ export default function ChatBotWidget() {
       if (data?.starters) setStarters(data.starters);
     });
   }, [isOpen, starters.length]);
+
+  // Simpan sesi ke localStorage setiap pesan berubah
+  useEffect(() => {
+    if (messages.length > 0) saveSession(sessionId, messages);
+  }, [messages, sessionId]);
 
   // Auto-scroll ke pesan terbaru
   useEffect(() => {
@@ -238,9 +287,10 @@ export default function ChatBotWidget() {
   );
 
   const handleQuickAction = useCallback(
-    (action) => {
+    (action, detectedBiro) => {
       if (action.type === 'create_complaint') {
-        navigate('/kirim');
+        const biroParam = detectedBiro ? `?biro=${detectedBiro}` : '';
+        navigate(`/kirim${biroParam}`);
       } else if (action.type === 'track_ticket') {
         navigate('/status');
       } else if (action.type === 'contact_ppks') {
@@ -255,6 +305,7 @@ export default function ChatBotWidget() {
     setError(null);
     setRateLimitRetry(null);
     setFeedbackMap({});
+    clearSession();
   }, []);
 
   const handleKeyDown = (e) => {
@@ -456,7 +507,7 @@ export default function ChatBotWidget() {
                         {/* Quick action */}
                         {msg.quick_action && (
                           <div className="mt-2">
-                            <QuickActionPill action={msg.quick_action} onClick={() => handleQuickAction(msg.quick_action)} />
+                            <QuickActionPill action={msg.quick_action} onClick={() => handleQuickAction(msg.quick_action, msg.detected_biro)} />
                           </div>
                         )}
 

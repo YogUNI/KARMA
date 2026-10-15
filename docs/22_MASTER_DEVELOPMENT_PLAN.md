@@ -448,7 +448,7 @@ Fase ini mengimplementasikan konsol kendali misi (*Mission Control*) khusus **Ti
      - **Adaptasi Mobile Responsive**: Otomatis bertransformasi menjadi modal layar penuh (*bottom-sheet drawer*) pada layar smartphone (< 768px).
 * **Kriteria Selesai (DoD)**: Tampilan visual memukau, responsif di semua ukuran layar, animasi 60 FPS tanpa lag, dan konsisten dengan tema KARMA.
 
-#### Step 30: Integrasi State Percakapan, Starter Chips & Quick Action Pills di Landing Page (`Home.jsx`) — [STATUS: PLANNED] 📋
+#### Step 30: Integrasi State Percakapan, Starter Chips & Quick Action Pills di Landing Page (`Home.jsx`) — [STATUS: SELESAI] ✅
 * **Tujuan**: Mengintegrasikan widget ke halaman depan KARMA dengan interaktivitas penuh, persistensi lokal, dan integrasi navigasi rute.
 * **Detail Pekerjaan**:
   1. Pasang `ChatBotWidget` di `frontend/src/pages/Home.jsx`.
@@ -512,8 +512,8 @@ Fase ini mengimplementasikan konsol kendali misi (*Mission Control*) khusus **Ti
 | **Step 26** | Dynamic Tone Mirroring & Adaptive Persona Engine | **Done** ✅ | Lukman |
 | **Step 27** | Backend Service & Skema Kontrak API Chatbot (`chat.py`) | **Done** ✅ | Lukman / Yoga |
 | **Step 28** | Endpoint REST FastAPI, Rate Limiter & Integrasi Gemini | **Done** ✅ | Lukman / Yoga |
-| **Step 29** | Frontend Floating Action Button (FAB) & Desain Sinematik Chat Window | **In Progress** ⏳ | Yoga |
-| **Step 30** | Integrasi State Percakapan, Starter Chips & Quick Action Pills | **Planned** 📋 | Yoga |
+| **Step 29** | Frontend Floating Action Button (FAB) & Desain Sinematik Chat Window | **Done** ✅ | Yoga |
+| **Step 30** | Integrasi State Percakapan, Starter Chips & Quick Action Pills | **Done** ✅ | Yoga |
 | **Step 31** | Pengujian Otomatis Backend, Stress-Test Anti-Halusinasi & Uji Gaya | **Planned** 📋 | Haikal / All |
 
 
