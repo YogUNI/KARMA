@@ -2,7 +2,7 @@
 
 <div align="center">
 
-<img src="frontend/public/logo_umb_official.png" alt="Universitas Mercu Buana Logo" width="120" style="margin-bottom: 12px;"/>
+<img src="assets/logo.png" alt="KARMA Logo" width="140" style="margin-bottom: 12px;"/>
 
 # 🏛️ KARMA (Universitas Mercu Buana)
 ### *Sistem Triase Cerdas & Disposisi Aspirasi Mahasiswa Berbasis Multi-Stage NLP & LLM Domain-Adapted*
