@@ -212,7 +212,12 @@ class LLMProvider(abc.ABC):
 
             except httpx.HTTPStatusError as exc:
                 last_error = f"HTTP {exc.response.status_code}: {exc.response.text}"
-                # Retry hanya untuk rate limit (429) atau server errors (5xx)
+                # Jika kuota harian habis total (RESOURCE_EXHAUSTED), jangan buang waktu me-retry
+                if exc.response.status_code == 429 and ("RESOURCE_EXHAUSTED" in exc.response.text or "exceeded your current quota" in exc.response.text):
+                    logger.warning(f"Kuata harian {self.provider_name} habis, beralih langsung ke grounding engine tanpa jeda retry.")
+                    break
+
+                # Retry hanya untuk rate limit per-detik (RPM) atau server errors (5xx)
                 if exc.response.status_code in (429, 500, 502, 503, 504) and attempt < max_retries:
                     logger.warning(
                         f"Retry {attempt + 1}/{max_retries} for {self.provider_name} "
