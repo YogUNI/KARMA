@@ -407,16 +407,25 @@ Fase ini mengimplementasikan konsol kendali misi (*Mission Control*) khusus **Ti
   3. Pengujian unit test di `backend/tests/test_chat_service.py` (6/6 test lulus 100%, seluruh 51 backend test suite lulus).
 * **Kriteria Selesai (DoD)**: Unit service menghasilkan respons valid, PII tersensor sempurna, context window terjaga, dan lulus uji otomatis.
 
-#### Step 28: Endpoint REST FastAPI, Rate Limiter & Integrasi Provider (`app/api/chat.py`) — [STATUS: PLANNED] 📋
+#### Step 28: Endpoint REST FastAPI, Rate Limiter & Integrasi Provider (`app/api/chat.py`) — [STATUS: SELESAI] ✅
 * **Tujuan**: Mengekspos endpoint API publik chat yang aman, tahan banjir request (anti-abuse), dan terintegrasi ke server utama.
 * **Detail Pekerjaan**:
   1. Buat router endpoint di `backend/app/api/chat.py`:
-     - `POST /api/v1/chat`: Endpoint interaksi chat publik untuk landing page.
-     - `POST /api/v1/chat/feedback`: Endpoint rating respon untuk evaluasi kepuasan mahasiswa.
-     - `GET /api/v1/chat/starters`: Endpoint penyedia daftar pertanyaan pemantik (*starter question pills*) dinamis berdasarkan isu kampus terkini.
-  2. Implementasikan rate limiter in-memory (maksimal 15 request per menit per alamat IP) untuk mencegah eksploitasi API key Gemini.
-  3. Daftarkan router di `backend/app/main.py` di bawah prefix `/api/v1`.
-* **Kriteria Selesai (DoD)**: Endpoint dapat diakses via Swagger `/docs` dan curl/Postman, mengembalikan JSON terstruktur sesuai skema.
+     - `POST /api/chat`: Endpoint interaksi chat publik untuk landing page, memicu ChatService, dan mengembalikan ChatResponse.
+     - `GET /api/chat/starters`: Endpoint penyedia 4 starter question chips pemantik (*intro, fasilitas, akademik, privasi*).
+     - `POST /api/chat/feedback`: Endpoint rating respon (+1 / -1) untuk telemetri kepuasan pengguna.
+  2. Implementasikan rate limiter in-memory (maksimal 15 request per menit per alamat IP) untuk mencegah eksploitasi API key Gemini:
+     - Header response telemetri: `X-RateLimit-Limit: 15`, `X-RateLimit-Remaining`.
+     - Error response: HTTP 429 Too Many Requests dengan header `Retry-After` jika melampaui batas.
+  3. Daftarkan router di `backend/app/main.py` di bawah prefix `settings.API_V1_STR` (`/api`).
+  4. Pengujian unit endpoint API menggunakan TestClient di `backend/tests/test_chat_api.py`:
+     - Uji akses normal `POST /api/chat` (200 OK).
+     - Uji akses `GET /api/chat/starters` (200 OK).
+     - Uji akses `POST /api/chat/feedback` (200 OK & 422 untuk rating tidak valid).
+     - Uji pemblokiran rate limiter pada request ke-16 (429 Too Many Requests).
+     - Uji validasi input kosong dan melebihi 1000 karakter (422 Unprocessable Entity).
+     - Seluruh 5/5 test endpoint lulus 100% (total 56/56 suite lulus).
+* **Kriteria Selesai (DoD)**: Endpoint aktif di `/api/chat`, terproteksi rate limit, teruji otomatis 100% lulus, dan terdokumentasi di Swagger `/docs`.
 
 #### Step 29: Frontend Floating Action Button (FAB) & Desain Sinematik Chat Window (`ChatBotWidget.jsx`) — [STATUS: PLANNED] 📋
 * **Tujuan**: Merancang antarmuka widget chat melayang (*floating widget*) kelas dunia di landing page yang memikat secara visual (*rich aesthetics*) dan mudah digunakan.
@@ -502,8 +511,8 @@ Fase ini mengimplementasikan konsol kendali misi (*Mission Control*) khusus **Ti
 | **Step 25** | Persona, Prompt Anti-Halusinasi & Mesin Morfologi Bahasa Bebas | **Done** ✅ | Lukman |
 | **Step 26** | Dynamic Tone Mirroring & Adaptive Persona Engine | **Done** ✅ | Lukman |
 | **Step 27** | Backend Service & Skema Kontrak API Chatbot (`chat.py`) | **Done** ✅ | Lukman / Yoga |
-| **Step 28** | Endpoint REST FastAPI, Rate Limiter & Integrasi Gemini | **In Progress** ⏳ | Lukman / Yoga |
-| **Step 29** | Frontend Floating Action Button (FAB) & Desain Sinematik Chat Window | **Planned** 📋 | Yoga |
+| **Step 28** | Endpoint REST FastAPI, Rate Limiter & Integrasi Gemini | **Done** ✅ | Lukman / Yoga |
+| **Step 29** | Frontend Floating Action Button (FAB) & Desain Sinematik Chat Window | **In Progress** ⏳ | Yoga |
 | **Step 30** | Integrasi State Percakapan, Starter Chips & Quick Action Pills | **Planned** 📋 | Yoga |
 | **Step 31** | Pengujian Otomatis Backend, Stress-Test Anti-Halusinasi & Uji Gaya | **Planned** 📋 | Haikal / All |
 
