@@ -50,6 +50,12 @@
     "Sedang": "2 - 3 hari kerja (Kendala KRS, jadwal bentrok, AC ruang kelas, nilai akademik)",
     "Rendah": "3 - 5 hari kerja (Saran perbaikan fasilitas umum, masukan kurikulum, informasi umum)"
   },
+  "operating_hours": {
+    "regular_days": "Senin - Jumat: 08.00 - 16.30 WIB",
+    "saturday": "Sabtu: 08.00 - 14.00 WIB (Layanan Khusus Kelas Karyawan)",
+    "sunday_and_holidays": "Minggu & Hari Libur Nasional: Tutup (Layanan Pelaporan KARMA online tetap menerima 24/7)",
+    "emergency_service": "Hotline Darurat Satgas PPKS UMB siaga 24 jam penuh."
+  },
   "emergency_ppks_hotline": {
     "bureau": "Satgas PPKS Universitas Mercu Buana (Pencegahan & Penanganan Kekerasan Seksual)",
     "location": "Gedung Rektorat Kampus Meruya Lt. 1, Ruang Layanan Konseling & PPKS",
@@ -70,5 +76,47 @@
     "postiga": "Portal Tugas Akhir & Bimbingan Skripsi - postiga.mercubuana.ac.id",
     "elearning": "Kuliah Online Moodle - elearning.mercubuana.ac.id",
     "wifi": "Jaringan WiFi Resmi Kampus: @UMB-Hotspot dan Eduroam"
-  }
+  },
+  "top_faqs": [
+    {
+      "q": "Apakah identitas saya aman saat mengeluh di KARMA?",
+      "a": "Sangat aman. Sistem KARMA secara otomatis mendeteksi dan menyensor Nama, NIM, No HP, dan Email dengan masking regex sebelum disimpan ke database atau dibaca oleh biro kampus."
+    },
+    {
+      "q": "Berapa lama laporan keluhan saya akan dibalas?",
+      "a": "Waktu penanganan standar (SLA) adalah 1x24 jam untuk prioritas tinggi (darurat), 2-3 hari kerja untuk prioritas sedang (akademik/fasilitas), dan 3-5 hari kerja untuk prioritas rendah."
+    },
+    {
+      "q": "Bagaimana cara mengecek kelanjutan laporan saya?",
+      "a": "Kunjungi halaman /status lalu masukkan 8-karakter Kode Tiket yang Anda peroleh (misal: KRM-8A2F). Anda dapat melihat linimasa disposisi dan tanggapan resmi biro."
+    },
+    {
+      "q": "Jika AC kelas atau proyektor rusak, lapor ke biro apa?",
+      "a": "Lapor ke BSP (Biro Sarana dan Prasarana). Cantumkan lokasi gedung dan nomor ruang agar teknisi dapat langsung menuju lokasi."
+    },
+    {
+      "q": "Jika kuota mata kuliah habis atau jadwal bentrok, lapor ke biro apa?",
+      "a": "Lapor ke BAP (Biro Administrasi Pembelajaran). BAP berwenang membuka kuota kelas paralel tambahan dan menyesuaikan jadwal."
+    },
+    {
+      "q": "Jika pembayaran UKT/SPP via Virtual Account bank belum lunas di SIA, lapor ke mana?",
+      "a": "Lapor ke BAK (Biro Administrasi Keuangan) dengan menyertakan bukti pembayaran dan bank mitra yang digunakan (BCA, Mandiri, BNI, BRI)."
+    },
+    {
+      "q": "Jika server portal SIA down atau WiFi kampus tidak bisa connect, lapor ke mana?",
+      "a": "Lapor ke BTI (Biro Teknologi Informasi) yang menangani infrastruktur server, jaringan WiFi kampus, dan reset akun SSO."
+    },
+    {
+      "q": "Jika dosen pengampu sering tidak hadir tanpa kabar, lapor ke mana?",
+      "a": "Lapor ke BPM (Biro Penjaminan Mutu & Dekanat Fakultas). Laporan akan digunakan sebagai audit mutu pengajaran tanpa membahayakan nilai Anda."
+    },
+    {
+      "q": "Jika proposal kegiatan ormawa atau SKP belum diverifikasi, lapor ke mana?",
+      "a": "Lapor ke BIMA (Biro Kemahasiswaan) yang membina BEM, HIMA, UKM, beasiswa prestasi, dan portofolio SKP mahasiswa."
+    },
+    {
+      "q": "Bagaimana jika saya menjadi korban atau saksi pelecehan/kekerasan di kampus?",
+      "a": "Segera hubungi Hotline Darurat Satgas PPKS UMB di nomor WA 0811-9870-7757 atau laporkan via KARMA kategori Kasus Sensitif (KSJ). Laporan ditangani langsung secara tertutup dengan pendampingan psikologis dan hukum."
+    }
+  ]
 }
