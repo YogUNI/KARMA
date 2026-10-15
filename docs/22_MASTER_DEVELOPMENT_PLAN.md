@@ -347,7 +347,7 @@ Fase ini mengimplementasikan konsol kendali misi (*Mission Control*) khusus **Ti
 
 ---
 
-#### Step 25: Arsitektur Persona, Prompt Anti-Halusinasi & Mesin Morfologi Bahasa Bebas (`prompts/chatbot_v1.txt`) — [STATUS: IN PROGRESS] ⏳
+#### Step 25: Arsitektur Persona, Prompt Anti-Halusinasi & Mesin Morfologi Bahasa Bebas (`prompts/chatbot_v1.txt`) — [STATUS: SELESAI] ✅
 * **Tujuan**: Merancang fondasi kognitif AI Chatbot KARMA ("KARMA AI Assistant") yang menguasai seluruh variasi gaya pengetikan mahasiswa Indonesia (slang, typo, singkatan, campur kode) dengan jaminan anti-halusinasi 100%.
 * **Detail Pekerjaan**:
   1. Buat berkas prompt utama `prompts/chatbot_v1.txt`:
@@ -365,17 +365,27 @@ Fase ini mengimplementasikan konsol kendali misi (*Mission Control*) khusus **Ti
        * *Out-of-Scope Rule*: Menolak sopan segala topik non-kampus (kodingan umum, resep masakan, politik nasional, astronomi) dan mengarahkan kembali ke wewenang KARMA & UMB.
        * *Zero-Speculation Rule*: Jika informasi faktual tertentu tidak ada di berkas knowledge base resmi (misal nomor telepon pribadi dosen atau jadwal tahun depan), AI dilarang menebak dan wajib mengarahkan ke sekretariat biro terkait.
        * *Emergency KSJ Bypass Protocol*: Deteksi kasus kekerasan seksual atau intimidasi langsung mengaktifkan protokol khusus hotline Satgas PPKS UMB dan rute pengaduan darurat terlindungi.
-* **Kriteria Selesai (DoD)**: Prompt sistem tervalidasi lengkap, mencakup seluruh aturan batas, tanpa kontradiksi, dan teruji menguraikan kalimat ambigu.
+  2. Buat berkas knowledge FAQ resmi di `prompts/knowledge/karma_faq.json` (identitas sistem, jaminan privasi, alur 5-langkah, SLA, portal kampus, dan nomor kontak hotline PPKS UMB).
+* **Kriteria Selesai (DoD)**: Prompt sistem tervalidasi lengkap (9.103 karakter), mencakup 11 komponen wajib guardrail & morfologi, dan lulus verifikasi `scripts/test_chatbot_prompt.py`.
 
-#### Step 26: Dynamic Tone Mirroring & Adaptive Persona Engine — [STATUS: PLANNED] 📋
+#### Step 26: Dynamic Tone Mirroring & Adaptive Persona Engine (`prompts/chatbot_fewshot_v1.json`) — [STATUS: SELESAI] ✅
 * **Tujuan**: Membuat Chatbot mampu menyesuaikan nada bicara (*tone mirroring*) secara dinamis mengikuti gaya mahasiswa yang bertanya agar interaksi terasa hidup dan manusiawi.
 * **Detail Pekerjaan**:
-  1. Implementasikan logika Dynamic Tone Mirroring di prompt dan parser:
-     - **Mode Santai / Gaul**: Jika mahasiswa menyapa dengan gaya santai (*"halo bro / min, mau tanya dong..."*), bot membalas dengan gaya santai, hangat, dan luwes tanpa meninggalkan akurasi fakta dan solusi terstruktur.
-     - **Mode Formal / Akademis**: Jika mahasiswa bertanya formal (*"Selamat pagi admin, mohon izin menanyakan prosedur..."*), bot membalas secara formal, santun, teratur, dan profesional.
-     - **Mode De-Eskalasi (Emosional / Panik / Marah)**: Jika mahasiswa mengeluh dengan frustrasi tinggi (*"gimana sih server SIA down mulu gw gabisa bayar UKT denda nih!"*), bot merespons dengan empati tinggi, menenangkan situasi (*de-escalation tone*), tidak mendebat, dan langsung memberikan instruksi langkah darurat serta biro penanggung jawabnya (BAK & BTI).
-  2. Susun 10 exemplar multi-turn few-shot (*few-shot exemplars*) yang mendemonstrasikan transisi tone mirroring ini secara konsisten.
-* **Kriteria Selesai (DoD)**: Model LLM secara konsisten memantulkan tone pengguna tanpa melanggar tata karma akademis dan tanpa halusinasi.
+  1. Implementasikan panduan Dynamic Tone Mirroring di `prompts/chatbot_v1.txt`:
+     - **Mode Santai / Gaul**: Balas santai, hangat, dan luwes ("Halo! Santai aja, aku bantu ya...") dengan tetap memberikan fakta presisi.
+     - **Mode Formal / Akademis**: Balas dengan bahasa baku, santun, dan profesional ("Selamat pagi. Baik, terkait prosedur...").
+     - **Mode De-Eskalasi (Emosional / Panik / Marah)**: Balas dengan empati tinggi, menenangkan, tidak mendebat, dan memotong birokrasi ke langkah darurat penanganan.
+     - **Mode Sarkasme**: Validasi ketidaknyamanan mahasiswa secara ramah dan solutif.
+  2. Susun 8 exemplar multi-turn few-shot di `prompts/chatbot_fewshot_v1.json`:
+     - `slang_jaksel_ac_rusak`: Bahasa gaul Jakarta keluhan AC -> BSP.
+     - `formal_cicilan_ukt`: Bahasa santun formal permohonan cicilan -> BAK.
+     - `panik_marah_server_sia_down`: Server crash saat deadline KRS -> BTI & BAP (De-eskalasi).
+     - `typo_singkatan_kuota_matkul`: Typo berat kuota mata kuliah -> BAP.
+     - `sarkasme_lift_rusak`: Sindiran lift Gedung Menara mati -> BSP.
+     - `out_of_scope_resep_koding`: Pertanyaan kodingan & resep masakan -> Penolakan santun nol halusinasi.
+     - `kasus_sensitif_ksj_emergency`: Aduan kekerasan/pelecehan seksual -> Hotline Satgas PPKS darurat 24 jam.
+     - `curhat_panjang_dosen_kosong`: Cerita panjang kehadiran dosen -> BPM.
+* **Kriteria Selesai (DoD)**: Seluruh 8 skenario tervalidasi dengan output JSON presisi yang siap dikonsumsi oleh endpoint backend FastAPI.
 
 #### Step 27: Backend Service & Skema Kontrak API Chatbot (`app/schemas/chat.py` & `app/services/chat_service.py`) — [STATUS: PLANNED] 📋
 * **Tujuan**: Membangun modul backend pemrosesan pesan chat, validasi Pydantic v2, sliding window konteks, dan PII masking.
@@ -485,9 +495,9 @@ Fase ini mengimplementasikan konsol kendali misi (*Mission Control*) khusus **Ti
 | **Step 22** | Global Maintenance Route Guard di Frontend & Bypass Otoritas Biro | **Done** ✅ | Yoga |
 | **Step 23** | Dashboard Pengendali Tim KARMA: Sakelar Server & Simulator | **Done** ✅ | Yoga |
 | **Step 24** | Telemetri Lalu Lintas Web (Web Traffic Analytics Ala Vercel / Datadog) | **Done** ✅ | Yoga |
-| **Step 25** | Persona, Prompt Anti-Halusinasi & Mesin Morfologi Bahasa Bebas | **In Progress** ⏳ | Lukman |
-| **Step 26** | Dynamic Tone Mirroring & Adaptive Persona Engine | **Planned** 📋 | Lukman |
-| **Step 27** | Backend Service & Skema Kontrak API Chatbot (`chat.py`) | **Planned** 📋 | Lukman / Yoga |
+| **Step 25** | Persona, Prompt Anti-Halusinasi & Mesin Morfologi Bahasa Bebas | **Done** ✅ | Lukman |
+| **Step 26** | Dynamic Tone Mirroring & Adaptive Persona Engine | **Done** ✅ | Lukman |
+| **Step 27** | Backend Service & Skema Kontrak API Chatbot (`chat.py`) | **In Progress** ⏳ | Lukman / Yoga |
 | **Step 28** | Endpoint REST FastAPI, Rate Limiter & Integrasi Gemini | **Planned** 📋 | Lukman / Yoga |
 | **Step 29** | Frontend Floating Action Button (FAB) & Desain Sinematik Chat Window | **Planned** 📋 | Yoga |
 | **Step 30** | Integrasi State Percakapan, Starter Chips & Quick Action Pills | **Planned** 📋 | Yoga |

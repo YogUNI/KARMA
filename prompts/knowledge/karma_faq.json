@@ -1,0 +1,74 @@
+{
+  "system_identity": {
+    "name": "KARMA",
+    "full_name": "Keluhan Akademik dan Respons Mahasiswa Otomatis",
+    "institution": "Universitas Mercu Buana (UMB)",
+    "description": "Platform triase cerdas penerimaan dan pemrosesan aspirasi/keluhan mahasiswa Universitas Mercu Buana berbasis Natural Language Processing (NLP) dan Large Language Model (LLM).",
+    "target_release": "Desember 2026",
+    "team": ["Yoga (Fullstack Lead)", "Haikal (Data & ML)", "Lukman (NLP/LLM & Platform)"]
+  },
+  "privacy_and_security": {
+    "guarantee": "100% Identitas Mahasiswa Terlindungi Secara Anonim",
+    "pii_masking": "Setiap nama lengkap, Nomor Induk Mahasiswa (NIM), nomor telepon, email, dan nama dosen otomatis disensor oleh modul regex dan masking engine sebelum keluhan disimpan atau diproses oleh model LLM.",
+    "whistleblower_protection": "Pelapor kasus sensitif mendapatkan perlindungan kerahasiaan identitas tingkat tinggi. Data mentah tidak disebarluaskan ke publik maupun biro umum.",
+    "admin_access": "Hanya petugas biro resmi terverifikasi yang memiliki kredensial terenkripsi untuk membaca disposisi keluhan sesuai yurisdiksi kewenangannya."
+  },
+  "workflow_steps": [
+    {
+      "step": 1,
+      "title": "Pengajuan Bebas (Kirim Aspirasi)",
+      "description": "Mahasiswa menuliskan keluhan di halaman /kirim menggunakan bahasa Indonesia sehari-hari, slang gaul, singkatan, campur kode Inggris, atau kalimat santun tanpa format kaku.",
+      "route": "/kirim"
+    },
+    {
+      "step": 2,
+      "title": "Triase Cerdas AI Multi-Tahap",
+      "description": "Sistem KARMA melakukan sensor PII otomatis, ekstraksi inti masalah pokok (core subject), penentuan skala prioritas (Rendah/Sedang/Tinggi), dan mendisposisikannya ke biro penanggung jawab UMB.",
+      "route": null
+    },
+    {
+      "step": 3,
+      "title": "Penerbitan Tiket Pelacakan Resmi",
+      "description": "Mahasiswa memperoleh Kode Tiket unik 8-karakter (misal: KRM-8A2F atau KRM-7629) sebagai bukti tanda terima digital resmi.",
+      "route": "/sukses"
+    },
+    {
+      "step": 4,
+      "title": "Tindak Lanjut & Verifikasi Biro",
+      "description": "Admin biro terkait meninjau masalah fisik/administratif di lapangan dan menyusun draf balasan resmi yang telah divalidasi.",
+      "route": "/admin"
+    },
+    {
+      "step": 5,
+      "title": "Pelacakan Real-time & Balasan Resmi",
+      "description": "Mahasiswa dapat memantau status disposisi (Diterima, Dalam Peninjauan, Sedang Ditindaklanjuti, Selesai) dan membaca tanggapan resmi biro di halaman /status.",
+      "route": "/status"
+    }
+  ],
+  "sla_resolution_time": {
+    "Tinggi": "Maksimal 1 x 24 jam (Fasilitas darurat berbahaya, sistem krusial down, atau kasus intimidasi/KSJ)",
+    "Sedang": "2 - 3 hari kerja (Kendala KRS, jadwal bentrok, AC ruang kelas, nilai akademik)",
+    "Rendah": "3 - 5 hari kerja (Saran perbaikan fasilitas umum, masukan kurikulum, informasi umum)"
+  },
+  "emergency_ppks_hotline": {
+    "bureau": "Satgas PPKS Universitas Mercu Buana (Pencegahan & Penanganan Kekerasan Seksual)",
+    "location": "Gedung Rektorat Kampus Meruya Lt. 1, Ruang Layanan Konseling & PPKS",
+    "hotline_wa": "0811-9870-7757",
+    "email": "satgas.ppks@mercubuana.ac.id",
+    "operating_hours": "24 Jam Siaga Darurat",
+    "protocol": "Laporan kekerasan seksual, pelecehan fisik/verbal, perundungan (bullying), atau ancaman fisik tidak pernah diproses dengan balasan otomatis. Sistem langsung mengalihkan penanganan ke Satgas PPKS secara tertutup."
+  },
+  "campus_locations": {
+    "meruya": "Kampus Utama Meruya - Jl. Meruya Selatan No. 1, Kembangan, Jakarta Barat",
+    "menteng": "Kampus Menteng - Jl. Menteng Raya No. 29, Jakarta Pusat",
+    "warung_buncit": "Kampus Warung Buncit - Jl. Warung Buncit Raya No. 98, Jakarta Selatan",
+    "kranggan": "Kampus Kranggan / Cipayung - Jl. Raya Kranggan No. 6, Jatisampurna, Bekasi"
+  },
+  "digital_portals": {
+    "sia": "Portal SIAKAD (Sistem Informasi Akademik) - sia.mercubuana.ac.id (KRS, KHS, Nilai, Jadwal)",
+    "sso": "Single Sign-On UMB - sso.mercubuana.ac.id (Pusat Akses Akun Civitas)",
+    "postiga": "Portal Tugas Akhir & Bimbingan Skripsi - postiga.mercubuana.ac.id",
+    "elearning": "Kuliah Online Moodle - elearning.mercubuana.ac.id",
+    "wifi": "Jaringan WiFi Resmi Kampus: @UMB-Hotspot dan Eduroam"
+  }
+}

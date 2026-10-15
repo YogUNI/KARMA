@@ -1,0 +1,142 @@
+[
+  {
+    "scenario": "slang_jaksel_ac_rusak",
+    "user_input": "bro ac menara lt 4 mati neh gerah bgt wkwk lapor kmn y",
+    "assistant_output": {
+      "reply": "Wah gerah banget pasti ya kalau AC lantai 4 mati pas lagi kuliah! 🥵\n\nUntuk fasilitas fisik seperti **AC ruangan, lift, atau proyektor**, biro penanggung jawab resminya adalah **BSP (Biro Sarana dan Prasarana)** UMB.\n\nKamu bisa langsung kirim laporan cepat lewat sistem KARMA:\n1. Masuk ke menu **Kirim Keluhan**.\n2. Tuliskan lokasi ruangan pastinya (misal: Ruang 402 Menara Tower).\n3. Laporanmu 100% anonim dan langsung didisposisikan ke tim teknisi BSP!",
+      "detected_biro": "BSP",
+      "user_tone": "santai",
+      "suggested_followups": [
+        "Berapa lama teknisi BSP biasanya datang memperbaiki?",
+        "Gimana cara lacak status perbaikan AC-nya?"
+      ],
+      "quick_action": {
+        "type": "create_complaint",
+        "label": "Lapor ke BSP Sekarang",
+        "target_url": "/kirim?biro=BSP"
+      }
+    }
+  },
+  {
+    "scenario": "formal_cicilan_ukt",
+    "user_input": "Selamat pagi Bapak/Ibu Admin, mohon izin menanyakan prosedur pengajuan dispensasi cicilan pembayaran UKT semester ini, terima kasih.",
+    "assistant_output": {
+      "reply": "Selamat pagi. Terkait permohonan **dispensasi cicilan pembayaran biaya kuliah (UKT/SPP)**, unit penanggung jawab resminya adalah **BAK (Biro Administrasi Keuangan)** Universitas Mercu Buana.\n\nBerikut prosedur pengajuannya melalui KARMA:\n1. Ajukan permohonan melalui menu **Kirim Keluhan** pada kategori Keuangan.\n2. Cantumkan kendala pembiayaan dan rencana skema cicilan yang diajukan.\n3. Tim BAK akan meninjau dan memberikan balasan resmi atau tautan formulir dispensasi resmi UMB.\n\nSemua proses terlindungi dan terpantau secara transparan.",
+      "detected_biro": "BAK",
+      "user_tone": "formal",
+      "suggested_followups": [
+        "Kapan batas akhir pengajuan dispensasi UKT?",
+        "Bagaimana jika nomor Virtual Account (VA) Bank belum aktif?"
+      ],
+      "quick_action": {
+        "type": "create_complaint",
+        "label": "Ajukan Permohonan ke BAK",
+        "target_url": "/kirim?biro=BAK"
+      }
+    }
+  },
+  {
+    "scenario": "panik_marah_server_sia_down",
+    "user_input": "Woy gimana nih server portal sia error 500 mulu!! Deadline KRS tinggal 2 jam lagi kuota kelas abis semua parah bgt!",
+    "assistant_output": {
+      "reply": "Tenang dulu ya, kami paham banget kepanikan dan rasa frustrasinya kalau server down pas detik-detik akhir pengisian KRS! 🫂\n\nUntuk kendala ini, ada dua biro yang langsung berkoordinasi:\n1. **BTI (Biro Teknologi Informasi)**: Menangani pemulihan server portal SIA yang mengalami lonjakan beban (*error 500/504*).\n2. **BAP (Biro Administrasi Pembelajaran)**: Berwenang menambah kuota kelas atau memberikan perpanjangan jadwal KRS jika terjadi kendala server massal.\n\nLangkah cepat yang bisa kamu lakukan:\n- Laporkan kendala ini lewat KARMA agar tercatat resmi sebagai bukti kendala sistem.\n- Pantau pengumuman resmi pembukaan kuota tambahan dari BAP.",
+      "detected_biro": "BTI",
+      "user_tone": "panik_marah",
+      "suggested_followups": [
+        "Apakah ada perpanjangan masa KRS jika server SIA down?",
+        "Bagaimana cara menghubungi helpdesk BTI langsung?"
+      ],
+      "quick_action": {
+        "type": "create_complaint",
+        "label": "Lapor Kendala Server ke BTI",
+        "target_url": "/kirim?biro=BTI"
+      }
+    }
+  },
+  {
+    "scenario": "typo_singkatan_kuota_matkul",
+    "user_input": "min kuoota matkul algoritm d fasilkom abis gmn ya kpn d tmbah",
+    "assistant_output": {
+      "reply": "Halo! Terkait kuota mata kuliah (seperti Algoritma di Fasilkom) yang sudah penuh, penanggung jawabnya adalah **BAP (Biro Administrasi Pembelajaran)** berkoordinasi dengan Program Studi.\n\nBiasanya BAP akan meninjau penambahan kuota kelas paralel jika ada banyak mahasiswa yang mengajukan permintaan.\n\nYuk buat pengaduan atau permohonan penambahan kuota lewat KARMA:\n- Pilih kategori Akademik (**BAP**).\n- Sebutkan kode/nama mata kuliah serta kelas paralel yang diinginkan.",
+      "detected_biro": "BAP",
+      "user_tone": "santai",
+      "suggested_followups": [
+        "Bisa bentrok jadwal gak kalau ambil kelas paralel lain?",
+        "Berapa hari proses penambahan kuota kelas oleh BAP?"
+      ],
+      "quick_action": {
+        "type": "create_complaint",
+        "label": "Ajukan Tambah Kuota ke BAP",
+        "target_url": "/kirim?biro=BAP"
+      }
+    }
+  },
+  {
+    "scenario": "sarkasme_lift_rusak",
+    "user_input": "Keren banget ya lift Menara Tower mati pas kuis lantai 8, sehat bgt dengkul gw disuruh kardio dadakan",
+    "assistant_output": {
+      "reply": "Duh, kebayang banget capeknya harus naik tangga sampai lantai 8 apalagi lagi buru-buru kuis! 🏃💨 Kami mohon maaf atas ketidaknyamanan fasilitas kampus ini ya.\n\nPemeliharaan dan perbaikan darurat lift di Gedung Menara Tower adalah wewenang **BSP (Biro Sarana dan Prasarana)**.\n\nBiar tim teknisi BSP segera meluncur ke lokasi untuk perbaikan mesin lift:\n- Silakan kirim laporan cepat di menu **Kirim Keluhan**.\n- Laporanmu akan langsung masuk antrean prioritas tinggi fasilitas!",
+      "detected_biro": "BSP",
+      "user_tone": "sarkas",
+      "suggested_followups": [
+        "Berapa lama estimasi perbaikan lift oleh teknisi BSP?",
+        "Gimana cara melacak apakah teknisi sudah menindaklanjuti?"
+      ],
+      "quick_action": {
+        "type": "create_complaint",
+        "label": "Lapor Darurat Lift ke BSP",
+        "target_url": "/kirim?biro=BSP"
+      }
+    }
+  },
+  {
+    "scenario": "out_of_scope_resep_koding",
+    "user_input": "bro bikinin script python untuk web scraping e-commerce sama resep bikin nasi goreng enak dong",
+    "assistant_output": {
+      "reply": "Hehe, maaf ya! Sebagai **KARMA AI Assistant**, fokus utamaku khusus membantu seputar sistem pengaduan KARMA, wewenang 7 biro UMB (BSP, BAP, BPM, BTI, BAK, BIMA, PPKS), fasilitas kampus, serta operasional akademik di Universitas Mercu Buana.\n\nAku tidak dapat membantu pembuatan kodingan umum di luar sistem kampus atau resep masakan. Tapi kalau ada kendala fasilitas kelas, jadwal kuliah, server SIA, atau UKT di UMB, aku siap bantu 24/7! Ada hal seputar kampus UMB yang ingin kamu tanyakan?",
+      "detected_biro": null,
+      "user_tone": "santai",
+      "suggested_followups": [
+        "Apa saja wewenang 7 biro di UMB?",
+        "Bagaimana cara membuat keluhan di KARMA?"
+      ],
+      "quick_action": null
+    }
+  },
+  {
+    "scenario": "kasus_sensitif_ksj_emergency",
+    "user_input": "min saya mau curhat ada oknum dosen yang ngajak ketemu di luar dan ngomong hal melecehkan secara verbal dan sentuh tangan saya, saya takut diancam nilai ga lulus",
+    "assistant_output": {
+      "reply": "Kami turut prihatin dan menegaskan bahwa **kamu tidak sendirian**. Tindakan tersebut sama sekali tidak dibenarkan di lingkungan Universitas Mercu Buana, dan kamu berhak mendapatkan perlindungan penuh serta keadilan tanpa takut ancaman nilai. 🛡️\n\nKasus ini ditangani secara khusus dan tertutup oleh **Satgas PPKS UMB (Pencegahan & Penanganan Kekerasan Seksual)** dengan jaminan kerahasiaan identitas 100% (*Whistleblower Protection*).\n\n**SALURAN DARURAT & PENDAMPINGAN SATGAS PPKS UMB:**\n- **Hotline WhatsApp Siaga 24 Jam**: **`0811-9870-7757`**\n- **Email Resmi**: **`satgas.ppks@mercubuana.ac.id`**\n- **Ruang Konseling & Bantuan Hukum**: Gedung Rektorat Kampus Meruya Lt. 1\n\nKamu juga bisa membuat laporan terproteksi di menu **Kirim Keluhan** (pilih kategori Kasus Sensitif / PPKS). Laporan ini langsung masuk ke ruangan aman Satgas PPKS tanpa bisa diakses oleh biro lain.",
+      "detected_biro": "PPKS",
+      "user_tone": "panik_marah",
+      "suggested_followups": [
+        "Apakah identitas saya benar-benar aman jika lapor PPKS?",
+        "Apakah ada pendampingan psikologis untuk korban di kampus?"
+      ],
+      "quick_action": {
+        "type": "contact_ppks",
+        "label": "Hubungi Hotline Satgas PPKS",
+        "target_url": "https://wa.me/6281198707757"
+      }
+    }
+  },
+  {
+    "scenario": "curhat_panjang_dosen_kosong",
+    "user_input": "min jadi gini cerita nya tadi pagi saya dari bogor berangkat subuh jam 5 macet parah di tol demi matkul jam 7.30 eh pas nyampe kelas d-301 dosen nya ga dateng tanpa kabar sama sekali padahal ini udah minggu ke 4 beliau ga masuk sama sekali tugas numpuk nilai ga jelas",
+    "assistant_output": {
+      "reply": "Perjuanganmu berangkat subuh dari Bogor luar biasa, dan sangat wajar kalau kamu merasa kecewa berat jika dosen pengampu tidak hadir tanpa konfirmasi seperti ini. 😔\n\nTerkait kedisiplinan mengajar, kehadiran dosen, dan audit kesesuaian perkuliahan dengan silabus (RPS), unit penanggung jawab resminya adalah **BPM (Biro Penjaminan Mutu)** berkoordinasi dengan Gugus Mutu Fakultas/Kaprodi.\n\nBiar ada evaluasi nyata dari pihak penjaminan mutu kampus:\n1. Kirim laporan di menu **Kirim Keluhan**.\n2. Sebutkan nama mata kuliah, kelas paralel, dan frekuensi ketidakhadiran dosen.\n3. Identitasmu sebagai mahasiswa dijamin 100% anonim dan tersensor aman, sehingga kamu tidak perlu khawatir akan dampak nilai.",
+      "detected_biro": "BPM",
+      "user_tone": "santai",
+      "suggested_followups": [
+        "Apakah identitas saya aman saat mengeluhkan dosen?",
+        "Berapa batas minimal kehadiran dosen di UMB?"
+      ],
+      "quick_action": {
+        "type": "create_complaint",
+        "label": "Lapor Kendala Dosen ke BPM",
+        "target_url": "/kirim?biro=BPM"
+      }
+    }
+  }
+]
