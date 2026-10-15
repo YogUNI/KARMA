@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../lib/api';
 import { ChatMarkdown } from '../lib/chatMarkdown';
+import karmaBotAvatar from '../assets/karma-bot.png';
 
 /**
  * Widget chat melayang (FAB + chat window) untuk landing page KARMA.
@@ -82,14 +83,50 @@ function BiroTag({ biro }) {
   );
 }
 
-function TypingIndicator() {
+// Lokasi asset icon custom KARMA AI Assistant.
+// Letakkan file icon di `frontend/public/karma-bot.png` (bisa .png, .svg, atau .webp).
+function BotAvatar({ size = 'sm', className = '', imgClassName = '', transparent = true }) {
+  const [hasError, setHasError] = useState(false);
+  const sizeClass = size === '2xl' ? 'w-16 h-16' : size === 'xl' ? 'w-12 h-12' : size === 'lg' ? 'w-10 h-10' : size === 'md' ? 'w-8 h-8' : 'w-7 h-7';
+  const iconSize = size === '2xl' ? 'w-8 h-8' : size === 'xl' ? 'w-6 h-6' : size === 'lg' ? 'w-5 h-5' : size === 'md' ? 'w-4 h-4' : 'w-3.5 h-3.5';
+
+  if (transparent && !hasError) {
+    return (
+      <div className={`relative ${sizeClass} flex items-center justify-center shrink-0 ${className}`}>
+        <img
+          src={karmaBotAvatar}
+          alt="KARMA AI"
+          className={`w-full h-full object-contain filter drop-shadow-[0_2px_8px_rgba(0,0,0,0.3)] ${imgClassName}`}
+          onError={() => setHasError(true)}
+        />
+      </div>
+    );
+  }
+
   return (
-    <div className="flex items-end gap-3 px-4 py-3">
-      <div className="w-7 h-7 rounded-full bg-gradient-to-br from-slate-700 to-slate-800 border border-white/10 flex items-center justify-center shrink-0">
-        <svg className="w-3.5 h-3.5 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+    <div
+      className={`relative ${sizeClass} rounded-full bg-gradient-to-br from-slate-700 via-slate-800 to-[#070e1e] border border-amber-500/25 flex items-center justify-center shrink-0 shadow-[0_0_12px_rgba(245,158,11,0.12)] overflow-hidden ${className}`}
+    >
+      {!hasError ? (
+        <img
+          src={karmaBotAvatar}
+          alt="KARMA AI"
+          className={`w-full h-full object-contain p-0.5 ${imgClassName}`}
+          onError={() => setHasError(true)}
+        />
+      ) : (
+        <svg className={`${iconSize} text-amber-400`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
           <path strokeLinecap="round" strokeLinejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
         </svg>
-      </div>
+      )}
+    </div>
+  );
+}
+
+function TypingIndicator() {
+  return (
+    <div className="flex items-end gap-2.5 px-4 py-3">
+      <BotAvatar size="sm" className="mb-0.5" />
       <div className="px-4 py-3 rounded-2xl rounded-bl-md bg-white/[0.06] border border-white/[0.08]">
         <div className="flex items-center gap-1.5">
           <span className="w-2 h-2 rounded-full bg-slate-400 typing-dot" style={{ animationDelay: '0ms' }} />
@@ -333,8 +370,8 @@ export default function ChatBotWidget() {
     <>
       {/* ═══ TOOLTIP BADGE ═══ */}
       {!isOpen && showTooltip && (
-        <div className="fixed bottom-24 right-5 sm:right-6 z-[51] animate-fade-in-up">
-          <div className="relative bg-[#0c1629] text-slate-200 text-xs font-medium pl-3.5 pr-8 py-2.5 rounded-xl border border-white/10 shadow-lg max-w-[240px]">
+        <div className="fixed bottom-26 right-5 sm:right-6 z-[51] animate-fade-in-up">
+          <div className="relative bg-[#0c1629] text-slate-200 text-xs font-medium pl-3.5 pr-8 py-2.5 rounded-xl border border-white/10 shadow-xl max-w-[240px]">
             <span>Ada pertanyaan tentang kampus UMB? Tanya asisten KARMA 💬</span>
             <button
               type="button"
@@ -346,7 +383,7 @@ export default function ChatBotWidget() {
               </svg>
             </button>
             {/* Arrow pointer ke FAB */}
-            <div className="absolute -bottom-1.5 right-6 w-3 h-3 bg-[#0c1629] border-r border-b border-white/10 rotate-45" />
+            <div className="absolute -bottom-1.5 right-8 w-3 h-3 bg-[#0c1629] border-r border-b border-white/10 rotate-45" />
           </div>
         </div>
       )}
@@ -355,28 +392,30 @@ export default function ChatBotWidget() {
       <button
         type="button"
         onClick={toggleOpen}
-        className={`fixed bottom-5 right-5 sm:bottom-6 sm:right-6 z-50 w-14 h-14 rounded-full flex items-center justify-center transition-all duration-300 cursor-pointer group
+        className={`fixed z-50 transition-all duration-300 cursor-pointer group focus:outline-none select-none
           ${isOpen
-            ? 'bg-white/10 backdrop-blur-md border border-white/20 shadow-lg rotate-0'
-            : 'bg-[#070e1e] border-2 border-amber-500/30 shadow-[0_0_24px_rgba(16,185,129,0.15),0_4px_14px_rgba(0,0,0,0.35)] hover:shadow-[0_0_32px_rgba(16,185,129,0.25),0_6px_20px_rgba(0,0,0,0.4)] hover:scale-105'
+            ? 'bottom-5 right-5 sm:bottom-6 sm:right-6 w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center bg-[#0c1629] border-2 border-slate-700/80 hover:border-amber-400/60 shadow-[0_8px_24px_rgba(0,0,0,0.5)] hover:scale-105 active:scale-95'
+            : 'bottom-2 right-2 sm:bottom-3 sm:right-3 p-0 bg-transparent border-0 outline-none hover:scale-110 active:scale-95'
           }`}
         aria-label={isOpen ? 'Tutup chat' : 'Buka asisten KARMA'}
       >
         {isOpen ? (
-          <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
+          <svg className="w-5 h-5 text-slate-200 group-hover:text-amber-400 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
             <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
         ) : (
-          <>
-            <svg className="w-6 h-6 text-amber-400 group-hover:text-amber-300 transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.455 2.456L21.75 6l-1.036.259a3.375 3.375 0 00-2.455 2.456z" />
-            </svg>
-            {/* Pulsing green dot: online indicator */}
-            <span className="absolute top-0 right-0 flex h-3.5 w-3.5">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-60" />
-              <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-emerald-500 border-2 border-[#070e1e]" />
+          <div className="relative w-20 h-20 sm:w-24 sm:h-24 flex items-center justify-center">
+            <img
+              src={karmaBotAvatar}
+              alt="KARMA AI Assistant"
+              className="w-full h-full object-contain filter drop-shadow-[0_10px_20px_rgba(0,0,0,0.3)] group-hover:drop-shadow-[0_16px_28px_rgba(30,58,138,0.45)] transition-all duration-300 group-hover:-translate-y-1.5"
+            />
+            {/* Pulsing green dot: online indicator di samping antena robot */}
+            <span className="absolute top-2 right-3 sm:top-2.5 sm:right-3.5 flex h-4 w-4">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+              <span className="relative inline-flex rounded-full h-4 w-4 bg-emerald-500 border-2 border-white shadow-md" />
             </span>
-          </>
+          </div>
         )}
       </button>
 
@@ -394,10 +433,8 @@ export default function ChatBotWidget() {
           <div className="flex items-center justify-between gap-3 px-4 py-3.5 border-b border-white/[0.07] shrink-0">
             <div className="flex items-center gap-3 min-w-0">
               {/* Avatar bot */}
-              <div className="relative w-9 h-9 rounded-full bg-gradient-to-br from-slate-700 via-slate-800 to-[#070e1e] border border-amber-500/25 flex items-center justify-center shrink-0 shadow-[0_0_12px_rgba(245,158,11,0.12)]">
-                <svg className="w-4.5 h-4.5 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
-                </svg>
+              <div className="relative shrink-0">
+                <BotAvatar size="lg" />
                 <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-500 border-2 border-[#070e1e]" />
               </div>
               <div className="min-w-0">
@@ -497,11 +534,7 @@ export default function ChatBotWidget() {
                   ) : (
                     /* ── Bubble Asisten (kiri) ── */
                     <div className="flex items-start gap-2.5">
-                      <div className="w-7 h-7 rounded-full bg-gradient-to-br from-slate-700 to-slate-800 border border-white/10 flex items-center justify-center shrink-0 mt-0.5">
-                        <svg className="w-3.5 h-3.5 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
-                        </svg>
-                      </div>
+                      <BotAvatar size="sm" className="mt-0.5" />
 
                       <div className="max-w-[85%] space-y-1">
                         <div className="px-4 py-3 rounded-2xl rounded-bl-md bg-white/[0.06] border border-white/[0.08] text-[13px] text-slate-200 leading-relaxed chat-assistant-bubble">
@@ -593,28 +626,28 @@ export default function ChatBotWidget() {
 
           {/* ── INPUT BAR ── */}
           <div className="shrink-0 px-3 pb-3 pt-2 border-t border-white/[0.06]">
-            <div className="flex items-end gap-2">
-              <div className="flex-1 relative">
-                <textarea
-                  ref={inputRef}
-                  value={input}
-                  onChange={(e) => setInput(e.target.value)}
-                  onKeyDown={handleKeyDown}
-                  placeholder="Tulis pertanyaan seputar kampus UMB..."
-                  rows={1}
-                  className="w-full resize-none rounded-xl bg-white/[0.06] border border-white/[0.1] focus:border-amber-500/40 focus:bg-white/[0.08] text-[13px] text-white placeholder:text-slate-500 px-4 py-3 pr-10 outline-none transition-all duration-200 max-h-32 chat-input-scroll"
-                  style={{ fieldSizing: 'content' }}
-                  disabled={isLoading}
-                />
-              </div>
+            <div className="flex items-end gap-2 p-1.5 pl-3.5 rounded-2xl bg-white/[0.05] border border-white/[0.1] focus-within:border-amber-500/40 focus-within:bg-white/[0.07] focus-within:ring-2 focus-within:ring-amber-500/10 transition-all duration-200">
+              <textarea
+                ref={inputRef}
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyDown={handleKeyDown}
+                placeholder="Tulis pertanyaan seputar kampus UMB..."
+                rows={1}
+                className="w-full resize-none bg-transparent border-0 outline-none text-[13px] text-white placeholder:text-slate-500 py-1.5 pr-1 leading-relaxed max-h-28 chat-input-scroll"
+                style={{ fieldSizing: 'content' }}
+                disabled={isLoading}
+              />
               <button
                 type="button"
                 onClick={() => handleSend()}
                 disabled={!input.trim() || isLoading}
-                className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 disabled:from-slate-700 disabled:to-slate-800 disabled:cursor-not-allowed flex items-center justify-center text-[#070e1e] disabled:text-slate-500 transition-all duration-200 cursor-pointer shadow-md disabled:shadow-none shrink-0"
-                title="Kirim"
+                className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-all duration-200 cursor-pointer
+                  disabled:opacity-30 disabled:cursor-not-allowed disabled:bg-white/[0.06] disabled:text-slate-500
+                  bg-gradient-to-br from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-[#070e1e] font-bold shadow-[0_2px_8px_rgba(245,158,11,0.25)] hover:shadow-[0_4px_12px_rgba(245,158,11,0.4)] hover:scale-105 active:scale-95"
+                title="Kirim (Enter)"
               >
-                <svg className="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
+                <svg className="w-4 h-4 translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" />
                 </svg>
               </button>

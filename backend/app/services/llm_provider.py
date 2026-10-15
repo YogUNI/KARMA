@@ -340,7 +340,18 @@ class GeminiProvider(LLMProvider):
         timeout_seconds: Optional[int] = None,
         cache: Optional[DiskCache] = None,
     ):
-        model = model_name or settings.LLM_MODEL or "gemini-1.5-flash"
+        raw_model = model_name or settings.LLM_MODEL or "gemini-3.8-flash"
+        # Normalisasi model lama/deprecated ke model aktif yang didukung Google API
+        deprecated_models = {
+            "gemini-1.5-flash": "gemini-3.8-flash",
+            "gemini-1.5-pro": "gemini-3.8-flash",
+            "gemini-2.0-flash": "gemini-3.8-flash",
+            "gemini-2.5-flash": "gemini-3.8-flash",
+        }
+        model = deprecated_models.get(raw_model, raw_model)
+        if model != raw_model:
+            logger.info(f"Model '{raw_model}' dialihkan otomatis ke '{model}' (model aktif).")
+
         temp = temperature if temperature is not None else settings.LLM_TEMPERATURE
         max_tok = max_tokens if max_tokens is not None else settings.LLM_MAX_TOKENS
         timeout = timeout_seconds if timeout_seconds is not None else settings.LLM_TIMEOUT_SECONDS
