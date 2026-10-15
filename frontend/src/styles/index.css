@@ -636,14 +636,14 @@ html {
   display: inline-block;
   width: 2px;
   height: 14px;
-  background-color: #fbbf24;
+  background-color: #d97706;
   margin-left: 3px;
   vertical-align: -2px;
   border-radius: 1px;
   animation: cursorBlink 0.75s infinite;
 }
 
-/* Dark-theme narrow scrollbar for chat area */
+/* Light-theme narrow scrollbar for chat area */
 .chat-scroll::-webkit-scrollbar {
   width: 5px;
 }
@@ -653,12 +653,12 @@ html {
 }
 
 .chat-scroll::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(0, 0, 0, 0.12);
   border-radius: 4px;
 }
 
 .chat-scroll::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.15);
+  background: rgba(0, 0, 0, 0.22);
 }
 
 /* Chat input scroll */
@@ -667,21 +667,24 @@ html {
 }
 
 .chat-input-scroll::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(0, 0, 0, 0.1);
   border-radius: 3px;
 }
 
-/* Assistant bubble markdown overrides for dark theme */
-/* !important diperlukan karena chatMarkdown.jsx menerapkan kelas Tailwind inline
-   (text-[#070e1e], bg-[#f3ede2]) yang punya spesifisitas setara */
+/* Assistant bubble markdown styling for Light Modern Glass */
+.chat-assistant-bubble {
+  color: #1e293b;
+}
+
 .chat-assistant-bubble strong {
-  color: #f1f5f9 !important;
+  color: #0f172a !important;
   font-weight: 600;
 }
 
 .chat-assistant-bubble code {
-  background: rgba(255, 255, 255, 0.08) !important;
-  color: #fbbf24 !important;
+  background: #f1f5f9 !important;
+  color: #b45309 !important;
+  border: 1px solid #e2e8f0;
   border-radius: 4px;
   padding: 1px 5px;
   font-size: 0.9em;
@@ -690,10 +693,11 @@ html {
 .chat-assistant-bubble ul,
 .chat-assistant-bubble ol {
   padding-left: 1.2em;
+  color: #334155;
 }
 
 .chat-assistant-bubble li::marker {
-  color: rgba(245, 158, 11, 0.5);
+  color: #d97706;
 }
 
 

@@ -34,13 +34,13 @@ function clearSession() {
 }
 
 const BIRO_ACCENT = {
-  BSP: { bg: 'bg-amber-500/15', text: 'text-amber-300', border: 'border-amber-500/30', label: 'BSP — Sarana Prasarana' },
-  BAP: { bg: 'bg-sky-500/15', text: 'text-sky-300', border: 'border-sky-500/30', label: 'BAP — Pembelajaran' },
-  BPM: { bg: 'bg-teal-500/15', text: 'text-teal-300', border: 'border-teal-500/30', label: 'BPM — Penjaminan Mutu' },
-  BTI: { bg: 'bg-cyan-500/15', text: 'text-cyan-300', border: 'border-cyan-500/30', label: 'BTI — Teknologi Informasi' },
-  BAK: { bg: 'bg-emerald-500/15', text: 'text-emerald-300', border: 'border-emerald-500/30', label: 'BAK — Keuangan' },
-  BIMA: { bg: 'bg-orange-500/15', text: 'text-orange-300', border: 'border-orange-500/30', label: 'BIMA — Kemahasiswaan' },
-  PPKS: { bg: 'bg-rose-500/15', text: 'text-rose-300', border: 'border-rose-500/30', label: 'PPKS — Keamanan' },
+  BSP: { bg: 'bg-amber-50', text: 'text-amber-800', border: 'border-amber-300', label: 'BSP — Sarana Prasarana' },
+  BAP: { bg: 'bg-sky-50', text: 'text-sky-800', border: 'border-sky-300', label: 'BAP — Pembelajaran' },
+  BPM: { bg: 'bg-teal-50', text: 'text-teal-800', border: 'border-teal-300', label: 'BPM — Penjaminan Mutu' },
+  BTI: { bg: 'bg-cyan-50', text: 'text-cyan-800', border: 'border-cyan-300', label: 'BTI — Teknologi Informasi' },
+  BAK: { bg: 'bg-emerald-50', text: 'text-emerald-800', border: 'border-emerald-300', label: 'BAK — Keuangan' },
+  BIMA: { bg: 'bg-orange-50', text: 'text-orange-800', border: 'border-orange-300', label: 'BIMA — Kemahasiswaan' },
+  PPKS: { bg: 'bg-rose-50', text: 'text-rose-800', border: 'border-rose-300', label: 'PPKS — Satgas Pencegahan KS' },
 };
 
 function BiroTag({ biro }) {
@@ -107,7 +107,7 @@ function ThinkingBotAvatar({ size = 'lg', className = '', imgClassName = '' }) {
         <img
           src={karmaBotThinkingAvatar}
           alt="KARMA AI Berpikir"
-          className={`w-full h-full object-contain filter drop-shadow-[0_4px_12px_rgba(0,0,0,0.25)] ${imgClassName}`}
+          className={`w-full h-full object-contain filter drop-shadow-[0_4px_12px_rgba(0,0,0,0.18)] ${imgClassName}`}
           onError={() => setHasError(true)}
         />
       </div>
@@ -115,8 +115,8 @@ function ThinkingBotAvatar({ size = 'lg', className = '', imgClassName = '' }) {
   }
 
   return (
-    <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center bg-[#0c1629] border-2 border-slate-700/80 hover:border-amber-400/60 shadow-[0_8px_24px_rgba(0,0,0,0.5)]">
-      <svg className="w-5 h-5 text-slate-200 group-hover:text-amber-400 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
+    <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center bg-white border-2 border-slate-200 hover:border-amber-400 shadow-md">
+      <svg className="w-5 h-5 text-slate-600 group-hover:text-amber-500 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
         <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
       </svg>
     </div>
@@ -127,12 +127,12 @@ function TypingIndicator() {
   return (
     <div className="flex items-end gap-2.5 px-4 py-3 animate-fade-in-up">
       <ThinkingBotAvatar size="sm" className="mb-0.5" />
-      <div className="px-4 py-2.5 rounded-2xl rounded-bl-md bg-white/[0.06] border border-white/[0.08] shadow-sm flex items-center gap-2.5">
-        <span className="text-[12px] text-slate-300 font-medium">Sobat KARMA sedang merangkai jawaban</span>
+      <div className="px-4 py-2.5 rounded-2xl rounded-bl-md bg-white border border-slate-200/90 shadow-xs flex items-center gap-2.5">
+        <span className="text-[12px] text-slate-600 font-medium">Sobat KARMA sedang merangkai jawaban</span>
         <div className="flex items-center gap-1">
-          <span className="w-1.5 h-1.5 rounded-full bg-amber-400 typing-dot" style={{ animationDelay: '0ms' }} />
-          <span className="w-1.5 h-1.5 rounded-full bg-amber-400 typing-dot" style={{ animationDelay: '160ms' }} />
-          <span className="w-1.5 h-1.5 rounded-full bg-amber-400 typing-dot" style={{ animationDelay: '320ms' }} />
+          <span className="w-1.5 h-1.5 rounded-full bg-amber-500 typing-dot" style={{ animationDelay: '0ms' }} />
+          <span className="w-1.5 h-1.5 rounded-full bg-amber-500 typing-dot" style={{ animationDelay: '160ms' }} />
+          <span className="w-1.5 h-1.5 rounded-full bg-amber-500 typing-dot" style={{ animationDelay: '320ms' }} />
         </div>
       </div>
     </div>
@@ -155,7 +155,7 @@ function FeedbackButtons({ messageIndex, sessionId, onFeedback, feedbackGiven })
       <button
         type="button"
         onClick={() => onFeedback(messageIndex, 1)}
-        className="p-1.5 rounded-lg text-slate-500 hover:text-emerald-400 hover:bg-emerald-500/10 transition-colors cursor-pointer"
+        className="p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 transition-colors cursor-pointer"
         title="Respon membantu"
       >
         <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
@@ -165,7 +165,7 @@ function FeedbackButtons({ messageIndex, sessionId, onFeedback, feedbackGiven })
       <button
         type="button"
         onClick={() => onFeedback(messageIndex, -1)}
-        className="p-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer"
+        className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
         title="Respon kurang membantu"
       >
         <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
@@ -199,9 +199,9 @@ function QuickActionPill({ action, onClick }) {
     <button
       type="button"
       onClick={onClick}
-      className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/20 hover:border-amber-500/35 text-amber-300 text-xs font-semibold transition-all duration-200 cursor-pointer group"
+      className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100/90 border border-amber-300/80 hover:border-amber-400 text-amber-900 text-xs font-semibold shadow-xs transition-all duration-200 cursor-pointer group"
     >
-      <span className="opacity-70 group-hover:opacity-100 transition-opacity">{iconMap[action.type] || iconMap.create_complaint}</span>
+      <span className="text-amber-600 group-hover:text-amber-700 transition-colors">{iconMap[action.type] || iconMap.create_complaint}</span>
       {action.label}
     </button>
   );
@@ -426,19 +426,19 @@ export default function ChatBotWidget() {
       {/* ═══ TOOLTIP BADGE ═══ */}
       {!isOpen && showTooltip && (
         <div className="fixed bottom-26 right-5 sm:right-6 z-[51] animate-fade-in-up">
-          <div className="relative bg-[#0c1629] text-slate-200 text-xs font-medium pl-3.5 pr-8 py-2.5 rounded-xl border border-white/10 shadow-xl max-w-[240px]">
+          <div className="relative bg-white/95 text-slate-800 text-xs font-medium pl-3.5 pr-8 py-2.5 rounded-xl border border-slate-200/90 shadow-xl max-w-[240px] backdrop-blur-md">
             <span>Ada pertanyaan tentang kampus UMB? Tanya asisten KARMA 💬</span>
             <button
               type="button"
               onClick={(e) => { e.stopPropagation(); setShowTooltip(false); }}
-              className="absolute top-1.5 right-1.5 p-1 rounded-full text-slate-500 hover:text-slate-300 transition-colors cursor-pointer"
+              className="absolute top-1.5 right-1.5 p-1 rounded-full text-slate-400 hover:text-slate-600 transition-colors cursor-pointer"
             >
               <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
               </svg>
             </button>
             {/* Arrow pointer ke FAB */}
-            <div className="absolute -bottom-1.5 right-8 w-3 h-3 bg-[#0c1629] border-r border-b border-white/10 rotate-45" />
+            <div className="absolute -bottom-1.5 right-8 w-3 h-3 bg-white border-r border-b border-slate-200/90 rotate-45" />
           </div>
         </div>
       )}
@@ -471,23 +471,23 @@ export default function ChatBotWidget() {
       {isOpen && (
         <div
           className={`fixed z-50 flex flex-col
-            max-md:inset-0 max-md:bg-[#070e1e]
-            md:bottom-[116px] md:right-5 lg:right-6 md:w-[420px] md:max-h-[calc(100vh-136px)] md:h-[590px] md:rounded-2xl md:bg-[#070e1e]/[0.97] md:backdrop-blur-xl md:border md:border-white/[0.08] md:shadow-[0_24px_64px_rgba(0,0,0,0.5),0_0_0_1px_rgba(255,255,255,0.04)]
+            max-md:inset-0 max-md:bg-white
+            md:bottom-[116px] md:right-5 lg:right-6 md:w-[420px] md:max-h-[calc(100vh-136px)] md:h-[590px] md:rounded-2xl md:bg-white/95 md:backdrop-blur-2xl md:border md:border-slate-200/90 md:shadow-[0_24px_64px_rgba(15,23,42,0.18),0_4px_16px_rgba(15,23,42,0.06)]
             chat-window-enter`}
           role="dialog"
           aria-label="Asisten KARMA AI"
         >
           {/* ── HEADER ── */}
-          <div className="flex items-center justify-between gap-3 px-4 py-3.5 border-b border-white/[0.07] shrink-0">
+          <div className="flex items-center justify-between gap-3 px-4 py-3.5 border-b border-slate-200/80 bg-gradient-to-r from-slate-50/90 via-white to-amber-50/30 rounded-t-2xl shrink-0">
             <div className="flex items-center gap-3 min-w-0">
               {/* Avatar bot */}
               <div className="relative shrink-0">
                 <BotAvatar size="lg" />
-                <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-500 border-2 border-[#070e1e]" />
+                <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-500 border-2 border-white shadow-xs" />
               </div>
               <div className="min-w-0">
-                <h2 className="text-sm font-heading font-bold text-white truncate">KARMA AI Assistant</h2>
-                <p className="text-[10px] text-slate-400 font-medium truncate">Universitas Mercu Buana • Online</p>
+                <h2 className="text-sm font-heading font-bold text-slate-900 truncate">KARMA AI Assistant</h2>
+                <p className="text-[10px] text-slate-500 font-medium truncate">Universitas Mercu Buana • Online</p>
               </div>
             </div>
 
@@ -496,7 +496,7 @@ export default function ChatBotWidget() {
                 <button
                   type="button"
                   onClick={handleReset}
-                  className="p-2 rounded-lg text-slate-500 hover:text-slate-300 hover:bg-white/[0.06] transition-colors cursor-pointer"
+                  className="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
                   title="Mulai percakapan baru"
                 >
                   <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
@@ -508,7 +508,7 @@ export default function ChatBotWidget() {
               <button
                 type="button"
                 onClick={toggleOpen}
-                className="p-2 rounded-lg text-slate-500 hover:text-slate-300 hover:bg-white/[0.06] transition-colors cursor-pointer"
+                className="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
                 title="Tutup"
               >
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
@@ -521,23 +521,23 @@ export default function ChatBotWidget() {
           {/* ── MESSAGES AREA ── */}
           <div
             ref={chatContainerRef}
-            className="flex-1 overflow-y-auto overflow-x-hidden px-1 chat-scroll"
+            className="flex-1 overflow-y-auto overflow-x-hidden px-1 chat-scroll bg-gradient-to-b from-white via-slate-50/40 to-slate-50/70"
           >
             {/* State Awal: Starter Chips */}
             {!hasMessages && !isLoading && (
               <div className="px-4 pt-6 pb-3 space-y-5">
                 {/* Salam pembuka */}
-                <div className="flex items-start gap-3">
-                  <div className="w-8 h-8 rounded-full bg-gradient-to-br from-slate-700 to-slate-800 border border-white/10 flex items-center justify-center shrink-0 mt-0.5">
-                    <svg className="w-4 h-4 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                <div className="flex items-start gap-3 p-3.5 rounded-2xl bg-amber-50/60 border border-amber-200/70 shadow-2xs">
+                  <div className="w-8 h-8 rounded-full bg-amber-100 border border-amber-300/80 flex items-center justify-center shrink-0 mt-0.5">
+                    <svg className="w-4 h-4 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                       <path strokeLinecap="round" strokeLinejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
                     </svg>
                   </div>
-                  <div className="space-y-1.5">
-                    <p className="text-[13px] text-slate-200 leading-relaxed">
-                      Halo! Aku <strong className="text-white font-semibold">asisten KARMA</strong> 👋
+                  <div className="space-y-1">
+                    <p className="text-[13px] text-slate-800 leading-relaxed">
+                      Halo! Aku <strong className="text-slate-900 font-semibold">asisten KARMA</strong> 👋
                     </p>
-                    <p className="text-[13px] text-slate-400 leading-relaxed">
+                    <p className="text-[12.5px] text-slate-600 leading-relaxed">
                       Tanya apa saja seputar layanan kampus Universitas Mercu Buana — mulai dari akademik, fasilitas, keuangan, hingga kemahasiswaan.
                     </p>
                   </div>
@@ -546,7 +546,7 @@ export default function ChatBotWidget() {
                 {/* Starter chips */}
                 {starters.length > 0 && (
                   <div className="space-y-2">
-                    <p className="text-[10px] text-slate-500 font-mono font-bold uppercase tracking-wider pl-1">
+                    <p className="text-[10px] text-slate-400 font-mono font-bold uppercase tracking-wider pl-1">
                       Coba tanyakan:
                     </p>
                     <div className="flex flex-wrap gap-2">
@@ -555,9 +555,9 @@ export default function ChatBotWidget() {
                           key={starter.id || starter.label}
                           type="button"
                           onClick={() => handleSend(starter.query || starter.label)}
-                          className="text-left px-3 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] hover:border-white/[0.15] text-[12px] text-slate-300 hover:text-white font-medium transition-all duration-200 cursor-pointer group"
+                          className="text-left px-3 py-2 rounded-xl bg-white hover:bg-amber-50/70 border border-slate-200/90 hover:border-amber-300 text-[12px] text-slate-700 hover:text-amber-900 font-medium shadow-2xs transition-all duration-200 cursor-pointer group"
                         >
-                          <span className="inline-block mr-1.5 text-amber-500/70 group-hover:text-amber-400 transition-colors">→</span>
+                          <span className="inline-block mr-1.5 text-amber-500 font-bold group-hover:translate-x-0.5 transition-transform">→</span>
                           {starter.label || starter}
                         </button>
                       ))}
@@ -575,7 +575,7 @@ export default function ChatBotWidget() {
                   {isUser ? (
                     /* ── Bubble Mahasiswa (kanan) ── */
                     <div className="flex justify-end">
-                      <div className="max-w-[82%] px-4 py-2.5 rounded-2xl rounded-br-md bg-gradient-to-br from-[#1a2744] to-[#162038] border border-white/[0.08] text-[13px] text-slate-100 leading-relaxed shadow-md">
+                      <div className="max-w-[82%] px-4 py-2.5 rounded-2xl rounded-br-md bg-gradient-to-br from-[#1e3a8a] to-[#1e40af] text-[13px] text-white leading-relaxed shadow-sm">
                         {msg.content}
                       </div>
                     </div>
@@ -585,7 +585,7 @@ export default function ChatBotWidget() {
                       <BotAvatar size="sm" className="mt-0.5" />
 
                       <div className="max-w-[85%] space-y-1">
-                        <div className="px-4 py-3 rounded-2xl rounded-bl-md bg-white/[0.06] border border-white/[0.08] text-[13px] text-slate-200 leading-relaxed chat-assistant-bubble">
+                        <div className="px-4 py-3 rounded-2xl rounded-bl-md bg-white border border-slate-200/90 text-[13px] text-slate-800 leading-relaxed shadow-2xs chat-assistant-bubble">
                           <ChatMarkdown text={msg.content} />
                           {msg.isTyping && <span className="typing-cursor" />}
                         </div>
@@ -611,7 +611,7 @@ export default function ChatBotWidget() {
                                     type="button"
                                     onClick={() => handleSend(text)}
                                     disabled={isLoading}
-                                    className="text-left px-2.5 py-1.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.07] hover:border-white/[0.14] text-[11px] text-slate-400 hover:text-slate-200 font-medium transition-all duration-200 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                                    className="text-left px-2.5 py-1.5 rounded-lg bg-slate-100/90 hover:bg-amber-50 border border-slate-200 hover:border-amber-300 text-[11px] text-slate-700 hover:text-amber-900 font-medium transition-all duration-200 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shadow-2xs"
                                   >
                                     {text}
                                   </button>
@@ -630,7 +630,7 @@ export default function ChatBotWidget() {
                             {/* Latency indicator */}
                             {msg.latency_ms && (
                               <div className="ml-0 mt-0.5">
-                                <span className="text-[9px] text-slate-600 font-mono">
+                                <span className="text-[9px] text-slate-400 font-mono">
                                   {(msg.latency_ms / 1000).toFixed(1)}s
                                 </span>
                               </div>
@@ -651,10 +651,10 @@ export default function ChatBotWidget() {
             {error && !isLoading && (
               <div className="px-4 py-2">
                 <div className="flex items-start gap-2.5 ml-9">
-                  <div className="px-3.5 py-2.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-[12px] text-rose-300 font-medium">
+                  <div className="px-3.5 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-[12px] text-rose-700 font-medium">
                     <p>{error}</p>
                     {rateLimitRetry && (
-                      <p className="mt-1 text-[10px] text-rose-400/70">
+                      <p className="mt-1 text-[10px] text-rose-500">
                         Coba lagi dalam {rateLimitRetry} detik.
                       </p>
                     )}
@@ -665,7 +665,7 @@ export default function ChatBotWidget() {
                         const lastUser = [...messages].reverse().find((m) => m.role === 'user');
                         if (lastUser) handleSend(lastUser.content);
                       }}
-                      className="mt-2 text-[11px] text-amber-400 hover:text-amber-300 font-semibold cursor-pointer transition-colors"
+                      className="mt-2 text-[11px] text-amber-600 hover:text-amber-700 font-semibold cursor-pointer transition-colors"
                     >
                       ↻ Kirim ulang
                     </button>
@@ -678,8 +678,8 @@ export default function ChatBotWidget() {
           </div>
 
           {/* ── INPUT BAR ── */}
-          <div className="shrink-0 px-3 pb-3 pt-2 border-t border-white/[0.06]">
-            <div className="flex items-end gap-2 p-1.5 pl-3.5 rounded-2xl bg-white/[0.05] border border-white/[0.1] focus-within:border-amber-500/40 focus-within:bg-white/[0.07] focus-within:ring-2 focus-within:ring-amber-500/10 transition-all duration-200">
+          <div className="shrink-0 px-3 pb-3 pt-2 border-t border-slate-200/80 bg-white/95 rounded-b-2xl">
+            <div className="flex items-end gap-2 p-1.5 pl-3.5 rounded-2xl bg-slate-50 border border-slate-200/90 focus-within:border-amber-500 focus-within:bg-white focus-within:ring-2 focus-within:ring-amber-500/20 transition-all duration-200 shadow-2xs">
               <textarea
                 ref={inputRef}
                 value={input}
@@ -687,7 +687,7 @@ export default function ChatBotWidget() {
                 onKeyDown={handleKeyDown}
                 placeholder="Tulis pertanyaan seputar kampus UMB..."
                 rows={1}
-                className="w-full resize-none bg-transparent border-0 outline-none text-[13px] text-white placeholder:text-slate-500 py-1.5 pr-1 leading-relaxed max-h-28 chat-input-scroll"
+                className="w-full resize-none bg-transparent border-0 outline-none text-[13px] text-slate-800 placeholder:text-slate-400 py-1.5 pr-1 leading-relaxed max-h-28 chat-input-scroll"
                 style={{ fieldSizing: 'content' }}
                 disabled={isLoading}
               />
@@ -696,8 +696,8 @@ export default function ChatBotWidget() {
                 onClick={() => handleSend()}
                 disabled={!input.trim() || isLoading}
                 className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-all duration-200 cursor-pointer
-                  disabled:opacity-30 disabled:cursor-not-allowed disabled:bg-white/[0.06] disabled:text-slate-500
-                  bg-gradient-to-br from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-[#070e1e] font-bold shadow-[0_2px_8px_rgba(245,158,11,0.25)] hover:shadow-[0_4px_12px_rgba(245,158,11,0.4)] hover:scale-105 active:scale-95"
+                  disabled:opacity-30 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400
+                  bg-gradient-to-br from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-white font-bold shadow-[0_2px_8px_rgba(245,158,11,0.25)] hover:shadow-[0_4px_12px_rgba(245,158,11,0.4)] hover:scale-105 active:scale-95"
                 title="Kirim (Enter)"
               >
                 <svg className="w-4 h-4 translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
@@ -708,10 +708,10 @@ export default function ChatBotWidget() {
 
             {/* Privacy micro-disclaimer */}
             <div className="flex items-center justify-center gap-1.5 mt-2">
-              <svg className="w-3 h-3 text-emerald-600/60" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+              <svg className="w-3 h-3 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
               </svg>
-              <span className="text-[9px] text-slate-600 font-medium">
+              <span className="text-[9px] text-slate-500 font-medium">
                 Identitas otomatis tersamar. Data tidak disimpan permanen.
               </span>
             </div>

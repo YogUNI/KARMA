@@ -2,14 +2,14 @@
 
 > **Sumber kebenaran status.** Agen wajib memperbarui file ini setiap selesai atau terhenti pada sebuah tugas. Manusia boleh mengedit langsung.
 > Status: `todo` · `doing` · `blocked` · `done` · `human` (pekerjaan manusia; agen hanya membantu menyiapkan) · `paket` (selesai jika semua sub-tugas selesai).
-> Terakhir diperbarui: 2026-10-10 oleh Yoga (Agent Onboarding)
+> Terakhir diperbarui: 2026-10-15 oleh Yoga (Fullstack Lead & Repo Owner)
 
 ## Ringkasan saat ini
 - Milestone aktif: M6/M7 Peluncuran Sistem & Konsol Operasional Platform (Mission Control)
 - Dokumen rencana master step-by-step: `docs/22_MASTER_DEVELOPMENT_PLAN.md` (Step 20 - 24 Fase Operasional Sistem Lengkap Selesai)
-- Tugas sedang dikerjakan: Seluruh Fase 20 - 24 Tuntas (11/11 Vitest passing, 44/44 Pytest passing)
-- Selesai baru saja: Step 24 — Telemetri Lalu Lintas Web (Web Traffic Analytics Ala Vercel / Datadog)
-- Arahan Dosen NLP & Kebutuhan Demo: Manajemen Ketersediaan Server (Kill-Switch Maintenance), Redirect Mahasiswa Otomatis, dan Telemetri Lalu Lintas Web Interaktif Ala Vercel.
+- Tugas sedang dikerjakan: Chatbot UMB & Triase Otomatis (11/11 Vitest passing, 5/5 Pytest passing)
+- Selesai baru saja: Refinement Desain Chatbot AI — Transformasi ke Light Modern Glass Theme (bg-white/95, backdrop-blur-2xl, border-slate-200, navy & amber accents harmonis dengan landing page UMB) + Typewriter Streaming Animation + Bahasa Sobat Kampus ramah & responsif.
+- Arahan Dosen NLP & Kebutuhan Demo: Integrasi model LLM Gemini + Domain Knowledge Injection 7 biro UMB, evaluasi jujur, pelabelan dataset, dan demo platform terpadu.
 - Hambatan: —
 - Keputusan menunggu manusia: —
 
