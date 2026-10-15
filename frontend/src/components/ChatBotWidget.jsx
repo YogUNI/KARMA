@@ -458,15 +458,15 @@ export default function ChatBotWidget() {
                       Coba tanyakan:
                     </p>
                     <div className="flex flex-wrap gap-2">
-                      {starters.map((text, i) => (
+                      {starters.map((starter) => (
                         <button
-                          key={i}
+                          key={starter.id || starter.label}
                           type="button"
-                          onClick={() => handleSend(text)}
+                          onClick={() => handleSend(starter.query || starter.label)}
                           className="text-left px-3 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] hover:border-white/[0.15] text-[12px] text-slate-300 hover:text-white font-medium transition-all duration-200 cursor-pointer group"
                         >
                           <span className="inline-block mr-1.5 text-amber-500/70 group-hover:text-amber-400 transition-colors">→</span>
-                          {text}
+                          {starter.label || starter}
                         </button>
                       ))}
                     </div>
