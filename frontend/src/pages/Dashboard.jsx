@@ -28,11 +28,12 @@ const CATEGORY_COLORS = {
 
 const BIRO_LIST = [
   { code: 'ALL', name: 'Semua Biro Kampus', deskripsi: 'Pusat Kendali Lintas Seluruh Unit Universitas Mercu Buana' },
-  { code: 'BSP', name: 'Biro Sarana & Prasarana', deskripsi: 'Fasilitas Ruang Kelas, AC, Lift, Kelistrikan Gedung D & Menara' },
-  { code: 'BAP', name: 'Biro Administrasi Pembelajaran', deskripsi: 'Portal SIA, Jadwal Kuliah, Kurikulum, Transkrip & Nilai' },
-  { code: 'BOP', name: 'Biro Operasional Perkuliahan', deskripsi: 'Jadwal Kuliah Tatap Muka & Presensi Dosen Pengampu' },
-  { code: 'BAK', name: 'Biro Administrasi Keuangan', deskripsi: 'Validasi Pembayaran UKT/SPP, Virtual Account Bank & Tagihan' },
-  { code: 'BIRMAWA', name: 'Biro Kemahasiswaan', deskripsi: 'Organisasi Mahasiswa, Beasiswa, Dispensasi Lomba & Prestasi' },
+  { code: 'BSP', name: 'Biro Sarana & Prasarana (BSP)', deskripsi: 'Fasilitas Ruang Kelas, AC, Lift, Kelistrikan Gedung D & Menara' },
+  { code: 'BAP', name: 'Biro Administrasi Pembelajaran (BAP)', deskripsi: 'Portal SIA, Jadwal Kuliah, Kurikulum, Transkrip & Nilai' },
+  { code: 'BPM', name: 'Biro Penjaminan Mutu (BPM)', deskripsi: 'Kedisiplinan Perkuliahan, Mutu Dosen & Transparansi Penilaian' },
+  { code: 'BTI', name: 'Biro Teknologi Informasi (BTI)', deskripsi: 'Infrastruktur Digital, Portal SIA, WiFi Kampus & Akun SSO' },
+  { code: 'BAK', name: 'Biro Administrasi Keuangan (BAK)', deskripsi: 'Validasi Pembayaran UKT/SPP, Virtual Account Bank & Tagihan' },
+  { code: 'BIMA', name: 'Biro Kemahasiswaan (BIMA)', deskripsi: 'Organisasi Mahasiswa, Beasiswa, Dispensasi Lomba & Prestasi' },
   { code: 'PPKS', name: 'Satgas PPKS UMB', deskripsi: 'Pencegahan Kekerasan Seksual & Penanganan Kasus Sensitif Kerahasiaan Tinggi' },
 ];
 
@@ -47,12 +48,13 @@ export default function Dashboard() {
   const isBiroOfficer = adminUser?.role === 'biro_officer' || adminUser?.email?.includes('mercubuana');
   const [selectedBiro, setSelectedBiro] = useState(isBiroOfficer ? (adminUser?.biro || 'BSP') : 'ALL');
 
-  const loadDashboardData = async () => {
+  const loadDashboardData = async (biroCode = selectedBiro) => {
     setIsLoading(true);
     setError('');
     try {
+      const statsParams = biroCode && biroCode !== 'ALL' ? { biro: biroCode } : {};
       const [statsData, trendsData] = await Promise.all([
-        api.getDashboardStats(),
+        api.getDashboardStats(statsParams),
         api.getTrends(8),
       ]);
       setStats(statsData);
@@ -65,14 +67,14 @@ export default function Dashboard() {
   };
 
   useEffect(() => {
-    loadDashboardData();
-  }, []);
-
-  useEffect(() => {
     if (isBiroOfficer && adminUser?.biro) {
       setSelectedBiro(adminUser.biro);
     }
   }, [adminUser, isBiroOfficer]);
+
+  useEffect(() => {
+    loadDashboardData(selectedBiro);
+  }, [selectedBiro]);
 
   if (isLoading) {
     return (

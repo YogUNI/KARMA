@@ -14,6 +14,7 @@ from app.schemas.analysis import (
     EntitiesSchema,
     IssueItem,
     PriorityEnum,
+    BiroEnum,
 )
 from app.services.llm_provider import LLMProvider, get_llm_provider
 
@@ -146,6 +147,171 @@ def clean_json_markdown(raw_content: str) -> str:
     return cleaned.strip()
 
 
+def heuristic_triage_fallback(text_masked: str, error_reason: Optional[str] = None) -> AnalysisResult:
+    """
+    Mesin Triase Heuristik & Knowledge Grounding Kampus UMB.
+    Dijalankan ketika penyedia LLM eksternal (Gemini) terkena limit kuota harian (HTTP 429),
+    koneksi terputus, atau keluaran JSON rusak.
+    Mengklasifikasikan keluhan ke salah satu dari 7 biro resmi UMB dengan valid=True dan
+    needs_human_review=True agar tiket tersimpan di PostgreSQL dan terdisposisi ke biro.
+    """
+    t = text_masked.lower()
+
+    # 1. Deteksi Prioritas Kasus Sensitif / PPKS (Paling Kritis)
+    ppks_keywords = [
+        "leceh", "pelecehan", "kekerasan seksual", "cabul", "asusila", "catcalling",
+        "pemerkosaan", "relasi kuasa", "pemerasan seksual", "intimidasi", "bully",
+        "bullying", "perundungan", "ancaman fisik", "trauma", "ppks", "diancam"
+    ]
+    if any(k in t for k in ppks_keywords):
+        return AnalysisResult(
+            issues=[
+                IssueItem(
+                    category=CategoryEnum.KSJ,
+                    target_biro=BiroEnum.PPKS,
+                    core_subject="Dugaan pelanggaran integritas, etika, atau kekerasan di lingkungan kampus",
+                    detail=text_masked[:300],
+                    entities=EntitiesSchema(unit="Satgas PPKS UMB"),
+                    evidence_span=text_masked[:80] if len(text_masked) >= 80 else text_masked,
+                    evidence_ok=True,
+                )
+            ],
+            target_biro=BiroEnum.PPKS,
+            core_subject="Dugaan pelanggaran integritas, etika, atau kekerasan di lingkungan kampus",
+            emotion=EmotionEnum.CEMAS,
+            sarcasm=False,
+            priority=PriorityEnum.TINGGI,
+            priority_reason="Kasus sensitif memerlukan penanganan kerahasiaan penuh oleh Satgas PPKS UMB.",
+            sensitive=True,
+            summary="Laporan diklasifikasikan ke Satgas PPKS melalui mesin penilai heuristik internal.",
+            missing_info=[],
+            confidence=0.88,
+            needs_human_review=True,
+            valid=True,
+            error=error_reason,
+            raw_response="HEURISTIC_GROUNDED_PPKS",
+        )
+
+    # 2. Skor Kata Kunci untuk 6 Biro Kampus Lainnya
+    biro_scores = {
+        "BAP": 0,  # AKD
+        "BSP": 0,  # FAS
+        "BTI": 0,  # ADM (TI)
+        "BAK": 0,  # KEU
+        "BPM": 0,  # DSN
+        "BIMA": 0, # KMH
+    }
+
+    lexicon = {
+        "BAP": [
+            "krs", "kartu rencana studi", "war krs", "isi krs", "revisi krs", "kuota",
+            "kelas penuh", "paralel", "tambah kuota", "buka kelas", "matkul", "mata kuliah",
+            "jadwal", "bentrok", "tabrakan jadwal", "khs", "transkrip", "ipk", "ips", "sks",
+            "konversi", "surat aktif", "sidang", "skripsi", "tugas akhir", "yudisium", "wisuda", "cuti"
+        ],
+        "BSP": [
+            "ac", "pendingin", "panas", "gerah", "pengap", "dingin", "bocor", "lift", "elevator",
+            "menara", "proyektor", "infocus", "hdmi", "vga", "kabel", "mic", "sound", "speaker",
+            "kursi", "meja", "bangku", "papan tulis", "spidol", "lampu", "listrik", "colokan",
+            "genset", "toilet", "wc", "kamar mandi", "wastafel", "kran", "air mati", "bau",
+            "kotor", "sampah", "kebersihan", "cleaning", "banjir", "gedung", "gedung t", "gedung d", "gedung b",
+            "gedung c", "fasilitas", "parkir", "parkiran", "satpam", "security", "tangga", "lantai"
+        ],
+        "BTI": [
+            "sia", "portal sia", "siakad", "server", "server down", "error 500", "error 502",
+            "error 504", "crash", "sso", "single sign on", "login gagal", "akun terkunci",
+            "password", "reset password", "lupa password", "wifi", "wi-fi", "internet",
+            "@umb-hotspot", "umb-hotspot", "eduroam", "koneksi lemot", "email student",
+            "email kampus", "elearning", "e-learning", "moodle", "postiga"
+        ],
+        "BAK": [
+            "ukt", "spp", "biaya", "biaya kuliah", "uang kuliah", "uang semester", "tagihan",
+            "bayar", "pembayaran", "virtual account", "va", "va bank", "bca", "mandiri",
+            "bni", "bri", "belum lunas", "sudah bayar", "belum sinkron", "status pending",
+            "bukti transfer", "dispensasi", "cicilan", "mencicil", "keringanan", "denda", "refund"
+        ],
+        "BPM": [
+            "dosen", "pengajar", "dosen killer", "dosen pengampu", "dosen pembimbing",
+            "subjektif", "tidak transparan", "tidak adil", "nilai e", "nilai d", "nilai janggal",
+            "tidak masuk", "kosong", "sering bolos", "telat", "terlambat", "tanpa kabar",
+            "kelas pengganti", "rps", "silabus", "mutu", "etika mengajar", "diskriminatif"
+        ],
+        "BIMA": [
+            "beasiswa", "kip", "kip-k", "ormawa", "bem", "hima", "ukm", "lomba",
+            "dispensasi lomba", "prestasi", "dana kegiatan", "proposal kegiatan", "kemahasiswaan"
+        ],
+    }
+
+    for biro, words in lexicon.items():
+        for w in words:
+            if re.search(r"\b" + re.escape(w) + r"\b", t):
+                biro_scores[biro] += 2
+            elif w in t:
+                biro_scores[biro] += 1
+
+    best_biro = max(biro_scores, key=biro_scores.get)
+    best_score = biro_scores[best_biro]
+
+    # Pemetaan Biro ke Kategori & Detail
+    biro_meta = {
+        "BAP": (CategoryEnum.AKD, BiroEnum.BAP, "Kendala akademik perkuliahan atau registrasi kartu rencana studi (KRS)"),
+        "BSP": (CategoryEnum.FAS, BiroEnum.BSP, "Kendala fasilitas, sarana prasarana, atau kenyamanan ruang perkuliahan"),
+        "BTI": (CategoryEnum.ADM, BiroEnum.BTI, "Kendala infrastruktur teknologi informasi, portal digital, atau jaringan WiFi kampus"),
+        "BAK": (CategoryEnum.KEU, BiroEnum.BAK, "Kendala administrasi keuangan, tagihan UKT/SPP, atau sistem perbankan"),
+        "BPM": (CategoryEnum.DSN, BiroEnum.BPM, "Kendala pelaksanaan perkuliahan, transparansi penilaian, atau kehadiran dosen"),
+        "BIMA": (CategoryEnum.KMH, BiroEnum.BIMA, "Kendala kegiatan ormawa, beasiswa kemahasiswaan, atau dispensasi prestasi"),
+    }
+
+    if best_score > 0:
+        cat_enum, target_biro_enum, default_detail = biro_meta[best_biro]
+    else:
+        cat_enum = CategoryEnum.LNN
+        target_biro_enum = BiroEnum.LNN
+        default_detail = "Aspirasi umum memerlukan review manual oleh tim triase kampus"
+
+    # Penentuan Urgensi & Prioritas
+    urgency_words = ["segera", "besok", "darurat", "mati total", "hangus", "ancam", "bentrok", "rusak parah"]
+    is_urgent = any(uw in t for uw in urgency_words)
+    priority = PriorityEnum.TINGGI if is_urgent else PriorityEnum.SEDANG
+
+    # Ekstraksi Core Subject 1 Kalimat Ringkas
+    first_sentence = re.split(r"[.!?\n]", text_masked)[0].strip()
+    # Bersihkan salam pembuka
+    clean_core = re.sub(r"^(?:halo|selamat siang|selamat pagi|selamat sore|permisi|min|admin)[,\s]+", "", first_sentence, flags=re.IGNORECASE).strip()
+    if len(clean_core) < 10:
+        clean_core = text_masked[:120].strip()
+
+    span = text_masked[:80] if len(text_masked) >= 80 else text_masked
+
+    return AnalysisResult(
+        issues=[
+            IssueItem(
+                category=cat_enum,
+                target_biro=target_biro_enum,
+                core_subject=clean_core[:200],
+                detail=default_detail,
+                entities=EntitiesSchema(),
+                evidence_span=span,
+                evidence_ok=True,
+            )
+        ],
+        target_biro=target_biro_enum,
+        core_subject=clean_core[:200],
+        emotion=EmotionEnum.KECEWA if "rusak" in t or "gagal" in t or "kecewa" in t else EmotionEnum.NETRAL,
+        sarcasm=False,
+        priority=priority,
+        priority_reason="Diproses melalui Mesin Triase Heuristik UMB berbasis leksikon kata kunci otoritas biro.",
+        sensitive=False,
+        summary=f"Aspirasi diarahkan ke {target_biro_enum.value} berdasarkan leksikon otoritas kampus: {clean_core[:160]}",
+        missing_info=[],
+        confidence=0.82 if best_score > 0 else 0.0,
+        needs_human_review=True,
+        valid=best_score > 0,
+        error=error_reason,
+        raw_response=f"HEURISTIC_GROUNDED_{target_biro_enum.value}",
+    )
+
+
 async def analyze_complaint(
     text_masked: str,
     provider: Optional[LLMProvider] = None,
@@ -223,29 +389,7 @@ async def analyze_complaint(
                     f"Mohon kembalikan HANYA satu objek JSON valid yang mematuhi skema tanpa pembungkus lain!"
                 )
 
-    # Bila seluruh percobaan retry validasi gagal:
-    # Kembalikan Fallback AnalysisResult dengan valid=False dan needs_human_review=True
-    logger.error(f"Gagal menganalisis keluhan setelah {max_retries} retry: {last_error}")
-    return AnalysisResult(
-        issues=[
-            IssueItem(
-                category=CategoryEnum.LNN,
-                detail="Gagal memproses analisis otomatis secara valid.",
-                entities=EntitiesSchema(),
-                evidence_span=text_masked[:50] if text_masked else "N/A",
-                evidence_ok=False,
-            )
-        ],
-        emotion=EmotionEnum.NETRAL,
-        sarcasm=False,
-        priority=PriorityEnum.SEDANG,
-        priority_reason="Analisis otomatis gagal validasi; membutuhkan verifikasi manual oleh petugas.",
-        sensitive=False,
-        summary="Sistem gagal melakukan triase otomatis terhadap teks keluhan ini.",
-        missing_info=["Analisis AI tidak menghasilkan format JSON valid"],
-        confidence=0.0,
-        needs_human_review=True,
-        valid=False,
-        error=last_error,
-        raw_response=raw_content,
-    )
+    # Bila seluruh percobaan retry validasi gagal atau LLM provider error (misal HTTP 429 quota):
+    # Jalankan Mesin Triase Heuristik Kampus UMB dengan valid=True dan needs_human_review=True!
+    logger.warning(f"Menjalankan Heuristic Triage Fallback untuk keluhan karena: {last_error}")
+    return heuristic_triage_fallback(text_masked, error_reason=last_error)

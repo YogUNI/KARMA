@@ -107,7 +107,7 @@ class Analysis(Base):
 class Issue(Base):
     __tablename__ = "issues"
     __table_args__ = (
-        CheckConstraint("category IN ('AKD', 'FAS', 'DSN', 'ADM', 'KSJ', 'LLN', 'LNN')", name="chk_issues_category"),
+        CheckConstraint("category IN ('AKD', 'FAS', 'DSN', 'ADM', 'KEU', 'KMH', 'KSJ', 'LLN', 'LNN')", name="chk_issues_category"),
     )
 
     id: Mapped[int] = mapped_column(Integer, Identity(), primary_key=True)

@@ -1,7 +1,7 @@
 import logging
 from typing import Optional, List, Dict
 from fastapi import APIRouter, Depends, Query
-from sqlalchemy import select, func
+from sqlalchemy import select, func, or_
 from sqlalchemy.orm import Session, selectinload
 
 from app.db.session import get_db
@@ -51,15 +51,29 @@ class ClusterItem(BaseModel):
     description="Mengembalikan rekapitulasi jumlah total tiket, baru, prioritas tinggi, butuh review, dan kasus sensitif.",
 )
 def get_dashboard_stats(
+    biro: Optional[str] = Query(None, description="Filter biro spesifik: BSP, BAP, BPM, BTI, BAK, BIMA, PPKS"),
     current_admin: Admin = Depends(get_current_admin),
     db: Session = Depends(get_db),
 ):
     query = select(Complaint)
 
-    # Multi-tenant isolation: batasi per biro jika bukan super_admin
+    # Multi-tenant isolation & Biro Filtering:
+    # 1. Jika admin adalah biro officer, batasi wajib ke wewenang biro tersebut.
+    # 2. Jika super admin dan memilih biro tertentu (bukan 'ALL'), filter sesuai biro tersebut.
+    target_biro = None
     if current_admin.role != "super_admin" and current_admin.biro in BIRO_TO_CATEGORY:
-        allowed_cats = BIRO_TO_CATEGORY[current_admin.biro]
-        query = query.join(Complaint.analyses).join(Analysis.issues).filter(Issue.category.in_(allowed_cats))
+        target_biro = current_admin.biro
+    elif current_admin.role == "super_admin" and biro and biro != "ALL" and biro in BIRO_TO_CATEGORY:
+        target_biro = biro
+
+    if target_biro:
+        allowed_cats = BIRO_TO_CATEGORY[target_biro]
+        query = query.join(Complaint.analyses).outerjoin(Analysis.issues).filter(
+            or_(
+                Issue.category.in_(allowed_cats),
+                Analysis.result_json["target_biro"].astext == target_biro,
+            )
+        )
 
     complaints = db.execute(query.distinct()).scalars().all()
 

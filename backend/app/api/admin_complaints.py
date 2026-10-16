@@ -1,7 +1,7 @@
 import logging
 from typing import Optional, List
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy import select, func, desc, asc
+from sqlalchemy import select, func, desc, asc, or_
 from sqlalchemy.orm import Session, selectinload
 
 from app.db.session import get_db
@@ -48,6 +48,7 @@ def list_complaints(
     sensitive: Optional[bool] = Query(None, description="Filter kasus sensitif"),
     needs_review: Optional[bool] = Query(None, description="Filter keluhan butuh tinjauan manusia"),
     q: Optional[str] = Query(None, description="Pencarian kata kunci pada teks keluhan"),
+    biro: Optional[str] = Query(None, description="Filter biro spesifik: BSP, BAP, BPM, BTI, BAK, BIMA, PPKS"),
     sort: str = Query("created_desc", description="priority_desc | created_desc | created_asc"),
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=100),
@@ -58,11 +59,23 @@ def list_complaints(
         selectinload(Complaint.analyses).selectinload(Analysis.issues),
     )
 
-    # 1. Multi-Tenant Biro Isolation:
-    # Jika bukan super_admin ('ALL'), batasi hanya keluhan yang memiliki isu terkait biro tersebut
+    # 1. Multi-Tenant Biro Isolation & Filtering:
+    # Jika petugas biro, wajib dibatasi ke bironya.
+    # Jika super admin, dapat memfilter per biro jika query param diberikan (dan != 'ALL').
+    target_biro = None
     if current_admin.role != "super_admin" and current_admin.biro in BIRO_TO_CATEGORY:
-        allowed_cats = BIRO_TO_CATEGORY[current_admin.biro]
-        query = query.join(Complaint.analyses).join(Analysis.issues).filter(Issue.category.in_(allowed_cats))
+        target_biro = current_admin.biro
+    elif current_admin.role == "super_admin" and biro and biro != "ALL" and biro in BIRO_TO_CATEGORY:
+        target_biro = biro
+
+    if target_biro:
+        allowed_cats = BIRO_TO_CATEGORY[target_biro]
+        query = query.join(Complaint.analyses).outerjoin(Analysis.issues).filter(
+            or_(
+                Issue.category.in_(allowed_cats),
+                Analysis.result_json["target_biro"].astext == target_biro,
+            )
+        )
 
     # 2. Filter Kategori Query Param (jika diberikan)
     if category:

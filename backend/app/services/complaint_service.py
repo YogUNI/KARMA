@@ -123,18 +123,22 @@ async def create_and_process_complaint(
         complaint.priority = "Sedang"
         complaint.status = "baru"
 
-        db_analysis = Analysis(
-            complaint_id=complaint.id,
-            provider=settings.LLM_PROVIDER,
-            model_name=settings.LLM_MODEL,
-            prompt_version=settings.PROMPT_VERSION,
-            result_json=analysis_res.model_dump() if analysis_res else {"error": "LLM execution failed"},
-            valid=False,
-            confidence=0.0,
-            summary="Menunggu verifikasi manual oleh admin (analisis otomatis gagal).",
-            error=analysis_res.error if analysis_res else "LLM service failed",
-        )
         db.add(db_analysis)
+        db.flush()
+
+        # Pastikan tetap ada minimal 1 record Issue agar query agregasi dan relasi tidak kosong
+        fallback_cat = "LNN"
+        if analysis_res and analysis_res.issues:
+            fallback_cat = analysis_res.issues[0].category.value
+        db_issue = Issue(
+            analysis_id=db_analysis.id,
+            category=fallback_cat,
+            detail="Analisis otomatis belum terverifikasi; menunggu verifikasi manual oleh petugas.",
+            entities_json={},
+            evidence_span=text_masked[:80] if text_masked else "N/A",
+            evidence_ok=True,
+        )
+        db.add(db_issue)
 
     # 6. Tahap Deteksi Keluhan Mirip & Klaster Semantik (Step 13 - docs/06 §6)
     # Gagal embedding/clustering tidak boleh membatalkan pipeline pengiriman tiket

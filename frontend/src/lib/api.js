@@ -36,7 +36,7 @@ async function realRequest(endpoint, options = {}) {
     ...options.headers,
   };
 
-  const timeoutMs = options.timeout || 3500;
+  const timeoutMs = options.timeout || 15000;
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
@@ -68,20 +68,39 @@ export const api = {
   kirimKeluhan: async (payload) => {
     if (FORCE_MOCK) return mockApi.kirimKeluhan(payload);
     try {
-      return await realRequest('/complaints', { method: 'POST', body: JSON.stringify(payload) });
+      return await realRequest('/complaints', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+        timeout: 45000,
+      });
     } catch (err) {
-      console.warn('Real API complaints error, fallback to mock:', err.message);
-      return mockApi.kirimKeluhan(payload);
+      // Fallback ke mock HANYA jika eksplisit FORCE_MOCK, di vitest ('Failed to parse URL'), atau backend 503
+      if (
+        FORCE_MOCK ||
+        err.message?.includes('Failed to parse URL') ||
+        err.message?.includes('503')
+      ) {
+        console.warn('Real API complaints error, fallback to mock:', err.message);
+        return mockApi.kirimKeluhan(payload);
+      }
+      throw err;
     }
   },
 
   cekStatus: async (ticketCode) => {
     if (FORCE_MOCK) return mockApi.cekStatus(ticketCode);
     try {
-      return await realRequest(`/complaints/${ticketCode}/status`);
+      return await realRequest(`/complaints/${ticketCode}/status`, { timeout: 15000 });
     } catch (err) {
-      console.warn('Real API status check error, fallback to mock:', err.message);
-      return mockApi.cekStatus(ticketCode);
+      if (
+        FORCE_MOCK ||
+        err.message?.includes('Failed to parse URL') ||
+        err.message?.includes('503')
+      ) {
+        console.warn('Real API status check error, fallback to mock:', err.message);
+        return mockApi.cekStatus(ticketCode);
+      }
+      throw err;
     }
   },
 
@@ -89,7 +108,11 @@ export const api = {
   login: async (credentials) => {
     if (FORCE_MOCK) return mockApi.login(credentials);
     try {
-      const res = await realRequest('/auth/login', { method: 'POST', body: JSON.stringify(credentials) });
+      const res = await realRequest('/auth/login', {
+        method: 'POST',
+        body: JSON.stringify(credentials),
+        timeout: 15000,
+      });
       // Normalisasi response: satukan format user/admin
       return {
         access_token: res.access_token,
@@ -97,8 +120,15 @@ export const api = {
         user: res.admin || res.user,
       };
     } catch (err) {
-      console.warn('Real API login error, checking mock fallback:', err.message);
-      return mockApi.login(credentials);
+      if (
+        FORCE_MOCK ||
+        err.message?.includes('Failed to parse URL') ||
+        err.message?.includes('503')
+      ) {
+        console.warn('Real API login error, checking mock fallback:', err.message);
+        return mockApi.login(credentials);
+      }
+      throw err;
     }
   },
 
@@ -106,30 +136,43 @@ export const api = {
     if (FORCE_MOCK) return mockApi.getComplaints(params);
     try {
       const qs = buildQueryString(params);
-      return await realRequest(`/admin/complaints${qs}`);
+      return await realRequest(`/admin/complaints${qs}`, { timeout: 15000 });
     } catch (err) {
-      console.warn('Real API complaints list error, fallback to mock:', err.message);
-      return mockApi.getComplaints(params);
+      if (
+        FORCE_MOCK ||
+        err.message?.includes('Failed to parse URL') ||
+        err.message?.includes('503')
+      ) {
+        console.warn('Real API complaints list error, fallback to mock:', err.message);
+        return mockApi.getComplaints(params);
+      }
+      throw err;
     }
   },
 
   getComplaintDetail: async (id) => {
     if (FORCE_MOCK) return mockApi.getComplaintDetail(id);
     try {
-      return await realRequest(`/admin/complaints/${id}`);
+      return await realRequest(`/admin/complaints/${id}`, { timeout: 15000 });
     } catch (err) {
-      console.warn('Real API complaint detail error, fallback to mock:', err.message);
-      return mockApi.getComplaintDetail(id);
+      if (FORCE_MOCK || err.message?.includes('Failed to parse URL') || err.message?.includes('503')) {
+        console.warn('Real API complaint detail error, fallback to mock:', err.message);
+        return mockApi.getComplaintDetail(id);
+      }
+      throw err;
     }
   },
 
   updateComplaint: async (id, payload) => {
     if (FORCE_MOCK) return mockApi.updateComplaint(id, payload);
     try {
-      return await realRequest(`/admin/complaints/${id}`, { method: 'PATCH', body: JSON.stringify(payload) });
+      return await realRequest(`/admin/complaints/${id}`, { method: 'PATCH', body: JSON.stringify(payload), timeout: 15000 });
     } catch (err) {
-      console.warn('Real API complaint update error, fallback to mock:', err.message);
-      return mockApi.updateComplaint(id, payload);
+      if (FORCE_MOCK || err.message?.includes('Failed to parse URL') || err.message?.includes('503')) {
+        console.warn('Real API complaint update error, fallback to mock:', err.message);
+        return mockApi.updateComplaint(id, payload);
+      }
+      throw err;
     }
   },
 
@@ -137,41 +180,54 @@ export const api = {
     if (FORCE_MOCK) return mockApi.approveReply(id, payload);
     try {
       // Backend /reply mengembalikan ReplyApprovalResponse, lalu ambil detail terbaru
-      await realRequest(`/admin/complaints/${id}/reply`, { method: 'POST', body: JSON.stringify(payload) });
-      return await realRequest(`/admin/complaints/${id}`);
+      await realRequest(`/admin/complaints/${id}/reply`, { method: 'POST', body: JSON.stringify(payload), timeout: 15000 });
+      return await realRequest(`/admin/complaints/${id}`, { timeout: 15000 });
     } catch (err) {
-      console.warn('Real API approve reply error, fallback to mock:', err.message);
-      return mockApi.approveReply(id, payload);
+      if (FORCE_MOCK || err.message?.includes('Failed to parse URL') || err.message?.includes('503')) {
+        console.warn('Real API approve reply error, fallback to mock:', err.message);
+        return mockApi.approveReply(id, payload);
+      }
+      throw err;
     }
   },
 
-  getDashboardStats: async () => {
+  getDashboardStats: async (params = {}) => {
     if (FORCE_MOCK) return mockApi.getDashboardStats();
     try {
-      return await realRequest('/admin/stats/summary');
+      const qs = buildQueryString(params);
+      return await realRequest(`/admin/stats/summary${qs}`, { timeout: 15000 });
     } catch (err) {
-      console.warn('Real API dashboard stats error, fallback to mock:', err.message);
-      return mockApi.getDashboardStats();
+      if (FORCE_MOCK || err.message?.includes('Failed to parse URL') || err.message?.includes('503')) {
+        console.warn('Real API dashboard stats error, fallback to mock:', err.message);
+        return mockApi.getDashboardStats();
+      }
+      throw err;
     }
   },
 
   getTrends: async (weeks) => {
     if (FORCE_MOCK) return mockApi.getTrends(weeks);
     try {
-      return await realRequest(`/admin/stats/trends?weeks=${weeks || 8}`);
+      return await realRequest(`/admin/stats/trends?weeks=${weeks || 8}`, { timeout: 15000 });
     } catch (err) {
-      console.warn('Real API trends error, fallback to mock:', err.message);
-      return mockApi.getTrends(weeks);
+      if (FORCE_MOCK || err.message?.includes('Failed to parse URL') || err.message?.includes('503')) {
+        console.warn('Real API trends error, fallback to mock:', err.message);
+        return mockApi.getTrends(weeks);
+      }
+      throw err;
     }
   },
 
   getClusters: async () => {
     if (FORCE_MOCK) return mockApi.getClusters();
     try {
-      return await realRequest('/admin/clusters');
+      return await realRequest('/admin/clusters', { timeout: 15000 });
     } catch (err) {
-      console.warn('Real API clusters error, fallback to mock:', err.message);
-      return mockApi.getClusters();
+      if (FORCE_MOCK || err.message?.includes('Failed to parse URL') || err.message?.includes('503')) {
+        console.warn('Real API clusters error, fallback to mock:', err.message);
+        return mockApi.getClusters();
+      }
+      throw err;
     }
   },
 

@@ -18,6 +18,7 @@ export default function Inbox() {
   const sensitiveParam = searchParams.get('sensitive') || '';
   const needsReviewParam = searchParams.get('needs_review') || '';
   const searchParam = searchParams.get('q') || '';
+  const biroParam = searchParams.get('biro') || '';
   const sortParam = searchParams.get('sort') || 'priority_desc';
 
   const [complaints, setComplaints] = useState([]);
@@ -54,6 +55,7 @@ export default function Inbox() {
         sensitive: sensitiveParam ? sensitiveParam === 'true' : undefined,
         needs_review: needsReviewParam ? needsReviewParam === 'true' : undefined,
         q: searchParam || undefined,
+        biro: biroParam || undefined,
         sort: sortParam || undefined,
       });
 
