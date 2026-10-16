@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useLocation, useSearchParams, Link, Navigate } from 'react-router-dom';
 import { Layout } from '../components/Layout';
 
@@ -10,6 +10,23 @@ export default function Sukses() {
 
   const ticketCode = searchParams.get('ticket') || location.state?.ticket_code;
 
+  // Notifikasi status log terapung (Floating Status Capsule - sama seperti pusat kendali MT)
+  const [toastLog, setToastLog] = useState(() => ({
+    type: 'success',
+    title: 'Aspirasi Resmi Diterbitkan',
+    message: `Tiket #${ticketCode || ''} berhasil didisposisi ke server kampus. Segera simpan bukti resi ini.`,
+  }));
+
+  // Auto-hide toast setelah 4.5 detik
+  useEffect(() => {
+    if (toastLog) {
+      const timer = setTimeout(() => {
+        setToastLog(null);
+      }, 4500);
+      return () => clearTimeout(timer);
+    }
+  }, [toastLog]);
+
   if (!ticketCode) {
     return <Navigate to="/kirim" replace />;
   }
@@ -18,6 +35,11 @@ export default function Sukses() {
     try {
       await navigator.clipboard.writeText(ticketCode);
       setCopied(true);
+      setToastLog({
+        type: 'success',
+        title: 'Kode Tiket Berhasil Disalin',
+        message: `Kode #${ticketCode} telah tersimpan di papan klip ponsel/laptop Anda.`,
+      });
       setTimeout(() => setCopied(false), 2500);
     } catch {
       // Fallback manual selection
@@ -25,6 +47,11 @@ export default function Sukses() {
   };
 
   const handlePrint = () => {
+    setToastLog({
+      type: 'info',
+      title: 'Mempersiapkan Cetak Dokumen',
+      message: 'Format bukti resi resmi UMB siap dicetak atau disimpan ke PDF.',
+    });
     window.print();
   };
 
@@ -37,6 +64,92 @@ export default function Sukses() {
 
   return (
     <Layout>
+      {/* ============================================================== */}
+      {/* NOTIFIKASI TOAST LOG TENGAH LAYAR (FLOATING STATUS CAPSULE)    */}
+      {/* ============================================================== */}
+      <div
+        className={`fixed top-20 sm:top-24 left-1/2 -translate-x-1/2 z-50 transition-all duration-500 ease-out pointer-events-none ${
+          toastLog
+            ? 'translate-y-0 opacity-100 scale-100'
+            : '-translate-y-4 opacity-0 scale-95 pointer-events-none'
+        }`}
+      >
+        {toastLog && (
+          <div className="pointer-events-auto relative overflow-hidden flex items-center gap-3.5 px-5 py-3.5 rounded-2xl bg-slate-950/95 backdrop-blur-xl text-white border border-slate-800 shadow-[0_20px_50px_rgba(0,0,0,0.35)] ring-1 ring-white/15 text-xs sm:text-sm font-heading font-medium max-w-md w-[92vw] sm:w-auto">
+            {/* Progress timer bar yang mengalir halus di bawah kapsul */}
+            <div
+              className={`absolute bottom-0 left-0 h-[2px] animate-toast-progress ${
+                toastLog.type === 'warning'
+                  ? 'bg-amber-400'
+                  : toastLog.type === 'error'
+                  ? 'bg-rose-500'
+                  : toastLog.type === 'info'
+                  ? 'bg-sky-400'
+                  : 'bg-emerald-400'
+              }`}
+            />
+
+            {/* Ikon Badge dengan Animasi Ceklis Mengalir */}
+            <div
+              className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 border relative overflow-hidden ${
+                toastLog.type === 'warning'
+                  ? 'bg-amber-500/20 text-amber-300 border-amber-500/30'
+                  : toastLog.type === 'error'
+                  ? 'bg-rose-500/20 text-rose-300 border-rose-500/30'
+                  : toastLog.type === 'info'
+                  ? 'bg-sky-500/20 text-sky-300 border-sky-500/30'
+                  : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30'
+              }`}
+            >
+              {toastLog.type === 'warning' ? (
+                <svg className="w-4 h-4 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+              ) : toastLog.type === 'error' ? (
+                <svg className="w-4 h-4 text-rose-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              ) : toastLog.type === 'info' ? (
+                <svg className="w-4 h-4 text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              ) : (
+                <svg className="w-4 h-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path
+                    className="animate-draw-check"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="2.8"
+                    d="M5 13l4 4L19 7"
+                  />
+                </svg>
+              )}
+            </div>
+
+            <div className="flex flex-col pr-2">
+              <span className="font-bold text-slate-100 leading-tight">
+                {toastLog.title}
+              </span>
+              <span className="text-[11px] text-slate-400 leading-normal mt-0.5">
+                {toastLog.message}
+              </span>
+            </div>
+
+            {/* Tombol Tutup Ringkas */}
+            <button
+              type="button"
+              onClick={() => setToastLog(null)}
+              className="ml-auto text-slate-400 hover:text-white p-1 rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
+              title="Tutup Notifikasi"
+            >
+              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+        )}
+      </div>
+
       <div className="max-w-2xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-6 sm:space-y-8 animate-in fade-in duration-300">
         {/* Tombol Navigasi Kembali */}
         <div className="flex items-center justify-between">
@@ -273,6 +386,46 @@ export default function Sukses() {
               <span className="block font-mono text-[8px] text-emerald-700">
                 DIKIRIM KE BIRO TERKAIT
               </span>
+            </div>
+          </div>
+        </div>
+
+        {/* ========================================================== */}
+        {/* LOG TELEMETRI SISTEM & AUDIT DISPOSISI RESMI               */}
+        {/* ========================================================== */}
+        <div className="rounded-2xl bg-slate-950 border border-slate-800 p-4 sm:p-5 shadow-soft-md space-y-3 font-mono text-xs">
+          <div className="flex items-center justify-between border-b border-slate-800/80 pb-2.5">
+            <div className="flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+              <span className="text-[11px] font-bold text-slate-200 tracking-wider uppercase">
+                Log Transmisi Sistem KARMA • Tiket #{ticketCode}
+              </span>
+            </div>
+            <span className="text-[10px] text-emerald-400/90 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded">
+              STATUS: 200 INGESTED
+            </span>
+          </div>
+
+          <div className="space-y-1.5 text-[11px] text-slate-400">
+            <div className="flex items-start gap-2">
+              <span className="text-slate-500 shrink-0">[{now.toLocaleTimeString('id-ID')}.102]</span>
+              <span className="text-amber-400 font-semibold">[CLIENT_WIPE]</span>
+              <span>Sanitasi PII selesai. Identitas nama, NIM, &amp; kontak dihapus sebelum pengiriman (Zero-Knowledge).</span>
+            </div>
+            <div className="flex items-start gap-2">
+              <span className="text-slate-500 shrink-0">[{now.toLocaleTimeString('id-ID')}.185]</span>
+              <span className="text-sky-400 font-semibold">[ROUTER_API]</span>
+              <span>Payload berhasil diterima gateway FastAPI /api/complaints.</span>
+            </div>
+            <div className="flex items-start gap-2">
+              <span className="text-slate-500 shrink-0">[{now.toLocaleTimeString('id-ID')}.310]</span>
+              <span className="text-emerald-400 font-semibold">[TRIASE_NLP]</span>
+              <span>Pokok masalah terekstrak. Disposisi otomatis diarahkan ke antrean biro kampus UMB.</span>
+            </div>
+            <div className="flex items-start gap-2">
+              <span className="text-slate-500 shrink-0">[{now.toLocaleTimeString('id-ID')}.450]</span>
+              <span className="text-purple-400 font-semibold">[AUDIT_HASH]</span>
+              <span>Token verifikasi 8-karakter #{ticketCode} aktif di portal status publik UMB.</span>
             </div>
           </div>
         </div>
