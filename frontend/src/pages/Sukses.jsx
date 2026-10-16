@@ -151,8 +151,8 @@ export default function Sukses() {
       </div>
 
       <div className="max-w-2xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-6 sm:space-y-8 animate-in fade-in duration-300">
-        {/* Tombol Navigasi Kembali */}
-        <div className="flex items-center justify-between">
+        {/* Tombol Navigasi Kembali (Sembunyi saat Cetak) */}
+        <div className="flex items-center justify-between no-print">
           <Link
             to="/"
             className="inline-flex items-center gap-2 text-xs font-heading font-semibold text-slate-500 hover:text-brand-950 transition-colors group"
@@ -170,101 +170,95 @@ export default function Sukses() {
         </div>
 
         {/* ========================================================== */}
-        {/* LEMBAR RESI TANDA TERIMA DIGITAL (ACADEMIC RECEIPT SLIP) */}
+        {/* SURAT RESMI BUKTI PENERIMAAN ASPIRASI (KOP SURAT UMB)      */}
         {/* ========================================================== */}
         <div
           ref={printRef}
-          className="relative bg-[#FAF9F5] border-2 border-[#D8CFBE] rounded-3xl p-6 sm:p-9 shadow-soft-lg space-y-6 overflow-hidden"
+          className="academic-official-receipt relative bg-white border-2 border-slate-200 sm:border-[#d5cfbe] rounded-2xl sm:rounded-3xl p-6 sm:p-8 shadow-soft-lg space-y-4 overflow-hidden text-slate-900"
         >
-          {/* Aksen Pita Garis Kop Resmi UMB di Atas */}
-          <div className="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-brand-950 via-brand-900 to-amber-500" />
+          {/* Aksen Kop Warna Web (Sembunyi saat Cetak) */}
+          <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-brand-950 via-brand-900 to-amber-500 no-print" />
 
-          {/* Watermark Logo UMB di Latar Belakang */}
-          <div className="absolute -right-10 -bottom-10 w-64 h-64 opacity-[0.03] pointer-events-none select-none">
-            <img src="/logo_mercubuana.png" alt="Watermark UMB" className="w-full h-full object-contain" />
-          </div>
-
-          {/* KOP RESMI LEMBAR PENERIMAAN ASPIRASI */}
-          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-6 border-b border-[#E3DCB8]/80">
-            <div className="flex items-center gap-3.5">
-              <div className="w-12 h-12 rounded-2xl bg-white border border-slate-200 p-1.5 shadow-2xs flex items-center justify-center shrink-0">
-                <img src="/logo_mercubuana.png" alt="Logo UMB" className="w-full h-full object-contain" />
+          {/* KOP SURAT RESMI UNIVERSITAS MERCU BUANA */}
+          <div className="border-b-2 border-slate-900 pb-2.5">
+            <div className="flex items-center gap-4">
+              <div className="w-16 h-16 sm:w-20 sm:h-20 shrink-0 flex items-center justify-center academic-kop-logo">
+                <img
+                  src="/logo_mercubuana.png"
+                  alt="Logo Universitas Mercu Buana"
+                  className="w-full h-full object-contain"
+                />
               </div>
-              <div className="space-y-0.5">
-                <div className="flex items-center gap-2">
-                  <span className="font-mono text-[9px] font-extrabold uppercase tracking-widest text-brand-900 bg-brand-50 border border-brand-200/60 px-1.5 py-0.2 rounded">
-                    FORM BUKTI REGISTRASI
-                  </span>
-                  <span className="text-[10px] font-mono text-slate-400">KARMA-REC/2026</span>
-                </div>
-                <h1 className="font-heading text-base sm:text-lg font-extrabold text-slate-900 leading-tight">
-                  Surat Bukti Penerimaan Aspirasi Mahasiswa
-                </h1>
-                <p className="text-[11px] font-mono text-slate-500">
-                  Universitas Mercu Buana • Sistem Triase Cerdas Terpadu
+
+              <div className="text-left space-y-0.5 flex-1">
+                <h3 className="font-heading font-extrabold text-[10px] sm:text-xs tracking-[0.2em] uppercase text-slate-700 leading-none">
+                  YAYASAN MENARA BHAKTI
+                </h3>
+                <h2 className="font-heading font-black text-lg sm:text-2xl text-[#0b1e3b] tracking-tight uppercase leading-tight">
+                  UNIVERSITAS MERCU BUANA
+                </h2>
+                <p className="font-heading font-bold text-[10px] sm:text-[11px] text-slate-800 tracking-wider uppercase leading-none">
+                  PUSAT LAYANAN TRIASE KELUHAN &amp; ASPIRASI MAHASISWA (KARMA)
+                </p>
+                <p className="text-[8.5px] sm:text-[9.5px] text-slate-500 font-sans leading-tight pt-0.5">
+                  Kampus Meruya: Jl. Meruya Selatan No. 1, Kembangan, Jakarta Barat 11650 | Telp: (021) 5840816 | Laman: www.mercubuana.ac.id | Pos-el: karma@mercubuana.ac.id
                 </p>
               </div>
             </div>
 
-            <div className="sm:text-right shrink-0">
-              <span className="inline-block px-2.5 py-1 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-300 font-mono text-[10px] font-extrabold uppercase tracking-wide">
-                TERDAFTAR RESMI
-              </span>
-              <p className="text-[10px] font-mono text-slate-400 mt-1">
-                KAMPUS MERUYA &amp; MENTENG
-              </p>
-            </div>
+            {/* Garis Ganda Standar Kop Surat Resmi (Double Rule) */}
+            <div className="mt-2 border-b-[2.5px] border-slate-900" />
+            <div className="mt-0.5 border-b-[0.75px] border-slate-700" />
           </div>
 
-          {/* KOTAK KODE TIKET & NOMOR AGENDA */}
-          <div className="p-5 sm:p-6 bg-white border border-[#D5CFBE] rounded-2xl shadow-2xs space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          {/* JUDUL DAN IDENTITAS DOKUMEN RESMI */}
+          <div className="text-center pt-0.5 pb-0.5 space-y-0.5">
+            <h1 className="font-heading font-black text-sm sm:text-base text-slate-950 uppercase tracking-wider underline decoration-slate-900 decoration-1 underline-offset-4">
+              SURAT BUKTI REGISTRASI &amp; TANDA TERIMA ASPIRASI
+            </h1>
+            <p className="font-mono text-[10px] sm:text-[11px] text-slate-600 font-bold">
+              Nomor Berkas: <span className="text-[#0b1e3b]">KARMA/UMB-REG/2026/X/{ticketCode}</span> • Sifat: <span className="text-emerald-700">DOKUMEN ADMINISTRATIF SAH</span>
+            </p>
+          </div>
+
+          {/* PENGANTAR RESMI */}
+          <p className="text-[10.5px] sm:text-xs text-slate-700 leading-relaxed text-justify">
+            Berdasarkan pencatatan Sistem Terpadu KARMA Universitas Mercu Buana, dengan ini diterbitkan tanda bukti registrasi digital resmi atas penyampaian aspirasi/keluhan mahasiswa civitas akademika dengan rincian parameter administratif sebagai berikut:
+          </p>
+
+          {/* KOTAK KODE TIKET & NOMOR REGISTRASI UTAMA */}
+          <div className="bg-slate-50 border border-slate-300 rounded-xl p-3 sm:p-3.5 space-y-1.5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <span className="text-[10px] font-heading font-extrabold uppercase tracking-wider text-slate-500 block">
-                  Nomor Registrasi Arsip (Kode Tiket):
+                <span className="text-[9px] font-mono font-bold uppercase tracking-wider text-slate-500 block">
+                  KODE TIKET PELACAKAN RESMI (SECURITY ACCESS TOKEN):
                 </span>
-                <span className="text-[11px] text-slate-400">
-                  Satu-satunya kunci autentikasi anonim untuk memantau progres disposisi biro.
+                <span className="font-mono text-2xl sm:text-3xl font-black tracking-[0.2em] text-[#0b1e3b] block">
+                  #{ticketCode}
+                </span>
+                <span className="text-[9.5px] sm:text-[10px] text-slate-500 font-sans">
+                  Satu-satunya kunci autentikasi digital untuk memantau disposisi &amp; tanggapan pejabat biro penanggung jawab UMB.
                 </span>
               </div>
-              <span className="text-[10px] font-mono font-bold text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded self-start sm:self-auto">
-                WAJIB DISIMPAN
-              </span>
-            </div>
 
-            {/* Display Tiket Besar dengan Tombol Salin */}
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-brand-950 text-white p-4 sm:p-5 rounded-xl border border-brand-900 shadow-soft-xs">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-lg bg-brand-900 border border-brand-800 flex items-center justify-center shrink-0">
-                  <span className="font-mono text-amber-400 font-bold text-lg">#</span>
-                </div>
-                <div className="space-y-0.5">
-                  <span className="text-[10px] font-mono text-brand-300 uppercase tracking-widest block font-medium">
-                    KODE TIKET PELACAKAN
-                  </span>
-                  <span className="font-mono text-2xl sm:text-3xl font-black tracking-[0.25em] text-white">
-                    {ticketCode}
-                  </span>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2 pt-2 sm:pt-0">
+              {/* Tombol Interaktif Web (Sembunyi saat Cetak) */}
+              <div className="flex items-center gap-2 no-print shrink-0">
                 <button
                   type="button"
                   onClick={handleCopy}
-                  className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 active:scale-[0.98] text-slate-950 font-heading font-extrabold text-xs transition-all shadow-2xs cursor-pointer"
-                  title="Salin kode ke papan klip ponsel/laptop"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 active:scale-[0.98] text-slate-950 font-heading font-bold text-xs transition-all shadow-2xs cursor-pointer"
+                  title="Salin kode ke clipboard"
                 >
                   {copied ? (
                     <>
-                      <svg className="w-4 h-4 text-slate-950" viewBox="0 0 20 20" fill="currentColor">
+                      <svg className="w-3.5 h-3.5 text-slate-950" viewBox="0 0 20 20" fill="currentColor">
                         <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                       </svg>
                       <span>Tersalin!</span>
                     </>
                   ) : (
                     <>
-                      <svg className="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
+                      <svg className="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor">
                         <path d="M8 3a1 1 0 011-1h2a1 1 0 110 2H9a1 1 0 01-1-1z" />
                         <path d="M6 3a2 2 0 00-2 2v11a2 2 0 002 2h8a2 2 0 002-2V5a2 2 0 00-2-2 3 3 0 01-3 2H9a3 3 0 01-3-2z" />
                       </svg>
@@ -276,10 +270,10 @@ export default function Sukses() {
                 <button
                   type="button"
                   onClick={handlePrint}
-                  className="hidden sm:inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg bg-brand-900 hover:bg-brand-850 text-slate-200 hover:text-white font-heading font-semibold text-xs border border-brand-800 transition-colors cursor-pointer"
-                  title="Cetak atau simpan struk sebagai PDF"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-heading font-semibold text-xs transition-all cursor-pointer shadow-2xs"
+                  title="Cetak Surat Bukti Resmi (A4)"
                 >
-                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
                   </svg>
                   <span>Cetak Resi</span>
@@ -288,112 +282,134 @@ export default function Sukses() {
             </div>
           </div>
 
-          {/* TABEL METADATA PENDAFTARAN RESMI */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-            <div className="p-3.5 bg-white border border-[#E5E0D8] rounded-xl space-y-1">
-              <span className="text-[10px] font-heading font-bold uppercase tracking-wider text-slate-500 block">
-                Waktu Terdaftar di Sistem:
-              </span>
-              <p className="font-mono font-semibold text-slate-800">
-                {formattedDate}
+          {/* TABEL RINCIAN PENCATATAN FORMAL */}
+          <div className="overflow-hidden border border-slate-300 rounded-xl">
+            <table className="w-full text-left text-xs border-collapse">
+              <tbody>
+                <tr className="border-b border-slate-200">
+                  <td className="w-2/5 py-1.5 px-3 bg-slate-50 font-heading font-bold text-slate-700 border-r border-slate-200">
+                    Waktu Pendaftaran Resmi
+                  </td>
+                  <td className="py-1.5 px-3 font-mono text-slate-900 font-semibold text-[11px]">
+                    {formattedDate} WIB (Cap Waktu Server Kampus UMB)
+                  </td>
+                </tr>
+                <tr className="border-b border-slate-200">
+                  <td className="py-1.5 px-3 bg-slate-50 font-heading font-bold text-slate-700 border-r border-slate-200">
+                    Status Kerahasiaan Identitas
+                  </td>
+                  <td className="py-1.5 px-3 text-slate-900 font-medium">
+                    <span className="font-mono text-emerald-700 font-bold">PII SANITIZED • ANONIM TOTAL</span> (Identitas disanitasi otomatis di peramban)
+                  </td>
+                </tr>
+                <tr className="border-b border-slate-200">
+                  <td className="py-1.5 px-3 bg-slate-50 font-heading font-bold text-slate-700 border-r border-slate-200">
+                    Kanal Triase &amp; Penelaah
+                  </td>
+                  <td className="py-1.5 px-3 text-slate-900 text-[11px]">
+                    Biro Penanggung Jawab Kampus UMB (BAP, BSP, BAK, BTI, BPM, BIMA, PPKS)
+                  </td>
+                </tr>
+                <tr className="border-b border-slate-200">
+                  <td className="py-1.5 px-3 bg-slate-50 font-heading font-bold text-slate-700 border-r border-slate-200">
+                    Standar Waktu Respons (SLA)
+                  </td>
+                  <td className="py-1.5 px-3 text-slate-900 font-semibold font-mono text-[11px]">
+                    Maksimal 1 x 24 Jam Hari Kerja Operasional Kampus
+                  </td>
+                </tr>
+                <tr>
+                  <td className="py-1.5 px-3 bg-slate-50 font-heading font-bold text-slate-700 border-r border-slate-200">
+                    Tautan Lacak Mandiri
+                  </td>
+                  <td className="py-1.5 px-3 font-mono text-[10.5px] text-[#0b1e3b]">
+                    http://localhost:4040/status?ticket={ticketCode}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          {/* KLAUSUL HAK AKADEMIK & PAKTA REKTORAT */}
+          <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-1 text-[9.5px] sm:text-[10px] leading-relaxed">
+            <p className="font-heading font-bold text-slate-800 uppercase tracking-wider">
+              KLAUSUL PENJAMINAN &amp; HAK AKADEMIK MAHASISWA:
+            </p>
+            <ol className="list-decimal pl-4 space-y-0.5 text-slate-700 font-sans">
+              <li>Surat bukti ini berkekuatan bukti administratif resmi bahwa aspirasi telah tercatat di basis data disposisi rektorat UMB.</li>
+              <li>Pelapor dijamin bebas dari intimidasi relasi kuasa, ancaman nilai, maupun sanksi akademik berdasarkan Pakta Integritas Rektorat UMB dan Permendikbudristek No. 30 Tahun 2021.</li>
+              <li>Perkembangan disposisi dan tanggapan resmi pejabat biro dapat dipantau mandiri kapan saja melalui portal resmi <span className="font-mono font-bold text-[#0b1e3b]">http://localhost:4040/status</span> dengan memasukkan kode tiket di atas tanpa perlu login akun.</li>
+            </ol>
+          </div>
+
+          {/* PENGESAHAN DOKUMEN & STEMPEL DINAS RESMI */}
+          <div className="pt-2 flex items-end justify-between border-t border-slate-200 text-xs">
+            {/* Validasi Barcode & Digital Hash */}
+            <div className="space-y-1">
+              <div className="p-1.5 border border-slate-300 rounded bg-white inline-block">
+                <div className="w-14 h-14 bg-slate-50 border border-slate-300 flex flex-col items-center justify-center text-center p-0.5">
+                  <svg className="w-9 h-9 text-slate-800" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.6" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
+                  </svg>
+                  <span className="font-mono text-[5.5px] text-slate-600 font-extrabold uppercase mt-0.5">
+                    SECURITY QR
+                  </span>
+                </div>
+              </div>
+              <p className="font-mono text-[7px] text-slate-500">
+                HASH: KARMA-{ticketCode}-VERIFIED
               </p>
-              <span className="text-[10px] text-slate-400">
-                Cap waktu UTC+7 Server Kampus
-              </span>
+              <p className="text-[7px] text-slate-400 font-sans leading-none">
+                Pindai untuk validasi dokumen asli UMB
+              </p>
             </div>
 
-            <div className="p-3.5 bg-white border border-[#E5E0D8] rounded-xl space-y-1">
-              <span className="text-[10px] font-heading font-bold uppercase tracking-wider text-slate-500 block">
-                Status Kerahasiaan Identitas:
-              </span>
-              <div className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-                <p className="font-mono font-bold text-emerald-800">
-                  PII SANITIZED • ANOMIN TOTAL
-                </p>
-              </div>
-              <span className="text-[10px] text-slate-400">
-                NIM &amp; nama civitas disamarkan otomatis oleh sistem
-              </span>
-            </div>
-          </div>
+            {/* Kolom Pengesahan & Stempel Resmi Kampus */}
+            <div className="text-center space-y-0.5 relative pr-1 academic-stamp">
+              <p className="text-[10px] text-slate-600">
+                Jakarta Barat, {formattedDate.split(',')[1]?.trim() || '16 Oktober 2026'}
+              </p>
+              <p className="text-[10.5px] font-bold text-slate-900 leading-tight">
+                An. Pimpinan Universitas Mercu Buana
+              </p>
+              <p className="text-[9px] text-slate-600 font-semibold leading-tight">
+                Kepala Unit Layanan Triase Aspirasi Civitas (KARMA)
+              </p>
 
-          {/* TAHAPAN DISPOSISI BIRO (ALUR RESMI) */}
-          <div className="space-y-3 pt-2">
-            <span className="font-heading font-extrabold text-slate-800 text-xs block uppercase tracking-wider">
-              Tahapan Lanjutan Penanganan Biro Kampus UMB:
-            </span>
-            <div className="space-y-2.5">
-              <div className="flex items-start gap-3 p-3 bg-white rounded-xl border border-slate-200">
-                <div className="w-6 h-6 rounded-full bg-emerald-100 text-emerald-800 font-mono font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
-                  ✓
-                </div>
-                <div className="space-y-0.5 text-xs">
-                  <p className="font-heading font-bold text-slate-800">
-                    Tahap 1: Registrasi Berkas &amp; Pembersihan Identitas (Selesai)
-                  </p>
-                  <p className="text-slate-600 leading-relaxed text-[11px]">
-                    Sistem KARMA telah menyamarkan data pribadi dan mengklasifikasikan pokok masalah ke unit kerja kampus yang relevan (BAP, BSP, BAK, BOP, BIRMAWA, atau BTI).
-                  </p>
+              {/* Stempel Fisik / Dinas Resmi UMB (Tinta Indigo Standar Universitas) */}
+              <div className="my-1 relative flex items-center justify-center">
+                <div className="w-[84px] h-[84px] rounded-full border-2 border-indigo-900/80 p-0.5 flex flex-col items-center justify-center text-center rotate-[-5deg] bg-indigo-50/20 shadow-2xs">
+                  <div className="w-full h-full rounded-full border border-dashed border-indigo-800/70 flex flex-col items-center justify-center p-0.5">
+                    <span className="font-heading text-[6px] font-black uppercase tracking-tight text-indigo-950 leading-none">
+                      UNIVERSITAS
+                    </span>
+                    <span className="font-heading text-[7.5px] font-black uppercase text-indigo-900 tracking-wider my-0.5 leading-none">
+                      MERCU BUANA
+                    </span>
+                    <span className="font-mono text-[5px] font-extrabold text-indigo-800 leading-none">
+                      ★ RESMI TERCATAT ★
+                    </span>
+                    <span className="font-mono text-[4.5px] text-indigo-700 mt-0.5 font-bold">
+                      SISTEM TRIASE KARMA
+                    </span>
+                  </div>
                 </div>
               </div>
 
-              <div className="flex items-start gap-3 p-3 bg-white rounded-xl border border-slate-200">
-                <div className="w-6 h-6 rounded-full bg-blue-100 text-blue-800 font-mono font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
-                  2
-                </div>
-                <div className="space-y-0.5 text-xs">
-                  <p className="font-heading font-bold text-slate-800">
-                    Tahap 2: Telaah &amp; Verifikasi Pejabat Biro Terkait (Sedang Berjalan)
-                  </p>
-                  <p className="text-slate-600 leading-relaxed text-[11px]">
-                    Kepala unit dan petugas lapangan menelaah aduan untuk merumuskan instruksi perbaikan teknis atau penyesuaian administratif.
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3 p-3 bg-white rounded-xl border border-slate-200">
-                <div className="w-6 h-6 rounded-full bg-slate-100 text-slate-500 font-mono font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
-                  3
-                </div>
-                <div className="space-y-0.5 text-xs">
-                  <p className="font-heading font-bold text-slate-800">
-                    Tahap 3: Penerbitan Berita Acara &amp; Solusi Kampus
-                  </p>
-                  <p className="text-slate-600 leading-relaxed text-[11px]">
-                    Tanggapan resmi yang disetujui pimpinan biro akan langsung diterbitkan ke lembar status kode tiket Anda.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* STEMPEL & MAKLUMAT RESMI PENJAMINAN */}
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-[#E3DCB8]/80">
-            <div className="text-[11px] text-slate-500 leading-relaxed">
-              <p className="font-semibold text-slate-700">Catatan Privasi Sistem:</p>
-              <p>KARMA tidak menyimpan kaitan antara akun email pribadi dengan isi keluhan ini.</p>
-            </div>
-
-            {/* Stempel Fisik Tanda Terima UMB */}
-            <div className="border-2 border-dashed border-emerald-700/60 rounded-xl px-4 py-2 bg-emerald-50/50 text-center shrink-0 rotate-[-1.5deg]">
-              <span className="block font-mono text-[9px] font-black uppercase tracking-widest text-emerald-900">
-                UNIVERSITAS MERCU BUANA
-              </span>
-              <span className="block font-heading text-xs font-black text-emerald-800 tracking-wider">
-                RESMI TERCATAT
-              </span>
-              <span className="block font-mono text-[8px] text-emerald-700">
-                DIKIRIM KE BIRO TERKAIT
-              </span>
+              <p className="text-[9px] font-bold text-slate-800 underline decoration-slate-400">
+                Dokumen Registrasi Elektronik Sah
+              </p>
+              <p className="text-[7.5px] text-slate-400 font-mono">
+                Disahkan otomatis via sistem terpadu sesuai UU ITE No. 11/2008
+              </p>
             </div>
           </div>
         </div>
 
         {/* ========================================================== */}
-        {/* TOMBOL AKSI UTAMA & NAVIGASI */}
+        {/* TOMBOL AKSI UTAMA & NAVIGASI (Sembunyi saat Cetak)         */}
         {/* ========================================================== */}
-        <div className="flex flex-col sm:flex-row gap-3 pt-2">
+        <div className="flex flex-col sm:flex-row gap-3 pt-2 no-print">
           <Link
             to={`/status?ticket=${ticketCode}`}
             className="flex-1 inline-flex justify-center items-center gap-2 px-6 py-3.5 rounded-xl bg-brand-900 hover:bg-brand-950 active:scale-[0.98] text-white font-heading font-bold text-sm shadow-soft-sm hover:shadow-soft-md transition-all cursor-pointer text-center"

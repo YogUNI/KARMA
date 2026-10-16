@@ -740,5 +740,98 @@ html {
   border-bottom-right-radius: 1.25rem;
 }
 
+/* ============================================================== */
+/* OFFICIAL ACADEMIC LETTER PRINT STYLES (A4 SINGLE SHEET EXACT)   */
+/* ============================================================== */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 8mm 12mm 8mm 12mm;
+  }
 
+  /* Sembunyikan SEMUA elemen web non-dokumen saat dicetak */
+  nav,
+  footer,
+  header,
+  .no-print,
+  #chatbot-widget,
+  .chat-widget-container,
+  button,
+  .print-hide {
+    display: none !important;
+    visibility: hidden !important;
+  }
+
+  /* Reset layout wrapper agar murni 1 lembar A4 tanpa scroll/break */
+  html,
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    font-size: 9.5pt !important;
+    line-height: 1.35 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  #root,
+  .min-h-screen,
+  main {
+    min-height: 0 !important;
+    height: auto !important;
+    background: #ffffff !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    display: block !important;
+  }
+
+  .max-w-2xl {
+    max-width: 100% !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  /* Dokumen resi resmi pas 1 lembar A4 murni tanpa terpotong */
+  .academic-official-receipt {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+
+  /* Spasi vertikal antar-seksi surat resmi agar presisi di A4 */
+  .academic-official-receipt > * + * {
+    margin-top: 3mm !important;
+  }
+
+  .academic-official-receipt table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+  }
+
+  .academic-official-receipt table,
+  .academic-official-receipt td,
+  .academic-official-receipt th {
+    border-color: #64748b !important;
+  }
+
+  /* Pastikan stempel dan logo tetap tampil jernih dengan warna asli saat cetak */
+  .academic-stamp,
+  .academic-kop-logo {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}
 
