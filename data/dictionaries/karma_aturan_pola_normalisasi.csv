@@ -1,0 +1,17 @@
+id,nama_aturan,pola_regex,aksi_pengganti,contoh,catatan,status
+R001,huruf_berulang,"(\w)\1{2,}",\1,bangeeet -> banget; yaaaa -> ya,Kurangi huruf berulang >=3 menjadi 1. Simpan jumlah pengulangan sbg fitur emosi sebelum dihapus.,draft_perlu_verifikasi
+R002,tanda_baca_berulang,"([!?.]){2,}",\1,parah!!!! -> parah!,Simpan hitungan tanda seru/tanya sbg fitur intensitas.,draft_perlu_verifikasi
+R003,angka_2_reduplikasi,\b([a-z]+)2\b,\1-\1,org2 -> orang-orang (setelah kamus); bener2 -> benar-benar,Terapkan SETELAH kamus; cegah salah pada kode seperti 'uts2' atau nomor.,draft_perlu_verifikasi
+R004,akhiran_ny,\b([a-z]+)ny\b,\1nya,nilainy -> nilainya,Hanya jika dasar+nya ada di kosakata; hindari kata 'ny'/'nyonya'.,draft_perlu_verifikasi
+R005,gaCOMBINED,"\bga([a-z]{2,})\b",tidak \1,gabisa -> tidak bisa,"Terapkan hanya jika sisa kata ada di kosakata (gabisa, gaada, gatau); 'gaji'/'gaya' BUKAN kasus ini.",draft_perlu_verifikasi
+R006,negasi_tunggal,\b(gak|ga|gk|nggak|ngga|enggak|engga)\b,tidak,gak bisa -> tidak bisa,Ganti saat berdiri sendiri.,draft_perlu_verifikasi
+R007,spasi_ganda,"\s{2,}", ,a   b -> a b,Normalisasi spasi.,draft_perlu_verifikasi
+R008,singkatan_titik_slash,\b(yg|dg|dgn|tsb)\.,\1,yg. -> yg,Buang titik setelah singkatan sebelum lookup kamus.,draft_perlu_verifikasi
+R009,kapital_semua,"[A-Z]{4,}",(fitur),NILAI BELUM KELUAR,Jangan ubah; hitung rasio huruf kapital sbg fitur emosi (marah/mendesak).,draft_perlu_verifikasi
+R010,dr_gelar,\bdr\.?\s+[A-Z],dr (dokter/gelar),dr. Andi -> dr. Andi,"Jika 'dr' diikuti nama berkapital, JANGAN diubah jadi 'dari'; dipakai masking.",draft_perlu_verifikasi
+R011,sapaan_nama,\b(pak|bu|bapak|ibu|prof|dr)\.?\s+[A-Z][a-z]+,(masking),pak Budi -> DOSEN_1,Dipakai modul masking.py; jangan hapus sapaan sebelum masking.,draft_perlu_verifikasi
+R012,huruf_tunggal,\b[gwnykq]\b,(butuh konteks),g bisa -> tidak bisa,Huruf tunggal ambigu; ganti hanya bila ada di kamus dan konteks cocok; fallback LLM.,draft_perlu_verifikasi
+R013,token_tanpa_vokal,"\b[bcdfghjklmnpqrstvwxyz]{2,5}\b",(lookup kamus),"tdk, krn, dgn, yg","Token tanpa vokal hampir pasti singkatan; lookup kamus, jika tak ada serahkan ke LLM.",draft_perlu_verifikasi
+R014,sambung_pisah,\b(ga|gak|gk|ngga)\s+([a-z]+)\b,tidak \2,ga bisa -> tidak bisa,Samakan penulisan 'gabisa' dan 'ga bisa'.,draft_perlu_verifikasi
+R015,url_email_telp_nim,(regex di masking.py),[URL]/[EMAIL]/[TELP]/[NIM],08123456789 -> [TELP],Lihat dokumen teknis bagian 8.1; wajib sebelum kamus & sebelum API.,draft_perlu_verifikasi
+R016,emoji_ke_fitur,(unicode emoji),(fitur),😭 🙏 🙂,"Petakan ke fitur sarkasme/emosi, bukan dihapus.",draft_perlu_verifikasi

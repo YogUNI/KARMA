@@ -73,8 +73,15 @@ export const BIROS = {
   },
   BIMA: {
     code: 'BIMA',
-    name: 'Biro Kemahasiswaan',
-    shortName: 'Ormawa & Prestasi',
+    name: 'Direktorat Kemahasiswaan (DITMAWA)',
+    shortName: 'DITMAWA (Ormawa & Beasiswa)',
+    badgeClass: 'bg-purple-50 text-purple-900 border-purple-300',
+    color: 'purple',
+  },
+  DITMAWA: {
+    code: 'BIMA',
+    name: 'Direktorat Kemahasiswaan (DITMAWA)',
+    shortName: 'DITMAWA (Ormawa & Beasiswa)',
     badgeClass: 'bg-purple-50 text-purple-900 border-purple-300',
     color: 'purple',
   },

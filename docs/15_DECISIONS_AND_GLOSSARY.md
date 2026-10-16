@@ -52,6 +52,16 @@ Format: `ADR-nnn · tanggal · status (diusulkan/diterima/diganti) · keputusan 
 ### ADR-008 · TBD · diusulkan · Penyedia LLM utama dan cadangan
 - Isi setelah T-03 dan T-31 (nama model dan tanggal tercatat).
 
+### ADR-012 · 2026-10-16 · diterima · Standardisasi Peta Biro, Batas Wewenang, dan Kanal Resmi UMB Berdasarkan Riset Empiris Haikal
+- Konteks: Riset dokumen resmi UMB per 15 Oktober 2026 (`docs/references/Biro_Kemahasiswaan_dan_Peta_Kanal_Aspirasi_Biro_UMB.pdf`) memetakan 10 unit resmi UMB dengan kanal terverifikasi, wewenang formal Ditmawa, dan loket fisik operasional kampus Meruya.
+- Keputusan:
+  1. Menyelaraskan taksonomi 8 kategori KARMA ke unit operasional resmi UMB: `AKD` (BAP & BOP/ULT), `DSN` (BPM & Dekanat Fakultas), `FAS` (BSP & BTI untuk proyektor kelas), `KEU` (BAK), `ADM` (BTI & Loket ULT Gedung D), `KMH` (Biro Kemahasiswaan), `KSJ` (Satgas PPKS & BPKPM), `LNN` (Biro Humas/osTicket).
+  2. Menerapkan *disambiguation boundary*: LCD proyektor dan PC thin client kelas ditangani BTI (bukan BSP); permohonan surat fisik dilayani loket ULT Gedung D Lt. Dasar Meruya (Senin-Sabtu 08.00-16.00); Biro Kemahasiswaan dilarang memutus masalah nilai akademik (BAP/Fakultas) atau tagihan UKT (BAK); kasus pelecehan/kekerasan seksual selalu dialihkan ke Satgas PPKS (hotline darurat `0897-6982-663`).
+  3. Memasukkan data kontak terverifikasi, nomor WA, dan jam loket fisik resmi UMB ke dalam bank pengetahuan RAG (`backend/app/knowledge_base/`) dan knowledge prompt.
+- Alasan: Menjamin respons AI terbebas dari halusinasi dan mencerminkan struktur birokrasi kampus UMB yang 100% nyata.
+- Konsekuensi: Prompt analizer, prompt reply, dataset generator, dan knowledge base RAG disinkronkan dengan data empiris ini.
+- Dokumen terdampak: `docs/22`, `docs/23`, `prompts/knowledge/umb_biro_knowledge.json`, `docs/PROGRESS.md`.
+
 ### Template ADR baru
 
 ```
@@ -64,7 +74,7 @@ Format: `ADR-nnn · tanggal · status (diusulkan/diterima/diganti) · keputusan 
 ```
 
 ### Riwayat perubahan kontrak
-(Catat tiap perubahan taksonomi/skema JSON/endpoint/tabel: tanggal, apa, siapa, commit.)
+- 2026-10-16: Penyelarasan batas wewenang triase biro dan kanal resmi UMB berdasarkan ADR-012 dan riset empiris Haikal. Commit: main.
 
 ---
 
@@ -118,6 +128,12 @@ Format: `ADR-nnn · tanggal · status (diusulkan/diterima/diganti) · keputusan 
 | PostgreSQL | Database relasional yang dipakai proyek ini (versi 16+) |
 | Alembic | Alat migrasi skema database; satu-satunya cara mengubah skema |
 | Migrasi | Revisi terversi yang mengubah skema database |
+| ULT | Unit Layanan Terpadu UMB di Gedung D Lt. Dasar Meruya (loket fisik surat & permohonan akademik) |
+| BOP | Biro Operasional Perkuliahan UMB (jadwal kuliah, dosen, ruang kelas, ujian ulang) |
+| Ditmawa | Direktorat Kemahasiswaan UMB (menaungi ormawa, beasiswa, SKP, karakter, penalaran) |
+| BPKPM | Biro Pembinaan Karakter dan Penalaran Mahasiswa (sub-struktur Ditmawa) |
+| Satgas PPKS | Satuan Tugas Pencegahan dan Penanganan Kekerasan Seksual UMB (hotline 0897-6982-663) |
+| osTicket | Sistem portal Support Center UMB (support.mercubuana.ac.id) pemilah tiket umum & customer care |
 | JSONB | Tipe PostgreSQL untuk menyimpan JSON terindeks (`result_json`, `entities_json`, `payload`) |
 | `karma` / `karma_test` | Database dev/demo dan database khusus tes (nama uji harus berakhiran `_test`) |
 | Docker Compose | Cara menjalankan PostgreSQL lokal lewat `docker-compose.yml` |

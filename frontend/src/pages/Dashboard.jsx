@@ -33,7 +33,7 @@ const BIRO_LIST = [
   { code: 'BPM', name: 'Biro Penjaminan Mutu (BPM)', deskripsi: 'Kedisiplinan Perkuliahan, Mutu Dosen & Transparansi Penilaian' },
   { code: 'BTI', name: 'Biro Teknologi Informasi (BTI)', deskripsi: 'Infrastruktur Digital, Portal SIA, WiFi Kampus & Akun SSO' },
   { code: 'BAK', name: 'Biro Administrasi Keuangan (BAK)', deskripsi: 'Validasi Pembayaran UKT/SPP, Virtual Account Bank & Tagihan' },
-  { code: 'BIMA', name: 'Biro Kemahasiswaan (BIMA)', deskripsi: 'Organisasi Mahasiswa, Beasiswa, Dispensasi Lomba & Prestasi' },
+  { code: 'BIMA', name: 'Direktorat Kemahasiswaan (DITMAWA)', deskripsi: 'Organisasi Mahasiswa (BEM/HIMA/UKM), Beasiswa, SKP, Dispensasi Lomba & Prestasi' },
   { code: 'PPKS', name: 'Satgas PPKS UMB', deskripsi: 'Pencegahan Kekerasan Seksual & Penanganan Kasus Sensitif Kerahasiaan Tinggi' },
 ];
 

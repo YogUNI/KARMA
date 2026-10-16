@@ -36,7 +36,7 @@ const DAFTAR_BIRO = [
   { kode: 'BPM', nama: 'Biro Penjaminan Mutu (LPM)', desc: 'Audit mutu dosen, kehadiran jam mengajar, transparansi nilai, dan silabus RPS.' },
   { kode: 'BTI', nama: 'Biro Teknologi Informasi', desc: 'Server portal SIA down, koneksi WiFi kampus, akun SSO terkunci, dan email student.' },
   { kode: 'BAK', nama: 'Biro Administrasi Keuangan', desc: 'Validasi lunas UKT/SPP, kendala nomor Virtual Account, dan dispensasi cicilan kuliah.' },
-  { kode: 'BIMA', nama: 'Biro Kemahasiswaan', desc: 'Organisasi kemahasiswaan (BEM/HIMA/UKM), beasiswa, SKP, dan dispensasi lomba.' },
+  { kode: 'BIMA', nama: 'Direktorat Kemahasiswaan (DITMAWA)', desc: 'Organisasi kemahasiswaan (BEM/HIMA/UKM), beasiswa, SKP, dan dispensasi lomba.' },
   { kode: 'PPKS', nama: 'Satgas PPKS UMB', desc: 'Ruang aman pelaporan kasus kekerasan, pelecehan, dan perundungan (whistleblower).' },
 ];
 

@@ -335,7 +335,7 @@ export default function AdminLogin() {
                 className="p-1.5 rounded-lg bg-slate-950 border border-slate-800 hover:border-amber-400/50 text-left transition-colors cursor-pointer group"
               >
                 <span className="text-[9px] font-mono text-rose-400 block font-bold truncate">
-                  ● Kemahasiswaan (BIMA)
+                  ● Kemahasiswaan (DITMAWA)
                 </span>
                 <span className="text-[10px] text-slate-300 block truncate font-mono">
                   biro.kemahasiswaan@...

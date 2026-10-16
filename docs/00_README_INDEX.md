@@ -22,6 +22,8 @@ Dokumen-dokumen ini dibuat supaya manusia dan agen AI (Antigravity) punya pemaha
 | 16 | `16_AGENT_OPERATING_MANUAL.md` | Peran agen, Loop Kerja, pemilihan tugas, otonomi hijau/merah, uji pemahaman | Agen (dan manusia yang mengawasi) |
 | 20 | `20_TECH_STACK.md` | Daftar teknologi resmi: backend, LLM/NLP, frontend, infrastruktur; status keputusan; yang tidak dipakai; tabel versi terpasang | Semua |
 | 21 | `21_PREREQUISITES_AND_LIMITS.md` | Prasyarat hari pertama, pekerjaan manusia, batas jujur paket ini | Semua |
+| 22 | `22_MASTER_DEVELOPMENT_PLAN.md` | Master plan pengembangan menyeluruh KARMA dari hulu ke hilir | Semua |
+| 23 | `23_NLP_RAG_BENCHMARK_EXECUTION_PLAN.md` | Master plan eksekusi NLP: Fine-Tuning IndoBERT, Engine RAG, & 3-Way Benchmark | Semua |
 | — | `templates/` | Draf Google Form dan pesan sebar, draf panduan pelabelan, templat log eksperimen, analisis kesalahan, sumber data | Haikal, Semua |
 | 19 | `19_TEAM_ROLES_AND_GIT_WORKFLOW.md` | Peran tim, kepemilikan folder, alur Git harian, aturan PR, cara bekerja dengan Antigravity per orang, pengaturan GitHub | Semua |
 | 17 | `17_VISION_AND_INNOVATION.md` | Ide inovasi, nilai pembeda, klaim boleh/tidak boleh, cerita demo | Semua |

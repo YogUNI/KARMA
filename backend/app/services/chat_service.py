@@ -420,7 +420,7 @@ class ChatService:
                     "3. **BPM (Biro Penjaminan Mutu & Dekanat)**: Kedisiplinan dosen, dosen telat/kosong, transparansi rubrik penilaian, dan etika mengajar di kelas.\n"
                     "4. **BTI (Biro Teknologi Informasi)**: Server portal SIA, jaringan WiFi @UMB-Hotspot/Eduroam, Single Sign-On (SSO), email student, dan e-learning.\n"
                     "5. **BAK (Biro Administrasi Keuangan)**: Biaya kuliah semesteran, tagihan UKT/SPP, Virtual Account Bank, dispensasi cicilan, dan denda.\n"
-                    "6. **BIMA (Biro Kemahasiswaan)**: Organisasi mahasiswa (BEM/HIMA/UKM), pencairan dana proposal kegiatan, surat izin/dispensasi lomba, dan beasiswa.\n"
+                    "6. **DITMAWA (Direktorat Kemahasiswaan)**: Organisasi mahasiswa (BEM/HIMA/UKM), pencairan dana proposal kegiatan, surat izin/dispensasi lomba, beasiswa, dan poin SKP.\n"
                     "7. **PPKS (Satgas Pencegahan & Penanganan Kekerasan Seksual)**: Pengaduan pelecehan seksual, kekerasan fisik/verbal, perundungan (bullying), dan intimidasi."
                 ),
                 detected_biro=None,
@@ -502,7 +502,7 @@ class ChatService:
             "dana proposal", "pencairan dana", "anggaran", "pinjam ruangan", "pinjam aula",
             "lomba", "kompetisi", "turnamen", "dispensasi lomba", "surat izin lomba",
             "skp", "satuan kredit partisipasi", "poin skp", "sertifikat", "beasiswa",
-            "kip", "kip-k", "kip kuliah"
+            "kip", "kip-k", "kip kuliah", "ditmawa", "birmawa", "kemahasiswaan"
         ]
 
         # 4.2 Hitung Skor Kecocokan Multi-Kata Kunci (Weighted Scoring)
@@ -720,19 +720,19 @@ class ChatService:
             elif best_biro == "BIMA":
                 return ChatResponse(
                     reply=(
-                        "Untuk urusan kemahasiswaan—seperti **pencairan dana proposal ormawa (BEM/HIMA/UKM), penerbitan surat dispensasi lomba tingkat regional/nasional, verifikasi poin SKP, serta beasiswa prestasi/KIP-Kuliah**—biro penanggung jawab resminya adalah **BIMA (Biro Kemahasiswaan)** UMB.\n\n"
-                        "Kamu bisa mengajukan laporan atau koordinasi berkas melalui menu **Kirim Keluhan** (kategori Kemahasiswaan / **BIMA**).\n"
-                        "Tim BIMA akan meninjau berkas administrasi dan memberikan balasan resmi terkait jadwal pencairan atau surat pengantar lomba."
+                        "Untuk urusan kemahasiswaan—seperti **pencairan dana proposal ormawa (BEM/HIMA/UKM), penerbitan surat dispensasi lomba tingkat regional/nasional, verifikasi poin SKP, serta beasiswa prestasi/KIP-Kuliah**—unit penanggung jawab resminya adalah **DITMAWA (Direktorat Kemahasiswaan)** UMB.\n\n"
+                        "Kamu bisa mengajukan laporan atau koordinasi berkas melalui menu **Kirim Keluhan** (kategori Kemahasiswaan / **DITMAWA**).\n"
+                        "Tim DITMAWA akan meninjau berkas administrasi dan memberikan balasan resmi terkait jadwal pencairan atau surat pengantar lomba."
                     ),
                     detected_biro="BIMA",
                     user_tone="santai",
                     suggested_followups=[
-                        "Berapa hari proses verifikasi proposal dana kegiatan oleh BIMA?",
+                        "Berapa hari proses verifikasi proposal dana kegiatan oleh DITMAWA?",
                         "Bagaimana cara klaim poin SKP untuk sertifikat lomba?"
                     ],
                     quick_action=ChatQuickAction(
                         type="create_complaint",
-                        label="Lapor ke Kemahasiswaan (BIMA)",
+                        label="Lapor ke Ditmawa (Kemahasiswaan)",
                         target_url="/kirim?biro=BIMA",
                     ),
                     session_id=session_id,

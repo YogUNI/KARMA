@@ -38,8 +38,8 @@ const BIRO_ACCENT = {
   BAP: { bg: 'bg-sky-50', text: 'text-sky-800', border: 'border-sky-300', label: 'BAP — Pembelajaran' },
   BPM: { bg: 'bg-teal-50', text: 'text-teal-800', border: 'border-teal-300', label: 'BPM — Penjaminan Mutu' },
   BTI: { bg: 'bg-cyan-50', text: 'text-cyan-800', border: 'border-cyan-300', label: 'BTI — Teknologi Informasi' },
-  BAK: { bg: 'bg-emerald-50', text: 'text-emerald-800', border: 'border-emerald-300', label: 'BAK — Keuangan' },
-  BIMA: { bg: 'bg-orange-50', text: 'text-orange-800', border: 'border-orange-300', label: 'BIMA — Kemahasiswaan' },
+  BIMA: { bg: 'bg-orange-50', text: 'text-orange-800', border: 'border-orange-300', label: 'DITMAWA — Kemahasiswaan' },
+  DITMAWA: { bg: 'bg-orange-50', text: 'text-orange-800', border: 'border-orange-300', label: 'DITMAWA — Kemahasiswaan' },
   PPKS: { bg: 'bg-rose-50', text: 'text-rose-800', border: 'border-rose-300', label: 'PPKS — Satgas Pencegahan KS' },
 };
 

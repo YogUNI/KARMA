@@ -307,7 +307,7 @@ export default function Sukses() {
                     Kanal Triase &amp; Penelaah
                   </td>
                   <td className="py-1.5 px-3 text-slate-900 text-[11px]">
-                    Biro Penanggung Jawab Kampus UMB (BAP, BSP, BAK, BTI, BPM, BIMA, PPKS)
+                    Biro Penanggung Jawab Kampus UMB (BAP, BSP, BAK, BTI, BPM, DITMAWA, PPKS)
                   </td>
                 </tr>
                 <tr className="border-b border-slate-200">

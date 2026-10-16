@@ -1,44 +1,87 @@
 {
   "university": "Universitas Mercu Buana (UMB)",
-  "campuses": ["Kampus Meruya (Utama)", "Kampus Menteng", "Kampus Warung Buncit", "Kampus Cipayung"],
-  "academic_portals": ["SIA (Sistem Informasi Akademik)", "Postiga UMB", "SSO (Single Sign-On)", "Kuliah Online / E-Learning"],
+  "campuses": [
+    "Kampus Meruya (Utama, Jakarta Barat)",
+    "Kampus Menteng (Jakarta Pusat)",
+    "Kampus Warung Buncit (Jakarta Selatan)",
+    "Kampus Kranggan / Cipayung"
+  ],
+  "academic_portals": [
+    "SIA (Sistem Informasi Akademik) - baa.mercubuana.ac.id",
+    "ULT (Unit Layanan Terpadu) - ult.mercubuana.ac.id",
+    "Support Center (osTicket) - support.mercubuana.ac.id",
+    "Postiga UMB",
+    "SSO (Single Sign-On)",
+    "FastLearning / Kuliah Online"
+  ],
+  "verified_physical_counters": {
+    "ULT": {
+      "name": "Unit Layanan Terpadu (ULT) & Biro Operasional Perkuliahan (BOP)",
+      "location": "Gedung D Lantai Dasar, Kampus Meruya",
+      "operating_hours": "Senin - Sabtu: 08.00 - 16.00 WIB",
+      "hotline_wa": ["0857-8522-0184", "0896-3615-1271"],
+      "phone": "+62 21 5840812",
+      "services": "Surat pengantar, surat keterangan aktif kuliah, legalisir, info ruang kelas, jadwal kuliah/dosen, pendaftaran bimbingan dan sidang"
+    },
+    "BIMA": {
+      "name": "Kantor Direktorat Kemahasiswaan (DITMAWA)",
+      "aliases": ["DITMAWA", "BIRMAWA", "Direktorat Kemahasiswaan", "Biro Kemahasiswaan"],
+      "location": "Kampus Meruya",
+      "hotline_meruya": "0853-9667-0345",
+      "hotline_cabang": "0821-1219-2279",
+      "klinik_kampus": "0812-9930-0496 (Senin-Jumat 08.00-16.00, Sabtu 08.00-14.00)"
+    },
+    "PPKS": {
+      "name": "Satgas Pencegahan dan Penanganan Kekerasan Seksual (Satgas PPK UMB)",
+      "portal": "mercubuana.ac.id/satgasppk",
+      "hotline_darurat_24h": "0897-6982-663",
+      "services": "Laporan kekerasan seksual, perundungan (bullying), intimidasi, pendampingan korban dengan kerahasiaan identitas penuh"
+    }
+  },
   "bureaus": {
     "BSP": {
       "code": "BSP",
       "official_name": "Biro Sarana dan Prasarana",
-      "website": "bsp.mercubuana.ac.id",
+      "website": "mercubuana.ac.id/biro-kampus",
       "category_code": "FAS",
       "domain": "Fasilitas Fisik, Aset Kampus & Infrastruktur Ruang",
+      "public_channel_status": "Kanal pengaduan publik mandiri tidak terdokumentasi di web resmi UMB (diselesaikan via KARMA)",
       "responsibilities": [
         "Pendingin ruangan (AC) kelas, laboratorium, dan aula kampus",
-        "Proyektor display HDMI/VGA dan sound system ruang kuliah",
-        "Operasional lift gedung kuliah (Gedung D, Menara Tower)",
         "Kebersihan, ketersediaan air, dan kelayakan sanitasi toilet kampus",
+        "Operasional lift gedung kuliah (Gedung D, Gedung Menara)",
         "Penerangan lampu ruang kelas, koridor, dan tangga darurat",
-        "Kerapian dan kelayakan kursi, meja kuliah, dan stop kontak",
+        "Kerapian dan kelayakan kursi, meja kuliah, stop kontak, dan sound system kelas",
         "Tata kelola lahan parkir kendaraan mahasiswa dan keamanan pos"
       ],
-      "keywords": ["ac", "panas", "pengap", "proyektor", "lift", "toilet", "kamar mandi", "lampu", "kursi", "meja", "parkiran", "gedung d", "menara", "kabel", "colokan", "bocor"]
+      "disambiguation_boundary": "AC, sound system, lampu, toilet, lift, kursi/meja -> BSP. KHUSUS LCD Proyektor dan PC Thin Client di kelas ditangani BTI.",
+      "keywords": ["ac", "panas", "pengap", "lift", "toilet", "kamar mandi", "lampu", "kursi", "meja", "parkiran", "gedung d", "menara", "kabel", "colokan", "bocor", "sound system", "speaker"]
     },
     "BAP": {
       "code": "BAP",
       "official_name": "Biro Administrasi Pembelajaran",
-      "website": "bap.mercubuana.ac.id",
+      "aliases": ["BAP", "BAA", "Biro Operasional Perkuliahan (BOP)", "Unit Layanan Terpadu (ULT)"],
+      "website": "baa.mercubuana.ac.id",
+      "email": "pelayanan.bap@mercubuana.ac.id",
+      "hotline_wa": "0851-8315-3369",
       "category_code": "AKD",
-      "domain": "Administrasi Kurikulum, Pembelajaran, dan Kelulusan",
+      "domain": "Administrasi Kurikulum, Pembelajaran, KRS, dan Kelulusan",
+      "physical_counter": "Didukung oleh Unit Layanan Terpadu (ULT) Gedung D Lantai Dasar Kampus Meruya",
       "responsibilities": [
-        "Jadwal perkuliahan semester dan kalender akademik",
+        "Jadwal perkuliahan semester dan kalender akademik UMB",
         "Pemilihan mata kuliah dan pengisian KRS online di portal SIA",
+        "Pembukaan lock KRS karena keterlambatan administrasi / perwalian",
         "Kapasitas kuota kelas kuliah tatap muka dan paralel",
         "Pengumuman nilai akhir, kartu hasil studi (KHS), dan perbaikan nilai",
-        "Pencetakan transkrip akademik, surat keterangan aktif kuliah",
-        "Pendaftaran sidang skripsi, tugas akhir (TA), dan yudisium"
+        "Pencetakan transkrip akademik, surat keterangan aktif kuliah, dan surat lulus",
+        "Pendaftaran sidang skripsi, tugas akhir (TA), yudisium, dan wisuda"
       ],
-      "keywords": ["krs", "khs", "mata kuliah", "matkul", "kuota kelas", "bentrok", "jadwal", "transkrip", "nilai", "sidang", "skripsi", "yudisium", "semester", "sks"]
+      "disambiguation_boundary": "KRS, nilai, transkrip, ijazah, wisuda -> BAP/BOP. Surat pengantar & aktif kuliah dilayani loket ULT Gedung D Lt. Dasar.",
+      "keywords": ["krs", "khs", "mata kuliah", "matkul", "kuota kelas", "bentrok", "jadwal", "transkrip", "nilai", "sidang", "skripsi", "yudisium", "semester", "sks", "lock krs", "ijazah", "wisuda"]
     },
     "BPM": {
       "code": "BPM",
-      "official_name": "Biro Penjaminan Mutu Internal (Lembaga Penjaminan Mutu)",
+      "official_name": "Biro Penjaminan Mutu & Dekanat Fakultas",
       "website": "lpm.mercubuana.ac.id",
       "category_code": "DSN",
       "domain": "Audit Mutu Pembelajaran & Kinerja Dosen Pengampu",
@@ -47,24 +90,30 @@
         "Penggantian sesi kuliah yang tidak sesuai kesepakatan RPS",
         "Objektivitas dan transparansi rubrik penilaian dosen kepada mahasiswa",
         "Evaluasi kompetensi pengajaran dan etika komunikasi dosen di kelas",
-        "Monitoring kesesuaian silabus dan tugas kuliah dengan standar mutu"
+        "Monitoring tindak lanjut Evaluasi Dosen oleh Mahasiswa (EDOM)",
+        "Koordinasi evaluasi mutu bersama Ketua Program Studi dan Wakil Dekan Fakultas"
       ],
-      "keywords": ["dosen", "pengampu", "telat", "tidak masuk", "kosong", "materi", "rps", "silabus", "pelit nilai", "tidak adil", "etika mengajar", "audit", "mutu", "evaluasi"]
+      "disambiguation_boundary": "Keluhan terkait dosen mangkir, dosen tidak masuk, materi ajar tidak sesuai, atau etika dosen -> BPM / Fakultas.",
+      "keywords": ["dosen", "pengampu", "telat", "tidak masuk", "kosong", "materi", "rps", "silabus", "pelit nilai", "tidak adil", "etika mengajar", "audit", "mutu", "evaluasi", "edom", "kaprodi"]
     },
     "BTI": {
       "code": "BTI",
       "official_name": "Biro Teknologi Informasi",
       "website": "bti.mercubuana.ac.id",
+      "portal_support": "support.mercubuana.ac.id",
+      "hotline": "0851-3337-0871",
       "category_code": "ADM",
-      "domain": "Infrastruktur IT, Jaringan Internet & Sistem Informasi",
+      "domain": "Infrastruktur IT, Jaringan Internet, Sistem Informasi & Perangkat Kelas",
       "responsibilities": [
-        "Kelancaran server portal SIA UMB, Postiga, dan e-learning",
+        "Kelancaran server portal SIA UMB (baa.mercubuana.ac.id), Postiga, dan FastLearning",
         "Kualitas koneksi internet WiFi kampus (@UMB-Hotspot, Eduroam)",
-        "Manajemen akun Single Sign-On (SSO) dan reset kata sandi",
+        "Manajemen akun Single Sign-On (SSO) dan reset kata sandi mahasiswa",
         "Aktivasi akun email resmi mahasiswa @student.mercubuana.ac.id",
+        "Dukungan teknis LCD proyektor dan PC thin client di ruang kelas",
         "Lisensi perangkat lunak akademik (Microsoft 365, MATLAB, Google Workspace)"
       ],
-      "keywords": ["wifi", "internet", "sso", "portal sia", "server down", "error 500", "lemot", "postiga", "email student", "reset password", "login gagal", "jaringan", "loading"]
+      "disambiguation_boundary": "SIA, SSO, WiFi, email student, serta proyektor LCD & PC thin client kelas -> BTI. Masalah listrik/AC/sound system kelas -> BSP.",
+      "keywords": ["wifi", "internet", "sso", "portal sia", "server down", "error 500", "lemot", "postiga", "email student", "reset password", "login gagal", "jaringan", "loading", "proyektor", "thin client", "fastlearning"]
     },
     "BAK": {
       "code": "BAK",
@@ -76,40 +125,68 @@
         "Sinkronisasi status lunas pembayaran UKT / SPP di portal SIA",
         "Kendala nomor Virtual Account (VA) Bank mitra (BCA, BNI, Mandiri)",
         "Pengajuan surat penangguhan atau dispensasi cicilan biaya kuliah",
+        "Pembukaan tagihan sidang, wisuda, dan buku akademik",
         "Klarifikasi tagihan ganda atau selisih nominal pembayaran",
         "Denda keterlambatan pembayaran biaya semester"
       ],
-      "keywords": ["ukt", "spp", "biaya kuliah", "virtual account", "va", "bank", "bca", "bni", "mandiri", "lunas", "tagihan", "cicilan", "dispensasi", "keuangan", "denda"]
+      "disambiguation_boundary": "Tagihan, cicilan UKT, VA bank, denda pembayaran -> BAK. Pencairan beasiswa & informasi beasiswa baru -> BIMA.",
+      "keywords": ["ukt", "spp", "biaya kuliah", "virtual account", "va", "bank", "bca", "bni", "mandiri", "lunas", "tagihan", "cicilan", "dispensasi", "keuangan", "denda", "tagihan sidang"]
     },
     "BIMA": {
       "code": "BIMA",
-      "official_name": "Biro Kemahasiswaan",
+      "official_name": "Direktorat Kemahasiswaan (DITMAWA)",
+      "aliases": ["DITMAWA", "BIRMAWA", "Direktorat Kemahasiswaan", "Biro Kemahasiswaan", "BPKPM", "BPKKPU"],
       "website": "kemahasiswaan.mercubuana.ac.id",
+      "portal_ditmawa": "ditmawa.mercubuana.ac.id",
+      "hotline_meruya": "0853-9667-0345",
+      "hotline_cabang": "0821-1219-2279",
+      "klinik_kampus": "0812-9930-0496",
       "category_code": "KMH",
-      "domain": "Pengembangan Mahasiswa, Ormawa, Prestasi & Beasiswa",
+      "domain": "Ormawa, Pembinaan Karakter, Penalaran, Beasiswa & Layanan Mahasiswa",
       "responsibilities": [
-        "Pencairan dana anggaran kegiatan BEM, HIMA, dan Unit Kegiatan Mahasiswa (UKM)",
+        "Pengendalian kegiatan organisasi kemahasiswaan (BEM, HIMA, DPM, UKM)",
+        "Pencairan dana anggaran kegiatan ormawa dan evaluasi LPJ",
         "Penerbitan surat dispensasi akademik keikutsertaan lomba mahasiswa",
-        "Verifikasi dan validasi Satuan Kredit Partisipasi (SKP) / portofolio",
+        "Verifikasi dan validasi Satuan Kredit Prestasi (SKP) / portofolio mahasiswa",
         "Informasi pendaftaran dan seleksi beasiswa prestasi / KIP Kuliah",
-        "Layanan konseling umum pengembangan diri mahasiswa"
+        "Pengadaan dan pembagian jas almamater mahasiswa",
+        "Layanan kesehatan klinik kampus dan konseling pengembangan karakter"
       ],
-      "keywords": ["bem", "hima", "ukm", "ormawa", "dana kegiatan", "proposal", "dispensasi lomba", "skp", "sertifikat", "beasiswa", "kip", "prestasi", "konseling"]
+      "disambiguation_boundary": "Ormawa, beasiswa, SKP, jas almamater, lomba mhs -> DITMAWA / BIRMAWA. DITMAWA TIDAK berwenang memutus nilai akademik (ke BAP/Fakultas) atau tagihan UKT (ke BAK).",
+      "keywords": ["ditmawa", "birmawa", "kemahasiswaan", "bem", "hima", "ukm", "ormawa", "dana kegiatan", "proposal", "dispensasi lomba", "skp", "sertifikat", "beasiswa", "kip", "prestasi", "konseling", "jas almamater", "klinik"]
     },
     "PPKS": {
       "code": "PPKS",
       "official_name": "Satuan Tugas Pencegahan dan Penanganan Kekerasan Seksual (Satgas PPK UMB)",
-      "website": "mercubuana.ac.id/satgas-ppks",
+      "website": "mercubuana.ac.id/satgasppk",
+      "hotline_darurat_24h": "0897-6982-663",
       "category_code": "KSJ",
-      "domain": "Pencegahan & Penanganan Kasus Sensitif, Kekerasan & Intimidasi",
+      "domain": "Pencegahan & Penanganan Kasus Sensitif, Kekerasan, Pelecehan & Intimidasi",
       "responsibilities": [
-        "Penerimaan pengaduan kekerasan dan pelecehan seksual di kampus",
-        "Pendampingan psikologis dan hukum korban pelecehan/kekerasan",
-        "Investigasi pelanggaran kode etik pelecehan oleh oknum civitas akademika",
-        "Penanganan perundungan (bullying) dan intimidasi ekstrim",
-        "Penjaminan kerahasiaan identitas saksi dan pelapor (Whistleblower Protection)"
+        "Penerimaan laporan kekerasan fisik, pelecehan seksual, dan perundungan (bullying)",
+        "Pendampingan psikologis, medis, dan hukum korban kekerasan di kampus",
+        "Investigasi pelanggaran kode etik integritas dan moralitas civitas akademika",
+        "Penjaminan kerahasiaan identitas saksi dan pelapor (Whistleblower Protection)",
+        "Pemberian sanksi administratif dan rujukan hukum bekerjasama dengan Rektorat"
       ],
-      "keywords": ["pelecehan", "kekerasan seksual", "cabul", "diraba", "catcalling", "intimidasi", "diancam", "perundungan", "bullying", "trauma", "satgas ppks", "pemerasan seksual"]
+      "disambiguation_boundary": "Semua kasus kekerasan seksual, pelecehan verbal/fisik, KBGO, dan ancaman fisik -> PPKS. Selalu memicu needs_human_review=true dan jalur darurat.",
+      "keywords": ["pelecehan", "kekerasan seksual", "cabul", "diraba", "catcalling", "intimidasi", "diancam", "perundungan", "bullying", "trauma", "satgas ppks", "pemerasan seksual", "kbgo"]
+    },
+    "HUMAS": {
+      "code": "HUMAS",
+      "official_name": "Biro Hubungan Masyarakat & Customer Care",
+      "website": "support.mercubuana.ac.id",
+      "email": "humas@mercubuana.ac.id",
+      "hotline_wa": "+62-852-1839-3893",
+      "category_code": "LNN",
+      "domain": "Informasi Publik, Hubungan Eksternal, Pengaduan Umum & Lain-lain",
+      "responsibilities": [
+        "Penyampaian informasi resmi kegiatan universitas dan pengumuman rektorat",
+        "Penerimaan saran, masukan umum, dan komplain non-spesifik via osTicket Support Center",
+        "Pengelolaan media sosial resmi UMB (Instagram @birohumas.umb)"
+      ],
+      "disambiguation_boundary": "Aspirasi umum civitas yang tidak masuk ke dalam wewenang 7 biro teknis lainnya -> HUMAS (Kategori LNN).",
+      "keywords": ["humas", "informasi umum", "customer care", "saran", "masukan", "tanya", "umum", "sosmed", "pengumuman"]
     }
   }
 }

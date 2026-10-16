@@ -1,0 +1,134 @@
+id,bentuk_informal,bentuk_baku,kata_dasar,pola_imbuhan,ambigu,catatan,status
+A0001,ngerjain,mengerjakan,kerja,nge-,ya,juga 'mengerjai' (mengakali/mengerjai orang): 'dosen ngerjain mahasiswa',draft_perlu_verifikasi
+A0002,dikerjain,dikerjakan,kerja,di-...-in,ya,juga 'dikerjai' (dikibuli),draft_perlu_verifikasi
+A0003,ngurus,mengurus,urus,n-,tidak,,draft_perlu_verifikasi
+A0004,ngurusin,mengurus,urus,nge-...-in,tidak,'ngurusin' juga 'mengurusi',draft_perlu_verifikasi
+A0005,diurusin,diurus,urus,di-...-in,tidak,,draft_perlu_verifikasi
+A0006,nyari,mencari,cari,ny-,tidak,,draft_perlu_verifikasi
+A0007,nanya,bertanya,tanya,n-,tidak,,draft_perlu_verifikasi
+A0008,nanyain,menanyakan,tanya,n-...-in,tidak,,draft_perlu_verifikasi
+A0009,ditanyain,ditanyakan,tanya,di-...-in,tidak,,draft_perlu_verifikasi
+A0010,nulis,menulis,tulis,n-,tidak,,draft_perlu_verifikasi
+A0011,ngirim,mengirim,kirim,ng-,tidak,,draft_perlu_verifikasi
+A0012,ngirimin,mengirimkan,kirim,ng-...-in,tidak,,draft_perlu_verifikasi
+A0013,dikirimin,dikirimkan,kirim,di-...-in,tidak,,draft_perlu_verifikasi
+A0014,nunggu,menunggu,tunggu,n-,tidak,,draft_perlu_verifikasi
+A0015,nungguin,menunggu,tunggu,n-...-in,tidak,,draft_perlu_verifikasi
+A0016,ditungguin,ditunggu,tunggu,di-...-in,tidak,,draft_perlu_verifikasi
+A0017,ngeluh,mengeluh,keluh,nge-,tidak,,draft_perlu_verifikasi
+A0018,ngeluhin,mengeluhkan,keluh,nge-...-in,tidak,,draft_perlu_verifikasi
+A0019,ngomong,berbicara,omong,ng-,tidak,,draft_perlu_verifikasi
+A0020,ngasih,memberi,kasih,ng-,tidak,,draft_perlu_verifikasi
+A0021,dikasih,diberi,kasih,di-,tidak,,draft_perlu_verifikasi
+A0022,dikasih tau,diberi tahu,kasih tahu,di-,tidak,,draft_perlu_verifikasi
+A0023,ngabarin,mengabari,kabar,ng-...-in,tidak,,draft_perlu_verifikasi
+A0024,ngecek,mengecek,cek,nge-,tidak,,draft_perlu_verifikasi
+A0025,dicek,diperiksa,cek,di-,tidak,'dicek' sudah lazim; opsional diubah,draft_perlu_verifikasi
+A0026,ngecekin,memeriksa,cek,nge-...-in,tidak,,draft_perlu_verifikasi
+A0027,ngebantu,membantu,bantu,nge-,tidak,,draft_perlu_verifikasi
+A0028,bantuin,membantu,bantu,-in,tidak,,draft_perlu_verifikasi
+A0029,dibantuin,dibantu,bantu,di-...-in,tidak,,draft_perlu_verifikasi
+A0030,ngejelasin,menjelaskan,jelas,nge-...-in,tidak,,draft_perlu_verifikasi
+A0031,jelasin,menjelaskan,jelas,-in,tidak,,draft_perlu_verifikasi
+A0032,dijelasin,dijelaskan,jelas,di-...-in,tidak,,draft_perlu_verifikasi
+A0033,nyelesein,menyelesaikan,selesai,ny-...-in,tidak,,draft_perlu_verifikasi
+A0034,diselesein,diselesaikan,selesai,di-...-in,tidak,,draft_perlu_verifikasi
+A0035,beresin,membereskan,beres,-in,tidak,,draft_perlu_verifikasi
+A0036,benerin,memperbaiki,benar,-in,tidak,,draft_perlu_verifikasi
+A0037,ngebenerin,memperbaiki,benar,nge-...-in,tidak,,draft_perlu_verifikasi
+A0038,betulin,memperbaiki,betul,-in,tidak,,draft_perlu_verifikasi
+A0039,dibenerin,diperbaiki,benar,di-...-in,tidak,,draft_perlu_verifikasi
+A0040,nyampein,menyampaikan,sampai,ny-...-in,tidak,,draft_perlu_verifikasi
+A0041,disampein,disampaikan,sampai,di-...-in,tidak,,draft_perlu_verifikasi
+A0042,nyuruh,menyuruh,suruh,ny-,tidak,,draft_perlu_verifikasi
+A0043,dibatalin,dibatalkan,batal,di-...-in,tidak,,draft_perlu_verifikasi
+A0044,ngebatalin,membatalkan,batal,nge-...-in,tidak,,draft_perlu_verifikasi
+A0045,dihapusin,dihapus,hapus,di-...-in,tidak,,draft_perlu_verifikasi
+A0046,dibalesin,dibalas,balas,di-...-in,tidak,,draft_perlu_verifikasi
+A0047,dibales,dibalas,balas,di-,tidak,,draft_perlu_verifikasi
+A0048,ngebales,membalas,balas,nge-,tidak,,draft_perlu_verifikasi
+A0049,dijawabin,dijawab,jawab,di-...-in,tidak,,draft_perlu_verifikasi
+A0050,ngejawab,menjawab,jawab,nge-,tidak,,draft_perlu_verifikasi
+A0051,dibayarin,dibayarkan,bayar,di-...-in,ya,juga 'dibayari' (ditraktir),draft_perlu_verifikasi
+A0052,bayarin,membayarkan,bayar,-in,ya,juga 'membayari',draft_perlu_verifikasi
+A0053,ngelunasin,melunasi,lunas,nge-...-in,tidak,,draft_perlu_verifikasi
+A0054,dilunasin,dilunasi,lunas,di-...-in,tidak,,draft_perlu_verifikasi
+A0055,ngajuin,mengajukan,ajukan,ng-...-in,tidak,,draft_perlu_verifikasi
+A0056,diajuin,diajukan,ajukan,di-...-in,tidak,,draft_perlu_verifikasi
+A0057,ngumpulin,mengumpulkan,kumpul,ng-...-in,tidak,,draft_perlu_verifikasi
+A0058,dikumpulin,dikumpulkan,kumpul,di-...-in,tidak,,draft_perlu_verifikasi
+A0059,ngelapor,melapor,lapor,nge-,tidak,,draft_perlu_verifikasi
+A0060,ngelaporin,melaporkan,lapor,nge-...-in,tidak,,draft_perlu_verifikasi
+A0061,dilaporin,dilaporkan,lapor,di-...-in,tidak,,draft_perlu_verifikasi
+A0062,ngadu,mengadu,adu,ng-,tidak,,draft_perlu_verifikasi
+A0063,ngaduin,mengadukan,adu,ng-...-in,tidak,,draft_perlu_verifikasi
+A0064,diaduin,diadukan,adu,di-...-in,tidak,,draft_perlu_verifikasi
+A0065,ngeluarin,mengeluarkan,keluar,nge-...-in,tidak,,draft_perlu_verifikasi
+A0066,dikeluarin,dikeluarkan,keluar,di-...-in,tidak,,draft_perlu_verifikasi
+A0067,keliatan,terlihat,lihat,ke-,tidak,,draft_perlu_verifikasi
+A0068,kedengeran,terdengar,dengar,ke-,tidak,,draft_perlu_verifikasi
+A0069,ketinggalan,tertinggal,tinggal,ke-...-an,ya,juga 'ketinggalan (info/jadwal/kelas)',draft_perlu_verifikasi
+A0070,kelewat,terlewat,lewat,ke-,tidak,,draft_perlu_verifikasi
+A0071,kelupaan,terlupa,lupa,ke-...-an,tidak,,draft_perlu_verifikasi
+A0072,kepake,terpakai,pakai,ke-,tidak,,draft_perlu_verifikasi
+A0073,ketemu,bertemu,temu,ke-,tidak,,draft_perlu_verifikasi
+A0074,ketauan,ketahuan,tahu,ke-,tidak,,draft_perlu_verifikasi
+A0075,kejebak,terjebak,jebak,ke-,tidak,,draft_perlu_verifikasi
+A0076,keblokir,terblokir,blokir,ke-,tidak,,draft_perlu_verifikasi
+A0077,kehapus,terhapus,hapus,ke-,tidak,,draft_perlu_verifikasi
+A0078,keinput,terinput,input,ke-,tidak,,draft_perlu_verifikasi
+A0079,ketolak,tertolak,tolak,ke-,tidak,,draft_perlu_verifikasi
+A0080,ketunda,tertunda,tunda,ke-,tidak,,draft_perlu_verifikasi
+A0081,ngobrol,bercakap-cakap,obrol,ng-,tidak,,draft_perlu_verifikasi
+A0082,ngebahas,membahas,bahas,nge-,tidak,,draft_perlu_verifikasi
+A0083,ngejar,mengejar,jar,nge-,tidak,,draft_perlu_verifikasi
+A0084,ngerasa,merasa,rasa,nge-,tidak,,draft_perlu_verifikasi
+A0085,ngerasain,merasakan,rasa,nge-...-in,tidak,,draft_perlu_verifikasi
+A0086,dirasain,dirasakan,rasa,di-...-in,tidak,,draft_perlu_verifikasi
+A0087,ngalamin,mengalami,alam,ng-...-in,tidak,,draft_perlu_verifikasi
+A0088,dialamin,dialami,alam,di-...-in,tidak,,draft_perlu_verifikasi
+A0089,ngubah,mengubah,ubah,ng-,tidak,,draft_perlu_verifikasi
+A0090,ngerubah,mengubah,ubah,nge-,tidak,'merubah' tidak baku,draft_perlu_verifikasi
+A0091,ngeganti,mengganti,ganti,nge-,tidak,,draft_perlu_verifikasi
+A0092,ngegantiin,menggantikan,ganti,nge-...-in,tidak,,draft_perlu_verifikasi
+A0093,digantiin,digantikan,ganti,di-...-in,tidak,,draft_perlu_verifikasi
+A0094,ngejanjiin,menjanjikan,janji,nge-...-in,tidak,,draft_perlu_verifikasi
+A0095,dijanjiin,dijanjikan,janji,di-...-in,tidak,sering konteks keluhan: dijanjikan tapi tidak terealisasi,draft_perlu_verifikasi
+A0096,ngecewain,mengecewakan,kecewa,nge-...-in,tidak,,draft_perlu_verifikasi
+A0097,dikecewain,dikecewakan,kecewa,di-...-in,tidak,,draft_perlu_verifikasi
+A0098,ngerugiin,merugikan,rugi,nge-...-in,tidak,,draft_perlu_verifikasi
+A0099,dirugiin,dirugikan,rugi,di-...-in,tidak,,draft_perlu_verifikasi
+A0100,ngerepotin,merepotkan,repot,nge-...-in,tidak,,draft_perlu_verifikasi
+A0101,ngurangin,mengurangi,kurang,ng-...-in,tidak,,draft_perlu_verifikasi
+A0102,dikurangin,dikurangi,kurang,di-...-in,tidak,,draft_perlu_verifikasi
+A0103,nambahin,menambahkan,tambah,n-...-in,tidak,,draft_perlu_verifikasi
+A0104,ditambahin,ditambahkan,tambah,di-...-in,tidak,,draft_perlu_verifikasi
+A0105,ngertiin,memahami,erti,ng-...-in,tidak,,draft_perlu_verifikasi
+A0106,bikin,membuat,bikin,(tanpa afiks),ya,'bikin' = membuat atau menyebabkan ('bikin stres'),draft_perlu_verifikasi
+A0107,bikinin,membuatkan,bikin,-in,tidak,,draft_perlu_verifikasi
+A0108,dibikin,dibuat,bikin,di-,tidak,,draft_perlu_verifikasi
+A0109,dibikinin,dibuatkan,bikin,di-...-in,tidak,,draft_perlu_verifikasi
+A0110,dianter,diantar,antar,di-,tidak,,draft_perlu_verifikasi
+A0111,nganter,mengantar,antar,ng-,tidak,,draft_perlu_verifikasi
+A0112,dianterin,diantarkan,antar,di-...-in,tidak,,draft_perlu_verifikasi
+A0113,ngantri,mengantre,antre,ng-,tidak,,draft_perlu_verifikasi
+A0114,ditagihin,ditagih,tagih,di-...-in,tidak,,draft_perlu_verifikasi
+A0115,dikonfirmasiin,dikonfirmasi,konfirmasi,di-...-in,tidak,,draft_perlu_verifikasi
+A0116,diproses in,diproses,proses,di-...-in,tidak,,draft_perlu_verifikasi
+A0117,ditelp,ditelepon,telepon,di-,tidak,,draft_perlu_verifikasi
+A0118,ditelpon,ditelepon,telepon,di-,tidak,,draft_perlu_verifikasi
+A0119,dicall,ditelepon,call,di-,tidak,campur kode,draft_perlu_verifikasi
+A0120,dichat,dikirimi pesan,chat,di-,tidak,campur kode,draft_perlu_verifikasi
+A0121,ngechat,mengirim pesan,chat,nge-,tidak,campur kode,draft_perlu_verifikasi
+A0122,ngecall,menelepon,call,nge-,tidak,campur kode,draft_perlu_verifikasi
+A0123,nge-chat,mengirim pesan,chat,nge-,tidak,campur kode,draft_perlu_verifikasi
+A0124,diclose,ditutup,close,di-,tidak,campur kode; tiket diclose = ditutup,draft_perlu_verifikasi
+A0125,diupdate,diperbarui,update,di-,tidak,campur kode,draft_perlu_verifikasi
+A0126,dicancel,dibatalkan,cancel,di-,tidak,campur kode,draft_perlu_verifikasi
+A0127,diinfo,diinformasikan,info,di-,tidak,campur kode,draft_perlu_verifikasi
+A0128,diinfoin,diinformasikan,info,di-...-in,tidak,campur kode,draft_perlu_verifikasi
+A0129,disuruh,disuruh,suruh,di-,tidak,sudah baku; hanya untuk kelengkapan pola,draft_perlu_verifikasi
+A0130,dimundurin,dimundurkan,mundur,di-...-in,tidak,jadwal diundur/dimundurkan,draft_perlu_verifikasi
+A0131,diundur,diundurkan,undur,di-,tidak,jadwal ujian/sidang diundur; tidak perlu diubah,draft_perlu_verifikasi
+A0132,dipercepat,dipercepat,cepat,di-,tidak,sudah baku,draft_perlu_verifikasi
+A0133,dioper,dilempar antarunit,oper,di-,ya,bisa juga 'dioper' bola; di kampus = dilempar antarunit,draft_perlu_verifikasi

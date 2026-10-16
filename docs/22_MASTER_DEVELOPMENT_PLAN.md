@@ -2,7 +2,7 @@
 
 > **Dokumen Panduan Eksekusi Step-by-Step.**  
 > Dokumen ini memetakan implementasi sistem KARMA dari hulu ke hilir (Frontend, Backend, Database PostgreSQL Supabase, Pipeline NLP/LLM, hingga Keamanan Biro Multi-Tenant UMB) agar setiap pengembangan tuntas, teruji, dan tidak ada aspek yang terlewat.  
-> **Prinsip Utama**: Fokus satu step sampai 100% tuntas, diverifikasi dengan tes/browser, di-commit, baru beranjak ke step berikutnya.
+> **Prinsip Utama**: Fokus satu step sampai 100% tuntas, diverifikasi dengan tes/browser, dan khusus tugas Yoga (Lead & Repo Owner) langsung di-commit langsung di branch `main` sebelum beranjak ke step berikutnya.
 
 ---
 
@@ -10,16 +10,17 @@
 
 Sistem KARMA mengarahkan aspirasi mahasiswa ke dashboard biro resmi UMB secara otomatis berdasarkan pemecahan isu AI:
 
-| Kode Kategori AI | Biro Resmi Universitas Mercu Buana | Singkatan | Kewenangan & Tanggung Jawab Biro UMB | Akun Login Admin Biro |
-| :--- | :--- | :--- | :--- | :--- |
-| **`AKD`** | **Biro Pembelajaran** | **BAP** | Administrasi akademik, kalender perkuliahan, jadwal UTS/UAS, KRS, kurikulum, nilai, yudisium, wisuda. | `biro.akademik@mercubuana.ac.id` |
-| **`DSN`** | **Biro Penjaminan Mutu & Dekanat Fakultas** | **BPM** | Kinerja & kehadiran dosen, materi ajar, beban tugas kuliah, evaluasi dosen (EDOM). | `biro.mutu@mercubuana.ac.id` |
-| **`FAS`** | **Biro Sarana dan Prasarana** | **BSP** | Pemeliharaan fisik kampus: AC kelas, kebersihan toilet/gedung, proyektor, parkiran, kantin, lab komputer. | `biro.sarana@mercubuana.ac.id` |
-| **`ADM`** | **Biro Operasional Teknologi Informasi** | **BTI** | Layanan digital: Server SIAKAD (SIA), login SSO, jaringan WiFi kampus, email `@mercubuana.ac.id`. | `biro.ti@mercubuana.ac.id` |
-| **`KEU`** | **Biro Administrasi Keuangan** | **BAK** | Biaya kuliah, UKT/SPP, tagihan VA bank, denda, refund, pencairan beasiswa. | `biro.keuangan@mercubuana.ac.id` |
-| **`KMH`** | **Biro Kemahasiswaan** | **BIMA** | Ormawa (BEM, HIMA, DPM), izin kegiatan UKM, proposal dana kegiatan, prestasi mahasiswa. | `biro.kemahasiswaan@mercubuana.ac.id` |
-| **`KSJ`** | **Satgas PPKS & Layanan Konseling** | **PPKS** | Kasus sensitif: Pencegahan kekerasan seksual, perundungan (*bullying*), diskriminasi, konseling mental. | `satgas.ppks@mercubuana.ac.id` |
-| **`ALL`** | **Biro Kepuasan Pengguna / Rektorat** | **BKP** | Super Admin kampus: Pengawasan lintas biro, re-assign tiket, statistik performa penyelesaian komplain. | `admin@karma.ac.id` |
+| Kode Kategori AI | Biro Resmi Universitas Mercu Buana | Singkatan | Kewenangan & Tanggung Jawab Biro UMB | Lokasi Operasional / Kanal Terverifikasi | Akun Login Admin Biro |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **`AKD`** | **Biro Administrasi Pembelajaran & BOP** | **BAP** | Administrasi akademik, KRS online, jadwal kuliah/dosen, ujian ulang, nilai, transkrip, wisuda | Loket ULT **Gedung D Lt. Dasar Meruya** & `baa.mercubuana.ac.id` | `biro.akademik@mercubuana.ac.id` |
+| **`DSN`** | **Biro Penjaminan Mutu & Dekanat Fakultas** | **BPM** | Kinerja & kehadiran dosen, kesesuaian materi RPS, evaluasi EDOM, koordinasi Kaprodi & Wadek | `lpm.mercubuana.ac.id` & Jalur Dekanat Fakultas | `biro.mutu@mercubuana.ac.id` |
+| **`FAS`** | **Biro Sarana dan Prasarana** | **BSP** | Pemeliharaan fisik: AC kelas, kebersihan toilet, operasional lift (Gd. D & Menara), sound system, meja/kursi | *Kanal publik mandiri tidak terdokumentasi* (Dijembatani via KARMA) | `biro.sarana@mercubuana.ac.id` |
+| **`ADM`** | **Biro Teknologi Informasi** | **BTI** | Layanan digital: Server SIA, login SSO, WiFi, email student, **serta LCD proyektor & PC thin client kelas** | `support.mercubuana.ac.id` & Hotline `0851-3337-0871` | `biro.ti@mercubuana.ac.id` |
+| **`KEU`** | **Biro Administrasi Keuangan** | **BAK** | Biaya kuliah, UKT/SPP, tagihan Virtual Account (BCA/BNI/Mandiri), cicilan, tagihan sidang & buku | `bak.mercubuana.ac.id` & Support Center | `biro.keuangan@mercubuana.ac.id` |
+| **`KMH`** | **Direktorat Kemahasiswaan (DITMAWA)** | **DITMAWA** | Ormawa (BEM, HIMA, UKM), verifikasi SKP, dispensasi lomba, info & pencairan beasiswa, klinik kampus | WA Meruya: `0853-9667-0345` & `ditmawa.mercubuana.ac.id` | `biro.kemahasiswaan@mercubuana.ac.id` |
+| **`KSJ`** | **Satgas PPKS & Layanan Konseling** | **PPKS** | Kasus sensitif: Pencegahan kekerasan seksual, perundungan (*bullying*), konseling mental BPKPM, proteksi saksi | Hotline Darurat 24 Jam: `0897-6982-663` & `mercubuana.ac.id/satgasppk` | `satgas.ppks@mercubuana.ac.id` |
+| **`LNN`** | **Biro Hubungan Masyarakat & Customer Care** | **HUMAS** | Informasi umum kampus, feedback/saran non-teknis, komplain umum via osTicket Support Center | `humas@mercubuana.ac.id` & WA `+62-852-1839-3893` | `humas@mercubuana.ac.id` |
+| **`ALL`** | **Biro Kepuasan Pengguna / Rektorat** | **BKP** | Super Admin kampus: Pengawasan lintas biro, survei kepuasan mahasiswa, pelaporan berkala pimpinan UMB | `mercubuana.ac.id/biro-kepuasan-pengguna` | `admin@karma.ac.id` |
 
 ---
 
@@ -479,6 +480,51 @@ Fase ini mengimplementasikan konsol kendali misi (*Mission Control*) khusus **Ti
 
 ---
 
+### 🧬 FASE 6: DEEP NLP, INDOBERT FINE-TUNING & ENGINE RAG BIRO UMB
+*(Rincian lengkap dan metodologi matematis ada di [docs/23_NLP_RAG_BENCHMARK_EXECUTION_PLAN.md](file:///c:/Users/Axioo%20Pongo/KARMA/docs/23_NLP_RAG_BENCHMARK_EXECUTION_PLAN.md))*
+
+#### Step 32: Stratified Data Splitting Ilmiah & Exporter JSONL — [STATUS: PLANNED] 📋
+* **Tujuan**: Membagi 7.350 dataset 7 biro secara seimbang (70% Train, 15% Val, 15% Test Locked) dan mengekspor format JSONL untuk fine-tuning Google AI Studio.
+* **Detail**:
+  - `scripts/split_dataset.py`: Menghasilkan `train.csv`, `val.csv`, dan `test.csv` (terkunci).
+  - `scripts/export_jsonl.py`: Menghasilkan dataset format LLM tuning (`gemini_train.jsonl`).
+* **DoD**: File split valid, seimbang per biro 1:1:1:1:1:1:1, dan terverifikasi bebas kebocoran data.
+
+#### Step 33: Training IndoBERT di Google Colab GPU & Baseline TF-IDF — [STATUS: PLANNED] 📋
+* **Tujuan**: Melatih model deep learning lokal IndoBERT (`indobenchmark/indobert-base-p1`) dan baseline pembanding TF-IDF + Linear SVM.
+* **Detail**:
+  - `ml/baseline/train_baseline.py`: Ekstraksi TF-IDF N-gram dan evaluasi klasifikasi dasar.
+  - `ml/indobert/train.py` & `notebooks/indobert_colab.ipynb`: Training PyTorch di Colab GPU T4, AdamW, early stopping, simpan bobot model `.pt` dan metrik validasi.
+  - `ml/indobert/predict.py`: Modul inferensi lokal cepat (< 40ms) tanpa API pihak ketiga.
+* **DoD**: Model IndoBERT ter-train, log loss/F1 tercatat di `experiments/results/indobert_val.json`.
+
+#### Step 34: Knowledge Base SOP UMB & Engine RAG untuk Balasan Biro — [STATUS: PLANNED] 📋
+* **Tujuan**: Membangun engine RAG (*Retrieval-Augmented Generation*) agar draf balasan biro mengutip pasal SOP resmi kampus secara akurat.
+* **Detail**:
+  - `backend/app/knowledge_base/*.md`: Menghimpun 7 SOP resmi (BAP, BSP, BTI, BAK, BPM, BIMA, PPKS).
+  - `backend/app/services/rag_service.py`: Chunking teks & Semantic Vector Similarity Search.
+  - `backend/app/services/reply.py`: Injeksi konteks SOP ke prompt draf balasan resmi biro.
+  - `POST /api/admin/complaints/{id}/generate-rag-reply`: Endpoint trigger generasi balasan cerdas.
+* **DoD**: Draf balasan biro 100% faktual menyebutkan alur loket/gedung/pasal SOP UMB tanpa halusinasi.
+
+#### Step 35: 3-Way Scientific Benchmark & Uji Ketahanan Gaya Bahasa — [STATUS: PLANNED] 📋
+* **Tujuan**: Komparasi eksperimen ilmiah komprehensif antara Baseline vs IndoBERT vs LLM Gemini untuk bahan Bab 4 & 5 laporan akhir NLP.
+* **Detail**:
+  - `ml/eval/run_benchmark.py`: Menguji akurasi, Macro-F1, latensi, dan estimasi biaya 3 metode.
+  - Evaluasi ketahanan terhadap 5 variasi gaya: Slang Jaksel, Singkatan WA, Typo, Formal, Sarkasme.
+  - `ml/eval/confusion_matrix.py`: Heatmap interaktif dan analisis kesalahan antar-biro.
+* **DoD**: Angka empiris nyata tersimpan di `experiments/results/benchmark_summary.json`.
+
+#### Step 36: Integrasi UI RAG di Admin, Halaman Evaluasi Model & Kesiapan Demo Sidang — [STATUS: PLANNED] 📋
+* **Tujuan**: Menghadirkan visualisasi kecerdasan NLP dan RAG langsung di antarmuka web KARMA.
+* **Detail**:
+  - `ComplaintDetail.jsx`: Menampilkan kartu rekomendasi SOP UMB dan tombol *"✨ Generate Draf Balasan via RAG"*.
+  - `ModelEvaluation.jsx` (`/admin/evaluasi`): Dashboard komparasi metrik 3 model, grafik ketahanan slang, dan simulator input langsung untuk demo depan dosen penguji.
+  - `Clusters.jsx`: Visualisasi klaster topik masalah laten kampus UMB.
+* **DoD**: Seluruh UI terhubung live ke backend, siap dipresentasikan tanpa kendala.
+
+---
+
 ## 🚦 Status Pengerjaan Terkini
 
 | Step | Deskripsi | Status | Penanggung Jawab |
@@ -515,6 +561,11 @@ Fase ini mengimplementasikan konsol kendali misi (*Mission Control*) khusus **Ti
 | **Step 29** | Frontend Floating Action Button (FAB) & Desain Sinematik Chat Window | **Done** ✅ | Yoga |
 | **Step 30** | Integrasi State Percakapan, Starter Chips & Quick Action Pills | **Done** ✅ | Yoga |
 | **Step 31** | Pengujian Otomatis Backend, Stress-Test Anti-Halusinasi & Uji Gaya | **Planned** 📋 | Haikal / All |
+| **Step 32** | Stratified Data Splitting Ilmiah & Exporter JSONL | **Planned** 📋 | Haikal |
+| **Step 33** | Training IndoBERT di Google Colab GPU & Baseline TF-IDF | **Planned** 📋 | Haikal / Yoga |
+| **Step 34** | Knowledge Base SOP UMB & Engine RAG untuk Balasan Biro | **Planned** 📋 | Lukman / Yoga |
+| **Step 35** | 3-Way Scientific Benchmark & Uji Ketahanan Gaya Bahasa | **Planned** 📋 | Haikal / Lukman |
+| **Step 36** | Integrasi UI RAG di Admin, Halaman Evaluasi Model & Demo Sidang | **Planned** 📋 | Yoga (Lead) |
 
 
 

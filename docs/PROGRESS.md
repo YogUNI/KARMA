@@ -193,6 +193,9 @@
 | 2026-10-12 | Haikal / Agen | Step 14E (NLP/BAK) | Dataset Masif Biro Administrasi Keuangan UMB (`dataset_bak_keuangan.csv`), 1.050 baris data, variasi gaya chat/singkatan/slang/formal, validasi pytest 39/39 | main |
 | 2026-10-12 | Haikal / Agen | Step 14F (NLP/BIMA) | Dataset Masif Biro Kemahasiswaan UMB (`dataset_bima_kemahasiswaan.csv`), 1.050 baris data, variasi gaya chat/singkatan/slang/formal, validasi pytest 39/39 | main |
 | 2026-10-12 | Haikal / Agen | Step 14G (NLP/PPKS) | Dataset Masif Satgas PPKS UMB (`dataset_ppks_satgas.csv`), 1.050 baris data, variasi aduan pelecehan/bullying/KBGO privasi ketat, validasi pytest 39/39 | main |
+| 2026-10-16 | Yoga / Agen | Step 32-36 (NLP Master) | Penyusunan dokumen master plan eksekusi NLP komprehensif (`docs/23_NLP_RAG_BENCHMARK_EXECUTION_PLAN.md`), penambahan Fase 6 & Step 32-36 di `docs/22_MASTER_DEVELOPMENT_PLAN.md`, dan sinkronisasi indeks dokumentasi | main |
+| 2026-10-16 | Yoga / Agen | Riset Empiris Biro (ADR-012) | Integrasi menyeluruh riset Haikal per 15 Oktober 2026: 10 unit UMB, ULT Gedung D Lt. Dasar, hotline resmi, batas wewenang BTI vs BSP & BIMA vs BAK, pembaruan `docs/22`, `docs/23`, `docs/15`, dan `umb_biro_knowledge.json` | main |
+| 2026-10-16 | Yoga / Agen | Standarisasi DITMAWA | Standardisasi nama resmi biro kemahasiswaan menjadi Direktorat Kemahasiswaan (DITMAWA / BIRMAWA) di UI frontend, AI chatbot, constants, mock API, dan dokumen arsitektur | main |
 
 ## Checkpoint data (diisi manusia mingguan)
 | Minggu | Respons terkumpul | Target | Terlabel | Catatan |

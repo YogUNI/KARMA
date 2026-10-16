@@ -170,7 +170,7 @@ export const mockApi = {
       'biro.keuangan@mercubuana.ac.id': { biro: 'BAK', name: 'Biro Administrasi Keuangan (BAK UMB)', label: 'Biro Administrasi Keuangan Kampus' },
       'biro.ti@mercubuana.ac.id': { biro: 'BTI', name: 'Biro Teknologi Informasi (BTI UMB)', label: 'Biro Operasional TI & SIAKAD' },
       'biro.mutu@mercubuana.ac.id': { biro: 'BPM', name: 'Biro Penjaminan Mutu (BPM UMB)', label: 'Lembaga Penjaminan Mutu & Audit Dosen' },
-      'biro.kemahasiswaan@mercubuana.ac.id': { biro: 'BIMA', name: 'Biro Kemahasiswaan & Ormawa (BIMA UMB)', label: 'Biro Kemahasiswaan, Prestasi & Beasiswa' },
+      'biro.kemahasiswaan@mercubuana.ac.id': { biro: 'BIMA', name: 'Direktorat Kemahasiswaan (DITMAWA UMB)', label: 'Direktorat Kemahasiswaan, Ormawa & Beasiswa' },
       'satgas.ppks@mercubuana.ac.id': { biro: 'PPKS', name: 'Satgas PPKS Kampus UMB', label: 'Satgas Pencegahan & Penanganan Kekerasan Seksual' },
       'biro.umb@mercubuana.ac.id': { biro: 'BSP', name: 'Dr. Ir. Suharyanto, M.T. (Biro Terpadu UMB)', label: 'Biro Sarana & Prasarana (BSP) Kampus Meruya' },
     };
