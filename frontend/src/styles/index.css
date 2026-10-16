@@ -700,5 +700,45 @@ html {
   color: #d97706;
 }
 
+/* ================= ARCHITECTURAL SANCTUARY VAULT ARCH (NON-BOX SHAPES) ================= */
+.sanctuary-vault-arch {
+  border-top-left-radius: 50% 180px;
+  border-top-right-radius: 50% 180px;
+  border-bottom-left-radius: 3.5rem;
+  border-bottom-right-radius: 3.5rem;
+}
+
+@media (max-width: 640px) {
+  .sanctuary-vault-arch {
+    border-top-left-radius: 50% 95px;
+    border-top-right-radius: 50% 95px;
+    border-bottom-left-radius: 2rem;
+    border-bottom-right-radius: 2rem;
+  }
+}
+
+.sanctuary-inner-contour {
+  border-top-left-radius: 50% 170px;
+  border-top-right-radius: 50% 170px;
+  border-bottom-left-radius: 3rem;
+  border-bottom-right-radius: 3rem;
+}
+
+@media (max-width: 640px) {
+  .sanctuary-inner-contour {
+    border-top-left-radius: 50% 88px;
+    border-top-right-radius: 50% 88px;
+    border-bottom-left-radius: 1.75rem;
+    border-bottom-right-radius: 1.75rem;
+  }
+}
+
+.sanctuary-station-arch {
+  border-top-left-radius: 2.75rem;
+  border-top-right-radius: 2.75rem;
+  border-bottom-left-radius: 1.25rem;
+  border-bottom-right-radius: 1.25rem;
+}
+
 
 

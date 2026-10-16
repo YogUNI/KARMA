@@ -784,91 +784,151 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ================= KSJ (EDITORIAL SAFE HARBOR SANCTUARY) ================= */}
-      <section id="keamanan" className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 scroll-mt-24 reveal-on-scroll">
-        <div className="relative rounded-[2.25rem] sm:rounded-[2.75rem] overflow-hidden bg-gradient-to-b from-[#0b172e] via-[#070e1e] to-[#040813] border border-amber-500/20 shadow-[0_24px_80px_rgba(7,14,30,0.4),0_0_0_1px_rgba(214,170,85,0.08)] px-6 sm:px-12 lg:px-16 py-12 sm:py-16 text-center">
-          {/* Subtle ambient security glow */}
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[220px] bg-[radial-gradient(ellipse_at_50%_0%,rgba(214,170,85,0.12),transparent_70%)] pointer-events-none" />
+      {/* ================= KSJ (ARCHITECTURAL SANCTUARY SHIELD & VAULT ARCH) ================= */}
+      <section id="keamanan" className="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 scroll-mt-24 reveal-on-scroll">
+        
+        {/* Ethereal Sacred Aura (Golden Glow behind the Cathedral Vault) */}
+        <div className="absolute -top-10 left-1/2 -translate-x-1/2 w-[720px] max-w-full h-[360px] bg-[radial-gradient(ellipse_at_50%_30%,rgba(214,170,85,0.2),rgba(14,24,52,0.06)_65%,transparent_85%)] blur-3xl pointer-events-none" />
 
-          {/* Siku ornamen brankas pengaman halus */}
-          <div className="absolute top-4 left-4 w-5 h-5 border-t-2 border-l-2 border-[#d6aa55]/25 rounded-tl pointer-events-none hidden sm:block" />
-          <div className="absolute top-4 right-4 w-5 h-5 border-t-2 border-r-2 border-[#d6aa55]/25 rounded-tr pointer-events-none hidden sm:block" />
-          <div className="absolute bottom-4 left-4 w-5 h-5 border-b-2 border-l-2 border-[#d6aa55]/25 rounded-bl pointer-events-none hidden sm:block" />
-          <div className="absolute bottom-4 right-4 w-5 h-5 border-b-2 border-r-2 border-[#d6aa55]/25 rounded-br pointer-events-none hidden sm:block" />
+        {/* Outer Vault Arch Structure */}
+        <div className="relative sanctuary-vault-arch bg-gradient-to-b from-[#0e1d3b] via-[#070e1e] to-[#03060d] border-2 border-[#d6aa55]/40 shadow-[0_32px_100px_-20px_rgba(7,14,30,0.65),0_0_60px_rgba(214,170,85,0.12)] px-6 sm:px-12 lg:px-16 pt-24 sm:pt-28 pb-12 sm:pb-16 text-center">
+          
+          {/* THE APEX KEYSTONE MEDALLION: Physical Gold Brass Seal */}
+          <div className="absolute -top-10 sm:-top-12 left-1/2 -translate-x-1/2 z-20 group">
+            <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-full p-[2.5px] bg-gradient-to-b from-amber-200 via-[#d6aa55] to-amber-800 shadow-[0_12px_36px_rgba(214,170,85,0.45)] transition-transform duration-300 group-hover:scale-105">
+              {/* Inner Medallion Dial */}
+              <div className="w-full h-full rounded-full bg-[#070e1e] border border-amber-300/30 flex flex-col items-center justify-center relative overflow-hidden">
+                {/* Concentric Guilloche Ring */}
+                <div className="absolute inset-1.5 rounded-full border border-dashed border-[#d6aa55]/40 animate-[spin_60s_linear_infinite]" />
+                {/* Radial shimmer */}
+                <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_35%,rgba(214,170,85,0.25),transparent_70%)]" />
+                
+                {/* Medallion Icon */}
+                <svg className="w-6 h-6 sm:w-7 sm:h-7 text-amber-300 relative z-10 drop-shadow-[0_2px_8px_rgba(214,170,85,0.6)]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                </svg>
+                <span className="font-mono text-[7px] sm:text-[8px] font-extrabold tracking-widest text-[#d6aa55] uppercase mt-1 relative z-10">
+                  PPKS • UMB
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Inner Vault Contour Hairline (Physical Certificate / Safe Chamber Outline) */}
+          <div className="absolute inset-3 sm:inset-4 sanctuary-inner-contour border border-[#d6aa55]/20 pointer-events-none" />
+
+          {/* Decorative Classical Rosettes at cardinal corners */}
+          <div className="absolute top-16 left-8 w-3 h-3 rounded-full border border-[#d6aa55]/30 flex items-center justify-center pointer-events-none hidden sm:flex">
+            <span className="w-1 h-1 rounded-full bg-amber-400/60" />
+          </div>
+          <div className="absolute top-16 right-8 w-3 h-3 rounded-full border border-[#d6aa55]/30 flex items-center justify-center pointer-events-none hidden sm:flex">
+            <span className="w-1 h-1 rounded-full bg-amber-400/60" />
+          </div>
+          <div className="absolute bottom-6 left-8 w-3 h-3 rounded-full border border-[#d6aa55]/30 flex items-center justify-center pointer-events-none hidden sm:flex">
+            <span className="w-1 h-1 rounded-full bg-amber-400/60" />
+          </div>
+          <div className="absolute bottom-6 right-8 w-3 h-3 rounded-full border border-[#d6aa55]/30 flex items-center justify-center pointer-events-none hidden sm:flex">
+            <span className="w-1 h-1 rounded-full bg-amber-400/60" />
+          </div>
 
           {/* Header & Title */}
           <div className="relative z-10 max-w-2xl mx-auto space-y-4">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#d6aa55]/10 border border-[#d6aa55]/25 text-[#d6aa55] font-mono text-[9px] font-bold tracking-widest uppercase">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#d6aa55]/10 border border-[#d6aa55]/30 text-[#d6aa55] font-mono text-[9px] sm:text-[10px] font-bold tracking-widest uppercase shadow-[0_2px_12px_rgba(214,170,85,0.1)]">
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
               KANAL PRIVASI &amp; KESELAMATAN JIWA • SATGAS PPKS UMB
             </div>
 
-            <h2 className="font-heading text-2xl sm:text-3xl lg:text-[2.25rem] font-black text-white tracking-tight leading-[1.2]">
-              Ruang Aman. <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-amber-400 to-[#d6aa55]">Tanpa Nama, Bebas Ancaman.</span>
+            <h2 className="font-heading text-2xl sm:text-3xl lg:text-[2.5rem] font-black text-white tracking-tight leading-[1.2]">
+              Ruang Aman. <span className="font-editorial-italic font-normal text-amber-200">Tanpa Nama,</span> <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-yellow-200 to-amber-400">Bebas Ancaman.</span>
             </h2>
 
-            <p className="text-[13px] sm:text-[14px] text-slate-300/80 leading-relaxed max-w-lg mx-auto">
-              Kanal perlindungan etis bagi korban maupun saksi di lingkungan UMB. Identitas disanitasi otomatis sebelum tersimpan, dan ditangani langsung oleh konselor resmi berlisensi di ruang tertutup.
+            <p className="text-[13px] sm:text-[14px] text-slate-300/85 leading-relaxed max-w-xl mx-auto">
+              Kanal perlindungan etis bagi korban maupun saksi di lingkungan Universitas Mercu Buana. Identitas disanitasi otomatis secara teknis sebelum tersimpan, dan ditangani langsung oleh konselor resmi berlisensi di ruang tertutup.
             </p>
           </div>
 
-          {/* 3 Clean Minimalist Guarantees (Horizontal Row) */}
-          <div className="relative z-10 grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 pt-10 pb-10 text-left border-y border-white/[0.08] my-8">
-            <div className="space-y-2">
-              <div className="flex items-center gap-2">
-                <span className="font-mono text-[10px] font-bold text-[#d6aa55]">01</span>
-                <span className="h-px w-6 bg-[#d6aa55]/30" />
-                <span className="font-mono text-[9px] font-bold text-amber-300 uppercase tracking-wider">NO BOT • NO AI</span>
+          {/* 3 Bespoke Heraldic Assurance Shields (Nested Arcade Niches) */}
+          <div className="relative z-10 grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6 pt-10 pb-10 text-left my-6 sm:my-8">
+            {/* Pillar 01 */}
+            <div className="relative sanctuary-station-arch p-6 sm:p-7 bg-gradient-to-b from-white/[0.04] to-white/[0.01] hover:from-white/[0.07] hover:to-white/[0.02] border border-[#d6aa55]/20 hover:border-[#d6aa55]/40 transition-all duration-300 group shadow-lg">
+              <div className="flex items-center justify-between mb-4">
+                <div className="w-10 h-10 rounded-2xl bg-amber-400/10 border border-amber-400/25 flex items-center justify-center text-amber-300 shadow-[0_2px_10px_rgba(214,170,85,0.15)] group-hover:scale-105 transition-transform">
+                  <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                  </svg>
+                </div>
+                <span className="font-mono text-[9px] font-bold text-amber-300/90 px-2 py-0.5 rounded-full bg-amber-400/10 border border-amber-400/20 uppercase tracking-wider">
+                  NO BOT • NO AI
+                </span>
               </div>
-              <h3 className="font-heading font-bold text-[15px] text-white">100% Konselor Manusia</h3>
-              <p className="text-[12px] text-slate-400 leading-relaxed">
+              <h3 className="font-heading font-bold text-[15px] sm:text-[16px] text-white group-hover:text-amber-200 transition-colors">
+                100% Konselor Manusia
+              </h3>
+              <p className="text-[12px] sm:text-[12.5px] text-slate-300/75 leading-relaxed mt-2.5">
                 Tidak ada bot atau AI yang membaca aduan sensitif. Laporan diterima langsung oleh psikolog klinis kampus di bilik konseling tertutup.
               </p>
             </div>
 
-            <div className="space-y-2">
-              <div className="flex items-center gap-2">
-                <span className="font-mono text-[10px] font-bold text-emerald-400">02</span>
-                <span className="h-px w-6 bg-emerald-400/30" />
-                <span className="font-mono text-[9px] font-bold text-emerald-400 uppercase tracking-wider">ZERO-KNOWLEDGE</span>
+            {/* Pillar 02 */}
+            <div className="relative sanctuary-station-arch p-6 sm:p-7 bg-gradient-to-b from-white/[0.04] to-white/[0.01] hover:from-white/[0.07] hover:to-white/[0.02] border border-emerald-400/20 hover:border-emerald-400/40 transition-all duration-300 group shadow-lg">
+              <div className="flex items-center justify-between mb-4">
+                <div className="w-10 h-10 rounded-2xl bg-emerald-400/10 border border-emerald-400/25 flex items-center justify-center text-emerald-300 shadow-[0_2px_10px_rgba(52,211,153,0.15)] group-hover:scale-105 transition-transform">
+                  <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                  </svg>
+                </div>
+                <span className="font-mono text-[9px] font-bold text-emerald-400/90 px-2 py-0.5 rounded-full bg-emerald-400/10 border border-emerald-400/20 uppercase tracking-wider">
+                  ZERO-KNOWLEDGE
+                </span>
               </div>
-              <h3 className="font-heading font-bold text-[15px] text-white">Sensor Identitas Otomatis</h3>
-              <p className="text-[12px] text-slate-400 leading-relaxed">
+              <h3 className="font-heading font-bold text-[15px] sm:text-[16px] text-white group-hover:text-emerald-200 transition-colors">
+                Sensor Identitas Otomatis
+              </h3>
+              <p className="text-[12px] sm:text-[12.5px] text-slate-300/75 leading-relaxed mt-2.5">
                 Nama, NIM, dan kontak disaring lokal di peramban. Sistem hanya melacak perkembangan kasus via kode tiket tanpa perlu login akun.
               </p>
             </div>
 
-            <div className="space-y-2">
-              <div className="flex items-center gap-2">
-                <span className="font-mono text-[10px] font-bold text-sky-400">03</span>
-                <span className="h-px w-6 bg-sky-400/30" />
-                <span className="font-mono text-[9px] font-bold text-sky-400 uppercase tracking-wider">AMNESTI RESMI</span>
+            {/* Pillar 03 */}
+            <div className="relative sanctuary-station-arch p-6 sm:p-7 bg-gradient-to-b from-white/[0.04] to-white/[0.01] hover:from-white/[0.07] hover:to-white/[0.02] border border-sky-400/20 hover:border-sky-400/40 transition-all duration-300 group shadow-lg">
+              <div className="flex items-center justify-between mb-4">
+                <div className="w-10 h-10 rounded-2xl bg-sky-400/10 border border-sky-400/25 flex items-center justify-center text-sky-300 shadow-[0_2px_10px_rgba(56,189,248,0.15)] group-hover:scale-105 transition-transform">
+                  <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                </div>
+                <span className="font-mono text-[9px] font-bold text-sky-400/90 px-2 py-0.5 rounded-full bg-sky-400/10 border border-sky-400/20 uppercase tracking-wider">
+                  AMNESTI RESMI
+                </span>
               </div>
-              <h3 className="font-heading font-bold text-[15px] text-white">Bebas Ancaman Akademik</h3>
-              <p className="text-[12px] text-slate-400 leading-relaxed">
+              <h3 className="font-heading font-bold text-[15px] sm:text-[16px] text-white group-hover:text-sky-200 transition-colors">
+                Bebas Ancaman Akademik
+              </h3>
+              <p className="text-[12px] sm:text-[12.5px] text-slate-300/75 leading-relaxed mt-2.5">
                 Pakta Rektorat UMB menjamin kelanjutan studi, bebas intimidasi nilai dosen, dan bukti fisik tidak diwajibkan di awal pelaporan.
               </p>
             </div>
           </div>
 
-          {/* Single Clean Call to Action */}
+          {/* Action Zone: Physical Gold Foil Button & Location Indicator */}
           <div className="relative z-10 flex flex-col sm:flex-row items-center justify-center gap-4 pt-2">
             <Link
               to="/kirim"
               state={{ prefillText: '[Kanal Tertutup Satgas PPKS UMB] Saya ingin menyampaikan kendala kekerasan/pelecehan yang terjadi di lingkungan kampus...' }}
-              className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-xl bg-gradient-to-r from-[#d6aa55] to-amber-500 hover:from-[#c49a48] hover:to-amber-600 text-[#070e1e] font-heading font-black text-xs tracking-wide shadow-[0_4px_24px_rgba(214,170,85,0.25)] hover:shadow-[0_6px_32px_rgba(214,170,85,0.35)] hover:scale-[1.02] active:scale-[0.99] transition-all duration-200 group cursor-pointer"
+              className="inline-flex items-center gap-2.5 px-8 py-3.5 rounded-xl bg-gradient-to-r from-amber-400 via-[#d6aa55] to-amber-500 hover:from-amber-300 hover:to-amber-400 text-[#070e1e] font-heading font-black text-xs sm:text-sm tracking-wide shadow-[0_4px_24px_rgba(214,170,85,0.35)] hover:shadow-[0_8px_36px_rgba(214,170,85,0.45)] hover:scale-[1.02] active:scale-[0.99] transition-all duration-200 group cursor-pointer"
             >
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
               </svg>
-              Buat Laporan Rahasia ke PPKS
+              Buat Laporan Rahasia ke Satgas PPKS
               <span className="group-hover:translate-x-1 transition-transform font-bold">&rarr;</span>
             </Link>
 
-            <span className="text-[11px] text-slate-400 font-mono">
-              📍 Posko: Menara Rektorat Lt. Dasar • Bebas Biaya
+            <span className="text-[11px] sm:text-[12px] text-slate-400 font-mono flex items-center gap-1.5">
+              <span>📍</span> Posko: Menara Rektorat Lt. Dasar • Bebas Biaya
             </span>
           </div>
+
         </div>
       </section>
 
