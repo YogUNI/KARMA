@@ -6,12 +6,12 @@
 
 ## Ringkasan saat ini
 - Milestone aktif: M6/M7 Peluncuran Sistem & Konsol Operasional Platform (Mission Control)
-- Dokumen rencana master step-by-step: `docs/22_MASTER_DEVELOPMENT_PLAN.md` (Step 20 - 24 Fase Operasional Sistem Lengkap Selesai)
-- Tugas sedang dikerjakan: Validasi Persistensi Live Database & Triase Multi-Biro Kampus
-- Selesai baru saja: (1) Menstandarisasikan 10 Unit Resmi Kampus UMB + Satgas PPKS empiris riset Haikal dan mengganti BIMA -> DITMAWA di frontend & prompt; (2) Menyusun Master Plan Eksekusi NLP & RAG 5 Fase di docs/23_NLP_RAG_BENCHMARK_EXECUTION_PLAN.md; (3) Menganalisis 3 kamus slang, imbuhan, dan aturan normalisasi di data/dictionaries/; (4) Menambahkan instruksi eksplisit di setiap step roadmap (Fase 1 s.d. Fase 5 dan Fase 6) bahwa khusus tugas Yoga (Lead & Repo Owner) langsung di-commit di branch main begitu terverifikasi.
-- Arahan Dosen NLP & Kebutuhan Demo: Integrasi model LLM Gemini + Domain Knowledge Injection 7 biro UMB, evaluasi jujur, pelabelan dataset, dan demo platform terpadu.
+- Dokumen rencana master step-by-step: `docs/22_MASTER_DEVELOPMENT_PLAN.md` (Step 20 - 24 Fase Operasional Sistem Lengkap Selesai; Fase 4 & 6 Ekspansi Dataset Masif 11 Unit UMB)
+- Tugas sedang dikerjakan: Dokumentasi Komprehensif Arsitektur Dataset Masif (ADR-013) & Penyelarasan Step Pematangan NLP 11 Unit Kampus UMB
+- Selesai baru saja: (1) Formalisasi ADR-013: Ekspansi dataset masif 10 unit biro UMB + Satgas PPKS (11 unit) dari 1.000 menjadi 2.500 s.d. 3.000+ data per unit (total ~27.500 - 30.000+ data berlabel 11 kolom ground truth) sesuai arahan dosen penguji NLP; (2) Master Plan Eksekusi NLP & RAG di `docs/23_NLP_RAG_BENCHMARK_EXECUTION_PLAN.md`; (3) Sinkronisasi menyeluruh di `docs/22_MASTER_DEVELOPMENT_PLAN.md`, `docs/15_DECISIONS_AND_GLOSSARY.md`, `docs/07_DATA_AND_LABELING.md`, dan `AGENTS.md`; (4) Ratifikasi aturan khusus commit & push langsung ke `main` bagi Yoga (Lead & Repo Owner).
+- Arahan Dosen NLP & Kebutuhan Demo: Dataset 1.000 data per biro dinilai belum memadai untuk produksi; harus diekspansi ke 2.500+ data per biro untuk menghasilkan model klasifikasi lokal (IndoBERT) yang matang dan evaluasi LLM Gemini tanpa miss; stratified split 70% Train (~19.250), 15% Val (~4.125), 15% Test Locked (~4.125).
 - Hambatan: —
-- Keputusan menunggu manusia: —
+- Keputusan menunggu manusia: Menunggu penyelesaian 3 dataset kamus (`kamus_slang_jaksel_kampus.json`, `kamus_singkatan_chat_wa.json`, `aturan_morfologi_dan_typo.json`) dari Lukman via Claude Web untuk injeksi ke generator dataset masif.
 
 ## Milestone
 
@@ -196,6 +196,7 @@
 | 2026-10-16 | Yoga / Agen | Step 32-36 (NLP Master) | Penyusunan dokumen master plan eksekusi NLP komprehensif (`docs/23_NLP_RAG_BENCHMARK_EXECUTION_PLAN.md`), penambahan Fase 6 & Step 32-36 di `docs/22_MASTER_DEVELOPMENT_PLAN.md`, dan sinkronisasi indeks dokumentasi | main |
 | 2026-10-16 | Yoga / Agen | Riset Empiris Biro (ADR-012) | Integrasi menyeluruh riset Haikal per 15 Oktober 2026: 10 unit UMB, ULT Gedung D Lt. Dasar, hotline resmi, batas wewenang BTI vs BSP & BIMA vs BAK, pembaruan `docs/22`, `docs/23`, `docs/15`, dan `umb_biro_knowledge.json` | main |
 | 2026-10-16 | Yoga / Agen | Standarisasi DITMAWA | Standardisasi nama resmi biro kemahasiswaan menjadi Direktorat Kemahasiswaan (DITMAWA / BIRMAWA) di UI frontend, AI chatbot, constants, mock API, dan dokumen arsitektur | main |
+| 2026-10-16 | Yoga / Agen | ADR-013 & Dokumen Masif | Ratifikasi ADR-013 (ekspansi 27.500+ data 11 unit UMB), pembaharuan komprehensif `docs/22`, `docs/23`, `docs/15`, `docs/07`, dan `AGENTS.md` agar perencanaan terstruktur rapi dan nol miss | main |
 
 ## Checkpoint data (diisi manusia mingguan)
 | Minggu | Respons terkumpul | Target | Terlabel | Catatan |

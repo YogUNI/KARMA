@@ -62,6 +62,17 @@ Format: `ADR-nnn · tanggal · status (diusulkan/diterima/diganti) · keputusan 
 - Konsekuensi: Prompt analizer, prompt reply, dataset generator, dan knowledge base RAG disinkronkan dengan data empiris ini.
 - Dokumen terdampak: `docs/22`, `docs/23`, `prompts/knowledge/umb_biro_knowledge.json`, `docs/PROGRESS.md`.
 
+### ADR-013 · 2026-10-16 · diterima · Ekspansi Skala Masif Dataset 10 Unit Resmi Kampus UMB + Satgas PPKS (Target 27.500+ Data) untuk Pematangan Model NLP & LLM Produksi
+- Konteks: Arahan dosen penguji NLP menegaskan bahwa dataset 1.000 data per biro (total 7.000-an data) masih terlalu kecil untuk melatih model klasifikasi teks bahasa Indonesia yang variasinya sangat kompleks (slang Jakarta/Jaksel, singkatan chat WA ekstrem, typo parah, campur kode, sarkasme). Selain itu, riset empiris Haikal membuktikan UMB memiliki 10 Unit Resmi + Satgas PPKS, sehingga 3 unit (Loket ULT Gedung D, Biro Humas/osTicket, dan Perpustakaan Menara Tower) belum terakomodasi dalam dataset.
+- Keputusan:
+  1. Memperluas cakupan dataset dari 7 biro menjadi 10 Unit Resmi UMB + Satgas PPKS (Total 11 Berkas Dataset di `data/biro/`).
+  2. Melakukan scale-up kuantitas dataset secara masif dari 1.050 baris menjadi 2.500 s.d. 3.000+ baris per unit, menghasilkan total 27.500 s.d. 30.000+ baris data keluhan mahasiswa UMB beranotasi lengkap (11 kolom ground truth).
+  3. Menerapkan matriks sebaran gaya bahasa seimbang (25% Slang Jaksel/Gen Z, 25% Singkatan WA/SMS & Typo, 20% Formal Santun, 15% Emosional/Panik/Curhat Panjang, 15% Sarkasme/Campur Kode/Partikel Daerah).
+  4. Menetapkan skema split 70% Train (~19.250 data), 15% Validation (~4.125 data), dan 15% Test Locked (~4.125 data).
+- Alasan: Menjamin model NLP lokal IndoBERT dan engine triase LLM memiliki ketahanan 100% (*zero misrouting*) pada tahap produksi, menghindari overfitting pada dataset kecil, dan memenuhi standar ilmiah mata kuliah NLP.
+- Konsekuensi: Volume data membesar, generator dataset baru modular disiapkan di `scripts/`, waktu pelatihan IndoBERT di Colab T4 membutuhkan batch size 32 (~25-30 menit), seluruh 11 unit terpetakan presisi.
+- Dokumen terdampak: `docs/07`, `docs/15`, `docs/22`, `docs/23`, `docs/PROGRESS.md`.
+
 ### Template ADR baru
 
 ```
@@ -75,6 +86,7 @@ Format: `ADR-nnn · tanggal · status (diusulkan/diterima/diganti) · keputusan 
 
 ### Riwayat perubahan kontrak
 - 2026-10-16: Penyelarasan batas wewenang triase biro dan kanal resmi UMB berdasarkan ADR-012 dan riset empiris Haikal. Commit: main.
+- 2026-10-16: Ratifikasi ADR-013: Ekspansi dataset skala masif 10 Unit Resmi UMB + Satgas PPKS (27.500+ baris) untuk ketahanan zero misrouting produksi. Commit: main.
 
 ---
 

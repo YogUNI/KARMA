@@ -32,6 +32,8 @@ Fungsi: `analyze(text_masked, provider, prompt_version, fewshot=True, **opts) ->
 
 ```json
 {
+  "target_biro": "BAP | ULT | BPM | BSP | BTI | BAK | DITMAWA | PPKS | HUMAS | PERPUS | BKP",
+  "core_subject": "1 kalimat padat intisari pokok masalah mahasiswa",
   "issues": [
     {
       "category": "AKD | DSN | FAS | KEU | ADM | KMH | KSJ | LNN",

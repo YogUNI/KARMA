@@ -40,22 +40,26 @@ karma/
   prompts/
     analyze_v1.txt  reply_v1.txt  fewshot_v1.json
   data/
+    biro/                   # 11 file CSV terdedikasi per biro UMB (2.500+ baris/file)
+    dictionaries/           # kamus slang, singkatan chat WA, aturan morfologi
+    jsonl/                  # dataset fine-tuning format JSONL (train & val)
     raw/                    # TIDAK masuk Git
     labeled/                # complaints_labeled.csv (tanpa data pribadi)
     splits/
       train.csv  val.csv
-      test_locked/test.csv  # DIKUNCI
+      test_locked/test.csv  # DIKUNCI (SHA-256)
   ml/
-    baseline/  indobert/  llm_eval/  eval/  utils/
+    baseline/  indobert/  llm_eval/  eval/  topic_modeling/  utils/
   experiments/results/      # JSON/CSV/PNG hasil (sumber semua angka)
   backend/
     app/
       main.py
-      api/        {public.py, auth.py, admin.py, deps.py}
+      api/        {public.py, auth.py, admin.py, admin_complaints.py, chat.py, deps.py}
       core/       {config.py, security.py, logging.py, ratelimit.py}
       db/         {base.py, session.py, models.py}
-      schemas/    {complaint.py, analysis.py, admin.py, common.py}
-      services/   {llm_provider.py, analyzer.py, masking.py, embeddings.py, duplicates.py, reply.py, pipeline.py, stats.py}
+      knowledge_base/ # 10 bank SOP resmi unit UMB untuk RAG
+      schemas/    {complaint.py, analysis.py, admin.py, chat.py, common.py}
+      services/   {llm_provider.py, analyzer.py, masking.py, embeddings.py, duplicates.py, reply.py, rag_service.py, chat_service.py, pipeline.py, stats.py}
     alembic/  alembic.ini
     tests/        {conftest.py, test_*.py}
     requirements.txt

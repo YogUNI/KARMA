@@ -20,7 +20,7 @@ Format ID: `FR-xx` fungsional, `NFR-xx` non-fungsional, `US-xx` user story. Prio
 | ID | Kebutuhan | Prio |
 |---|---|---|
 | FR-10 | Penyamaran data pribadi (NIM, telepon, email, URL, nama) sebelum teks dikirim ke LLM | M |
-| FR-11 | Analisis LLM menghasilkan JSON sesuai skema di `06_NLP_PIPELINE.md` | M |
+| FR-11 | Analisis LLM menghasilkan JSON sesuai skema di `06_NLP_PIPELINE.md` (ekstraksi `core_subject` 1 kalimat padat dan disposisi `target_biro` 11 unit UMB) | M |
 | FR-12 | Mendukung multi-isu: satu keluhan dapat memiliki beberapa isu dengan kategori masing-masing | M |
 | FR-13 | Setiap isu menyertakan `evidence_span` berupa kutipan persis dari teks | M |
 | FR-14 | Ekstraksi entitas: dosen, mata kuliah, unit, waktu (bila ada) | S |
@@ -35,7 +35,7 @@ Format ID: `FR-xx` fungsional, `NFR-xx` non-fungsional, `US-xx` user story. Prio
 | FR-23 | Deteksi keluhan mirip lewat embedding dan cosine similarity; label `duplikat` / `mirip` | S |
 | FR-24 | Pengelompokan inkremental (cluster) | C |
 | FR-25 | Draf balasan untuk non-sensitif; tidak menjanjikan hal yang tidak ada di sumber | S |
-| FR-26 | RAG draf balasan dari FAQ/SOP sah | C |
+| FR-26 | RAG draf balasan dari 10 dokumen SOP kampus sah | C |
 | FR-27 | Penyedia LLM dapat diganti lewat konfigurasi; ada penyedia cadangan | S |
 | FR-28 | Kegagalan LLM tidak membuat pengiriman keluhan gagal (simpan, tandai tinjauan manusia) | M |
 
@@ -44,7 +44,7 @@ Format ID: `FR-xx` fungsional, `NFR-xx` non-fungsional, `US-xx` user story. Prio
 | ID | Kebutuhan | Prio |
 |---|---|---|
 | FR-30 | Login admin (email + kata sandi) dengan token berumur pendek | M |
-| FR-31 | Inbox: daftar keluhan, filter (status, kategori, prioritas, sensitif, perlu tinjauan), pencarian kata kunci, urut prioritas/tanggal, paginasi | M |
+| FR-31 | Inbox: daftar keluhan terisolasi multi-tenant per biro UMB (10 biro + Satgas PPKS) dan Super Admin BKP, filter (status, kategori, prioritas, sensitif, perlu tinjauan), pencarian kata kunci, urut prioritas/tanggal, paginasi | M |
 | FR-32 | Detail keluhan: teks tersamar dengan sorotan `evidence_span`, isu, emosi, sarkasme, prioritas+alasan, keyakinan, keluhan mirip | M |
 | FR-33 | Admin dapat mengoreksi kategori/prioritas/sensitif; koreksi dicatat (`overrides`) | M |
 | FR-34 | Admin dapat mengubah status (baru, ditinjau, diproses, selesai) | M |
@@ -59,8 +59,8 @@ Format ID: `FR-xx` fungsional, `NFR-xx` non-fungsional, `US-xx` user story. Prio
 
 | ID | Kebutuhan | Prio |
 |---|---|---|
-| FR-50 | Dataset berlabel dengan skema di `07_DATA_AND_LABELING.md` | M |
-| FR-51 | Skrip kappa, split stratifikasi, hash data uji | M |
+| FR-50 | Dataset berlabel skala masif 10 Biro UMB + Satgas PPKS (11 unit) minimal 2.500+ baris per unit (total ~27.500 - 30.000+ data teranotasi 11 kolom ground truth) dengan skema di `07_DATA_AND_LABELING.md` | M |
+| FR-51 | Skrip kappa, split stratifikasi masif (70-15-15), hash data uji terkunci | M |
 | FR-52 | Baseline TF-IDF + LR/SVM | M |
 | FR-53 | Fine-tuning IndoBERT (multi-seed) | M |
 | FR-54 | Evaluasi LLM zero-shot dan few-shot, beberapa penyedia | M |

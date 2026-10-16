@@ -15,43 +15,48 @@ Menjawab arahan dosen penguji/pembimbing mata kuliah Natural Language Processing
 2. **Penerapan RAG (Retrieval-Augmented Generation):** Mengatasi halusinasi AI pada balasan resmi biro dengan mencocokkan keluhan mahasiswa secara semantik terhadap Buku Pedoman Akademik & SOP Resmi 7 Biro UMB sebelum draf balasan digenerasi.
 3. **Komparasi Ilmiah 3 Arah (3-Way Benchmark):** Mengukur secara objektif performa Baseline (TF-IDF), Model Lokal (IndoBERT), dan LLM (Gemini) dari segi akurasi, Macro-F1, ketahanan terhadap slang/typo, latensi, dan efisiensi biaya.
 
----
+-## 🏛️ Peta Empiris 10 Unit Resmi Biro & Kanal Aspirasi Kampus UMB (Hasil Riset Haikal)
 
-## 🏛️ Peta Empiris Biro & Kanal Aspirasi UMB (Hasil Riset Haikal per 15 Oktober 2026)
+Berdasarkan riset mendalam pada berkas pendukung resmi [docs/references/Biro_Kemahasiswaan_dan_Peta_Kanal_Aspirasi_Biro_UMB.pdf](file:///c:/Users/Axioo%20Pongo/KARMA/docs/references/Biro_Kemahasiswaan_dan_Peta_Kanal_Aspirasi_Biro_UMB.pdf), sistem KARMA mengadopsi struktur operasional kampus Universitas Mercu Buana (UMB) Jakarta yang telah diverifikasi secara empiris:
 
-Berdasarkan riset mendalam pada berkas pendukung resmi [docs/references/Biro_Kemahasiswaan_dan_Peta_Kanal_Aspirasi_Biro_UMB.pdf](file:///c:/Users/Axioo%20Pongo/KARMA/docs/references/Biro_Kemahasiswaan_dan_Peta_Kanal_Aspirasi_Biro_UMB.pdf), sistem KARMA mengadopsi struktur operasional kampus UMB Jakarta yang telah diverifikasi secara empiris:
+### 1. Peta 10 Unit Resmi Kampus UMB + Satgas PPKS (Total 11 Unit)
 
-### 1. Peta 10 Unit Resmi Kampus UMB (Poin 2 & Poin 4 Dokumen Riset)
-
-| No | Unit Resmi UMB | Kode KARMA | Cakupan Wewenang Terverifikasi | Kanal Resmi & Lokasi Fisik |
-|:---:|---|:---:|---|---|
-| 1 | **BAP** (Biro Administrasi Pembelajaran) | `AKD` | KRS online, wisuda, surat aktif/lulus, ijazah, transkrip, status mahasiswa, verifikasi SIA | `baa.mercubuana.ac.id`, email `pelayanan.bap@mercubuana.ac.id`, WA BAP: `0851-8315-3369` |
-| 2 | **BOP & ULT** (Unit Layanan Terpadu) | `AKD` / `ADM` | Info & pinjam ruang kelas, jadwal kuliah & dosen, ujian ulang; ULT urus surat pengantar, surat aktif, bimbingan, sidang | Loket Fisik **Gedung D Lt. Dasar Meruya** (Senin-Sabtu 08.00-16.00), `ult.mercubuana.ac.id`, WA: `0857-8522-0184`, Telp: `+62 21 5840812` |
-| 3 | **BAK** (Biro Administrasi Keuangan) | `KEU` | Tagihan kuliah, biaya semester, UKT/SPP, Virtual Account (BCA/BNI/Mandiri), cicilan, tagihan sidang & buku | `bak.mercubuana.ac.id`, info melalui Support Center |
-| 4 | **BTI** (Biro Teknologi Informasi) | `ADM` | Akun email student, SIA, SSO, FastLearning, jaringan WiFi, **LCD proyektor dan PC thin client kelas** | `support.mercubuana.ac.id`, Hotline: `0851-3337-0871` *(Catatan: Proyektor & PC thin client kelas ditangani BTI, bukan BSP)* |
-| 5 | **BSP** (Biro Sarana dan Prasarana) | `FAS` | Pengelolaan fisik kampus: AC ruang kelas/aula, operasional lift (Gd. D & Menara), kebersihan toilet, lampu, kursi/meja, sound system kelas | *Kanal publik mandiri tidak terdokumentasi di web resmi UMB* (Menjadi justifikasi ilmiah utama urgensi KARMA) |
-| 6 | **BPM & Fakultas** (Penjaminan Mutu) | `DSN` | Kinerja & kehadiran dosen, materi ajar RPS, rubrik nilai tidak adil, evaluasi EDOM, koordinasi Kaprodi & Wakil Dekan | `lpm.mercubuana.ac.id`, jalur struktural fakultas |
-| 7 | **DITMAWA** (Direktorat Kemahasiswaan / Birmawa) | `KMH` | Izin ormawa (BEM/HIMA/UKM), LPJ, proposal dana, SKP, dispensasi lomba, beasiswa (KIP/Prestasi), jas almamater, klinik kampus | `ditmawa.mercubuana.ac.id`, WA Meruya: `0853-9667-0345`, WA Cabang: `0821-1219-2279`, Klinik: `0812-9930-0496` |
-| 8 | **Satgas PPKS UMB** | `KSJ` | Penanganan kekerasan fisik, pelecehan seksual, perundungan (*bullying*), diskriminasi, perlindungan identitas saksi | `mercubuana.ac.id/satgasppk`, Hotline Darurat 24 Jam: `0897-6982-663` *(Pencegahan & konseling bersama BPKPM)* |
-| 9 | **Biro Humas & Customer Care** | `LNN` | Informasi publik, siaran pers, media sosial, saran/masukan umum, penanganan topik *Customer Care Lain-lain* di osTicket | `support.mercubuana.ac.id`, email `humas@mercubuana.ac.id`, WA: `+62-852-1839-3893` |
-| 10 | **Biro Kepuasan Pengguna / Rektorat** | `ALL` | Pengawasan lintas biro, survei kepuasan mahasiswa berkala, pelaporan kepuasan pemangku kepentingan ke Rektorat | `mercubuana.ac.id/biro-kepuasan-pengguna` (Dashboard Super Admin KARMA) |
+| No | Unit Resmi Kampus UMB | Kode Biro | Kode Kategori | Cakupan Wewenang Terverifikasi | Kanal Resmi & Lokasi Operasional |
+|:---:|---|:---:|:---:|---|---|
+| 1 | **Biro Sarana dan Prasarana** | `BSP` | `FAS` | AC ruang kelas/aula, operasional lift (Gd. D & Menara), kebersihan toilet, lampu, kursi/meja, sound system kelas | *Kanal publik mandiri tidak terdokumentasi di web resmi UMB* (Menjadi justifikasi ilmiah utama urgensi KARMA) |
+| 2 | **Biro Administrasi Pembelajaran** | `BAP` | `AKD` | KRS online di SIA, bentrok jadwal kuliah, kuota kelas habis, nilai KHS, transkrip, yudisium & wisuda | `baa.mercubuana.ac.id`, email `pelayanan.bap@mercubuana.ac.id`, WA BAP: `0851-8315-3369` |
+| 3 | **Biro Operasional Perkuliahan & Unit Layanan Terpadu (ULT)** | `ULT` | `ADM` | Surat pengantar riset/magang, surat aktif kuliah tatap muka, legalisir ijazah/transkrip cap basah, info ruang bimbingan/sidang skripsi, peminjaman ruang kelas/aula ujian | Loket Fisik **Gedung D Lt. Dasar Meruya** (Senin-Sabtu 08.00-16.00 WIB), `ult.mercubuana.ac.id`, WA: `0857-8522-0184`, Telp: `+62 21 5840812` |
+| 4 | **Biro Administrasi Keuangan** | `BAK` | `KEU` | Tagihan kuliah, biaya semester, UKT/SPP, Virtual Account (BCA/BNI/Mandiri), cicilan, denda keterlambatan, tagihan sidang & buku | `bak.mercubuana.ac.id`, info melalui Support Center |
+| 5 | **Biro Teknologi Informasi** | `BTI` | `ADM` | Akun email student, SIA, SSO, FastLearning, jaringan WiFi @UMB-Hotspot, **LCD proyektor dan PC thin client kelas** | `support.mercubuana.ac.id`, Hotline: `0851-3337-0871` *(Catatan: Proyektor & PC thin client kelas dikelola teknisi BTI, bukan BSP)* |
+| 6 | **Biro Penjaminan Mutu & Fakultas** | `BPM` | `DSN` | Kinerja & kehadiran dosen (telat >45 menit, mangkir), materi ajar silabus RPS, rubrik nilai tidak adil, evaluasi EDOM, koordinasi Kaprodi & Dekanat | `lpm.mercubuana.ac.id`, jalur struktural dekanat fakultas |
+| 7 | **Direktorat Kemahasiswaan** | `DITMAWA` | `KMH` | Izin ormawa (BEM/HIMA/UKM), LPJ, proposal dana, SKP, dispensasi lomba nasional, beasiswa (KIP/Prestasi), jas almamater, klinik kampus | `ditmawa.mercubuana.ac.id`, WA Meruya: `0853-9667-0345`, WA Cabang: `0821-1219-2279`, Klinik: `0812-9930-0496` |
+| 8 | **Satgas PPKS UMB** | `PPKS` | `KSJ` | Penanganan kekerasan fisik, pelecehan seksual, perundungan (*bullying*), diskriminasi, perlindungan identitas saksi/korban | `mercubuana.ac.id/satgasppk`, Hotline Darurat 24 Jam: `0897-6982-663` *(Pencegahan & konseling bersama BPKPM)* |
+| 9 | **Biro Humas & Customer Care** | `HUMAS` | `LNN` | Informasi publik universitas, siaran pers, media sosial resmi (@birohumas.umb), penanganan tiket *Customer Care Lain-lain* di osTicket Support Center | `support.mercubuana.ac.id`, email `humas@mercubuana.ac.id`, WA: `+62-852-1839-3893` |
+| 10 | **Perpustakaan UMB & Literasi Riset** | `PERPUS` | `ADM` | Akses e-journal internasional (ScienceDirect/Scopus/IEEE), cek plagiarisme Turnitin skripsi/tesis, surat bebas pustaka syarat wisuda, perpanjangan buku | Gedung Menara Tower Lt. 3 & Lt. 4 Kampus Meruya, `perpustakaan.mercubuana.ac.id`, email `perpustakaan@mercubuana.ac.id` |
+| 11 | **Biro Kepuasan Pengguna / Rektorat** | `BKP` | `ALL` | Pengawasan mutu lintas biro, survei kepuasan mahasiswa berkala, pelaporan kepuasan pemangku kepentingan ke Rektorat, tindak lanjut lambat pimpinan | `mercubuana.ac.id/biro-kepuasan-pengguna` (Portal Konsol Super Admin KARMA) |
 
 ### 2. Batasan Wewenang Kritis (*Disambiguation Boundaries*) untuk NLP & RAG
-Berdasarkan dokumen Haikal, terdapat aturan pemisahan tegas antar-biro yang wajib diterapkan pada prompt LLM, generator dataset, dan pengujian model:
+Berdasarkan dokumen Haikal, terdapat aturan pemisahan tegas antar-biro yang wajib diterapkan pada prompt LLM, generator dataset masif, dan pengujian model:
 1. **Fasilitas Ruang Kelas (BSP vs BTI):**
    - Masalah AC mati/bocor, lampu redup, kursi/meja rusak, toilet bau, lift macet, atau sound system berdengung ➡️ **BSP (`FAS`)**.
    - Masalah LCD proyektor tidak nyala/layar biru dan PC thin client kelas tidak bisa login ➡️ **BTI (`ADM`)** (karena tim teknisi BTI yang mengelola perangkat komputasi kelas).
-2. **Administrasi vs Akademik (BAP vs ULT):**
-   - Layanan pengurusan KRS, perubahan nilai KHS, wisuda, transkrip, status cuti/aktif ➡️ **BAP (`AKD`)**.
-   - Permohonan fisik surat pengantar, legalisir cap basah, dan surat keterangan aktif tatap muka ➡️ **Loket ULT Gedung D Lantai Dasar Meruya (`ADM`)**.
-3. **Keuangan vs Kemahasiswaan (BAK vs BIMA):**
+2. **Administrasi Fisik vs Akademik Kurikulum (ULT vs BAP):**
+   - Layanan pengurusan KRS online, perubahan nilai KHS, wisuda, transkrip, status cuti/aktif di sistem SIA ➡️ **BAP (`AKD`)**.
+   - Permohonan fisik surat pengantar magang/riset, legalisir ijazah cap basah tatap muka, dan surat keterangan aktif kuliah fisik ➡️ **Loket ULT Gedung D Lantai Dasar Meruya (`ADM`)**.
+3. **Keuangan vs Kemahasiswaan (BAK vs DITMAWA):**
    - Tagihan SPP, kendala nomor Virtual Account, denda keterlambatan, penangguhan cicilan ➡️ **BAK (`KEU`)**.
-   - Informasi beasiswa baru, verifikasi berkas KIP-K, dan pencairan bantuan beasiswa ➡️ **BIMA (`KMH`)**.
-4. **Kasus Sensitif vs Konseling Biasa (PPKS vs BIMA):**
+   - Informasi beasiswa baru, verifikasi berkas KIP-K, dan pencairan bantuan beasiswa ➡️ **DITMAWA (`KMH`)**.
+4. **Kasus Sensitif vs Konseling Biasa (PPKS vs DITMAWA):**
    - Kasus kekerasan seksual, pelecehan verbal/fisik, catcalling, pemerasan seksual, perundungan fisik ➡️ **Satgas PPKS (`KSJ`)** *(Otomatis memicu `needs_human_review=true` dan tidak pernah dibalas otomatis)*.
    - Bimbingan konseling akademik ringan, stres tugas akhir, pengembangan minat/bakat ➡️ **Biro Kemahasiswaan Bagian Pengembangan Karakter (BPKPM)**.
-5. **Wewenang Terlarang Biro Kemahasiswaan:**
-   - Statuta UMB 2018 secara eksplisit menyatakan bahwa **Biro Kemahasiswaan TIDAK BERWENANG memutus masalah nilai akademik (ke BAP/Fakultas) atau tagihan biaya kuliah (ke BAK)**.
+5. **Wewenang Terlarang Direktorat Kemahasiswaan (DITMAWA):**
+   - Statuta UMB 2018 secara eksplisit menyatakan bahwa **Direktorat Kemahasiswaan TIDAK BERWENANG memutus masalah nilai akademik (ke BAP/Fakultas) atau tagihan biaya kuliah (ke BAK)**.
+6. **Layanan Riset/Perpustakaan vs Sarana Umum (PERPUS vs BSP):**
+   - Cek plagiarisme Turnitin, akses database jurnal internasional, surat bebas pustaka wisuda ➡️ **Perpustakaan UMB (`PERPUS`)**.
+7. **Pengaduan Non-Teknis vs Biro Teknis (HUMAS vs Biro Spesifik):**
+   - Pertanyaan umum civitas, saran non-struktural, komplain osTicket non-teknis ➡️ **Biro Humas (`HUMAS`)**.
+
+---atau tagihan biaya kuliah (ke BAK)**.
 
 ---
 
@@ -73,9 +78,9 @@ Berdasarkan dokumen Haikal, terdapat aturan pemisahan tegas antar-biro yang waji
                    ▼                                           ▼
 ┌─────────────────────────────────────┐     ┌─────────────────────────────────────┐
 │    PIPELINE TRIASE & DISPOSISI      │     │         PIPELINE ENGINE RAG         │
-│  (Klasifikasi 7 Biro & Core Subject)│     │  (Pencarian SOP & Draf Balasan)     │
+│(Klasifikasi 11 Unit UMB & Core Subj)│     │  (Pencarian SOP & Draf Balasan)     │
 ├─────────────────────────────────────┤     ├─────────────────────────────────────┤
-│ 1. Baseline: TF-IDF + Linear SVM    │     │ 1. Bank Dokumen: SOP 7 Biro UMB     │
+│ 1. Baseline: TF-IDF + Linear SVM    │     │ 1. Bank Dokumen: SOP 8 Unit UMB     │
 │ 2. SFT: IndoBERT (Colab GPU)        │     │ 2. Semantic Vector Retriever        │
 │ 3. LLM: Gemini In-Context Learning  │     │ 3. Generator Balasan Berbasis Regulasi│
 └──────────────────┬──────────────────┘     └──────────────────┬──────────────────┘
@@ -84,7 +89,7 @@ Berdasarkan dokumen Haikal, terdapat aturan pemisahan tegas antar-biro yang waji
                                          ▼
 ┌──────────────────────────────────────────────────────────────────────────────────┐
 │                         OUTPUT & AKSI BIRO DI ADMIN                              │
-│  • Disposisi Otomatis ke Biro Tepat (BAP, BSP, BTI, BAK, BPM, BIMA, PPKS)        │
+│  • Disposisi Otomatis ke 11 Unit (BSP, BAP, ULT, BTI, BAK, BPM, DITMAWA, PPKS...) │
 │  • Ringkasan Inti Masalah (Core Subject 1 Kalimat Padat)                         │
 │  • Draf Balasan Resmi Mengutip Pasal SOP UMB (Siap Di-review Petugas Biro)       │
 └──────────────────────────────────────────────────────────────────────────────────┘
@@ -99,48 +104,68 @@ Berdasarkan dokumen Haikal, terdapat aturan pemisahan tegas antar-biro yang waji
 
 ---
 
-### 📦 FASE 1: Dataset Engineering, Stratified Split & Standardisasi Format (CSV & JSONL)
+### 📦 FASE 1: Dataset Engineering Skala Masif 10 Unit Resmi UMB + Satgas PPKS, Stratified Split & Format JSONL
 
-Tujuan: Memastikan fondasi data bersih, bebas data leakage, seimbang antar biro, dan siap dikonsumsi oleh algoritma ML tradisional, PyTorch, maupun fine-tuning LLM.
+Tujuan: Membangun dataset skala masif (target: **27.500 s.d. 30.000+ baris data berkualitas tinggi**) mencakup seluruh 10 Unit Resmi Kampus UMB + Satgas PPKS dengan matriks ragam bahasa mahasiswa yang sangat kaya, bebas kebocoran (*zero data leakage*), seimbang, dan siap melatih algoritma Machine Learning klasik, Deep Learning IndoBERT, hingga Supervised Fine-Tuning LLM.
 
-#### Step 1.1: Finalisasi & Audit Kuantitas Dataset 7 Biro (`data/biro/*.csv`)
-* **Tujuan**: Menuntaskan seluruh generator dataset agar tiap biro memiliki tepat 1.050 baris data realistis (Total: 7.350 data).
-* **Rincian Pekerjaan**:
-  1. Periksa kelengkapan file dataset:
-     - `data/biro/bsp_sarana_prasarana.csv` (1.050 baris)
-     - `data/biro/bap_pembelajaran.csv` (1.050 baris)
-     - `data/biro/bpm_penjaminan_mutu.csv` (1.050 baris)
-     - `data/biro/bti_teknologi_informasi.csv` (1.050 baris)
-     - `data/biro/bak_administrasi_keuangan.csv` (1.050 baris) — *finalisasi generator `scripts/generate_bak_dataset.py`*
-     - `data/biro/bima_kemahasiswaan.csv` (1.050 baris)
-     - `data/biro/ppks_satgas.csv` (1.050 baris) — *finalisasi generator `scripts/generate_ppks_dataset.py`*
-  2. Audit skema kolom CSV: `text`, `biro`, `category_code`, `urgency`, `sentiment`, `style_tag` (slang, typo, formal, polite, sarcasm).
-* **Kriteria Selesai (DoD)**: 7 file CSV lengkap di `data/biro/`, total 7.350 baris, zero missing values.
+#### Step 1.1: Finalisasi & Generator Dataset Skala Masif 10 Unit Resmi UMB + Satgas PPKS (`data/biro/*.csv`)
+* **Tujuan**: Menjawab arahan dosen pembimbing NLP bahwa 1.000 data per biro masih terlalu kecil untuk produksi, sistem KARMA memperluas cakupan dari 7 biro menjadi **10 Unit Resmi Kampus UMB + Satgas PPKS (Total 11 Berkas Dataset)** dan menaikkan kuantitas dari 1.050 baris menjadi **skala masif (2.500 s.d. 3.000+ baris per unit, total ~27.500 - 30.000+ data beranotasi lengkap)** agar model NLP dan LLM memiliki ketahanan 100% (*zero misrouting*) terhadap variasi bahasa mahasiswa yang sangat bebas.
+* **Daftar 11 Berkas Dataset Terdedikasi di `data/biro/`**:
+  1. `data/biro/dataset_bsp_sarpras.csv` (`BSP` - `FAS`, 2.500+ baris): AC ruang kelas/aula bocor/mati, operasional lift Gd. D & Menara, sanitasi toilet, sound system kelas, kursi/meja rusak, lampu padam.
+  2. `data/biro/dataset_bap_akademik.csv` (`BAP` - `AKD`, 2.500+ baris): Pengisian KRS online di portal SIA, jadwal bentrok, kuota kelas habis, nilai KHS belum keluar, transkrip nilai, yudisium & wisuda.
+  3. `data/biro/dataset_ult_layanan.csv` (`ULT` - `ADM`, 2.500+ baris): **Loket Fisik Gedung D Lantai Dasar Meruya** (surat keterangan aktif kuliah tatap muka, surat pengantar magang/riset, legalisir ijazah cap basah, pendaftaran bimbingan skripsi & sidang tatap muka, peminjaman ruang kuliah/aula ujian).
+  4. `data/biro/dataset_bti_teknologi.csv` (`BTI` - `ADM`, 2.500+ baris): Server SIA error 504 gateway time-out, akun SSO terkunci, WiFi @UMB-Hotspot no internet, aktivasi email student, **serta perbaikan teknis LCD Proyektor & PC thin client kelas**.
+  5. `data/biro/dataset_bak_keuangan.csv` (`BAK` - `KEU`, 2.500+ baris): Tagihan UKT/SPP, kendala nomor Virtual Account (BCA/BNI/Mandiri), permohonan dispensasi cicilan kuliah, tagihan ganda praktikum/SKS, denda keterlambatan membengkak.
+  6. `data/biro/dataset_bpm_mutudosen.csv` (`BPM` - `DSN`, 2.500+ baris): Kinerja & kehadiran dosen (telat >45 menit, mangkir/tidak masuk), materi tidak sesuai silabus RPS, transparansi rubrik nilai tugas/ujian, evaluasi EDOM.
+  7. `data/biro/dataset_bima_kemahasiswaan.csv` (`DITMAWA` - `KMH`, 2.500+ baris): Organisasi mahasiswa (BEM/HIMA/UKM), proposal dana & LPJ, verifikasi Satuan Kredit Prestasi (SKP), dispensasi lomba nasional, info/pencairan beasiswa KIP/Prestasi, klinik kampus.
+  8. `data/biro/dataset_ppks_satgas.csv` (`PPKS` - `KSJ`, 2.500+ baris): Laporan kekerasan seksual, pelecehan verbal/fisik, catcalling, intimidasi pemerasan nilai, perundungan (*bullying*), trauma psikologis, proteksi saksi.
+  9. `data/biro/dataset_humas_customercare.csv` (`HUMAS` - `LNN`, 2.500+ baris): Layanan osTicket Support Center topik umum/Customer Care lain-lain, keterbukaan informasi universitas, siaran pers, saran/masukan umum civitas kampus.
+  10. `data/biro/dataset_perpustakaan_riset.csv` (`PERPUS` - `ADM`, 2.500+ baris): Layanan Gedung Menara Tower Lt. 3-4, cek plagiarisme Turnitin skripsi/tesis, akses e-journal internasional (ScienceDirect/Scopus/IEEE), surat bebas pustaka syarat wisuda, perpanjangan buku.
+  11. `data/biro/dataset_bkp_evaluasi.csv` (`BKP` - `ALL`, 2.500+ baris): Evaluasi mutu pelayanan pimpinan rektorat, komplain keterlambatan tindak lanjut lintas biro, survei kepuasan mahasiswa berkala, pelaporan pimpinan.
+* **Matriks Sebaran Linguistik Mahasiswa (Distribusi 100% Realistis)**:
+  - **25% Slang Jaksel & Bahasa Gaul Mahasiswa**: (*literally, which is, jujurly, salty, fomo, toxic, spill the tea, drop out, gercep, kicep, mager, engap*)
+  - **25% Singkatan Chat WA/SMS Ekstrem & Typo Fat-Finger**: (*dgn, yg, kpn, bgt, kmrn, sdh, blm, tkt, tlg, sm, kyk, ac d r302 mati tlg bgt d bnerin min*)
+  - **20% Santun Formal & Birokratis**: (*Kepada Yth. Kepala Biro..., Sehubungan dengan kendala..., Bersama surat permohonan ini kami sampaikan...*)
+  - **15% Emosional, Panik & Curhat Panjang Bertele-tele**: (*Cerita panjang dari awal bangun pagi, macet di jalan, frustrasi antre loket, panik deadline terancam gagal sidang*)
+  - **15% Sarkasme Pedas, Campur Kode Inggris & Partikel Daerah**: (*"Makasih UMB atas fasilitas sauna gratis di ruang 402", partikel Sunda: mah/teh/atuh, Betawi: sih/dong/deh, Jawa: rek/ora*)
+* **11 Kolom Standar Anotasi Ground Truth Tanpa Missing Values**:
+  1. `id`: ID unik terstandar (contoh: `BSP-0001`, `ULT-0001`, `HUMAS-0001`).
+  2. `text_raw`: Teks keluhan asli mahasiswa dengan ragam bahasa bebas (masih memuat PII bila ada).
+  3. `text_masked`: Teks tersensor deterministik via masking engine (`[NAMA]`, `[NIM]`, `[DOSEN_1]`, `[NO_HP]`).
+  4. `biro`: Kode biro penanggung jawab utama (11 unit: `BSP`, `BAP`, `ULT`, `BTI`, `BAK`, `BPM`, `DITMAWA`, `PPKS`, `HUMAS`, `PERPUS`, `BKP`).
+  5. `category_code`: Kode taksonomi resmi (`FAS`, `AKD`, `ADM`, `KEU`, `DSN`, `KMH`, `KSJ`, `LNN`, `ALL`).
+  6. `core_subject`: Inti masalah pokok 1 kalimat padat, solutif & terstruktur.
+  7. `entities`: JSON metadata entitas fisik & sistem kampus UMB (`{"lokasi": "Gedung D Lt. 3", "ruang": "D-302", "matkul": "Kecerdasan Buatan"}`).
+  8. `evidence_span`: Kutipan bukti kalimat eksak di dalam teks keluhan mahasiswa.
+  9. `urgency`: Tingkat urgensi penanganan (`Tinggi`, `Sedang`, `Rendah`).
+  10. `sentiment`: Spektrum emosi pelapor (`panik_marah`, `cemas_berharap`, `kecewa_kesal`, `frustrasi`, `netral`).
+  11. `style_tag`: Klasifikasi ragam bahasa (`slang_jakarta`, `typo_singkatan`, `formal_santun`, `curhat_panjang`, `sarkasme`, `campur_kode`).
+* **Kriteria Selesai (DoD)**: 11 file CSV lengkap di `data/biro/`, total 27.500 s.d. 30.000+ baris data berkualitas tinggi, zero missing values, skema 11 kolom tervalidasi.
 * **Alur Git & Commit (Khusus Yoga)**: Selesai & lolos verifikasi -> langsung commit di branch `main`:  
-  `git add data/biro/ scripts/ && git commit -m "data: audit dan finalisasi 7.350 dataset 7 biro UMB (Step 1.1)"`
+  `git add data/biro/ scripts/ && git commit -m "data: generator dataset masif 11 unit UMB 27.500 baris (Step 1.1)"`
 
-#### Step 1.2: Stratified Data Splitting Ilmiah (`scripts/split_dataset.py`)
-* **Tujuan**: Membagi data secara adil (*stratified*) berdasarkan target biro dan gaya bahasa tanpa kebocoran data.
+#### Step 1.2: Stratified Data Splitting Ilmiah Skala Masif (`scripts/split_dataset.py`)
+* **Tujuan**: Membagi 27.500+ data secara adil (*stratified*) berdasarkan target biro/unit dan gaya bahasa tanpa kebocoran data.
 * **Rincian Pekerjaan**:
   1. Buat skrip `scripts/split_dataset.py` menggunakan `scikit-learn` (`train_test_split` stratified on `biro`):
-     - **Train Set (70% - ~5.145 data)**: Disimpan di `data/splits/train.csv` (untuk pelatihan TF-IDF dan IndoBERT).
-     - **Validation Set (15% - ~1.102 data)**: Disimpan di `data/splits/val.csv` (untuk tuning hyperparameter, pemilihan threshold, evaluasi prompt).
-     - **Test Set Locked (15% - ~1.103 data)**: Disimpan di `data/splits/test_locked/test.csv` (DIKUNCI, hanya dievaluasi sekali di akhir dengan flag `--final`).
-  2. Verifikasi proporsi per biro di tiap split tetap seimbang 1:1:1:1:1:1:1 (~150 data per biro di validation set).
+     - **Train Set (70% - ~19.250 data)**: Disimpan di `data/splits/train.csv` (untuk pelatihan TF-IDF dan Fine-Tuning IndoBERT).
+     - **Validation Set (15% - ~4.125 data)**: Disimpan di `data/splits/val.csv` (untuk tuning hyperparameter, pemilihan threshold, evaluasi prompt).
+     - **Test Set Locked (15% - ~4.125 data)**: Disimpan di `data/splits/test_locked/test.csv` (DIKUNCI, hanya dievaluasi sekali di akhir dengan flag `--final`).
+  2. Verifikasi proporsi per biro di tiap split tetap seimbang seimbang (~1.750 train, ~375 val, ~375 test per unit).
 * **Kriteria Selesai (DoD)**: File `train.csv`, `val.csv`, dan `test.csv` terbentuk, distribusi kelas terverifikasi lewat unit test.
 * **Alur Git & Commit (Khusus Yoga)**: Selesai & lolos verifikasi -> langsung commit di branch `main`:  
-  `git add scripts/split_dataset.py data/splits/ && git commit -m "feat(data): implementasi stratified split 70-15-15 7 biro UMB (Step 1.2)"`
+  `git add scripts/split_dataset.py data/splits/ && git commit -m "feat(data): stratified split masif 70-15-15 11 unit UMB (Step 1.2)"`
 
 #### Step 1.3: Generator Dataset Fine-Tuning LLM (`scripts/export_jsonl.py`)
-* **Tujuan**: Menghasilkan file `.jsonl` standar industri untuk fine-tuning Gemini via Google AI Studio atau Llama SFT.
+* **Tujuan**: Menghasilkan file `.jsonl` standar industri untuk fine-tuning Gemini via Google AI Studio atau Llama SFT dari split data masif.
 * **Rincian Pekerjaan**:
   1. Buat skrip `scripts/export_jsonl.py`:
      - Konversi pasangan `text` -> JSON target triase (`{"target_biro": "...", "urgency": "...", "core_subject": "..."}`).
-     - Hasilkan `data/jsonl/gemini_train.jsonl` dan `data/jsonl/gemini_val.jsonl`.
+     - Hasilkan `data/jsonl/gemini_train.jsonl` (~19.250 baris) dan `data/jsonl/gemini_val.jsonl` (~4.125 baris).
   2. Validasi format JSONL agar sesuai dengan spesifikasi Google AI Studio Tuning.
 * **Kriteria Selesai (DoD)**: File `.jsonl` tervalidasi tanpa syntax error JSON.
 * **Alur Git & Commit (Khusus Yoga)**: Selesai & lolos verifikasi -> langsung commit di branch `main`:  
-  `git add scripts/export_jsonl.py data/jsonl/ && git commit -m "feat(data): ekspor dataset JSONL untuk Gemini tuning (Step 1.3)"`
+  `git add scripts/export_jsonl.py data/jsonl/ && git commit -m "feat(data): ekspor dataset JSONL skala masif untuk Gemini tuning (Step 1.3)"`
 
 ---
 
@@ -208,21 +233,23 @@ Tujuan: Melatih model Machine Learning lokal dan Deep Learning IndoBERT di GPU G
 
 Tujuan: Mengintegrasikan bank regulasi resmi kampus UMB agar sistem dapat menghasilkan draf respons biro yang 100% faktual, menyebutkan nama gedung/loket/SOP, dan bebas halusinasi.
 
-#### Step 3.1: Bank Pengetahuan Resmi SOP Biro UMB (`backend/app/knowledge_base/`)
+#### Step 3.1: Bank Pengetahuan Resmi SOP 10 Unit Biro Kampus UMB (`backend/app/knowledge_base/`)
 * **Tujuan**: Menghimpun dokumen regulasi, alur layanan, nomor kontak resmi, dan SOP operasional kampus UMB berdasarkan riset empiris Haikal.
 * **Rincian Pekerjaan**:
   1. Buat struktur berkas di `backend/app/knowledge_base/`:
-     - `sop_bap_pembelajaran.md`: Alur permohonan buka lock KRS, dispensasi kehadiran ujian, alur yudisium, koreksi nilai KHS; didukung loket fisik Unit Layanan Terpadu (ULT) Gedung D Lantai Dasar Meruya (Senin–Sabtu 08.00–16.00, WA 0857-8522-0184, 0896-3615-1271, Telp 021-5840812).
+     - `sop_bap_pembelajaran.md`: Alur permohonan buka lock KRS, dispensasi kehadiran ujian, alur yudisium, koreksi nilai KHS; koordinasi kalender akademik UMB.
+     - `sop_ult_layanan.md`: Alur permohonan surat pengantar riset/magang, penerbitan surat aktif kuliah tatap muka, legalisir ijazah/transkrip cap basah, pendaftaran bimbingan/sidang skripsi, peminjaman ruang kelas/aula ujian di Loket Fisik Unit Layanan Terpadu (ULT) Gedung D Lantai Dasar Meruya (Senin–Sabtu 08.00–16.00, WA 0857-8522-0184 / 0896-3615-1271, Telp 021-5840812).
      - `sop_bsp_sarana.md`: Alur penanganan kerusakan AC kelas/aula, perbaikan lift Gedung D & Menara Tower, sanitasi toilet kampus, lampu koridor, kursi/meja rusak, dan sound system ruang kuliah.
      - `sop_bti_teknologi.md`: Alur reset password akun SIAKAD, panduan login WiFi kampus (@UMB-Hotspot), aktivasi email `@student.mercubuana.ac.id`, hotline 0851-3337-0871, perbaikan teknis LCD proyektor dan PC thin client ruang kelas.
      - `sop_bak_keuangan.md`: Alur pengajuan dispensasi cicilan SPP/UKT, kendala nomor Virtual Account (BCA/BNI/Mandiri), batas penagihan per semester, pembukaan tagihan sidang, wisuda, dan buku akademik.
      - `sop_bpm_mutu_dosen.md`: Prosedur tindak lanjut Evaluasi Dosen oleh Mahasiswa (EDOM), pelaporan dosen mangkir/tidak sesuai RPS, koordinasi mutu bersama Kaprodi dan Wakil Dekan Fakultas.
-     - `sop_bima_kemahasiswaan.md`: Prosedur izin kegiatan ormawa (BEM/HIMA/UKM), pengajuan proposal dana & LPJ, verifikasi Satuan Kredit Prestasi (SKP), dispensasi lomba, seleksi beasiswa KIP/Prestasi, pembagian jas almamater, layanan klinik kampus (0812-9930-0496), WA Meruya 0853-9667-0345.
+     - `sop_ditmawa_kemahasiswaan.md`: Prosedur izin kegiatan ormawa (BEM/HIMA/UKM), pengajuan proposal dana & LPJ, verifikasi Satuan Kredit Prestasi (SKP), dispensasi lomba, seleksi beasiswa KIP/Prestasi, pembagian jas almamater, layanan klinik kampus (0812-9930-0496), WA Meruya 0853-9667-0345.
      - `sop_ppks_satgas.md`: Alur pelaporan kekerasan seksual, pelecehan verbal/fisik, perundungan (*bullying*), jaminan kerahasiaan identitas saksi/pelapor, hotline darurat 24 jam (0897-6982-663), pendampingan psikologis bersama BPKPM.
      - `sop_humas_customer_care.md`: Penanganan aspirasi umum civitas (kategori `LNN`), osTicket Feedback & Keluhan Non-Etik (`support.mercubuana.ac.id`, WA +62-852-1839-3893).
-* **Kriteria Selesai (DoD)**: 8 dokumen SOP Markdown lengkap di `backend/app/knowledge_base/`, mencantumkan nama gedung, jam loket layanan, nomor kontak resmi, dan dasar aturan kampus.
+     - `sop_perpustakaan_riset.md`: Layanan literasi Gedung Menara Tower Lt. 3-4, alur cek plagiarisme Turnitin skripsi/tesis, akses database jurnal internasional (ScienceDirect/Scopus/IEEE), penerbitan surat bebas pustaka syarat wisuda, perpanjangan masa pinjam buku fisik.
+* **Kriteria Selesai (DoD)**: 10 dokumen SOP Markdown lengkap di `backend/app/knowledge_base/`, mencantumkan nama gedung, jam loket layanan, nomor kontak resmi, dan dasar aturan kampus.
 * **Alur Git & Commit (Khusus Yoga)**: Selesai & lolos verifikasi -> langsung commit di branch `main`:  
-  `git add backend/app/knowledge_base/ && git commit -m "docs(rag): bank SOP resmi 8 unit UMB dan regulasi kampus (Step 3.1)"`
+  `git add backend/app/knowledge_base/ && git commit -m "docs(rag): bank SOP resmi 10 unit biro UMB dan regulasi kampus (Step 3.1)"`
 
 #### Step 3.2: Chunking & Semantic Vector Retriever (`backend/app/services/rag_service.py`)
 * **Tujuan**: Memecah dokumen SOP menjadi potongan semantik dan membangun mesin pencari berbasis kedekatan vektor.

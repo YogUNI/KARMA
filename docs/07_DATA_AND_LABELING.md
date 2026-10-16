@@ -123,3 +123,32 @@ Lokasi: `data/synthetic/` (lihat `data/synthetic/README.md`). Dibuat oleh `ml/ut
 - **Hanya** untuk smoke test, pengembangan awal, seed demo, uji masking/duplikat. **Bukan** val/test, tidak untuk skor di laporan.
 - `split=dev_smoke` hanya uji asap. Saat data nyata ada, gabungkan sintetis ke **train** saja (bobot kecil) dan evaluasi di val/test nyata.
 - Aturan label yang dipakai generator (keselamatan fasilitas = FAS/Tinggi/tidak sensitif; ancaman oleh orang = KSJ; dosen kasar = DSN) harus disamakan dengan `labeling_guide.md`. Jika berbeda, ubah generator.
+
+## 12. Dataset Masif 10 Unit Resmi Kampus UMB + Satgas PPKS (`data/biro/*.csv`)
+
+Sesuai arahan dosen pembimbing NLP dan ratifikasi **ADR-013**, dataset keluhan diperluas ke **10 Unit Resmi UMB + Satgas PPKS (Total 11 Berkas)** dengan skala masif (target: **27.500 s.d. 30.000+ baris data berkualitas tinggi**) untuk menjamin zero misrouting pada inferensi produksi:
+
+| No | File Dataset (`data/biro/`) | Kode Biro | Kategori | Volume Target | Cakupan Wewenang Utama |
+|:---:|---|:---:|:---:|:---:|---|
+| 1 | `dataset_bsp_sarpras.csv` | `BSP` | `FAS` | 2.500+ | AC kelas/aula, lift Gd. D & Menara, toilet, lampu, kursi/meja, sound system kelas |
+| 2 | `dataset_bap_akademik.csv` | `BAP` | `AKD` | 2.500+ | Pengisian KRS online SIA, bentrok jadwal, kuota kelas, nilai KHS, transkrip, wisuda |
+| 3 | `dataset_ult_layanan.csv` | `ULT` | `ADM` | 2.500+ | Loket Fisik Gd. D Lt. Dasar (surat aktif, surat riset/magang, legalisir cap basah, bimbingan/sidang) |
+| 4 | `dataset_bti_teknologi.csv` | `BTI` | `ADM` | 2.500+ | Server SIA down, SSO, WiFi @UMB-Hotspot, email student, **LCD proyektor & PC thin client kelas** |
+| 5 | `dataset_bak_keuangan.csv` | `BAK` | `KEU` | 2.500+ | Tagihan UKT/SPP, VA BCA/BNI/Mandiri, cicilan, denda keterlambatan membengkak |
+| 6 | `dataset_bpm_mutudosen.csv` | `BPM` | `DSN` | 2.500+ | EDOM, dosen telat >45 menit / mangkir, RPS tidak sesuai, transparansi rubrik nilai |
+| 7 | `dataset_bima_kemahasiswaan.csv` | `DITMAWA` | `KMH` | 2.500+ | Ormawa BEM/HIMA/UKM, proposal & LPJ, SKP, dispensasi lomba, beasiswa KIP/Prestasi, klinik |
+| 8 | `dataset_ppks_satgas.csv` | `PPKS` | `KSJ` | 2.500+ | Pelecehan seksual, kekerasan fisik, bullying, intimidasi nilai, perlindungan saksi (Hotline 24h) |
+| 9 | `dataset_humas_customercare.csv` | `HUMAS` | `LNN` | 2.500+ | osTicket Customer Care topik umum non-teknis, informasi universitas, siaran pers, saran umum |
+| 10 | `dataset_perpustakaan_riset.csv` | `PERPUS` | `ADM` | 2.500+ | Menara Tower Lt. 3-4, cek plagiasi Turnitin, e-journal ScienceDirect/Scopus, bebas pustaka |
+| 11 | `dataset_bkp_evaluasi.csv` | `BKP` | `ALL` | 2.500+ | Evaluasi mutu pimpinan rektorat, komplain keterlambatan lintas biro, survei kepuasan berkala |
+
+### Matriks Distribusi Bahasa Mahasiswa (Per File):
+- **25% Slang Jaksel & Bahasa Gaul** (*literally, which is, jujurly, salty, fomo, toxic, spill, drop out, gercep, mager*)
+- **25% Singkatan Chat WA/SMS & Typo Fat-Finger** (*dgn, yg, kpn, bgt, kmrn, sdh, blm, tkt, tlg, sm, ac mti neh*)
+- **20% Santun Formal & Birokratis** (*Kepada Yth. Kepala Biro..., Sehubungan dengan kendala..., Bersama surat ini*)
+- **15% Emosional, Panik & Curhat Panjang** (*Kronologi panjang bangun pagi, macet, antre loket, panik terancam DO*)
+- **15% Sarkasme Pedas, Campur Kode & Dialek Daerah** (*"Makasih UMB atas sauna gratis di ruang 402", partikel mah, teh, atuh, dong, rek*)
+
+### Standar 11 Kolom Ground Truth:
+`id`, `text_raw`, `text_masked`, `biro`, `category_code`, `core_subject`, `entities`, `evidence_span`, `urgency`, `sentiment`, `style_tag`.
+Semua file disimpan di `data/biro/` dengan format UTF-8 dan zero missing values.

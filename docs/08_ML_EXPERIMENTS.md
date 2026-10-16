@@ -18,14 +18,16 @@ LLM dibandingkan lintas penyedia (Gemini, OpenAI, DeepSeek) dengan prompt identi
 
 | Tugas | Metrik utama | Metrik pendukung |
 |---|---|---|
+| Target Biro (11 Unit UMB) | macro-F1, top-1 accuracy | confusion matrix 11 unit, per-class F1, zero-division=0 |
+| Core Subject Extraction | Exact match / ROUGE-L / Evidence Coverage | BLEU, manual audit 1-sentence relevance |
 | Kategori (multi-label) | macro-F1 | precision/recall per kelas, micro-F1, confusion matrix (kategori utama) |
 | Prioritas | macro-F1 | Cohen's kappa antar-pelabel (kualitas label) |
-| Sensitif | **recall** | precision, F1 |
-| Emosi | macro-F1 | |
-| Sarkasme | F1 kelas positif | |
-| Duplikat | F1 | precision, recall pada beberapa ambang |
-| Ringkasan, balasan | skor rubrik 1-5 (relevansi, akurasi, kesopanan) | kesepakatan antar-penilai |
-| Operasional | biaya/keluhan, latensi, % JSON valid | |
+| Sensitif (`KSJ`) | **recall (target 100%)** | precision, F1, zero false-negative on sexual violence |
+| Emosi | macro-F1 | sebaran sentimen per kategori |
+| Sarkasme | F1 kelas positif | ketahanan terhadap sindiran fasilitas/layanan |
+| Duplikat | F1 | precision, recall pada beberapa ambang cosine similarity |
+| Ringkasan, balasan | skor rubrik 1-5 (relevansi, akurasi, kesopanan) | kesepakatan antar-penilai, grounding SOP kampus |
+| Operasional | biaya/keluhan, latensi (ms), % JSON valid | cache hit rate, throughput |
 
 Catatan multi-label: gunakan `sklearn.metrics` dengan `average='macro'`, `zero_division=0`, dan laporkan kelas yang tidak muncul di test.
 

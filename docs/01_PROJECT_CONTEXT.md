@@ -40,7 +40,7 @@ Judul formal (proposal): *KARMA (Keluhan Akademik dan Respons Mahasiswa Otomatis
 | Peran | Kebutuhan | Catatan |
 |---|---|---|
 | Mahasiswa | Menulis keluhan bebas, mendapat kode tiket, melihat status/balasan | Tanpa akun. Anonim opsional. Mayoritas lewat ponsel |
-| Admin | Melihat keluhan terurut prioritas, ringkasan, keluhan mirip, mengoreksi label, menyetujui balasan | Login. 1-3 akun cukup untuk demo |
+| Admin | Melihat keluhan terurut prioritas, ringkasan, keluhan mirip, mengoreksi label, menyetujui balasan | Login per biro UMB (10 biro + Satgas PPKS) dan Super Admin BKP |
 | Tim pengembang | Menjalankan eksperimen, mengekspor hasil | Python/Colab |
 
 ## 7. Prinsip rancangan
@@ -57,7 +57,7 @@ Judul formal (proposal): *KARMA (Keluhan Akademik dan Respons Mahasiswa Otomatis
 
 - Tim 3 orang, ±10 minggu (5 Okt - pertengahan Des 2026).
 - Biaya/kuota API terbatas → cache, batas harian, tier gratis/murah.
-- Data nyata terbatas (target 300-500 keluhan) → hasil tidak bisa digeneralisasi; tulis keterbatasan di laporan.
+- Dataset masif 11 unit UMB: diekspansi menjadi 27.500+ baris data teranotasi 11 kolom ground truth (2.500+ per unit) sesuai arahan dosen penguji NLP untuk pematangan model lokal IndoBERT dan evaluasi zero/few-shot LLM tanpa miss.
 - Versi model LLM bisa berubah → catat nama model dan tanggal setiap eksperimen.
 - Dosen membebaskan metode; LLM via API boleh.
 
