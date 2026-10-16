@@ -19,14 +19,14 @@ Tim: **Yoga** (Fullstack Lead & Repo Owner: frontend, endpoint API, auth, integr
 
 **KARMA** (Keluhan Akademik dan Respons Mahasiswa Otomatis) adalah platform cerdas penerimaan dan pemrosesan keluhan mahasiswa Universitas Mercu Buana (UMB) yang menerima variasi bahasa Indonesia sehari-hari yang sangat kompleks (slang Jakarta/Jaksel, singkatan chat SMS/WA ekstrem, typo, campur kode Inggris, kalimat bertele-tele, gaya santun formal, hingga sarkasme), mengekstrak inti masalah pokok (*core subject*), dan mendisposisikannya ke 10 unit biro resmi UMB + Satgas PPKS (11 unit) secara otomatis, akurat, dan terstruktur.
 
-Ini **proyek mata kuliah Natural Language Processing**, tim 3 orang (Yoga, Haikal, Lukman), target rilis Desember 2026. Nilai ilmiah dan akademis utama proyek ini bertumpu pada: **kualitas dataset skala masif 11 unit UMB (27.500+ data berlabel teranotasi 11 kolom ground truth), pematangan model NLP melalui arsitektur multi-tahap, perbandingan ilmiah metode (TF-IDF Baseline vs IndoBERT Fine-Tuned vs LLM Gemini API/Tuned), ekstraksi informasi presisi, evaluasi jujur, serta topic modeling klaster isu kampus.** Aplikasi web adalah lapisan operasional demo.
+Ini **proyek mata kuliah Natural Language Processing**, tim 3 orang (Yoga, Haikal, Lukman), target rilis Desember 2026. Nilai ilmiah dan akademis utama proyek ini bertumpu pada: **kualitas dataset skala ultra-masif 11 unit UMB (44.000+ data berlabel teranotasi 11 kolom ground truth, 4.000+ per unit), pematangan model NLP melalui arsitektur multi-tahap, perbandingan ilmiah metode (TF-IDF Baseline vs IndoBERT Fine-Tuned vs LLM Gemini API/Tuned), ekstraksi informasi presisi, evaluasi jujur, serta topic modeling klaster isu kampus.** Aplikasi web adalah lapisan operasional demo.
 
 ### Arsitektur Pematangan Model NLP & LLM (Sesuai Arahan Dosen):
 1. **Domain Knowledge & In-Context Learning (LLM Engine - Google Gemini)**:
    - LLM tidak dilatih dari nol (*from scratch*), melainkan dimatangkan pemahamannya melalui **Domain Knowledge Injection**: katalog wewenang resmi 10 biro UMB + Satgas PPKS (`BAP`, `ULT`, `BPM`, `BSP`, `BTI`, `BAK`, `DITMAWA`, `PPKS`, `HUMAS`, `PERPUS`, `BKP`), entitas fisik & digital kampus UMB, serta *few-shot exemplars* generasi v2 yang mengekstrak `core_subject` 1 kalimat padat dan `target_biro`.
 2. **Supervised Fine-Tuning (SFT) & Domain Adaptation (Local NLP Model)**:
-   - Dataset masif 27.500+ baris (`data/biro/*.csv`, 2.500+ per unit) digunakan untuk **Fine-Tuning model lokal IndoBERT (`indobert-base-uncased`)** di Google Colab/GPU sebagai model klasifikasi lokal mandiri dan baseline pembanding terhadap LLM.
-   - Tersedia opsi ekspor dataset format `.jsonl` untuk *Fine-Tuning Google Gemini Tuned Model* via Google AI Studio jika diperlukan (~19.250 train, ~4.125 val).
+   - Dataset masif 44.000+ baris (`data/biro/*.csv`, 4.000+ per unit, dikembangkan mendalam satu per satu via *Single-Biro Deep Focus Protocol*) digunakan untuk **Fine-Tuning model lokal IndoBERT (`indobert-base-uncased`)** di Google Colab/GPU sebagai model klasifikasi lokal mandiri dan baseline pembanding terhadap LLM.
+   - Tersedia opsi ekspor dataset format `.jsonl` untuk *Fine-Tuning Google Gemini Tuned Model* via Google AI Studio jika diperlukan (~30.800 train, ~6.600 val).
 3. **Unsupervised Topic Modeling & Issue Clustering**:
    - Pemodelan topik tanpa pengawasan (TF-IDF/N-Gram + LSA/LDA/BERTopic) untuk menganalisis klaster isu laten kampus dan menghasilkan visualisasi mindmap akademis untuk laporan tugas akhir.
 

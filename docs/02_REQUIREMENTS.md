@@ -59,7 +59,7 @@ Format ID: `FR-xx` fungsional, `NFR-xx` non-fungsional, `US-xx` user story. Prio
 
 | ID | Kebutuhan | Prio |
 |---|---|---|
-| FR-50 | Dataset berlabel skala masif 10 Biro UMB + Satgas PPKS (11 unit) minimal 2.500+ baris per unit (total ~27.500 - 30.000+ data teranotasi 11 kolom ground truth) dengan skema di `07_DATA_AND_LABELING.md` | M |
+| FR-50 | Dataset berlabel skala ultra-masif 10 Biro UMB + Satgas PPKS (11 unit) minimal 4.000+ baris per unit (total ~44.000 - 45.000+ data teranotasi 11 kolom ground truth) dengan skema di `07_DATA_AND_LABELING.md` | M |
 | FR-51 | Skrip kappa, split stratifikasi masif (70-15-15), hash data uji terkunci | M |
 | FR-52 | Baseline TF-IDF + LR/SVM | M |
 | FR-53 | Fine-tuning IndoBERT (multi-seed) | M |

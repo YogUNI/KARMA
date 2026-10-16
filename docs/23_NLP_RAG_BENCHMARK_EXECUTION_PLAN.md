@@ -104,24 +104,27 @@ Berdasarkan dokumen Haikal, terdapat aturan pemisahan tegas antar-biro yang waji
 
 ---
 
-### 📦 FASE 1: Dataset Engineering Skala Masif 10 Unit Resmi UMB + Satgas PPKS, Stratified Split & Format JSONL
+### 📦 FASE 1: Dataset Engineering Skala Ultra-Masif 10 Unit Resmi UMB + Satgas PPKS (Target 44.000+ Data), Stratified Split & Format JSONL
 
-Tujuan: Membangun dataset skala masif (target: **27.500 s.d. 30.000+ baris data berkualitas tinggi**) mencakup seluruh 10 Unit Resmi Kampus UMB + Satgas PPKS dengan matriks ragam bahasa mahasiswa yang sangat kaya, bebas kebocoran (*zero data leakage*), seimbang, dan siap melatih algoritma Machine Learning klasik, Deep Learning IndoBERT, hingga Supervised Fine-Tuning LLM.
+Tujuan: Membangun dataset skala ultra-masif (target: **4.000+ baris data per biro, total 44.000+ s.d. 45.000+ baris data berkualitas tinggi**) mencakup seluruh 10 Unit Resmi Kampus UMB + Satgas PPKS dengan matriks ragam bahasa mahasiswa yang sangat kaya, bebas kebocoran (*zero data leakage*), seimbang, dan siap melatih algoritma Machine Learning klasik, Deep Learning IndoBERT, hingga Supervised Fine-Tuning LLM.
 
-#### Step 1.1: Finalisasi & Generator Dataset Skala Masif 10 Unit Resmi UMB + Satgas PPKS (`data/biro/*.csv`)
-* **Tujuan**: Menjawab arahan dosen pembimbing NLP bahwa 1.000 data per biro masih terlalu kecil untuk produksi, sistem KARMA memperluas cakupan dari 7 biro menjadi **10 Unit Resmi Kampus UMB + Satgas PPKS (Total 11 Berkas Dataset)** dan menaikkan kuantitas dari 1.050 baris menjadi **skala masif (2.500 s.d. 3.000+ baris per unit, total ~27.500 - 30.000+ data beranotasi lengkap)** agar model NLP dan LLM memiliki ketahanan 100% (*zero misrouting*) terhadap variasi bahasa mahasiswa yang sangat bebas.
+> 🎯 **Prinsip Fokus Tunggal Per Biro (*Single-Biro Deep Focus Protocol*):**  
+> Untuk menjaga standar kualitas tinggi dan kedalaman linguistik tiap domain, **eksekusi pengembangan dataset biro wajib difokuskan pada 1 biro tertentu terlebih dahulu hingga 100% tuntas (4.000+ baris)** sebelum berpindah ke unit berikutnya. Dilarang membagi fokus setengah-setengah. Setiap file unit wajib diaudit bebas duplikat, diverifikasi validitas *evidence span*-nya, dan di-commit langsung di branch `main`.
+
+#### Step 1.1: Finalisasi & Generator Dataset Skala Ultra-Masif 10 Unit Resmi UMB + Satgas PPKS (`data/biro/*.csv`)
+* **Tujuan**: Menjawab arahan dosen pembimbing NLP dan keputusan Yoga (Repo Owner) bahwa untuk pematangan model tingkat industri yang sesungguhnya, sistem KARMA memperluas kuantitas menjadi **skala ultra-masif (minimal 4.000+ baris per unit, total 44.000+ s.d. 45.000+ data beranotasi lengkap 11 kolom ground truth)** di 11 unit agar model NLP dan LLM memiliki ketahanan 100% (*zero misrouting*) terhadap variasi bahasa mahasiswa yang sangat bebas.
 * **Daftar 11 Berkas Dataset Terdedikasi di `data/biro/`**:
-  1. `data/biro/dataset_bsp_sarpras.csv` (`BSP` - `FAS`, 2.500+ baris): AC ruang kelas/aula bocor/mati, operasional lift Gd. D & Menara, sanitasi toilet, sound system kelas, kursi/meja rusak, lampu padam.
-  2. `data/biro/dataset_bap_akademik.csv` (`BAP` - `AKD`, 2.500+ baris): Pengisian KRS online di portal SIA, jadwal bentrok, kuota kelas habis, nilai KHS belum keluar, transkrip nilai, yudisium & wisuda.
-  3. `data/biro/dataset_ult_layanan.csv` (`ULT` - `ADM`, 2.500+ baris): **Loket Fisik Gedung D Lantai Dasar Meruya** (surat keterangan aktif kuliah tatap muka, surat pengantar magang/riset, legalisir ijazah cap basah, pendaftaran bimbingan skripsi & sidang tatap muka, peminjaman ruang kuliah/aula ujian).
-  4. `data/biro/dataset_bti_teknologi.csv` (`BTI` - `ADM`, 2.500+ baris): Server SIA error 504 gateway time-out, akun SSO terkunci, WiFi @UMB-Hotspot no internet, aktivasi email student, **serta perbaikan teknis LCD Proyektor & PC thin client kelas**.
-  5. `data/biro/dataset_bak_keuangan.csv` (`BAK` - `KEU`, 2.500+ baris): Tagihan UKT/SPP, kendala nomor Virtual Account (BCA/BNI/Mandiri), permohonan dispensasi cicilan kuliah, tagihan ganda praktikum/SKS, denda keterlambatan membengkak.
-  6. `data/biro/dataset_bpm_mutudosen.csv` (`BPM` - `DSN`, 2.500+ baris): Kinerja & kehadiran dosen (telat >45 menit, mangkir/tidak masuk), materi tidak sesuai silabus RPS, transparansi rubrik nilai tugas/ujian, evaluasi EDOM.
-  7. `data/biro/dataset_bima_kemahasiswaan.csv` (`DITMAWA` - `KMH`, 2.500+ baris): Organisasi mahasiswa (BEM/HIMA/UKM), proposal dana & LPJ, verifikasi Satuan Kredit Prestasi (SKP), dispensasi lomba nasional, info/pencairan beasiswa KIP/Prestasi, klinik kampus.
-  8. `data/biro/dataset_ppks_satgas.csv` (`PPKS` - `KSJ`, 2.500+ baris): Laporan kekerasan seksual, pelecehan verbal/fisik, catcalling, intimidasi pemerasan nilai, perundungan (*bullying*), trauma psikologis, proteksi saksi.
-  9. `data/biro/dataset_humas_customercare.csv` (`HUMAS` - `LNN`, 2.500+ baris): Layanan osTicket Support Center topik umum/Customer Care lain-lain, keterbukaan informasi universitas, siaran pers, saran/masukan umum civitas kampus.
-  10. `data/biro/dataset_perpustakaan_riset.csv` (`PERPUS` - `ADM`, 2.500+ baris): Layanan Gedung Menara Tower Lt. 3-4, cek plagiarisme Turnitin skripsi/tesis, akses e-journal internasional (ScienceDirect/Scopus/IEEE), surat bebas pustaka syarat wisuda, perpanjangan buku.
-  11. `data/biro/dataset_bkp_evaluasi.csv` (`BKP` - `ALL`, 2.500+ baris): Evaluasi mutu pelayanan pimpinan rektorat, komplain keterlambatan tindak lanjut lintas biro, survei kepuasan mahasiswa berkala, pelaporan pimpinan.
+  1. `data/biro/dataset_bsp_sarpras.csv` (`BSP` - `FAS`, 4.000+ baris): AC ruang kelas/aula bocor/mati, operasional lift Gd. D & Menara, sanitasi toilet, sound system kelas, kursi/meja rusak, lampu padam.
+  2. `data/biro/dataset_bap_akademik.csv` (`BAP` - `AKD`, 4.000+ baris): Pengisian KRS online di portal SIA, jadwal bentrok, kuota kelas habis, nilai KHS belum keluar, transkrip nilai, yudisium & wisuda.
+  3. `data/biro/dataset_ult_layanan.csv` (`ULT` - `ADM`, 4.000+ baris): **Loket Fisik Gedung D Lantai Dasar Meruya** (surat keterangan aktif kuliah tatap muka, surat pengantar magang/riset, legalisir ijazah cap basah, pendaftaran bimbingan skripsi & sidang tatap muka, peminjaman ruang kuliah/aula ujian).
+  4. `data/biro/dataset_bti_teknologi.csv` (`BTI` - `ADM`, 4.000+ baris): Server SIA error 504 gateway time-out, akun SSO terkunci, WiFi @UMB-Hotspot no internet, aktivasi email student, **serta perbaikan teknis LCD Proyektor & PC thin client kelas**.
+  5. `data/biro/dataset_bak_keuangan.csv` (`BAK` - `KEU`, 4.000+ baris): Tagihan UKT/SPP, kendala nomor Virtual Account (BCA/BNI/Mandiri), permohonan dispensasi cicilan kuliah, tagihan ganda praktikum/SKS, denda keterlambatan membengkak.
+  6. `data/biro/dataset_bpm_mutudosen.csv` (`BPM` - `DSN`, 4.000+ baris): Kinerja & kehadiran dosen (telat >45 menit, mangkir/tidak masuk), materi tidak sesuai silabus RPS, transparansi rubrik nilai tugas/ujian, evaluasi EDOM.
+  7. `data/biro/dataset_bima_kemahasiswaan.csv` (`DITMAWA` - `KMH`, 4.000+ baris): Organisasi mahasiswa (BEM/HIMA/UKM), proposal dana & LPJ, verifikasi Satuan Kredit Prestasi (SKP), dispensasi lomba nasional, info/pencairan beasiswa KIP/Prestasi, klinik kampus.
+  8. `data/biro/dataset_ppks_satgas.csv` (`PPKS` - `KSJ`, 4.000+ baris): Laporan kekerasan seksual, pelecehan verbal/fisik, catcalling, intimidasi pemerasan nilai, perundungan (*bullying*), trauma psikologis, proteksi saksi.
+  9. `data/biro/dataset_humas_customercare.csv` (`HUMAS` - `LNN`, 4.000+ baris): Layanan osTicket Support Center topik umum/Customer Care lain-lain, keterbukaan informasi universitas, siaran pers, saran/masukan umum civitas kampus.
+  10. `data/biro/dataset_perpustakaan_riset.csv` (`PERPUS` - `ADM`, 4.000+ baris): Layanan Gedung Menara Tower Lt. 3-4, cek plagiarisme Turnitin skripsi/tesis, akses e-journal internasional (ScienceDirect/Scopus/IEEE), surat bebas pustaka syarat wisuda, perpanjangan buku.
+  11. `data/biro/dataset_bkp_evaluasi.csv` (`BKP` - `ALL`, 4.000+ baris): Evaluasi mutu pelayanan pimpinan rektorat, komplain keterlambatan tindak lanjut lintas biro, survei kepuasan mahasiswa berkala, pelaporan pimpinan.
 * **Matriks Sebaran Linguistik Mahasiswa (Distribusi 100% Realistis)**:
   - **25% Slang Jaksel & Bahasa Gaul Mahasiswa**: (*literally, which is, jujurly, salty, fomo, toxic, spill the tea, drop out, gercep, kicep, mager, engap*)
   - **25% Singkatan Chat WA/SMS Ekstrem & Typo Fat-Finger**: (*dgn, yg, kpn, bgt, kmrn, sdh, blm, tkt, tlg, sm, kyk, ac d r302 mati tlg bgt d bnerin min*)
@@ -140,28 +143,28 @@ Tujuan: Membangun dataset skala masif (target: **27.500 s.d. 30.000+ baris data 
   9. `urgency`: Tingkat urgensi penanganan (`Tinggi`, `Sedang`, `Rendah`).
   10. `sentiment`: Spektrum emosi pelapor (`panik_marah`, `cemas_berharap`, `kecewa_kesal`, `frustrasi`, `netral`).
   11. `style_tag`: Klasifikasi ragam bahasa (`slang_jakarta`, `typo_singkatan`, `formal_santun`, `curhat_panjang`, `sarkasme`, `campur_kode`).
-* **Kriteria Selesai (DoD)**: 11 file CSV lengkap di `data/biro/`, total 27.500 s.d. 30.000+ baris data berkualitas tinggi, zero missing values, skema 11 kolom tervalidasi.
-* **Alur Git & Commit (Khusus Yoga)**: Selesai & lolos verifikasi -> langsung commit di branch `main`:  
-  `git add data/biro/ scripts/ && git commit -m "data: generator dataset masif 11 unit UMB 27.500 baris (Step 1.1)"`
+* **Kriteria Selesai (DoD)**: 11 file CSV lengkap di `data/biro/`, volume per unit ≥ 4.000 baris data (total 44.000+ baris), zero missing values, skema 11 kolom tervalidasi.
+* **Alur Git & Commit (Khusus Yoga)**: Setiap 1 biro tuntas diverifikasi -> langsung commit di branch `main`:  
+  `git add data/biro/dataset_<nama_biro>.csv && git commit -m "feat(dataset): dataset masif 4.000+ data biro <nama_biro> (Step 1.1)"`
 
-#### Step 1.2: Stratified Data Splitting Ilmiah Skala Masif (`scripts/split_dataset.py`)
-* **Tujuan**: Membagi 27.500+ data secara adil (*stratified*) berdasarkan target biro/unit dan gaya bahasa tanpa kebocoran data.
+#### Step 1.2: Stratified Data Splitting Ilmiah Skala Ultra-Masif (`scripts/split_dataset.py`)
+* **Tujuan**: Membagi 44.000+ data secara adil (*stratified*) berdasarkan target biro/unit dan gaya bahasa tanpa kebocoran data.
 * **Rincian Pekerjaan**:
   1. Buat skrip `scripts/split_dataset.py` menggunakan `scikit-learn` (`train_test_split` stratified on `biro`):
-     - **Train Set (70% - ~19.250 data)**: Disimpan di `data/splits/train.csv` (untuk pelatihan TF-IDF dan Fine-Tuning IndoBERT).
-     - **Validation Set (15% - ~4.125 data)**: Disimpan di `data/splits/val.csv` (untuk tuning hyperparameter, pemilihan threshold, evaluasi prompt).
-     - **Test Set Locked (15% - ~4.125 data)**: Disimpan di `data/splits/test_locked/test.csv` (DIKUNCI, hanya dievaluasi sekali di akhir dengan flag `--final`).
-  2. Verifikasi proporsi per biro di tiap split tetap seimbang seimbang (~1.750 train, ~375 val, ~375 test per unit).
+     - **Train Set (70% - ~30.800 data)**: Disimpan di `data/splits/train.csv` (untuk pelatihan TF-IDF dan Fine-Tuning IndoBERT).
+     - **Validation Set (15% - ~6.600 data)**: Disimpan di `data/splits/val.csv` (untuk tuning hyperparameter, pemilihan threshold, evaluasi prompt).
+     - **Test Set Locked (15% - ~6.600 data)**: Disimpan di `data/splits/test_locked/test.csv` (DIKUNCI, hanya dievaluasi sekali di akhir dengan flag `--final`).
+  2. Verifikasi proporsi per biro di tiap split tetap seimbang (~2.800 train, ~600 val, ~600 test per unit).
 * **Kriteria Selesai (DoD)**: File `train.csv`, `val.csv`, dan `test.csv` terbentuk, distribusi kelas terverifikasi lewat unit test.
 * **Alur Git & Commit (Khusus Yoga)**: Selesai & lolos verifikasi -> langsung commit di branch `main`:  
-  `git add scripts/split_dataset.py data/splits/ && git commit -m "feat(data): stratified split masif 70-15-15 11 unit UMB (Step 1.2)"`
+  `git add scripts/split_dataset.py data/splits/ && git commit -m "feat(data): stratified split masif 70-15-15 44.000+ data 11 unit UMB (Step 1.2)"`
 
 #### Step 1.3: Generator Dataset Fine-Tuning LLM (`scripts/export_jsonl.py`)
 * **Tujuan**: Menghasilkan file `.jsonl` standar industri untuk fine-tuning Gemini via Google AI Studio atau Llama SFT dari split data masif.
 * **Rincian Pekerjaan**:
   1. Buat skrip `scripts/export_jsonl.py`:
      - Konversi pasangan `text` -> JSON target triase (`{"target_biro": "...", "urgency": "...", "core_subject": "..."}`).
-     - Hasilkan `data/jsonl/gemini_train.jsonl` (~19.250 baris) dan `data/jsonl/gemini_val.jsonl` (~4.125 baris).
+     - Hasilkan `data/jsonl/gemini_train.jsonl` (~30.800 baris) dan `data/jsonl/gemini_val.jsonl` (~6.600 baris).
   2. Validasi format JSONL agar sesuai dengan spesifikasi Google AI Studio Tuning.
 * **Kriteria Selesai (DoD)**: File `.jsonl` tervalidasi tanpa syntax error JSON.
 * **Alur Git & Commit (Khusus Yoga)**: Selesai & lolos verifikasi -> langsung commit di branch `main`:  

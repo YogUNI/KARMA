@@ -57,7 +57,7 @@ Judul formal (proposal): *KARMA (Keluhan Akademik dan Respons Mahasiswa Otomatis
 
 - Tim 3 orang, ±10 minggu (5 Okt - pertengahan Des 2026).
 - Biaya/kuota API terbatas → cache, batas harian, tier gratis/murah.
-- Dataset masif 11 unit UMB: diekspansi menjadi 27.500+ baris data teranotasi 11 kolom ground truth (2.500+ per unit) sesuai arahan dosen penguji NLP untuk pematangan model lokal IndoBERT dan evaluasi zero/few-shot LLM tanpa miss.
+- Dataset ultra-masif 11 unit UMB: diekspansi menjadi 44.000+ baris data teranotasi 11 kolom ground truth (minimal 4.000+ per unit) sesuai arahan dosen penguji NLP dan evaluasi tim KARMA untuk pematangan model lokal IndoBERT dan evaluasi zero/few-shot LLM tanpa miss, dikembangkan terfokus satu per satu via Single-Biro Deep Focus Protocol.
 - Versi model LLM bisa berubah → catat nama model dan tanggal setiap eksperimen.
 - Dosen membebaskan metode; LLM via API boleh.
 

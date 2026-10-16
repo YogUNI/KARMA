@@ -159,74 +159,77 @@ Sistem KARMA mengarahkan aspirasi mahasiswa ke dashboard biro resmi UMB secara o
 
 ---
 
-### 📚 FASE 4: PEMBUATAN DATASET TERDEDIKASI 10 BIRO UMB + SATGAS PPKS (SKALA MASIF 27.500+ DATA)
+### 📚 FASE 4: PEMBUATAN DATASET TERDEDIKASI 10 BIRO UMB + SATGAS PPKS (SKALA ULTRA-MASIF 44.000+ DATA & PROTOKOL FOKUS TUNGGAL)
 
-Sesuai arahan dosen penguji NLP dan evaluasi empiris, dataset skala ~1.000 baris per biro masih terlalu kecil untuk mematangkan model klasifikasi lokal (IndoBERT Fine-Tuning) dan menguji ketangguhan LLM tanpa miss di tahap produksi. Agar model benar-benar memahami variasi linguistik mahasiswa Indonesia yang ekstrem (25% Slang Jaksel/Gen-Z, 25% Singkatan Chat WA/SMS & Typo, 20% Formal Santun, 15% Emosional/Panik, 15% Sarkasme/Campur Kode), setiap unit dikembangkan menjadi **dataset skala masif (minimal 2.500 s.d. 3.000+ data per unit, total ~27.500 - 30.000+ baris data teranotasi 11 kolom ground truth)**:
+Sesuai arahan dosen penguji NLP dan evaluasi mendalam tim KARMA, target dataset ditingkatkan ke level industri yang sesungguhnya: **minimal 4.000+ baris data per unit (total 44.000+ s.d. 45.000+ baris data teranotasi 11 kolom ground truth untuk 11 unit)**. Skala masif ini memastikan model klasifikasi lokal (IndoBERT) dan engine LLM Gemini mencapai pemahaman absolut atas seluruh spektrum linguistik mahasiswa Indonesia tanpa halusinasi maupun salah disposisi (*zero misrouting*).
+
+> 🎯 **Prinsip Fokus Tunggal Per Biro (*Single-Biro Deep Focus Protocol*):**  
+> Agar kualitas dataset benar-benar maksimal, padat, dan matang, **eksekusi pengembangan dataset WAJIB fokus menyelesaikan 1 biro tertentu terlebih dahulu hingga 100% tuntas (4.000+ baris data)** sebelum berpindah ke biro berikutnya. Dilarang membagi fokus ke banyak biro secara setengah-setengah. Setiap file biro harus diaudit bebas duplikat, diverifikasi validitas *evidence span*-nya, dan di-commit langsung di branch `main`.
 
 #### Step 14A: Dataset Masif Biro Sarana & Prasarana (`BSP` - `FAS`)
 * **Tujuan**: Membangun dataset masif khusus keluhan fisik/sarpras kampus UMB (Gedung D, Menara Tower, Lab B-202, AC mati, proyektor kedap-kedip, lift macet, toilet rusak, parkiran semrawut).
 * **Kompleksitas Bahasa**: Slang Jaksel (*literally, which is, engap*), singkatan chat (*ac d r.302 mati dr kmrn tlg bgt d bnerin*), keluhan formal, dan sarkasme fasilitas (*"dingin bgt ac kelas, serasa di kutub tp boong mati total"*).
-* **Volume Target**: Minimal 2.500+ data baris terstandarisasi dengan `core_subject` presisi dan `evidence_span` otentik.
+* **Volume Target**: Minimal 4.000+ data baris terstandarisasi dengan `core_subject` presisi dan `evidence_span` otentik.
 * **File Target**: `data/biro/dataset_bsp_sarpras.csv`
 
 #### Step 14B: Dataset Masif Biro Administrasi Pembelajaran (`BAP` - `AKD`)
 * **Tujuan**: Membangun dataset masif keluhan kurikulum dan akademik digital (KRS error/penuh, kuota kelas bentrok, KHS nilai belum keluar, verifikasi sidang skripsi lama, salah cetak transkrip nilai).
 * **Kompleksitas Bahasa**: Emosi panik tenggat waktu KRS/KPRS, singkatan matkul (*strukdat, AI, metpen*), bahasa sopan ke staf biro vs luapan emosi di grup mahasiswa.
-* **Volume Target**: Minimal 2.500+ data baris terstandarisasi.
+* **Volume Target**: Minimal 4.000+ data baris terstandarisasi.
 * **File Target**: `data/biro/dataset_bap_akademik.csv`
 
 #### Step 14C: Dataset Masif Biro Penjaminan Mutu & Kinerja Dosen (`BPM` - `DSN`)
 * **Tujuan**: Membangun dataset masif terkait audit mutu pembelajaran (dosen sering telat >45 menit, dosen cuma kasih tugas tanpa mengajar RPS, penilaian tidak transparan, penolakan izin sakit).
 * **Kompleksitas Bahasa**: Bahasa implisit/sungkan, curhatan frustrasi nilai mahasiswa tingkat akhir, aduan formal etik perkuliahan.
-* **Volume Target**: Minimal 2.500+ data baris terstandarisasi.
+* **Volume Target**: Minimal 4.000+ data baris terstandarisasi.
 * **File Target**: `data/biro/dataset_bpm_mutudosen.csv`
 
 #### Step 14D: Dataset Masif Biro Operasional Teknologi Informasi (`BTI` - `ADM`)
 * **Tujuan**: Membangun dataset masif insiden infrastruktur IT kampus (Portal SIA down 504 Gateway saat war KRS, WiFi @UMB-Hotspot no internet, akun SSO terkunci, aktivasi email student gagal, perbaikan teknis LCD proyektor dan PC thin client lab).
 * **Kompleksitas Bahasa**: Istilah teknis bercampur slang emosi, typo kepanikan (*error 504 ga bs login krs*, *wifi lemot parah*).
-* **Volume Target**: Minimal 2.500+ data baris terstandarisasi.
+* **Volume Target**: Minimal 4.000+ data baris terstandarisasi.
 * **File Target**: `data/biro/dataset_bti_teknologi.csv`
 
 #### Step 14E: Dataset Masif Biro Administrasi Keuangan (`BAK` - `KEU`)
 * **Tujuan**: Membangun dataset masif seputar administrasi keuangan mahasiswa (status UKT via VA BCA/BNI/Mandiri belum sinkron lunas, tagihan ganda praktikum, permohonan dispensasi cicilan kuliah, denda membengkak).
 * **Kompleksitas Bahasa**: Permohonan santun penuh harap keluarga mahasiswa, kepanikan terancam cuti akademik akibat sistem bank belum update.
-* **Volume Target**: Minimal 2.500+ data baris terstandarisasi.
+* **Volume Target**: Minimal 4.000+ data baris terstandarisasi.
 * **File Target**: `data/biro/dataset_bak_keuangan.csv`
 
 #### Step 14F: Dataset Masif Direktorat Kemahasiswaan (`DITMAWA` - `KMH`)
 * **Tujuan**: Membangun dataset masif kegiatan mahasiswa & ormawa (dana proposal BEM/HIMA/UKM belum cair H-2 acara, surat izin dispensasi lomba nasional mandek, verifikasi SKP ditolak tanpa keterangan, beasiswa KIP/Internal, layanan klinik kampus).
 * **Kompleksitas Bahasa**: Bahasa aktivis mahasiswa kampus, nada desakan urgensi acara, pertanyaan birokrasi kemahasiswaan.
-* **Volume Target**: Minimal 2.500+ data baris terstandarisasi.
+* **Volume Target**: Minimal 4.000+ data baris terstandarisasi.
 * **File Target**: `data/biro/dataset_bima_kemahasiswaan.csv`
 
 #### Step 14G: Dataset Masif Satgas Pencegahan & Penanganan Kekerasan Seksual (`PPKS` - `KSJ`)
 * **Tujuan**: Membangun dataset masif aduan kasus sensitif (pelecehan seksual verbal/fisik, pemerasan nilai berkedok ajakan tidak wajar, perundungan/bullying, perlindungan saksi/whistleblower).
 * **Kompleksitas Bahasa**: Bahasa trauma, ketakutan mendalam, pesan rahasia, permintaan jaminan anonimitas dan pendampingan psikologis (Hotline 24 Jam `0897-6982-663`).
-* **Volume Target**: Minimal 2.500+ data baris terstandarisasi (Strict Human Review & Sensitive Flag).
+* **Volume Target**: Minimal 4.000+ data baris terstandarisasi (Strict Human Review & Sensitive Flag).
 * **File Target**: `data/biro/dataset_ppks_satgas.csv`
 
 #### Step 14H: Dataset Masif Unit Layanan Terpadu (`ULT` - `ADM`)
 * **Tujuan**: Membangun dataset masif layanan berkas fisik dan loket tatap muka Gedung D Lantai Dasar Meruya (surat aktif kuliah cetak basah, surat pengantar magang/riset, legalisir cap basah ijazah/transkrip, pendaftaran sidang fisik, peminjaman ruang kelas/aula).
 * **Kompleksitas Bahasa**: Antrean loket fisik panjang, komplain jam buka counter, pertanyaan stempel basah vs ttd digital.
-* **Volume Target**: Minimal 2.500+ data baris terstandarisasi.
+* **Volume Target**: Minimal 4.000+ data baris terstandarisasi.
 * **File Target**: `data/biro/dataset_ult_layanan.csv`
 
 #### Step 14I: Dataset Masif Biro Hubungan Masyarakat & Customer Care (`HUMAS` - `LNN`)
 * **Tujuan**: Membangun dataset masif aduan dan pertanyaan publik non-akademik via osTicket Customer Care (informasi wisuda umum, kalender libur kampus, fasilitas umum luar ruangan, siaran pers, saran pengembangan kampus).
 * **Kompleksitas Bahasa**: Nada tanya umum, saran santai mahasiswa baru/alumni/orang tua mahasiswa, komplain non-teknis.
-* **Volume Target**: Minimal 2.500+ data baris terstandarisasi.
+* **Volume Target**: Minimal 4.000+ data baris terstandarisasi.
 * **File Target**: `data/biro/dataset_humas_customercare.csv`
 
 #### Step 14J: Dataset Masif Perpustakaan & Layanan Riset (`PERPUS` - `ADM`)
 * **Tujuan**: Membangun dataset masif layanan perpustakaan Gedung Menara Lantai 3 & 4 (pengecekan plagiarisme Turnitin untuk skripsi/tesis, akses akun e-journal ScienceDirect/Scopus/IEEE, denda keterlambatan buku fisik, perpanjangan masa pinjam, surat bebas pustaka wisuda).
 * **Kompleksitas Bahasa**: Keluhan kuota cek Turnitin habis, gagal login remote access database jurnal, aduan bilik baca bising.
-* **Volume Target**: Minimal 2.500+ data baris terstandarisasi.
+* **Volume Target**: Minimal 4.000+ data baris terstandarisasi.
 * **File Target**: `data/biro/dataset_perpustakaan_riset.csv`
 
 #### Step 14K: Dataset Masif Biro Kepuasan Pengguna / Rektorat (`BKP` - `ALL`)
 * **Tujuan**: Membangun dataset masif eskalasi pimpinan universitas dan audit mutu layanan lintas biro (komplain berulang yang diabaikan biro teknis >14 hari, hasil survei kepuasan semesteran, audit pelayanan publik kampus UMB).
 * **Kompleksitas Bahasa**: Nada kekecewaan mendalam atas birokrasi berbelit, eskalasi formal ke rektorat, usulan perbaikan sistemik kampus.
-* **Volume Target**: Minimal 2.500+ data baris terstandarisasi.
+* **Volume Target**: Minimal 4.000+ data baris terstandarisasi.
 * **File Target**: `data/biro/dataset_bkp_evaluasi.csv`
 
 ---
@@ -513,14 +516,14 @@ Fase ini mengimplementasikan konsol kendali misi (*Mission Control*) khusus **Ti
 
 > ⚡ **Catatan Khusus Yoga (Repo Owner):** Setiap step di Fase 6 yang selesai dieksekusi dan lolos verifikasi otomatis **langsung di-commit di branch `main`**.
 
-#### Step 32: Stratified Data Splitting Ilmiah Skala Masif & Exporter JSONL — [STATUS: PLANNED] 📋
-* **Tujuan**: Membagi 27.500+ dataset 11 unit UMB secara seimbang (70% Train = ~19.250 data, 15% Val = ~4.125 data, 15% Test Locked = ~4.125 data) dan mengekspor format JSONL untuk fine-tuning Google AI Studio.
+#### Step 32: Stratified Data Splitting Ilmiah Skala Ultra-Masif & Exporter JSONL — [STATUS: PLANNED] 📋
+* **Tujuan**: Membagi 44.000+ dataset 11 unit UMB secara seimbang (70% Train = ~30.800 data, 15% Val = ~6.600 data, 15% Test Locked = ~6.600 data) dan mengekspor format JSONL untuk fine-tuning Google AI Studio.
 * **Detail**:
   - `scripts/split_dataset.py`: Menghasilkan `train.csv`, `val.csv`, dan `test.csv` (terkunci dengan SHA-256 integrity check).
   - `scripts/export_jsonl.py`: Menghasilkan dataset format LLM tuning (`gemini_train.jsonl` dan `gemini_val.jsonl`).
-* **DoD**: File split valid, seimbang per unit ~1.750 train, ~375 val, ~375 test per unit, dan terverifikasi bebas kebocoran data.
+* **DoD**: File split valid, seimbang per unit ~2.800 train, ~600 val, ~600 test per unit, dan terverifikasi bebas kebocoran data.
 * **Alur Git & Commit (Khusus Yoga)**: Selesai & lolos verifikasi -> langsung commit di branch `main`:  
-  `git add scripts/split_dataset.py scripts/export_jsonl.py data/splits/ data/jsonl/ && git commit -m "feat(data): stratified split masif 70-15-15 11 unit UMB dan ekspor JSONL (Step 32)"`
+  `git add scripts/split_dataset.py scripts/export_jsonl.py data/splits/ data/jsonl/ && git commit -m "feat(data): stratified split masif 70-15-15 44.000+ data 11 unit UMB dan ekspor JSONL (Step 32)"`
 
 #### Step 33: Training IndoBERT di Google Colab GPU & Baseline TF-IDF — [STATUS: PLANNED] 📋
 * **Tujuan**: Melatih model deep learning lokal IndoBERT (`indobenchmark/indobert-base-p1`) dan baseline pembanding TF-IDF + Linear SVM.
@@ -577,17 +580,17 @@ Fase ini mengimplementasikan konsol kendali misi (*Mission Control*) khusus **Ti
 | **Step 12** | Integrasi Jembatan Frontend (Frontend-Backend Full Wiring) | **Done** ✅ | Yoga |
 | **Step 13** | Deteksi Duplikat Semantik & Pengelompokan Cluster | **Done** ✅ | Haikal / Lukman |
 | **Step 14** | Fondasi Blueprint Generator & Skema Dataset 11 Unit UMB | **Done** ✅ | Haikal / Yoga |
-| **Step 14A** | Dataset Masif Biro Sarana & Prasarana (`BSP` - 2.500+ data) | **In Progress** 🔄 | Haikal / All |
-| **Step 14B** | Dataset Masif Biro Administrasi Pembelajaran (`BAP` - 2.500+ data) | **In Progress** 🔄 | Haikal / All |
-| **Step 14C** | Dataset Masif Biro Penjaminan Mutu & Dosen (`BPM` - 2.500+ data) | **In Progress** 🔄 | Haikal / All |
-| **Step 14D** | Dataset Masif Biro Teknologi Informasi (`BTI` - 2.500+ data) | **In Progress** 🔄 | Haikal / All |
-| **Step 14E** | Dataset Masif Biro Administrasi Keuangan (`BAK` - 2.500+ data) | **In Progress** 🔄 | Haikal / All |
-| **Step 14F** | Dataset Masif Direktorat Kemahasiswaan (`DITMAWA` - 2.500+ data) | **In Progress** 🔄 | Haikal / All |
-| **Step 14G** | Dataset Masif Satgas PPKS Kasus Sensitif (`PPKS` - 2.500+ data) | **In Progress** 🔄 | Haikal / All |
-| **Step 14H** | Dataset Masif Unit Layanan Terpadu (`ULT` - 2.500+ data) | **Planned** 📋 | Haikal / All |
-| **Step 14I** | Dataset Masif Biro Humas & Customer Care (`HUMAS` - 2.500+ data) | **Planned** 📋 | Haikal / All |
-| **Step 14J** | Dataset Masif Perpustakaan & Riset (`PERPUS` - 2.500+ data) | **Planned** 📋 | Haikal / All |
-| **Step 14K** | Dataset Masif Biro Kepuasan Pengguna (`BKP` - 2.500+ data) | **Planned** 📋 | Haikal / All |
+| **Step 14A** | Dataset Masif Biro Sarana & Prasarana (`BSP` - 4.000+ data) | **In Progress** 🔄 | Haikal / All |
+| **Step 14B** | Dataset Masif Biro Administrasi Pembelajaran (`BAP` - 4.000+ data) | **In Progress** 🔄 | Haikal / All |
+| **Step 14C** | Dataset Masif Biro Penjaminan Mutu & Dosen (`BPM` - 4.000+ data) | **In Progress** 🔄 | Haikal / All |
+| **Step 14D** | Dataset Masif Biro Teknologi Informasi (`BTI` - 4.000+ data) | **In Progress** 🔄 | Haikal / All |
+| **Step 14E** | Dataset Masif Biro Administrasi Keuangan (`BAK` - 4.000+ data) | **In Progress** 🔄 | Haikal / All |
+| **Step 14F** | Dataset Masif Direktorat Kemahasiswaan (`DITMAWA` - 4.000+ data) | **In Progress** 🔄 | Haikal / All |
+| **Step 14G** | Dataset Masif Satgas PPKS Kasus Sensitif (`PPKS` - 4.000+ data) | **In Progress** 🔄 | Haikal / All |
+| **Step 14H** | Dataset Masif Unit Layanan Terpadu (`ULT` - 4.000+ data) | **Planned** 📋 | Haikal / All |
+| **Step 14I** | Dataset Masif Biro Humas & Customer Care (`HUMAS` - 4.000+ data) | **Planned** 📋 | Haikal / All |
+| **Step 14J** | Dataset Masif Perpustakaan & Riset (`PERPUS` - 4.000+ data) | **Planned** 📋 | Haikal / All |
+| **Step 14K** | Dataset Masif Biro Kepuasan Pengguna (`BKP` - 4.000+ data) | **Planned** 📋 | Haikal / All |
 | **Step 15** | Injeksi Domain Knowledge & Profil Biro KARMA (`prompts/knowledge/`) | **Done** ✅ | Lukman |
 | **Step 16** | NLP Model: Information Extraction (Core Subject) & Biro Routing | **Done** ✅ | Lukman / Yoga |
 | **Step 17** | Topic Modeling Statistik (LDA/LSA) & Mindmap Isu Kampus | **Done** ✅ | Haikal |
@@ -605,7 +608,7 @@ Fase ini mengimplementasikan konsol kendali misi (*Mission Control*) khusus **Ti
 | **Step 29** | Frontend Floating Action Button (FAB) & Desain Sinematik Chat Window | **Done** ✅ | Yoga |
 | **Step 30** | Integrasi State Percakapan, Starter Chips & Quick Action Pills | **Done** ✅ | Yoga |
 | **Step 31** | Pengujian Otomatis Backend, Stress-Test Anti-Halusinasi & Uji Gaya | **Planned** 📋 | Haikal / All |
-| **Step 32** | Stratified Data Splitting Ilmiah Skala Masif (27.500+) & Exporter JSONL | **Planned** 📋 | Haikal |
+| **Step 32** | Stratified Data Splitting Ilmiah Skala Ultra-Masif (44.000+) & Exporter JSONL | **Planned** 📋 | Haikal |
 | **Step 33** | Training IndoBERT di Google Colab GPU & Baseline TF-IDF | **Planned** 📋 | Haikal / Yoga |
 | **Step 34** | Knowledge Base SOP UMB & Engine RAG untuk Balasan Biro (10 SOP) | **Planned** 📋 | Lukman / Yoga |
 | **Step 35** | 3-Way Scientific Benchmark & Uji Ketahanan Gaya Bahasa (11 Unit) | **Planned** 📋 | Haikal / Lukman |
