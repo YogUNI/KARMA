@@ -784,263 +784,90 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ================= KSJ (SAFE HARBOR VAULT ENCLOSURE — SCULPTED SANCTUARY) ================= */}
-      <section id="keamanan" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 scroll-mt-24 reveal-on-scroll">
-        {/* ── Outer Vault Enclosure Card (Sculpted Rounded Vault) ── */}
-        <div className="relative rounded-[2rem] sm:rounded-[2.75rem] lg:rounded-[3rem] overflow-hidden bg-gradient-to-b from-[#0b172e] via-[#070e1e] to-[#040813] border border-amber-500/25 shadow-[0_24px_80px_rgba(7,14,30,0.45),0_0_0_1px_rgba(214,170,85,0.08)]">
-          {/* Pola guilloche halus & ambient security glow */}
-          <div
-            className="absolute inset-0 pointer-events-none opacity-[0.035]"
-            style={{
-              backgroundImage: `radial-gradient(rgba(214,170,85,0.6) 1px, transparent 1px)`,
-              backgroundSize: '24px 24px'
-            }}
-          />
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[300px] bg-[radial-gradient(ellipse_at_50%_0%,rgba(214,170,85,0.12),transparent_70%)] pointer-events-none" />
+      {/* ================= KSJ (EDITORIAL SAFE HARBOR SANCTUARY) ================= */}
+      <section id="keamanan" className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 scroll-mt-24 reveal-on-scroll">
+        <div className="relative rounded-[2.25rem] sm:rounded-[2.75rem] overflow-hidden bg-gradient-to-b from-[#0b172e] via-[#070e1e] to-[#040813] border border-amber-500/20 shadow-[0_24px_80px_rgba(7,14,30,0.4),0_0_0_1px_rgba(214,170,85,0.08)] px-6 sm:px-12 lg:px-16 py-12 sm:py-16 text-center">
+          {/* Subtle ambient security glow */}
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[220px] bg-[radial-gradient(ellipse_at_50%_0%,rgba(214,170,85,0.12),transparent_70%)] pointer-events-none" />
 
-          {/* Siku Brankas Pengaman Emas (Decorative Vault Corner Brackets) */}
-          <div className="absolute top-4 left-4 w-6 h-6 border-t-2 border-l-2 border-[#d6aa55]/30 rounded-tl pointer-events-none hidden sm:block" />
-          <div className="absolute top-4 right-4 w-6 h-6 border-t-2 border-r-2 border-[#d6aa55]/30 rounded-tr pointer-events-none hidden sm:block" />
-          <div className="absolute bottom-4 left-4 w-6 h-6 border-b-2 border-l-2 border-[#d6aa55]/30 rounded-bl pointer-events-none hidden sm:block" />
-          <div className="absolute bottom-4 right-4 w-6 h-6 border-b-2 border-r-2 border-[#d6aa55]/30 rounded-br pointer-events-none hidden sm:block" />
+          {/* Siku ornamen brankas pengaman halus */}
+          <div className="absolute top-4 left-4 w-5 h-5 border-t-2 border-l-2 border-[#d6aa55]/25 rounded-tl pointer-events-none hidden sm:block" />
+          <div className="absolute top-4 right-4 w-5 h-5 border-t-2 border-r-2 border-[#d6aa55]/25 rounded-tr pointer-events-none hidden sm:block" />
+          <div className="absolute bottom-4 left-4 w-5 h-5 border-b-2 border-l-2 border-[#d6aa55]/25 rounded-bl pointer-events-none hidden sm:block" />
+          <div className="absolute bottom-4 right-4 w-5 h-5 border-b-2 border-r-2 border-[#d6aa55]/25 rounded-br pointer-events-none hidden sm:block" />
 
-          {/* ── Top Security Header Row ── */}
-          <div className="px-6 sm:px-10 lg:px-12 pt-10 sm:pt-14 pb-7">
-            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-              <div className="space-y-3.5 max-w-2xl">
-                <div className="flex flex-wrap items-center gap-2.5">
-                  <span className="inline-flex items-center gap-1.5 font-mono text-[9px] font-black tracking-widest text-[#d6aa55] uppercase bg-[#d6aa55]/10 px-3 py-1 rounded-full border border-[#d6aa55]/25 shadow-xs">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                    KANAL KHUSUS &amp; KESELAMATAN JIWA
-                  </span>
-                  <span className="font-mono text-[8px] text-slate-400/80 bg-white/[0.04] px-2.5 py-1 rounded-full border border-white/[0.06] hidden sm:inline">
-                    Permendikbudristek No. 30/2021 • UU TPKS No. 12/2022
-                  </span>
-                </div>
-                <h2 className="font-heading text-2xl sm:text-3xl lg:text-[2.25rem] font-black text-white tracking-tight leading-[1.18]">
-                  Perlindungan Privasi <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-amber-400 to-[#d6aa55]">Bebas Ancaman</span> &amp; Konseling Tertutup
-                </h2>
-                <p className="text-[13px] sm:text-[13.5px] text-slate-400 leading-relaxed max-w-xl">
-                  Kanal perlindungan etis bagi korban maupun saksi perundungan, kekerasan fisik, dan pelecehan seksual di lingkungan UMB. Identitas disanitasi otomatis, ditangani langsung oleh konselor resmi berlisensi.
-                </p>
+          {/* Header & Title */}
+          <div className="relative z-10 max-w-2xl mx-auto space-y-4">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#d6aa55]/10 border border-[#d6aa55]/25 text-[#d6aa55] font-mono text-[9px] font-bold tracking-widest uppercase">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              KANAL PRIVASI &amp; KESELAMATAN JIWA • SATGAS PPKS UMB
+            </div>
+
+            <h2 className="font-heading text-2xl sm:text-3xl lg:text-[2.25rem] font-black text-white tracking-tight leading-[1.2]">
+              Ruang Aman. <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-amber-400 to-[#d6aa55]">Tanpa Nama, Bebas Ancaman.</span>
+            </h2>
+
+            <p className="text-[13px] sm:text-[14px] text-slate-300/80 leading-relaxed max-w-lg mx-auto">
+              Kanal perlindungan etis bagi korban maupun saksi di lingkungan UMB. Identitas disanitasi otomatis sebelum tersimpan, dan ditangani langsung oleh konselor resmi berlisensi di ruang tertutup.
+            </p>
+          </div>
+
+          {/* 3 Clean Minimalist Guarantees (Horizontal Row) */}
+          <div className="relative z-10 grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 pt-10 pb-10 text-left border-y border-white/[0.08] my-8">
+            <div className="space-y-2">
+              <div className="flex items-center gap-2">
+                <span className="font-mono text-[10px] font-bold text-[#d6aa55]">01</span>
+                <span className="h-px w-6 bg-[#d6aa55]/30" />
+                <span className="font-mono text-[9px] font-bold text-amber-300 uppercase tracking-wider">NO BOT • NO AI</span>
               </div>
+              <h3 className="font-heading font-bold text-[15px] text-white">100% Konselor Manusia</h3>
+              <p className="text-[12px] text-slate-400 leading-relaxed">
+                Tidak ada bot atau AI yang membaca aduan sensitif. Laporan diterima langsung oleh psikolog klinis kampus di bilik konseling tertutup.
+              </p>
+            </div>
 
-              <div className="flex flex-col items-start lg:items-end gap-3 shrink-0">
-                <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 font-mono text-[10px] font-bold">
-                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-                  Bilik Konseling Aktif &amp; Tersegel
-                </div>
-                <div className="flex items-center gap-2 text-[11px] text-slate-400 font-mono">
-                  <svg className="w-3.5 h-3.5 text-[#d6aa55]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                  </svg>
-                  Posko: Menara Rektorat Lt. Dasar
-                </div>
+            <div className="space-y-2">
+              <div className="flex items-center gap-2">
+                <span className="font-mono text-[10px] font-bold text-emerald-400">02</span>
+                <span className="h-px w-6 bg-emerald-400/30" />
+                <span className="font-mono text-[9px] font-bold text-emerald-400 uppercase tracking-wider">ZERO-KNOWLEDGE</span>
               </div>
+              <h3 className="font-heading font-bold text-[15px] text-white">Sensor Identitas Otomatis</h3>
+              <p className="text-[12px] text-slate-400 leading-relaxed">
+                Nama, NIM, dan kontak disaring lokal di peramban. Sistem hanya melacak perkembangan kasus via kode tiket tanpa perlu login akun.
+              </p>
+            </div>
+
+            <div className="space-y-2">
+              <div className="flex items-center gap-2">
+                <span className="font-mono text-[10px] font-bold text-sky-400">03</span>
+                <span className="h-px w-6 bg-sky-400/30" />
+                <span className="font-mono text-[9px] font-bold text-sky-400 uppercase tracking-wider">AMNESTI RESMI</span>
+              </div>
+              <h3 className="font-heading font-bold text-[15px] text-white">Bebas Ancaman Akademik</h3>
+              <p className="text-[12px] text-slate-400 leading-relaxed">
+                Pakta Rektorat UMB menjamin kelanjutan studi, bebas intimidasi nilai dosen, dan bukti fisik tidak diwajibkan di awal pelaporan.
+              </p>
             </div>
           </div>
 
-          {/* ── Gold Security Divider ── */}
-          <div className="px-6 sm:px-10 lg:px-12">
-            <div className="h-px bg-gradient-to-r from-transparent via-[#d6aa55]/30 to-transparent" />
-          </div>
+          {/* Single Clean Call to Action */}
+          <div className="relative z-10 flex flex-col sm:flex-row items-center justify-center gap-4 pt-2">
+            <Link
+              to="/kirim"
+              state={{ prefillText: '[Kanal Tertutup Satgas PPKS UMB] Saya ingin menyampaikan kendala kekerasan/pelecehan yang terjadi di lingkungan kampus...' }}
+              className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-xl bg-gradient-to-r from-[#d6aa55] to-amber-500 hover:from-[#c49a48] hover:to-amber-600 text-[#070e1e] font-heading font-black text-xs tracking-wide shadow-[0_4px_24px_rgba(214,170,85,0.25)] hover:shadow-[0_6px_32px_rgba(214,170,85,0.35)] hover:scale-[1.02] active:scale-[0.99] transition-all duration-200 group cursor-pointer"
+            >
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+              </svg>
+              Buat Laporan Rahasia ke PPKS
+              <span className="group-hover:translate-x-1 transition-transform font-bold">&rarr;</span>
+            </Link>
 
-          {/* ── Asymmetrical Heroic Layout (5 Cols Left + 7 Cols Right) ── */}
-          <div className="px-6 sm:px-10 lg:px-12 py-8 sm:py-12 pb-10 sm:pb-14">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-7 items-stretch">
-
-              {/* ═══ SISI KIRI (Col 1-5): HERO SAFE HARBOR SANCTUARY ═══ */}
-              <div className="lg:col-span-5 rounded-3xl bg-gradient-to-b from-white/[0.06] via-white/[0.03] to-white/[0.02] border border-amber-500/20 p-6 sm:p-7 flex flex-col justify-between relative overflow-hidden shadow-lg group hover:border-[#d6aa55]/40 transition-all duration-300">
-                {/* Ambient glow kartu kiri */}
-                <div className="absolute top-0 right-0 w-48 h-48 bg-amber-500/5 rounded-full blur-3xl pointer-events-none" />
-
-                <div className="space-y-5 relative z-10">
-                  {/* Badge & Status Konselor */}
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-500/20 to-amber-600/10 border border-amber-500/30 flex items-center justify-center shrink-0 shadow-inner">
-                      <svg className="w-6 h-6 text-[#d6aa55]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                      </svg>
-                    </div>
-                    <span className="font-mono text-[8.5px] font-black text-amber-300 bg-amber-500/15 px-2.5 py-1 rounded-full border border-amber-500/30 tracking-wider">
-                      NO BOT • 100% MANUSIA
-                    </span>
-                  </div>
-
-                  {/* Narasi Bilik Konseling */}
-                  <div className="space-y-2">
-                    <h3 className="font-heading font-black text-lg sm:text-xl text-white group-hover:text-[#d6aa55] transition-colors leading-snug">
-                      Konselor Asli Satgas PPKS (Bilik Tertutup)
-                    </h3>
-                    <p className="text-[12.5px] text-slate-300/90 leading-relaxed">
-                      Kasus sensitif tidak pernah disentuh atau dibalas otomatis oleh bot/AI. Laporan dialihkan langsung ke meja konselor manusia berlisensi di Ruang Konseling Khusus Menara Rektorat dengan pintu kedap suara.
-                    </p>
-                  </div>
-
-                  {/* Info Posko & Jam Kerja */}
-                  <div className="p-3.5 rounded-2xl bg-[#070e1e]/80 border border-white/[0.08] space-y-2 text-xs">
-                    <div className="flex items-center justify-between text-slate-400 pb-1.5 border-b border-white/[0.06]">
-                      <span className="font-mono text-[10px] uppercase text-slate-500">Tempat Konseling:</span>
-                      <span className="font-semibold text-slate-200">Ruang Tertutup PPKS</span>
-                    </div>
-                    <div className="flex items-center justify-between text-slate-400 pb-1.5 border-b border-white/[0.06]">
-                      <span className="font-mono text-[10px] uppercase text-slate-500">Waktu Layanan:</span>
-                      <span className="font-mono text-[11px] text-[#d6aa55]">08.30 – 16.30 WIB</span>
-                    </div>
-                    <div className="flex items-center justify-between text-slate-400">
-                      <span className="font-mono text-[10px] uppercase text-slate-500">Akses Konseling:</span>
-                      <span className="font-semibold text-emerald-400">Tatap Muka &amp; Daring</span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Tombol Tindakan CTA & Jaminan Hukum */}
-                <div className="pt-6 space-y-3 relative z-10">
-                  <Link
-                    to="/kirim"
-                    state={{ prefillText: '[Kanal Tertutup Satgas PPKS UMB] Saya ingin menyampaikan kendala kekerasan/pelecehan yang terjadi di lingkungan kampus...' }}
-                    className="w-full inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl bg-gradient-to-r from-[#d6aa55] to-amber-500 hover:from-[#c49a48] hover:to-amber-600 text-[#070e1e] font-heading font-black text-xs tracking-wide shadow-[0_4px_24px_rgba(214,170,85,0.25)] hover:shadow-[0_6px_32px_rgba(214,170,85,0.35)] hover:scale-[1.02] active:scale-[0.99] transition-all duration-200 group"
-                  >
-                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                    </svg>
-                    Buat Laporan Tertutup Sekarang
-                    <span className="group-hover:translate-x-1 transition-transform font-bold">&rarr;</span>
-                  </Link>
-                  <p className="text-[10px] text-center text-slate-500 font-mono">
-                    🛡️ 100% Hak Korban &amp; Saksi Dilindungi UU TPKS No. 12/2022
-                  </p>
-                </div>
-              </div>
-
-              {/* ═══ SISI KANAN (Col 6-12): DUA MEKANISME PROTEKSI BERTINGKAT ═══ */}
-              <div className="lg:col-span-7 flex flex-col justify-between gap-5">
-
-                {/* Modul 1: Simulasi Visual Sensor Identitas (Zero-Knowledge Masking Engine) */}
-                <div className="rounded-3xl bg-gradient-to-b from-emerald-950/20 via-white/[0.04] to-white/[0.02] border border-emerald-500/20 hover:border-emerald-500/40 p-6 sm:p-7 relative overflow-hidden transition-all duration-300">
-                  <div className="flex items-start justify-between gap-3 mb-4">
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-emerald-400">
-                        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 004 11a8.003 8.003 0 0015.3 3.655" />
-                        </svg>
-                      </div>
-                      <div>
-                        <span className="font-mono text-[9px] font-bold text-emerald-400 uppercase tracking-wider block">
-                          Modul 01 • Zero-Knowledge Shield
-                        </span>
-                        <h4 className="font-heading font-black text-sm sm:text-base text-white">
-                          Sanitasi Identitas Berlapis (Sebelum Masuk Server)
-                        </h4>
-                      </div>
-                    </div>
-                    <span className="font-mono text-[8px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
-                      PII MASKED
-                    </span>
-                  </div>
-
-                  <p className="text-[12px] text-slate-300/90 leading-relaxed mb-4">
-                    Nama, NIM, nomor ponsel, dan identitas dosen otomatis disaring oleh modul sanitasi PII lokal sebelum teks disimpan. Identitas asli tidak pernah tercatat di basis data publik.
-                  </p>
-
-                  {/* Cuplikan Visual Before & After Sanitasi */}
-                  <div className="p-3.5 rounded-2xl bg-[#060c18] border border-white/[0.08] space-y-2">
-                    <div className="text-[11px] text-slate-400 flex items-start gap-2">
-                      <span className="font-mono text-[9px] font-bold text-rose-400 bg-rose-500/10 px-1.5 py-0.5 rounded border border-rose-500/20 shrink-0 mt-0.5">
-                        TEKS ASLI
-                      </span>
-                      <span className="italic text-slate-400 leading-snug line-clamp-1">
-                        "Saya mahasiswa Fasilkom NIM 41521010099 melapor pelecehan oleh oknum..."
-                      </span>
-                    </div>
-                    <div className="h-px bg-white/[0.05]" />
-                    <div className="text-[11px] text-slate-200 flex items-start gap-2">
-                      <span className="font-mono text-[9px] font-bold text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20 shrink-0 mt-0.5">
-                        TERSIMPAN
-                      </span>
-                      <span className="font-mono text-[11px] text-emerald-300 leading-snug">
-                        "Saya mahasiswa [FAKULTAS] <span className="underline decoration-emerald-400 font-bold bg-emerald-500/15 px-1 rounded">[NIM_TERTUTUP]</span> melapor pelecehan oleh [TERLAPOR]..."
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Feature Badges */}
-                  <div className="flex flex-wrap gap-2 pt-3.5">
-                    <span className="inline-flex items-center gap-1.5 text-[10px] text-slate-400 font-mono bg-white/[0.04] px-2.5 py-1 rounded-md border border-white/[0.06]">
-                      <svg className="w-3 h-3 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" /></svg>
-                      Tanpa Perlu Login
-                    </span>
-                    <span className="inline-flex items-center gap-1.5 text-[10px] text-slate-400 font-mono bg-white/[0.04] px-2.5 py-1 rounded-md border border-white/[0.06]">
-                      <svg className="w-3 h-3 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" /></svg>
-                      Pelacakan Hanya Kode Tiket
-                    </span>
-                    <span className="inline-flex items-center gap-1.5 text-[10px] text-slate-400 font-mono bg-white/[0.04] px-2.5 py-1 rounded-md border border-white/[0.06]">
-                      <svg className="w-3 h-3 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
-                      Data Tak Pernah Disebar
-                    </span>
-                  </div>
-                </div>
-
-                {/* Modul 2: Pakta Jaminan Studi & Bukti Fleksibel (Amnesti Akademik Resmi) */}
-                <div className="rounded-3xl bg-gradient-to-b from-sky-950/20 via-white/[0.04] to-white/[0.02] border border-sky-500/20 hover:border-sky-500/40 p-6 sm:p-7 relative overflow-hidden transition-all duration-300">
-                  <div className="flex items-start justify-between gap-3 mb-4">
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-9 h-9 rounded-xl bg-sky-500/10 border border-sky-500/25 flex items-center justify-center text-sky-400">
-                        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-                        </svg>
-                      </div>
-                      <div>
-                        <span className="font-mono text-[9px] font-bold text-sky-400 uppercase tracking-wider block">
-                          Modul 02 • Legal &amp; Academic Amnesty
-                        </span>
-                        <h4 className="font-heading font-black text-sm sm:text-base text-white">
-                          Jaminan Kelanjutan Studi &amp; Bukti Fleksibel
-                        </h4>
-                      </div>
-                    </div>
-                    <span className="font-mono text-[8px] font-bold text-sky-400 bg-sky-500/10 px-2 py-0.5 rounded border border-sky-500/20">
-                      AMNESTI RESMI
-                    </span>
-                  </div>
-
-                  {/* 3 Poin Jaminan Perlindungan */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
-                    <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.06] space-y-1">
-                      <div className="flex items-center gap-1.5 text-sky-400 font-heading font-bold text-[12px]">
-                        <span>🛡️</span> Bebas Ancaman Nilai
-                      </div>
-                      <p className="text-[11px] text-slate-400 leading-relaxed">
-                        Surat perlindungan rektorat menjamin nilai kuliah dan status mahasiswa bebas dari intimidasi pihak mana pun.
-                      </p>
-                    </div>
-
-                    <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.06] space-y-1">
-                      <div className="flex items-center gap-1.5 text-sky-400 font-heading font-bold text-[12px]">
-                        <span>📁</span> Bukti Fisik Fleksibel
-                      </div>
-                      <p className="text-[11px] text-slate-400 leading-relaxed">
-                        Bukti rekaman/foto tidak wajib di awal. Fokus utama awal adalah pemulihan psikologis dan rasa aman pelapor.
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Footer Pendampingan */}
-                  <div className="flex items-center justify-between pt-1 border-t border-white/[0.06] text-[11px] text-slate-400 font-mono">
-                    <span className="flex items-center gap-1.5">
-                      <span className="w-1.5 h-1.5 rounded-full bg-sky-400" />
-                      Pendampingan Advokasi &amp; Psikolog Klinis UMB Gratis
-                    </span>
-                    <span className="text-[#d6aa55] font-bold hidden sm:inline">
-                      100% Hak Terlindungi
-                    </span>
-                  </div>
-                </div>
-
-              </div>
-
-            </div>
+            <span className="text-[11px] text-slate-400 font-mono">
+              📍 Posko: Menara Rektorat Lt. Dasar • Bebas Biaya
+            </span>
           </div>
         </div>
       </section>
