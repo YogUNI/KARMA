@@ -98,7 +98,7 @@ Jika yang berubah adalah kontrak (endpoint, skema, enum), ikuti PR-nya: perbarui
 | Commit | `feat:`, `fix:`, `exp:`, `docs:`, `test:`, `refactor:`, `chore:` + kalimat imperatif + nomor tugas |
 | PR | Kecil (< ±400 baris bila bisa); satu tugas per PR; deskripsi memakai templat; CI hijau; tidak ada rahasia, data pribadi, atau data mentah |
 | Merge | **Squash and merge** ke `main`. Merge sendiri boleh untuk area milik sendiri. Kontrak dan area bersama butuh persetujuan bertiga |
-| `main` | Selalu hijau dan bisa dijalankan. Tidak ada commit langsung. Tidak ada force push |
+| `main` | Selalu hijau dan bisa dijalankan. Khusus **Yoga (Lead & Repo Owner)** diizinkan commit langsung per step setelah verifikasi/tes lulus; **Haikal & Lukman** wajib via branch fitur dan PR. Tidak ada force push |
 | Konflik | Selesaikan di cabangmu (rebase), bukan di `main`. Jangan menimpa pekerjaan orang lain "supaya cepat" |
 | Salah merge | `git revert` lewat PR baru. Jangan menulis ulang riwayat `main` |
 
@@ -115,9 +115,11 @@ Jika yang berubah adalah kontrak (endpoint, skema, enum), ikuti PR-nya: perbarui
 ## 6. Bekerja dengan Antigravity per orang
 
 - Tiap orang menjalankan sesi Antigravity **di komputernya sendiri** dengan Prompt 2 dan menyebut **siapa dia** dan **fokus areanya** (lihat `START_HERE.md`). Agen hanya mengambil tugas milik orang itu (kolom Owner) dan tugas `All`.
-- Agen bekerja di **cabang fitur** `feat/T-xx-...` dan boleh **commit lokal**. **Agen tidak pernah `git push`, tidak merge ke `main`, tidak mengubah folder milik orang lain** (pemicu MERAH). Manusia yang mem-push dan membuka PR setelah **membaca diff**.
+- **Alur Git per Peran**:
+  - **Haikal & Lukman**: Bekerja di **cabang fitur** `feat/T-xx-...` dan boleh **commit lokal**. Agen tidak pernah `git push` langsung ke `main`. Manusia yang mem-push dan membuka PR setelah **membaca diff**.
+  - **Yoga (Lead & Repo Owner)**: Berwenang mengembangkan langsung, menguji, dan **melakukan commit langsung di branch `main` pada setiap step yang telah tuntas terverifikasi**. Agen diizinkan menjalankan `git push origin main` jika diinstruksikan eksplisit oleh Yoga.
 - Jika agen perlu mengubah sesuatu di folder milik orang lain atau kontrak, ia berhenti dan membuat catatan di `PROGRESS.md` (bagian "Keputusan menunggu manusia") berisi usulan; manusia membawanya ke pemilik atau ke PR `kontrak`.
-- Satu sesi agen = satu sub-tugas = satu cabang.
+- Satu sesi agen = satu sub-tugas = satu cabang (atau commit step terisolasi untuk Yoga).
 - Jangan menyalakan dua agen pada cabang yang sama.
 
 ## 7. Pengaturan GitHub (sekali di awal, T-58)

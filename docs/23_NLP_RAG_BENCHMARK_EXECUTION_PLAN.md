@@ -94,6 +94,9 @@ Berdasarkan dokumen Haikal, terdapat aturan pemisahan tegas antar-biro yang waji
 
 ## 📋 Roadmap Master: 5 Fase Eksekusi Menyeluruh
 
+> ⚡ **Protokol Git Khusus Yoga (Lead & Repo Owner):**  
+> Sesuai wewenang kepemilikan repositori di `AGENTS.md` dan `docs/19`, khusus pada setiap sesi pengerjaan bersama Yoga, **setiap step yang selesai dikerjakan dan terverifikasi lolos pengujian (pytest / vitest / linter) WAJIB LANGSUNG DI-COMMIT DI BRANCH `main`** (`git add . && git commit -m "..."`). Tidak perlu membuat branch perantara ataupun Pull Request untuk tugas Yoga.
+
 ---
 
 ### 📦 FASE 1: Dataset Engineering, Stratified Split & Standardisasi Format (CSV & JSONL)
@@ -113,6 +116,8 @@ Tujuan: Memastikan fondasi data bersih, bebas data leakage, seimbang antar biro,
      - `data/biro/ppks_satgas.csv` (1.050 baris) — *finalisasi generator `scripts/generate_ppks_dataset.py`*
   2. Audit skema kolom CSV: `text`, `biro`, `category_code`, `urgency`, `sentiment`, `style_tag` (slang, typo, formal, polite, sarcasm).
 * **Kriteria Selesai (DoD)**: 7 file CSV lengkap di `data/biro/`, total 7.350 baris, zero missing values.
+* **Alur Git & Commit (Khusus Yoga)**: Selesai & lolos verifikasi -> langsung commit di branch `main`:  
+  `git add data/biro/ scripts/ && git commit -m "data: audit dan finalisasi 7.350 dataset 7 biro UMB (Step 1.1)"`
 
 #### Step 1.2: Stratified Data Splitting Ilmiah (`scripts/split_dataset.py`)
 * **Tujuan**: Membagi data secara adil (*stratified*) berdasarkan target biro dan gaya bahasa tanpa kebocoran data.
@@ -123,6 +128,8 @@ Tujuan: Memastikan fondasi data bersih, bebas data leakage, seimbang antar biro,
      - **Test Set Locked (15% - ~1.103 data)**: Disimpan di `data/splits/test_locked/test.csv` (DIKUNCI, hanya dievaluasi sekali di akhir dengan flag `--final`).
   2. Verifikasi proporsi per biro di tiap split tetap seimbang 1:1:1:1:1:1:1 (~150 data per biro di validation set).
 * **Kriteria Selesai (DoD)**: File `train.csv`, `val.csv`, dan `test.csv` terbentuk, distribusi kelas terverifikasi lewat unit test.
+* **Alur Git & Commit (Khusus Yoga)**: Selesai & lolos verifikasi -> langsung commit di branch `main`:  
+  `git add scripts/split_dataset.py data/splits/ && git commit -m "feat(data): implementasi stratified split 70-15-15 7 biro UMB (Step 1.2)"`
 
 #### Step 1.3: Generator Dataset Fine-Tuning LLM (`scripts/export_jsonl.py`)
 * **Tujuan**: Menghasilkan file `.jsonl` standar industri untuk fine-tuning Gemini via Google AI Studio atau Llama SFT.
@@ -132,6 +139,8 @@ Tujuan: Memastikan fondasi data bersih, bebas data leakage, seimbang antar biro,
      - Hasilkan `data/jsonl/gemini_train.jsonl` dan `data/jsonl/gemini_val.jsonl`.
   2. Validasi format JSONL agar sesuai dengan spesifikasi Google AI Studio Tuning.
 * **Kriteria Selesai (DoD)**: File `.jsonl` tervalidasi tanpa syntax error JSON.
+* **Alur Git & Commit (Khusus Yoga)**: Selesai & lolos verifikasi -> langsung commit di branch `main`:  
+  `git add scripts/export_jsonl.py data/jsonl/ && git commit -m "feat(data): ekspor dataset JSONL untuk Gemini tuning (Step 1.3)"`
 
 ---
 
@@ -150,6 +159,8 @@ Tujuan: Melatih model Machine Learning lokal dan Deep Learning IndoBERT di GPU G
      - Hitung Macro-F1, Precision, Recall per biro.
      - Simpan metrik ke `experiments/results/baseline_val.json`.
 * **Kriteria Selesai (DoD)**: Baseline selesai dalam < 10 detik di CPU, hasil terekam di JSON.
+* **Alur Git & Commit (Khusus Yoga)**: Selesai & lolos verifikasi -> langsung commit di branch `main`:  
+  `git add ml/baseline/ experiments/results/baseline_val.json && git commit -m "feat(ml): implementasi dan evaluasi baseline TF-IDF Linear SVM (Step 2.1)"`
 
 #### Step 2.2: Modul Arsitektur Training IndoBERT (`ml/indobert/train.py`)
 * **Tujuan**: Menulis skrip training PyTorch + Hugging Face Transformers untuk Fine-Tuning model BERT bahasa Indonesia.
@@ -165,6 +176,8 @@ Tujuan: Melatih model Machine Learning lokal dan Deep Learning IndoBERT di GPU G
      - Epochs: 4–5 epoch dengan `EarlyStopping` (patience=2 berbasis Validation Macro-F1).
   4. Simpan checkpoint terbaik berdasarkan Validation Macro-F1.
 * **Kriteria Selesai (DoD)**: Skrip `train.py` modular, mendukung multi-seed (`seed=42, 123, 999`), dan siap dipanggil via CLI/Notebook.
+* **Alur Git & Commit (Khusus Yoga)**: Selesai & lolos verifikasi -> langsung commit di branch `main`:  
+  `git add ml/indobert/train.py ml/indobert/ && git commit -m "feat(ml): modul skrip training fine-tuning IndoBERT UMB (Step 2.2)"`
 
 #### Step 2.3: Google Colab GPU Notebook (`notebooks/indobert_colab.ipynb`)
 * **Tujuan**: Menyediakan notebook 1-klik yang mudah dijalankan di Google Colab (GPU T4 gratis) oleh tim (Yoga / Haikal).
@@ -177,6 +190,8 @@ Tujuan: Melatih model Machine Learning lokal dan Deep Learning IndoBERT di GPU G
      - Cell 5: Plot kurva Training Loss vs Validation Loss & Macro-F1 per epoch.
      - Cell 6: Ekspor bobot model (`karma_indobert_biro.pt`) ke Google Drive dan simpan metrik ke `experiments/results/indobert_val.json`.
 * **Kriteria Selesai (DoD)**: Notebook selesai dieksekusi di Colab T4 dalam waktu 15–20 menit, Macro-F1 validasi tercatat resmi.
+* **Alur Git & Commit (Khusus Yoga)**: Selesai & lolos verifikasi -> langsung commit di branch `main`:  
+  `git add notebooks/indobert_colab.ipynb experiments/results/indobert_val.json && git commit -m "feat(ml): notebook Colab GPU T4 training IndoBERT UMB (Step 2.3)"`
 
 #### Step 2.4: Wrapper Inference Lokal (`ml/indobert/predict.py`)
 * **Tujuan**: Menghubungkan model IndoBERT yang sudah dilatih agar bisa memprediksi teks keluhan baru secara lokal.
@@ -184,6 +199,8 @@ Tujuan: Melatih model Machine Learning lokal dan Deep Learning IndoBERT di GPU G
   1. Buat fungsi `predict_biro(text: str) -> dict` di `ml/indobert/predict.py`.
   2. Return: `predicted_biro`, `confidence_score` (softmax probability), dan `distribution` probabilitas ke 7 biro.
 * **Kriteria Selesai (DoD)**: Model lokal dapat memprediksi teks keluhan dalam waktu < 40ms per kalimat di CPU.
+* **Alur Git & Commit (Khusus Yoga)**: Selesai & lolos verifikasi -> langsung commit di branch `main`:  
+  `git add ml/indobert/predict.py tests/ && git commit -m "feat(ml): wrapper inferensi lokal IndoBERT biro UMB (Step 2.4)"`
 
 ---
 
@@ -204,6 +221,8 @@ Tujuan: Mengintegrasikan bank regulasi resmi kampus UMB agar sistem dapat mengha
      - `sop_ppks_satgas.md`: Alur pelaporan kekerasan seksual, pelecehan verbal/fisik, perundungan (*bullying*), jaminan kerahasiaan identitas saksi/pelapor, hotline darurat 24 jam (0897-6982-663), pendampingan psikologis bersama BPKPM.
      - `sop_humas_customer_care.md`: Penanganan aspirasi umum civitas (kategori `LNN`), osTicket Feedback & Keluhan Non-Etik (`support.mercubuana.ac.id`, WA +62-852-1839-3893).
 * **Kriteria Selesai (DoD)**: 8 dokumen SOP Markdown lengkap di `backend/app/knowledge_base/`, mencantumkan nama gedung, jam loket layanan, nomor kontak resmi, dan dasar aturan kampus.
+* **Alur Git & Commit (Khusus Yoga)**: Selesai & lolos verifikasi -> langsung commit di branch `main`:  
+  `git add backend/app/knowledge_base/ && git commit -m "docs(rag): bank SOP resmi 8 unit UMB dan regulasi kampus (Step 3.1)"`
 
 #### Step 3.2: Chunking & Semantic Vector Retriever (`backend/app/services/rag_service.py`)
 * **Tujuan**: Memecah dokumen SOP menjadi potongan semantik dan membangun mesin pencari berbasis kedekatan vektor.
@@ -216,6 +235,8 @@ Tujuan: Mengintegrasikan bank regulasi resmi kampus UMB agar sistem dapat mengha
        * Menghitung kemiripan Cosine Similarity.
        * Mengembalikan 2 potongan pasal/alur SOP yang paling relevan.
 * **Kriteria Selesai (DoD)**: Retriever mampu mengembalikan pasal SOP yang tepat untuk keluhan mahasiswa dalam < 50ms.
+* **Alur Git & Commit (Khusus Yoga)**: Selesai & lolos verifikasi -> langsung commit di branch `main`:  
+  `git add backend/app/services/rag_service.py tests/ && git commit -m "feat(rag): chunking dan semantic vector retriever SOP biro UMB (Step 3.2)"`
 
 #### Step 3.3: Injeksi RAG ke Engine Draf Balasan Biro (`backend/app/services/reply.py`)
 * **Tujuan**: Menyisipkan potongan SOP yang ditemukan ke dalam prompt LLM generator balasan biro.
@@ -234,12 +255,16 @@ Tujuan: Mengintegrasikan bank regulasi resmi kampus UMB agar sistem dapat mengha
      - Alur solusi konkret (misal: "Silakan mengisi formulir F-03 di Loket BAK Gd. Rektorat Lt. 1").
      - Estimasi waktu tindak lanjut (SLA biro).
 * **Kriteria Selesai (DoD)**: Draf balasan biro yang dihasilkan terbukti merujuk dokumen SOP resmi dan tidak mengandung halusinasi nomor ruang/gedung.
+* **Alur Git & Commit (Khusus Yoga)**: Selesai & lolos verifikasi -> langsung commit di branch `main`:  
+  `git add backend/app/services/reply.py prompts/ && git commit -m "feat(rag): integrasi SOP rujukan ke engine draf balasan resmi biro (Step 3.3)"`
 
 #### Step 3.4: Endpoint REST API RAG Balasan Biro (`POST /api/admin/complaints/{id}/generate-rag-reply`)
 * **Tujuan**: Menyediakan endpoint bagi antarmuka admin untuk memicu generasi balasan berbasis RAG.
 * **Rincian Pekerjaan**:
   - Ambil teks keluhan tersamar dari database -> jalankan RAG Service -> panggil LLM -> simpan draft ke tabel `replies` (status: `draft`, butuh persetujuan admin).
 * **Kriteria Selesai (DoD)**: Endpoint terdaftar di FastAPI, teruji via unit test pytest (mock LLM).
+* **Alur Git & Commit (Khusus Yoga)**: Selesai & lolos verifikasi -> langsung commit di branch `main`:  
+  `git add backend/app/api/admin_complaints.py tests/ && git commit -m "feat(api): endpoint REST RAG generator draf balasan biro (Step 3.4)"`
 
 ---
 
@@ -261,6 +286,8 @@ Tujuan: Menjalankan komparasi eksperimental komprehensif untuk menjawab pertanya
     * **Estimasi Biaya per 1.000 Keluhan (Rupiah / Token API)**
   - Ekspor seluruh angka ke `experiments/results/benchmark_summary.json`.
 * **Kriteria Selesai (DoD)**: Tabel komparasi 3 metode terbentuk secara otomatis dari data nyata (tanpa angka karangan).
+* **Alur Git & Commit (Khusus Yoga)**: Selesai & lolos verifikasi -> langsung commit di branch `main`:  
+  `git add ml/eval/run_benchmark.py experiments/results/benchmark_summary.json && git commit -m "feat(eval): skrip benchmark komparatif 3 metode NLP UMB (Step 4.1)"`
 
 #### Step 4.2: Uji Ketahanan Gaya Bahasa & Gangguan (Perturbation & Robustness Test)
 * **Tujuan**: Menganalisis ketangguhan model terhadap variasi bahasa Indonesia sehari-hari.
@@ -273,6 +300,8 @@ Tujuan: Menjalankan komparasi eksperimental komprehensif untuk menjawab pertanya
     5. Subset **Sarkasme** (contoh: *"Terima kasih UMB atas fasilitas sauna gratis di ruang 201"*).
   - Bandingkan F1-Score masing-masing metode di tiap kelompok gaya.
 * **Kriteria Selesai (DoD)**: Tercipta tabel temuan ilmiah: gaya mana yang paling menjatuhkan akurasi baseline TF-IDF vs IndoBERT vs LLM.
+* **Alur Git & Commit (Khusus Yoga)**: Selesai & lolos verifikasi -> langsung commit di branch `main`:  
+  `git add ml/eval/ experiments/results/robustness_style_evaluation.json && git commit -m "feat(eval): pengujian ketahanan gaya bahasa slang typo dan sarkasme (Step 4.2)"`
 
 #### Step 4.3: Confusion Matrix & Analisis Kesalahan (Error Analysis)
 * **Tujuan**: Mengidentifikasi titik lemah model dan pasangan biro yang sering tertukar (*inter-biro confusion*).
@@ -282,6 +311,8 @@ Tujuan: Menjalankan komparasi eksperimental komprehensif untuk menjawab pertanya
      - Mengapa keluhan UKT vs Beasiswa sering tertukar antara **BAK** dan **BIMA**?
      - Mengapa keluhan SIAKAD down vs Nilai belum keluar tertukar antara **BTI** dan **BAP**?
 * **Kriteria Selesai (DoD)**: Laporan analisis kesalahan tertulis rapi di `experiments/results/error_analysis.md`.
+* **Alur Git & Commit (Khusus Yoga)**: Selesai & lolos verifikasi -> langsung commit di branch `main`:  
+  `git add ml/eval/ experiments/results/confusion_matrix.png experiments/results/error_analysis.md && git commit -m "feat(eval): visualisasi confusion matrix dan analisis kesalahan model (Step 4.3)"`
 
 ---
 
@@ -299,6 +330,8 @@ Tujuan: Menampilkan kecerdasan NLP, RAG, dan hasil riset secara elegan di aplika
      - Mengisi textarea editor balasan dengan draf resmi yang sudah merujuk pasal SOP.
      - Petugas biro dapat mengedit draf sebelum menekan tombol **"Setujui & Publikasikan"**.
 * **Kriteria Selesai (DoD)**: Petugas biro dapat mengklik tombol, draf RAG muncul dalam hitungan detik, dan balasan tersimpan ke database.
+* **Alur Git & Commit (Khusus Yoga)**: Selesai & lolos verifikasi -> langsung commit di branch `main`:  
+  `git add frontend/src/pages/ComplaintDetail.jsx frontend/src/lib/ && git commit -m "feat(ui): integrasi kartu rujukan SOP RAG dan tombol draf balasan di ComplaintDetail (Step 5.1)"`
 
 #### Step 5.2: Halaman Visualisasi Riset NLP di Admin (`ModelEvaluation.jsx` - Rute `/admin/evaluasi`)
 * **Tujuan**: Menyediakan dashboard showcase khusus bagi dosen penguji untuk melihat metrik eksperimen NLP secara interaktif.
@@ -311,6 +344,8 @@ Tujuan: Menampilkan kecerdasan NLP, RAG, dan hasil riset secara elegan di aplika
        * Form input teks bebas: Dosen dapat mengetik keluhan bahasa gaul apa saja.
        * Sistem menampilkan komparasi prediksi langsung: Hasil prediksi Baseline vs IndoBERT vs Gemini secara berdampingan (*side-by-side*).
 * **Kriteria Selesai (DoD)**: Halaman `/admin/evaluasi` aktif, responsif, dan siap menjadi senjata utama presentasi/demo.
+* **Alur Git & Commit (Khusus Yoga)**: Selesai & lolos verifikasi -> langsung commit di branch `main`:  
+  `git add frontend/src/pages/ModelEvaluation.jsx frontend/src/App.jsx && git commit -m "feat(ui): dashboard visualisasi riset NLP dan live testing playground di /admin/evaluasi (Step 5.2)"`
 
 #### Step 5.3: Halaman Mindmap Klaster Isu Kampus (`Clusters.jsx`)
 * **Tujuan**: Memvisualisasikan hasil *Unsupervised Topic Modeling* (LSA/LDA/BERTopic) untuk analisis isu makro civitas kampus.
@@ -318,6 +353,8 @@ Tujuan: Menampilkan kecerdasan NLP, RAG, dan hasil riset secara elegan di aplika
   - Menampilkan kartu-kartu klaster keluhan (misal: "Klaster Lift Gedung Tower Rusak", "Klaster Lambat KRS SIA", "Klaster AC Bocor Lt. 4").
   - Menampilkan ringkasan isu, kata kunci dominan (*top keywords*), dan daftar tiket terkait.
 * **Kriteria Selesai (DoD)**: Klaster terhubung ke database dan tersaji dalam tata letak visual modern.
+* **Alur Git & Commit (Khusus Yoga)**: Selesai & lolos verifikasi -> langsung commit di branch `main`:  
+  `git add frontend/src/pages/Clusters.jsx frontend/src/components/ && git commit -m "feat(ui): visualisasi mindmap klaster isu civitas kampus di Clusters.jsx (Step 5.3)"`
 
 #### Step 5.4: Penyusunan Berkas Laporan Akhir (Bab 3, 4, 5) & Slide Presentasi
 * **Tujuan**: Mengumpulkan seluruh artefak visual, tabel angka, dan arsitektur untuk dimasukkan ke laporan tugas akhir.
@@ -326,6 +363,8 @@ Tujuan: Menampilkan kecerdasan NLP, RAG, dan hasil riset secara elegan di aplika
   - Salin diagram alur sistem dan arsitektur RAG ke Bab 3.
   - Dokumentasikan kesimpulan dan saran riset di Bab 5.
 * **Kriteria Selesai (DoD)**: Draf laporan tugas akhir lengkap dengan angka hasil uji empiris nyata.
+* **Alur Git & Commit (Khusus Yoga)**: Selesai & lolos verifikasi -> langsung commit di branch `main`:  
+  `git add docs/ reports/ && git commit -m "docs: kompilasi artefak evaluasi riset NLP untuk bab 3-5 laporan tugas akhir (Step 5.4)"`
 
 ---
 

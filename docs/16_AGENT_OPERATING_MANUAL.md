@@ -70,10 +70,10 @@ Urutan keputusan:
 4. Butuh **rahasia**: `.env`, API key, `JWT_SECRET`, kata sandi database, kredensial (jangan pernah meminta nilainya di chat; minta manusia mengisinya sendiri)
 5. Menyentuh **data**: `data/raw`, `data/labeled`, `data/splits`, apalagi `test_locked`; menjalankan apa pun dengan `--final`
 6. **Memanggil API LLM sungguhan** (berbayar/berkuota) selain satu panggilan uji kecil yang disetujui
-7. **Perintah destruktif atau berdampak luas**: `rm -rf`, `git reset --hard`, `git push`, `git push --force`, merge ke `main`, menghapus berkas di luar lingkup, deploy, serta pada database: `DROP`/`TRUNCATE`/`DELETE` massal, `alembic downgrade`, `--reset`, `docker compose down -v` terhadap database `karma` (pada `karma_test` boleh untuk keperluan tes)
+7. **Perintah destruktif atau berdampak luas**: `rm -rf`, `git reset --hard`, `git push --force`, serta pada database: `DROP`/`TRUNCATE`/`DELETE` massal, `alembic downgrade`, `--reset`, `docker compose down -v` terhadap database `karma` (pada `karma_test` boleh untuk keperluan tes). *(Catatan: Yoga sebagai Repo Owner berhak commit dan push langsung ke `main`, sedangkan Haikal & Lukman via PR)*
 8. **Ambigu atau kontradiktif** antar dokumen, atau spesifikasi tidak cukup untuk menulis tes yang bermakna
 9. Perubahan yang akan **melemahkan** aturan wajib (privasi, human-in-the-loop, penguncian data uji)
-10. Mengubah **file di folder milik peran lain** (`docs/19 §2`) di luar tugas yang eksplisit, menyentuh **kontrak**, atau melakukan `git push`/merge/perubahan di `main`: berhenti dan usulkan
+10. Mengubah **file di folder milik peran lain** (`docs/19 §2`) di luar tugas yang eksplisit, menyentuh **kontrak**, atau melakukan `git push`/merge/perubahan di `main` (kecuali sesi Yoga selaku Repo Owner yang berwenang commit langsung di `main`): berhenti dan usulkan
 11. Tugas yang lebih besar dari perkiraan (lebih dari ±15 file, melebihi ±2× estimasi jam di roadmap, atau butuh keputusan desain baru): usulkan pemecahan dulu
 
 Saat berhenti di pemicu merah: laporkan **apa yang ingin kamu lakukan, kenapa, risikonya, dan opsi**; jangan lanjut dengan asumsi.

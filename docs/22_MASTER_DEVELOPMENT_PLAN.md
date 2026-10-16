@@ -477,11 +477,15 @@ Fase ini mengimplementasikan konsol kendali misi (*Mission Control*) khusus **Ti
      - *Uji Kasus Darurat KSJ*: Pengaduan tindakan asusila -> Mengeluarkan nomor darurat PPKS langsung.
      - *Uji Tone Mirroring*: Memvalidasi gaya bahasa bot menyesuaikan gaya penanya.
 * **Kriteria Selesai (DoD)**: Seluruh tes pytest lulus 100%, evaluasi 20 skenario mencatat akurasi grounding > 95%, dan tingkat halusinasi 0%.
+* **Alur Git & Commit (Khusus Yoga)**: Selesai & lolos verifikasi -> langsung commit di branch `main`:  
+  `git add backend/tests/test_chat.py && git commit -m "test(chat): unit test backend anti-halusinasi dan grounding bot UMB (Step 31)"`
 
 ---
 
 ### 🧬 FASE 6: DEEP NLP, INDOBERT FINE-TUNING & ENGINE RAG BIRO UMB
 *(Rincian lengkap dan metodologi matematis ada di [docs/23_NLP_RAG_BENCHMARK_EXECUTION_PLAN.md](file:///c:/Users/Axioo%20Pongo/KARMA/docs/23_NLP_RAG_BENCHMARK_EXECUTION_PLAN.md))*
+
+> ⚡ **Catatan Khusus Yoga (Repo Owner):** Setiap step di Fase 6 yang selesai dieksekusi dan lolos verifikasi otomatis **langsung di-commit di branch `main`**.
 
 #### Step 32: Stratified Data Splitting Ilmiah & Exporter JSONL — [STATUS: PLANNED] 📋
 * **Tujuan**: Membagi 7.350 dataset 7 biro secara seimbang (70% Train, 15% Val, 15% Test Locked) dan mengekspor format JSONL untuk fine-tuning Google AI Studio.
@@ -489,6 +493,8 @@ Fase ini mengimplementasikan konsol kendali misi (*Mission Control*) khusus **Ti
   - `scripts/split_dataset.py`: Menghasilkan `train.csv`, `val.csv`, dan `test.csv` (terkunci).
   - `scripts/export_jsonl.py`: Menghasilkan dataset format LLM tuning (`gemini_train.jsonl`).
 * **DoD**: File split valid, seimbang per biro 1:1:1:1:1:1:1, dan terverifikasi bebas kebocoran data.
+* **Alur Git & Commit (Khusus Yoga)**: Selesai & lolos verifikasi -> langsung commit di branch `main`:  
+  `git add scripts/split_dataset.py scripts/export_jsonl.py data/splits/ data/jsonl/ && git commit -m "feat(data): stratified split 70-15-15 dan ekspor JSONL fine-tuning (Step 32)"`
 
 #### Step 33: Training IndoBERT di Google Colab GPU & Baseline TF-IDF — [STATUS: PLANNED] 📋
 * **Tujuan**: Melatih model deep learning lokal IndoBERT (`indobenchmark/indobert-base-p1`) dan baseline pembanding TF-IDF + Linear SVM.
@@ -497,6 +503,8 @@ Fase ini mengimplementasikan konsol kendali misi (*Mission Control*) khusus **Ti
   - `ml/indobert/train.py` & `notebooks/indobert_colab.ipynb`: Training PyTorch di Colab GPU T4, AdamW, early stopping, simpan bobot model `.pt` dan metrik validasi.
   - `ml/indobert/predict.py`: Modul inferensi lokal cepat (< 40ms) tanpa API pihak ketiga.
 * **DoD**: Model IndoBERT ter-train, log loss/F1 tercatat di `experiments/results/indobert_val.json`.
+* **Alur Git & Commit (Khusus Yoga)**: Selesai & lolos verifikasi -> langsung commit di branch `main`:  
+  `git add ml/baseline/ ml/indobert/ notebooks/ experiments/results/ && git commit -m "feat(ml): training IndoBERT Colab GPU dan baseline TF-IDF (Step 33)"`
 
 #### Step 34: Knowledge Base SOP UMB & Engine RAG untuk Balasan Biro — [STATUS: PLANNED] 📋
 * **Tujuan**: Membangun engine RAG (*Retrieval-Augmented Generation*) agar draf balasan biro mengutip pasal SOP resmi kampus secara akurat.
@@ -506,6 +514,8 @@ Fase ini mengimplementasikan konsol kendali misi (*Mission Control*) khusus **Ti
   - `backend/app/services/reply.py`: Injeksi konteks SOP ke prompt draf balasan resmi biro.
   - `POST /api/admin/complaints/{id}/generate-rag-reply`: Endpoint trigger generasi balasan cerdas.
 * **DoD**: Draf balasan biro 100% faktual menyebutkan alur loket/gedung/pasal SOP UMB tanpa halusinasi.
+* **Alur Git & Commit (Khusus Yoga)**: Selesai & lolos verifikasi -> langsung commit di branch `main`:  
+  `git add backend/app/knowledge_base/ backend/app/services/rag_service.py backend/app/services/reply.py backend/app/api/admin_complaints.py && git commit -m "feat(rag): engine RAG SOP kampus dan generator balasan biro (Step 34)"`
 
 #### Step 35: 3-Way Scientific Benchmark & Uji Ketahanan Gaya Bahasa — [STATUS: PLANNED] 📋
 * **Tujuan**: Komparasi eksperimen ilmiah komprehensif antara Baseline vs IndoBERT vs LLM Gemini untuk bahan Bab 4 & 5 laporan akhir NLP.
@@ -514,6 +524,8 @@ Fase ini mengimplementasikan konsol kendali misi (*Mission Control*) khusus **Ti
   - Evaluasi ketahanan terhadap 5 variasi gaya: Slang Jaksel, Singkatan WA, Typo, Formal, Sarkasme.
   - `ml/eval/confusion_matrix.py`: Heatmap interaktif dan analisis kesalahan antar-biro.
 * **DoD**: Angka empiris nyata tersimpan di `experiments/results/benchmark_summary.json`.
+* **Alur Git & Commit (Khusus Yoga)**: Selesai & lolos verifikasi -> langsung commit di branch `main`:  
+  `git add ml/eval/ experiments/results/ && git commit -m "feat(eval): benchmark ilmiah 3 metode dan uji ketahanan gaya bahasa (Step 35)"`
 
 #### Step 36: Integrasi UI RAG di Admin, Halaman Evaluasi Model & Kesiapan Demo Sidang — [STATUS: PLANNED] 📋
 * **Tujuan**: Menghadirkan visualisasi kecerdasan NLP dan RAG langsung di antarmuka web KARMA.
@@ -522,6 +534,8 @@ Fase ini mengimplementasikan konsol kendali misi (*Mission Control*) khusus **Ti
   - `ModelEvaluation.jsx` (`/admin/evaluasi`): Dashboard komparasi metrik 3 model, grafik ketahanan slang, dan simulator input langsung untuk demo depan dosen penguji.
   - `Clusters.jsx`: Visualisasi klaster topik masalah laten kampus UMB.
 * **DoD**: Seluruh UI terhubung live ke backend, siap dipresentasikan tanpa kendala.
+* **Alur Git & Commit (Khusus Yoga)**: Selesai & lolos verifikasi -> langsung commit di branch `main`:  
+  `git add frontend/src/pages/ComplaintDetail.jsx frontend/src/pages/ModelEvaluation.jsx frontend/src/pages/Clusters.jsx && git commit -m "feat(ui): visualisasi UI RAG, model evaluation showcase, dan klaster isu (Step 36)"`
 
 ---
 
