@@ -8,7 +8,7 @@
 - Milestone aktif: M6/M7 Peluncuran Sistem & Konsol Operasional Platform (Mission Control)
 - Dokumen rencana master step-by-step: `docs/22_MASTER_DEVELOPMENT_PLAN.md` (Step 20 - 24 Fase Operasional Sistem Lengkap Selesai)
 - Tugas sedang dikerjakan: Validasi Persistensi Live Database & Triase Multi-Biro Kampus
-- Selesai baru saja: Mengatasi masalah tiket keluhan yang tidak tersimpan atau tidak muncul di biro: (1) Memperbaiki timeout fetch frontend dari 3.5s ke 45s agar request triase tidak diaborsi dan tidak jatuh ke mock localStorage; (2) Menerapkan Mesin Triase Heuristik Berbasis Pengetahuan Kampus UMB di analyzer.py sehingga bila limit kuota LLM tercapai (HTTP 429), tiket tetap terdisposisi akurat ke 7 biro UMB dan tersimpan ke PostgreSQL dengan valid=True; (3) Menerbitkan migrasi Alembic 002 untuk memperluas constraint kategori issues (menambahkan KEU & KMH); (4) Menghubungkan filter biro interaktif di konsol Dashboard & Inbox ke backend endpoint.
+- Selesai baru saja: (1) Menstandarisasikan 10 Unit Resmi Kampus UMB + Satgas PPKS empiris riset Haikal dan mengganti BIMA -> DITMAWA di frontend & prompt; (2) Menyusun Master Plan Eksekusi NLP & RAG 5 Fase di docs/23_NLP_RAG_BENCHMARK_EXECUTION_PLAN.md; (3) Menganalisis 3 kamus slang, imbuhan, dan aturan normalisasi di data/dictionaries/; (4) Menambahkan instruksi eksplisit di setiap step roadmap (Fase 1 s.d. Fase 5 dan Fase 6) bahwa khusus tugas Yoga (Lead & Repo Owner) langsung di-commit di branch main begitu terverifikasi.
 - Arahan Dosen NLP & Kebutuhan Demo: Integrasi model LLM Gemini + Domain Knowledge Injection 7 biro UMB, evaluasi jujur, pelabelan dataset, dan demo platform terpadu.
 - Hambatan: —
 - Keputusan menunggu manusia: —
