@@ -391,46 +391,6 @@ export default function Sukses() {
         </div>
 
         {/* ========================================================== */}
-        {/* LOG TELEMETRI SISTEM & AUDIT DISPOSISI RESMI               */}
-        {/* ========================================================== */}
-        <div className="rounded-2xl bg-slate-950 border border-slate-800 p-4 sm:p-5 shadow-soft-md space-y-3 font-mono text-xs">
-          <div className="flex items-center justify-between border-b border-slate-800/80 pb-2.5">
-            <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              <span className="text-[11px] font-bold text-slate-200 tracking-wider uppercase">
-                Log Transmisi Sistem KARMA • Tiket #{ticketCode}
-              </span>
-            </div>
-            <span className="text-[10px] text-emerald-400/90 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded">
-              STATUS: 200 INGESTED
-            </span>
-          </div>
-
-          <div className="space-y-1.5 text-[11px] text-slate-400">
-            <div className="flex items-start gap-2">
-              <span className="text-slate-500 shrink-0">[{now.toLocaleTimeString('id-ID')}.102]</span>
-              <span className="text-amber-400 font-semibold">[CLIENT_WIPE]</span>
-              <span>Sanitasi PII selesai. Identitas nama, NIM, &amp; kontak dihapus sebelum pengiriman (Zero-Knowledge).</span>
-            </div>
-            <div className="flex items-start gap-2">
-              <span className="text-slate-500 shrink-0">[{now.toLocaleTimeString('id-ID')}.185]</span>
-              <span className="text-sky-400 font-semibold">[ROUTER_API]</span>
-              <span>Payload berhasil diterima gateway FastAPI /api/complaints.</span>
-            </div>
-            <div className="flex items-start gap-2">
-              <span className="text-slate-500 shrink-0">[{now.toLocaleTimeString('id-ID')}.310]</span>
-              <span className="text-emerald-400 font-semibold">[TRIASE_NLP]</span>
-              <span>Pokok masalah terekstrak. Disposisi otomatis diarahkan ke antrean biro kampus UMB.</span>
-            </div>
-            <div className="flex items-start gap-2">
-              <span className="text-slate-500 shrink-0">[{now.toLocaleTimeString('id-ID')}.450]</span>
-              <span className="text-purple-400 font-semibold">[AUDIT_HASH]</span>
-              <span>Token verifikasi 8-karakter #{ticketCode} aktif di portal status publik UMB.</span>
-            </div>
-          </div>
-        </div>
-
-        {/* ========================================================== */}
         {/* TOMBOL AKSI UTAMA & NAVIGASI */}
         {/* ========================================================== */}
         <div className="flex flex-col sm:flex-row gap-3 pt-2">
