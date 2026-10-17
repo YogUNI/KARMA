@@ -518,7 +518,7 @@ Fase ini mengimplementasikan konsol kendali misi (*Mission Control*) khusus **Ti
      - Uji rate limiter IP address.
      - Uji masking PII (NIM / No HP) pada input chat.
   2. Lakukan evaluasi kualitatif dan grounding stress-test (20 kasus uji):
-     - *Uji 7 Biro UMB*: Memastikan pertanyaan fasilitas ke BSP, akademik ke BAP, dosen ke BPM, WiFi/SIA ke BTI, SPP/UKT ke BAK, ormawa ke BIMA, pelecehan ke PPKS.
+     - *Uji 10 Unit Biro Resmi UMB + Satgas PPKS (Total 11 Unit)*: Memastikan pertanyaan fasilitas ke BSP, akademik ke BAP, loket fisik ke ULT, dosen ke BPM, WiFi/SIA ke BTI, SPP/UKT ke BAK, ormawa/SKP ke DITMAWA, pelecehan ke PPKS, customer care ke HUMAS, cek plagiarisme Turnitin ke PERPUS, dan pengawasan rektorat ke BKP.
      - *Uji Slang & Typo*: *"bro ac menra lt 4 mti neh gerah bgt wkwk"* -> Terdeteksi akurat ke BSP.
      - *Uji Jebakan Halusinasi (Out-of-Scope)*: Pertanyaan koding Python, resep masakan, cuaca Tokyo -> Ditolak santun dan diarahkan ke KARMA UMB.
      - *Uji Kasus Darurat KSJ*: Pengaduan tindakan asusila -> Mengeluarkan nomor darurat PPKS langsung.
@@ -553,16 +553,44 @@ Fase ini mengimplementasikan konsol kendali misi (*Mission Control*) khusus **Ti
 * **Alur Git & Commit (Khusus Yoga)**: Selesai & lolos verifikasi -> langsung commit di branch `main`:  
   `git add ml/baseline/ ml/indobert/ notebooks/ experiments/results/ && git commit -m "feat(ml): training IndoBERT Colab GPU dan baseline TF-IDF (Step 33)"`
 
-#### Step 34: Knowledge Base SOP UMB & Engine RAG untuk Balasan Biro — [STATUS: PLANNED] 📋
-* **Tujuan**: Membangun engine RAG (*Retrieval-Augmented Generation*) agar draf balasan biro mengutip pasal SOP resmi kampus secara akurat.
-* **Detail**:
-  - `backend/app/knowledge_base/*.md`: Menghimpun 10 SOP resmi unit UMB (BAP, ULT, BSP, BTI, BAK, BPM, DITMAWA, PPKS, HUMAS, PERPUS).
-  - `backend/app/services/rag_service.py`: Chunking teks & Semantic Vector Similarity Search.
-  - `backend/app/services/reply.py`: Injeksi konteks SOP ke prompt draf balasan resmi biro.
-  - `POST /api/admin/complaints/{id}/generate-rag-reply`: Endpoint trigger generasi balasan cerdas.
-* **DoD**: Draf balasan biro 100% faktual menyebutkan alur loket/gedung/pasal SOP UMB tanpa halusinasi.
-* **Alur Git & Commit (Khusus Yoga)**: Selesai & lolos verifikasi -> langsung commit di branch `main`:  
-  `git add backend/app/knowledge_base/ backend/app/services/rag_service.py backend/app/services/reply.py backend/app/api/admin_complaints.py && git commit -m "feat(rag): engine RAG SOP kampus dan generator balasan biro (Step 34)"`
+#### [CURRENT STEP] Step 34: Knowledge Base SOP UMB & Engine RAG untuk Balasan Biro (Fase 3: Step 3.1 - 3.4) 🚀
+* **Tujuan**: Membangun engine RAG (*Retrieval-Augmented Generation*) terpadu berbasis bank regulasi dan SOP resmi 10 unit UMB agar setiap draf tanggapan biro 100% faktual, menyebutkan nama gedung, loket, kontak resmi, dan pasal regulasi tanpa halusinasi.
+* **Sub-Step Pelaksanaan Terstruktur**:
+  - **Sub-Step 34A: Bank Pengetahuan Resmi SOP 10 Unit Biro Kampus UMB (`backend/app/knowledge_base/*.md`)**:
+    * Menghimpun 10 berkas dokumen SOP Markdown resmi kampus UMB berdasarkan riset empiris Haikal:
+      1. `sop_bsp_sarana.md`: Sarana dan prasarana (AC bocor/mati, operasional lift Gd. D & Menara Tower, sanitasi toilet, kebersihan, listrik, kursi/meja kelas).
+      2. `sop_bap_pembelajaran.md`: Administrasi pembelajaran (KRS online di SIA, jadwal bentrok, kuota kelas habis, nilai KHS, transkrip, yudisium & wisuda).
+      3. `sop_ult_layanan.md`: Unit Layanan Terpadu Gedung D Lantai Dasar (surat aktif kuliah fisik, surat pengantar magang/riset tatap muka, legalisir ijazah cap basah, pendaftaran bimbingan/sidang skripsi tatap muka).
+      4. `sop_bti_teknologi.md`: Biro Teknologi Informasi (akun SSO/SIAKAD, WiFi @UMB-Hotspot, email student, serta penanganan LCD proyektor dan PC thin client ruang kelas).
+      5. `sop_bak_keuangan.md`: Biro Administrasi Keuangan (tagihan UKT/SPP, verifikasi Virtual Account bank, pengajuan dispensasi cicilan kuliah, batas penagihan per semester).
+      6. `sop_bpm_mutu_dosen.md`: Penjaminan Mutu & Dekanat (kehadiran dosen telat >45 menit/mangkir, silabus RPS, transparansi nilai ujian, survei EDOM).
+      7. `sop_ditmawa_kemahasiswaan.md`: Direktorat Kemahasiswaan (legalitas ormawa BEM/HIMA/UKM, proposal dana & LPJ, verifikasi SKP, beasiswa KIP-K/Prestasi, dispensasi lomba).
+      8. `sop_ppks_satgas.md`: Satgas PPKS (kekerasan seksual, pelecehan verbal/fisik, perundungan/bullying, jaminan kerahasiaan identitas saksi/korban, hotline darurat 24 jam).
+      9. `sop_humas_customer_care.md`: Biro Humas & Customer Care (informasi umum universitas, siaran pers resmi, penanganan tiket osTicket keluhan non-struktural).
+      10. `sop_perpustakaan_riset.md`: Perpustakaan Menara Tower Lt. 3-4 (cek Turnitin skripsi/tesis, database e-journal internasional ScienceDirect/Scopus/IEEE, surat bebas pustaka wisuda).
+  - **Sub-Step 34B: Pembangunan Engine Chunking & Semantic Vector Retriever (`backend/app/services/rag_service.py`)**:
+    * Implementasi chunking semantik: memecah berkas Markdown menjadi segmen 150–250 kata dengan overlap 30 kata (mempertahankan judul bab & nomor pasal SOP).
+    * Engine Retriever Semantik: Menggunakan representasi embedding vektor untuk menghitung kemiripan Cosine Similarity terhadap keluhan mahasiswa.
+    * Multi-Tenant Biro Filter: Pencarian pasal hanya dibatasi pada SOP unit yang dituju (`target_biro`).
+    * Fungsi `retrieve_relevant_sop(complaint_text: str, target_biro: str, top_k: int = 2) -> list[dict]`.
+  - **Sub-Step 34C: Injeksi Konteks Regulasi Resmi ke Draf Balasan Biro (`backend/app/services/reply.py`)**:
+    * Integrasi konteks potongan SOP ke prompt draf balasan LLM.
+    * Guardrail anti-halusinasi: AI dilarang menjanjikan hal di luar SOP resmi, wajib menyebutkan nama loket/gedung, jam layanan, nomor kontak biro, dan SLA tindak lanjut.
+    * Fallback aman jika SOP tidak ditemukan (menggunakan template empati standar biro).
+  - **Sub-Step 34D: Endpoint REST API RAG Balasan Biro & Automated Test Suite (`backend/app/api/admin_complaints.py`, `backend/tests/test_rag_service.py`)**:
+    * Buat endpoint `POST /api/admin/complaints/{id}/generate-rag-reply` di `backend/app/api/admin_complaints.py`.
+    * Simpan draf respon ke tabel `replies` dengan status `draft` yang menunggu persetujuan (*approval*) admin manusia.
+    * Buat automated test suite di `backend/tests/test_rag_service.py` untuk menguji:
+      - Chunking & parsing 10 file SOP Markdown.
+      - Akurasi retrieval semantik pada kasus nyata tiap unit.
+      - Kecepatan/latensi retrieval (< 50ms).
+      - Isolasi pencarian antar-biro (keluhan AC tidak boleh mengambil SOP Keuangan).
+      - Integrasi endpoint draf balasan dengan mock LLM.
+* **Kriteria Selesai (DoD)**:
+  - 10 file SOP Markdown tersimpan rapi di `backend/app/knowledge_base/`.
+  - Engine RAG mengembalikan pasal regulasi relevan dalam < 50ms.
+  - Draf balasan biro 100% faktual menyebutkan alur loket/gedung/pasal SOP UMB tanpa halusinasi.
+  - Seluruh test suite pytest 100% lulus dan commit langsung ke branch `main`.
 
 #### Step 35: 3-Way Scientific Benchmark & Uji Ketahanan Gaya Bahasa — [STATUS: PLANNED] 📋
 * **Tujuan**: Komparasi eksperimen ilmiah komprehensif antara Baseline vs IndoBERT vs LLM Gemini untuk bahan Bab 4 & 5 laporan akhir NLP.
