@@ -621,9 +621,9 @@ Fase ini mengimplementasikan konsol kendali misi (*Mission Control*) khusus **Ti
     * Tambahkan `api.getReplyDraft(id)` untuk fallback draf reguler.
     * Pasang mock handler realistis di `mockApi.js` untuk testing dan offline fallback (termasuk validasi isolasi biro dan penolakan keras kasus sensitif KSJ).
     * Buat unit test di `frontend/src/test/api.test.jsx` menguji integrasi RAG reguler dan penolakan kasus sensitif KSJ (13/13 tes Vitest lulus 100%).
-  - **Sub-Step 36B: Desain Komponen Kartu Rekomendasi SOP Resmi UMB di Panel Admin (`frontend/src/components/SOPRecommendationCard.jsx` & `Detail.jsx`)** 📋 [NEXT]:
-    * Merancang kartu rekomendasi SOP dengan badge biro, judul SOP, alur layanan, kutipan pasal/ketentuan, dan estimasi waktu SLA resmi UMB.
-  - **Sub-Step 36C: Tombol Aksi *"✨ Generate Draf Balasan via RAG"*, Animasi Loading & Proteksi KSJ di Editor Admin (`frontend/src/components/AdminReplyEditor.jsx`)** 📋 [PLANNED]:
+  - **Sub-Step 36B: Desain Komponen Kartu Rekomendasi SOP Resmi UMB di Panel Admin (`frontend/src/components/SOPRecommendationCard.jsx` & `Detail.jsx`)** ✅ [DONE]:
+    * Merancang kartu rekomendasi SOP dengan badge biro, judul SOP, alur layanan, kutipan pasal/ketentuan, highlight tag operasional SLA/Lokasi/Disambiguasi, tombol salin pasal ke clipboard, proteksi kasus sensitif KSJ (Aturan Wajib #5), dan sinkronisasi reactive state draf balasan ke `AdminReplyEditor.jsx` (17/17 tes Vitest passing).
+  - **Sub-Step 36C: Tombol Aksi *"✨ Generate Draf Balasan via RAG"*, Animasi Loading & Proteksi KSJ di Editor Admin (`frontend/src/components/AdminReplyEditor.jsx`)** 📋 [NEXT]:
     * Tombol trigger pembuatan draf RAG dengan status visual loading/sukses.
     * Teks rekomendasi langsung terisi ke editor tanggapan resmi (*human review*).
     * Tombol terkunci otomatis jika tiket tergolong kasus sensitif (`KSJ`).

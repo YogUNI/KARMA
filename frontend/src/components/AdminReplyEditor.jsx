@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Card from './Card';
 import Button from './Button';
 import Textarea from './Textarea';
@@ -9,6 +9,12 @@ export default function AdminReplyEditor({ complaint, onApprove, isSubmitting })
   );
   const [isEditing, setIsEditing] = useState(false);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
+
+  useEffect(() => {
+    if (!isEditing) {
+      setReplyText(complaint.reply?.final_text || complaint.reply?.draft_text || '');
+    }
+  }, [complaint.reply?.final_text, complaint.reply?.draft_text, isEditing]);
 
   const isSensitive = Boolean(complaint.sensitive);
   const isApproved = Boolean(complaint.reply?.final_text);

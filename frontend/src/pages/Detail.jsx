@@ -4,6 +4,7 @@ import AdminLayout from '../components/AdminLayout';
 import ComplaintText from '../components/ComplaintText';
 import AdminCorrectionForm from '../components/AdminCorrectionForm';
 import AdminReplyEditor from '../components/AdminReplyEditor';
+import SOPRecommendationCard from '../components/SOPRecommendationCard';
 import { CategoryBadge, PriorityBadge, StatusPill, SensitiveFlag, BiroBadge } from '../components/Badges';
 import { LoadingState, ErrorState } from '../components/States';
 import { EMOTIONS } from '../lib/constants';
@@ -15,6 +16,8 @@ export default function Detail() {
   const [isLoading, setIsLoading] = useState(true);
   const [isUpdating, setIsUpdating] = useState(false);
   const [isSubmittingReply, setIsSubmittingReply] = useState(false);
+  const [retrievedSop, setRetrievedSop] = useState([]);
+  const [isGeneratingRAG, setIsGeneratingRAG] = useState(false);
   const [error, setError] = useState('');
   const [notification, setNotification] = useState('');
 
@@ -24,6 +27,9 @@ export default function Detail() {
     try {
       const data = await api.getComplaintDetail(id);
       setComplaint(data);
+      if (data?.reply?.retrieved_sop) {
+        setRetrievedSop(data.reply.retrieved_sop);
+      }
     } catch (err) {
       setError(err.message || 'Gagal memuat detail keluhan.');
     } finally {
@@ -67,6 +73,35 @@ export default function Detail() {
       alert(err.message || 'Gagal menyetujui tanggapan.');
     } finally {
       setIsSubmittingReply(false);
+    }
+  };
+
+  // Handler penelusuran regulasi & pembuatan draf RAG SOP UMB (Step 36)
+  const handleGenerateRAG = async () => {
+    if (complaint?.sensitive) {
+      alert('Kasus sensitif (KSJ) tidak boleh dibuatkan balasan otomatis.');
+      return;
+    }
+    setIsGeneratingRAG(true);
+    try {
+      const res = await api.generateRAGReply(id);
+      if (res?.retrieved_sop) {
+        setRetrievedSop(res.retrieved_sop);
+      }
+      if (res?.draft_text) {
+        setComplaint((prev) => ({
+          ...prev,
+          reply: {
+            ...prev.reply,
+            draft_text: res.draft_text,
+          },
+        }));
+        showToast('Draf balasan RAG berbasis regulasi SOP UMB berhasil digenerasi.');
+      }
+    } catch (err) {
+      alert(err.message || 'Gagal menghasilkan draf balasan RAG.');
+    } finally {
+      setIsGeneratingRAG(false);
     }
   };
 
@@ -348,6 +383,16 @@ export default function Detail() {
           {/* KOLOM KANAN (6 Kolom): TINDAKAN PEJABAT BIRO & TANGGAPAN RESMI */}
           <div className="lg:col-span-6 space-y-6">
             
+            {/* Kartu Rujukan Regulasi & SOP Resmi UMB (Engine RAG - Step 36) */}
+            <SOPRecommendationCard
+              retrievedSop={retrievedSop}
+              targetBiro={complaint.assigned_biro || complaint.analysis?.target_biro || complaint.categories?.[0] || 'BSP'}
+              isLoading={isLoading}
+              isSensitive={Boolean(complaint.sensitive)}
+              onGenerateRAG={handleGenerateRAG}
+              isGenerating={isGeneratingRAG}
+            />
+
             {/* Editor Tanggapan Resmi Mahasiswa (FR-21 & FR-22) */}
             <div className="bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-7 shadow-soft-xs">
               <AdminReplyEditor

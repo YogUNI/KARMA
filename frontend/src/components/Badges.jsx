@@ -1,4 +1,4 @@
-import { CATEGORIES, PRIORITIES, STATUSES } from '../lib/constants';
+import { CATEGORIES, PRIORITIES, STATUSES, BIROS } from '../lib/constants';
 
 export function CategoryBadge({ code, showLabel = true, className = '' }) {
   const cat = CATEGORIES[code] || { code, label: code, color: 'gray' };
