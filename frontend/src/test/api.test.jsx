@@ -46,4 +46,21 @@ describe('Frontend API Bridge (lib/api.js)', () => {
     expect(res).toBeDefined();
     expect(typeof res.total).toBe('number');
   });
+
+  it('generateRAGReply returns draft text and retrieved SOP citations for regular complaint', async () => {
+    const res = await api.generateRAGReply(101);
+    expect(res).toBeDefined();
+    expect(res.complaint_id).toBe(101);
+    expect(res.draft_text).toBeDefined();
+    expect(typeof res.draft_text).toBe('string');
+    expect(res.is_sensitive).toBe(false);
+    expect(Array.isArray(res.retrieved_sop)).toBe(true);
+    expect(res.retrieved_sop.length).toBeGreaterThanOrEqual(1);
+    expect(res.retrieved_sop[0].section_title).toBeDefined();
+  });
+
+  it('generateRAGReply strictly rejects sensitive KSJ complaint', async () => {
+    await expect(api.generateRAGReply(105)).rejects.toThrow(/sensitif|KSJ/i);
+  });
 });
+

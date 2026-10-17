@@ -280,6 +280,65 @@ export const mockApi = {
     return items[index];
   },
 
+  // POST /api/admin/complaints/:id/generate-rag-reply
+  async generateRAGReply(id) {
+    await new Promise((r) => setTimeout(r, 400));
+    const items = getStoredComplaints();
+    const index = items.findIndex((c) => c.id === Number(id));
+    if (index === -1) throw new Error('Data keluhan tidak ditemukan.');
+
+    const item = items[index];
+    if (item.sensitive || item.categories?.includes('KSJ')) {
+      throw new Error(
+        'Keluhan berkategori sensitif (KSJ) tidak boleh dibuatkan balasan otomatis. Harus ditangani manual secara etis oleh Satgas PPKS.'
+      );
+    }
+
+    const biro = item.categories?.includes('FAS')
+      ? 'BSP'
+      : item.categories?.includes('AKD')
+      ? 'BAP'
+      : item.categories?.includes('ADM')
+      ? 'BAK'
+      : item.categories?.includes('DSN')
+      ? 'BPM'
+      : 'BSP';
+
+    const mockSOP = [
+      {
+        chunk_id: `${biro}_001`,
+        biro,
+        doc_title: `Standar Operasional Prosedur (SOP) Biro ${biro}`,
+        section_title: 'Standar Waktu Layanan (Service Level Agreement - SLA)',
+        similarity: 0.88,
+        content: `Penanganan kendala fasilitas dan operasional kampus diproses dengan SLA respons awal < 30 menit dan target penyelesaian 1x24 jam kerja sesuai ketentuan biro ${biro} UMB.`,
+        source_file: `sop_${biro.toLowerCase()}_sarana.md`,
+      },
+    ];
+
+    const draftText = `Yth. Mahasiswa Universitas Mercu Buana,\n\nTerima kasih atas laporan Anda mengenai kendala yang dialami. Sesuai dengan ketentuan SOP Biro ${biro} UMB, laporan Anda telah kami teruskan ke unit teknis terkait untuk segera ditindaklanjuti dalam batas waktu SLA resmi (1x24 jam kerja).\n\nApabila kendala berlanjut, silakan mengunjungi meja layanan biro kami pada jam operasional kerja.\n\nSalam hormat,\nPetugas Layanan Biro ${biro} UMB`;
+
+    items[index].reply = {
+      ...items[index].reply,
+      draft_text: draftText,
+    };
+    saveComplaints(items);
+
+    return {
+      complaint_id: item.id,
+      draft_text: draftText,
+      target_biro: biro,
+      is_sensitive: false,
+      retrieved_sop: mockSOP,
+      warning: null,
+    };
+  },
+
+  // POST /api/admin/complaints/:id/reply-draft
+  async getReplyDraft(id) {
+    return this.generateRAGReply(id);
+  },
+
   // GET /api/admin/stats
   async getDashboardStats() {
     await new Promise((r) => setTimeout(r, 300));

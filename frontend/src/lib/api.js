@@ -191,6 +191,46 @@ export const api = {
     }
   },
 
+  generateRAGReply: async (id) => {
+    if (FORCE_MOCK) return mockApi.generateRAGReply(id);
+    try {
+      return await realRequest(`/admin/complaints/${id}/generate-rag-reply`, {
+        method: 'POST',
+        timeout: 45000,
+      });
+    } catch (err) {
+      if (
+        FORCE_MOCK ||
+        err.message?.includes('Failed to parse URL') ||
+        err.message?.includes('503')
+      ) {
+        console.warn('Real API generate RAG reply error, fallback to mock:', err.message);
+        return mockApi.generateRAGReply(id);
+      }
+      throw err;
+    }
+  },
+
+  getReplyDraft: async (id) => {
+    if (FORCE_MOCK) return mockApi.getReplyDraft(id);
+    try {
+      return await realRequest(`/admin/complaints/${id}/reply-draft`, {
+        method: 'POST',
+        timeout: 45000,
+      });
+    } catch (err) {
+      if (
+        FORCE_MOCK ||
+        err.message?.includes('Failed to parse URL') ||
+        err.message?.includes('503')
+      ) {
+        console.warn('Real API reply draft error, fallback to mock:', err.message);
+        return mockApi.getReplyDraft(id);
+      }
+      throw err;
+    }
+  },
+
   getDashboardStats: async (params = {}) => {
     if (FORCE_MOCK) return mockApi.getDashboardStats();
     try {

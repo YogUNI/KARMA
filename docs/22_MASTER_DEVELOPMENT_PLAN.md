@@ -613,15 +613,24 @@ Fase ini mengimplementasikan konsol kendali misi (*Mission Control*) khusus **Ti
 * **Alur Git & Commit (Khusus Yoga)**: Selesai & lolos verifikasi -> langsung commit di branch `main`:  
   `git add ml/eval/ experiments/results/ && git commit -m "feat(eval): benchmark ilmiah 3 metode dan uji ketahanan gaya bahasa (Step 35)"`
 
-#### Step 36: Integrasi UI RAG di Admin, Halaman Evaluasi Model & Kesiapan Demo Sidang — [STATUS: PLANNED] 📋
-* **Tujuan**: Menghadirkan visualisasi kecerdasan NLP dan RAG langsung di antarmuka web KARMA.
-* **Detail**:
-  - `ComplaintDetail.jsx`: Menampilkan kartu rekomendasi SOP UMB dan tombol *"✨ Generate Draf Balasan via RAG"*.
-  - `ModelEvaluation.jsx` (`/admin/evaluasi`): Dashboard komparasi metrik 3 model, grafik ketahanan slang, dan simulator input langsung untuk demo depan dosen penguji.
-  - `Clusters.jsx`: Visualisasi klaster topik masalah laten kampus UMB.
-* **DoD**: Seluruh UI terhubung live ke backend, siap dipresentasikan tanpa kendala.
-* **Alur Git & Commit (Khusus Yoga)**: Selesai & lolos verifikasi -> langsung commit di branch `main`:  
-  `git add frontend/src/pages/ComplaintDetail.jsx frontend/src/pages/ModelEvaluation.jsx frontend/src/pages/Clusters.jsx && git commit -m "feat(ui): visualisasi UI RAG, model evaluation showcase, dan klaster isu (Step 36)"`
+#### Step 36: Integrasi UI RAG di Admin, Halaman Evaluasi Model & Kesiapan Demo Sidang — [STATUS: IN PROGRESS] 🔄
+* **Tujuan**: Menghadirkan visualisasi kecerdasan NLP dan RAG langsung di antarmuka web KARMA agar staf biro dapat memanfaatkan pasal SOP resmi kampus dalam merumuskan balasan mahasiswa.
+* **Sub-Step Pelaksanaan Terstruktur**:
+  - **Sub-Step 36A: Wiring API Client RAG & Kontrak Respons di Frontend (`frontend/src/lib/api.js`, `frontend/src/lib/mockApi.js`, `frontend/src/test/api.test.jsx`)** ✅ [DONE]:
+    * Tambahkan `api.generateRAGReply(id)` yang terhubung langsung ke `POST /api/admin/complaints/{id}/generate-rag-reply`.
+    * Tambahkan `api.getReplyDraft(id)` untuk fallback draf reguler.
+    * Pasang mock handler realistis di `mockApi.js` untuk testing dan offline fallback (termasuk validasi isolasi biro dan penolakan keras kasus sensitif KSJ).
+    * Buat unit test di `frontend/src/test/api.test.jsx` menguji integrasi RAG reguler dan penolakan kasus sensitif KSJ (13/13 tes Vitest lulus 100%).
+  - **Sub-Step 36B: Desain Komponen Kartu Rekomendasi SOP Resmi UMB di Panel Admin (`frontend/src/components/SOPRecommendationCard.jsx` & `Detail.jsx`)** 📋 [NEXT]:
+    * Merancang kartu rekomendasi SOP dengan badge biro, judul SOP, alur layanan, kutipan pasal/ketentuan, dan estimasi waktu SLA resmi UMB.
+  - **Sub-Step 36C: Tombol Aksi *"✨ Generate Draf Balasan via RAG"*, Animasi Loading & Proteksi KSJ di Editor Admin (`frontend/src/components/AdminReplyEditor.jsx`)** 📋 [PLANNED]:
+    * Tombol trigger pembuatan draf RAG dengan status visual loading/sukses.
+    * Teks rekomendasi langsung terisi ke editor tanggapan resmi (*human review*).
+    * Tombol terkunci otomatis jika tiket tergolong kasus sensitif (`KSJ`).
+  - **Sub-Step 36D: Verifikasi Browser End-to-End & Vitest Suite** 📋 [PLANNED]:
+    * Validasi alur klik di browser subagent, perekaman WebP, dan pengujian Vitest akhir.
+* **DoD**: Seluruh UI RAG terhubung live ke backend, draf balasan memuat regulasi SOP kampus, siap didemokan ke dosen penguji.
+* **Alur Git & Commit (Khusus Yoga)**: Selesai per sub-step -> langsung commit di branch `main`.
 
 ---
 
