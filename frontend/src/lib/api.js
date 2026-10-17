@@ -54,7 +54,11 @@ async function realRequest(endpoint, options = {}) {
     const data = await res.json().catch(() => null);
     if (!res.ok) {
       const errorMsg = data?.error?.message || (typeof data?.detail === 'string' ? data?.detail : data?.detail?.message) || `Error (${res.status})`;
-      throw new Error(errorMsg);
+      const err = new Error(errorMsg);
+      err.status = res.status;
+      err.code = data?.detail?.code || data?.code;
+      err.detail = data?.detail;
+      throw err;
     }
     return data;
   } catch (err) {
