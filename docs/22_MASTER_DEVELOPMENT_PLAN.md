@@ -101,7 +101,7 @@ Sistem KARMA mengarahkan aspirasi mahasiswa ke dashboard biro resmi UMB secara o
 * **Tujuan**: Menyediakan API publik untuk submit aspirasi mahasiswa dan tracking status tiket.
 * **Hasil**: `POST /api/complaints` (menghasilkan tiket 8-karakter unik, memicu masking, AI triase, dan simpan record ke Supabase), `GET /api/complaints/{ticket_code}/status`, live data pertama berhasil masuk ke Supabase.
 
-#### [CURRENT STEP] Step 10: Arsitektur Autentikasi Admin JWT & Multi-Tenant 10 Biro Resmi Kampus UMB + Satgas PPKS (Total 11 Unit) (`T-40`, `T-41.1`, `T-41.2`) 🚀
+#### Step 10: Arsitektur Autentikasi Admin JWT & Multi-Tenant 10 Biro Resmi Kampus UMB + Satgas PPKS (Total 11 Unit) (`T-40`, `T-41.1`, `T-41.2`) — [STATUS: SELESAI] ✅
 * **Tujuan**: Membangun dan menyelaraskan arsitektur autentikasi resmi admin kampus UMB dan memisahkan akses antrean keluhan secara multi-tenant terisolasi untuk seluruh 10 Unit Biro Resmi UMB + Satgas PPKS (`BSP`, `BAP`, `ULT`, `BTI`, `BAK`, `BPM`, `DITMAWA`, `PPKS`, `HUMAS`, `PERPUS`, `BKP`).
 * **Sub-Step Pelaksanaan Terstruktur**:
   - **Sub-Step 10A: Sinkronisasi Skema Enum Pydantic v2 & Kontrak Biro 11 Unit** (`backend/app/schemas/analysis.py`, `backend/app/schemas/admin.py`, `backend/pytest.ini`):
