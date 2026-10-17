@@ -399,6 +399,8 @@ export default function Detail() {
                 complaint={complaint}
                 onApprove={handleApproveReply}
                 isSubmitting={isSubmittingReply}
+                onGenerateRAG={handleGenerateRAG}
+                isGeneratingRAG={isGeneratingRAG}
               />
             </div>
 

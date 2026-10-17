@@ -3,7 +3,13 @@ import Card from './Card';
 import Button from './Button';
 import Textarea from './Textarea';
 
-export default function AdminReplyEditor({ complaint, onApprove, isSubmitting }) {
+export default function AdminReplyEditor({
+  complaint,
+  onApprove,
+  isSubmitting = false,
+  onGenerateRAG = null,
+  isGeneratingRAG = false,
+}) {
   const [replyText, setReplyText] = useState(
     complaint.reply?.final_text || complaint.reply?.draft_text || ''
   );
@@ -80,14 +86,26 @@ export default function AdminReplyEditor({ complaint, onApprove, isSubmitting })
               </div>
             ) : (
               <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-heading font-bold text-slate-800">
+                    Tulis Tanggapan Resmi Kampus (Manual)
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 text-[10.5px] font-mono font-bold text-rose-800 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-md">
+                    <span className="w-1.5 h-1.5 rounded-full bg-rose-600"></span>
+                    Draf RAG Otomatis Terkunci
+                  </span>
+                </div>
                 <Textarea
-                  label="Tulis Tanggapan Resmi Kampus (Manual)"
                   rows={4}
                   value={replyText}
                   onChange={(e) => setReplyText(e.target.value)}
                   placeholder="Ketik arahan dan tindak lanjut pendampingan resmi kampus untuk pelapor kasus ini..."
                 />
-                <div className="flex justify-end">
+                <div className="flex items-center justify-between text-[11px] text-slate-400 font-mono px-0.5">
+                  <span>{replyText.length} karakter • {replyText.trim() ? replyText.trim().split(/\s+/).length : 0} kata</span>
+                  <span className="text-[10px] text-rose-800 font-sans">Protokol Satgas PPKS</span>
+                </div>
+                <div className="flex justify-end pt-1">
                   <Button
                     type="button"
                     size="sm"
@@ -128,13 +146,53 @@ export default function AdminReplyEditor({ complaint, onApprove, isSubmitting })
               </div>
             ) : (
               <div className="space-y-3 pt-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-heading font-bold text-slate-700">Perbarui Tanggapan Resmi</span>
+                  {onGenerateRAG && !isSensitive && (
+                    <button
+                      type="button"
+                      onClick={onGenerateRAG}
+                      disabled={isGeneratingRAG || isSubmitting}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-heading font-bold text-indigo-900 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition-all disabled:opacity-50"
+                      title="Generasi ulang draf balasan berbasis SOP resmi"
+                    >
+                      {isGeneratingRAG ? (
+                        <>
+                          <svg className="w-3.5 h-3.5 animate-spin text-indigo-700" fill="none" viewBox="0 0 24 24">
+                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                          </svg>
+                          <span>Memproses...</span>
+                        </>
+                      ) : (
+                        <>
+                          <svg className="w-3.5 h-3.5 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                          </svg>
+                          <span>Generasi Ulang via RAG</span>
+                        </>
+                      )}
+                    </button>
+                  )}
+                </div>
                 <Textarea
-                  label="Perbarui Tanggapan Resmi"
                   rows={4}
                   value={replyText}
                   onChange={(e) => setReplyText(e.target.value)}
                 />
-                <div className="flex justify-end gap-2">
+                <div className="flex items-center justify-between text-[11px] text-slate-400 font-mono px-0.5">
+                  <span>{replyText.length} karakter • {replyText.trim() ? replyText.trim().split(/\s+/).length : 0} kata</span>
+                  {complaint.reply?.final_text && replyText !== complaint.reply.final_text && (
+                    <button
+                      type="button"
+                      onClick={() => setReplyText(complaint.reply.final_text)}
+                      className="text-slate-500 hover:text-slate-700 font-sans font-medium underline underline-offset-2 transition-colors"
+                    >
+                      Batal ubah
+                    </button>
+                  )}
+                </div>
+                <div className="flex justify-end gap-2 pt-1">
                   <Button
                     type="button"
                     variant="outline"
@@ -163,31 +221,96 @@ export default function AdminReplyEditor({ complaint, onApprove, isSubmitting })
         ) : (
           /* Kasus Reguler - Ada Draf AI, Menunggu Persetujuan Manusia */
           <div className="space-y-4">
-            <div className="space-y-2">
-              <div className="flex justify-between items-center text-xs">
-                <span className="font-heading font-bold text-slate-700">Draf Rekomendasi Respons:</span>
-                <span className="text-[11px] text-slate-400 font-mono">
-                  Bisa disunting pejabat biro sebelum disetujui
-                </span>
+            <div className="space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-heading font-bold text-slate-800">
+                    Draf Rekomendasi Respons:
+                  </span>
+                  {complaint.reply?.draft_text && replyText === complaint.reply.draft_text ? (
+                    <span className="inline-flex items-center gap-1.5 text-[10.5px] font-mono font-bold text-indigo-800 bg-indigo-50 border border-indigo-200/80 px-2 py-0.5 rounded-md">
+                      <span className="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>
+                      Rujukan SOP Resmi
+                    </span>
+                  ) : replyText && complaint.reply?.draft_text && replyText !== complaint.reply.draft_text ? (
+                    <span className="inline-flex items-center gap-1 text-[10.5px] font-mono font-bold text-slate-600 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-md">
+                      Telah Disunting
+                    </span>
+                  ) : null}
+                </div>
+
+                {/* Tombol Aksi RAG SOP */}
+                {onGenerateRAG && !isSensitive && (
+                  <button
+                    type="button"
+                    onClick={onGenerateRAG}
+                    disabled={isGeneratingRAG || isSubmitting}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-heading font-bold text-indigo-900 bg-indigo-50/90 hover:bg-indigo-100 border border-indigo-200/90 active:scale-[0.98] transition-all disabled:opacity-50 disabled:pointer-events-none shadow-2xs"
+                    title="Buat draf tanggapan otomatis berbasis pasal regulasi SOP resmi UMB"
+                  >
+                    {isGeneratingRAG ? (
+                      <>
+                        <svg className="w-3.5 h-3.5 animate-spin text-indigo-700" fill="none" viewBox="0 0 24 24">
+                          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                        </svg>
+                        <span>Menelusuri SOP &amp; Merumuskan...</span>
+                      </>
+                    ) : (
+                      <>
+                        <svg className="w-3.5 h-3.5 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                        </svg>
+                        <span>{replyText ? 'Generasi Ulang Draf SOP' : 'Buat Draf via RAG SOP'}</span>
+                      </>
+                    )}
+                  </button>
+                )}
               </div>
+
               <Textarea
-                rows={4}
+                rows={5}
                 value={replyText}
                 onChange={(e) => setReplyText(e.target.value)}
                 placeholder="Tulis atau sunting draf tanggapan resmi kampus di sini..."
               />
+
+              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400 font-mono px-0.5">
+                <div className="flex items-center gap-2.5">
+                  <span>{replyText.length} karakter</span>
+                  <span>•</span>
+                  <span>{replyText.trim() ? replyText.trim().split(/\s+/).length : 0} kata</span>
+                  {complaint.reply?.draft_text && replyText !== complaint.reply.draft_text && (
+                    <>
+                      <span>•</span>
+                      <button
+                        type="button"
+                        onClick={() => setReplyText(complaint.reply.draft_text)}
+                        className="text-indigo-600 hover:text-indigo-800 font-sans font-medium underline underline-offset-2 transition-colors"
+                        title="Kembalikan teks ke draf hasil RAG semula"
+                      >
+                        Reset ke draf SOP semula
+                      </button>
+                    </>
+                  )}
+                </div>
+
+                <span className="text-[10px] text-slate-400 font-sans">
+                  Wajib ditinjau pejabat biro
+                </span>
+              </div>
             </div>
 
-            <div className="flex justify-between items-center pt-2 border-t border-slate-100">
-              <span className="text-[11px] text-slate-400 font-sans">
-                Tanggapan ini akan dapat dilihat mahasiswa pelapor pada halaman lacak tiket.
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100">
+              <span className="text-[11px] text-slate-400 font-sans max-w-sm">
+                Tanggapan ini akan dapat dilihat mahasiswa pelapor pada halaman lacak tiket setelah disetujui.
               </span>
               <Button
                 type="button"
                 size="sm"
-                disabled={!replyText.trim() || isSubmitting}
+                disabled={!replyText.trim() || isSubmitting || isGeneratingRAG}
                 onClick={handleOpenConfirm}
-                className="rounded-xl font-heading font-bold text-xs"
+                className="rounded-xl font-heading font-bold text-xs shadow-soft-xs"
               >
                 Setujui &amp; Publikasikan Balasan
               </Button>

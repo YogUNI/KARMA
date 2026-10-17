@@ -623,12 +623,10 @@ Fase ini mengimplementasikan konsol kendali misi (*Mission Control*) khusus **Ti
     * Buat unit test di `frontend/src/test/api.test.jsx` menguji integrasi RAG reguler dan penolakan kasus sensitif KSJ (13/13 tes Vitest lulus 100%).
   - **Sub-Step 36B: Desain Komponen Kartu Rekomendasi SOP Resmi UMB di Panel Admin (`frontend/src/components/SOPRecommendationCard.jsx` & `Detail.jsx`)** ✅ [DONE]:
     * Merancang kartu rekomendasi SOP dengan badge biro, judul SOP, alur layanan, kutipan pasal/ketentuan, highlight tag operasional SLA/Lokasi/Disambiguasi, tombol salin pasal ke clipboard, proteksi kasus sensitif KSJ (Aturan Wajib #5), dan sinkronisasi reactive state draf balasan ke `AdminReplyEditor.jsx` (17/17 tes Vitest passing).
-  - **Sub-Step 36C: Tombol Aksi *"✨ Generate Draf Balasan via RAG"*, Animasi Loading & Proteksi KSJ di Editor Admin (`frontend/src/components/AdminReplyEditor.jsx`)** 📋 [NEXT]:
-    * Tombol trigger pembuatan draf RAG dengan status visual loading/sukses.
-    * Teks rekomendasi langsung terisi ke editor tanggapan resmi (*human review*).
-    * Tombol terkunci otomatis jika tiket tergolong kasus sensitif (`KSJ`).
-  - **Sub-Step 36D: Verifikasi Browser End-to-End & Vitest Suite** 📋 [PLANNED]:
-    * Validasi alur klik di browser subagent, perekaman WebP, dan pengujian Vitest akhir.
+  - **Sub-Step 36C: Tombol Aksi *"Buat Draf via RAG SOP"*, Animasi Loading & Proteksi KSJ di Editor Admin (`frontend/src/components/AdminReplyEditor.jsx`)** ✅ [DONE]:
+    * Tombol trigger pembuatan draf RAG dengan status visual loading terukur (*"Menelusuri SOP & Merumuskan..."*), badge draf SOP vs telah disunting, counter karakter & kata, reset ke draf awal, dan proteksi keras kasus sensitif KSJ (Aturan Wajib #5) (23/23 tes Vitest lulus 100%).
+  - **Sub-Step 36D: Verifikasi Browser End-to-End & Vitest Suite Kesiapan Demo Sidang** 📋 [NEXT]:
+    * Validasi alur interaksi live di browser subagent, perekaman WebP, dan pengujian end-to-end menyeluruh.
 * **DoD**: Seluruh UI RAG terhubung live ke backend, draf balasan memuat regulasi SOP kampus, siap didemokan ke dosen penguji.
 * **Alur Git & Commit (Khusus Yoga)**: Selesai per sub-step -> langsung commit di branch `main`.
 
