@@ -180,3 +180,88 @@ def test_reply_approval_endpoint_success():
         assert mock_complaint.status == "selesai"
     finally:
         app.dependency_overrides.clear()
+
+
+def test_generate_rag_reply_endpoint_success():
+    """Endpoint POST /generate-rag-reply mengembalikan draf balasan resmi dengan kutipan SOP UMB."""
+    mock_admin = Admin(id=2, email="admin.bsp@mercubuana.ac.id", role="admin_biro", biro="BSP")
+    mock_complaint = Complaint(
+        id=200,
+        ticket_code="BSP20001",
+        text_masked="AC di ruang kelas D-302 panas dan bocor air tolong min",
+        sensitive=False,
+        needs_human_review=False,
+        status="diproses",
+    )
+    mock_complaint.reply = None
+    mock_complaint.analyses = []
+
+    class MockQuery:
+        def scalar_one_or_none(self):
+            return mock_complaint
+
+    class MockDBSession:
+        def execute(self, stmt):
+            return MockQuery()
+
+        def add(self, obj):
+            pass
+
+        def commit(self):
+            pass
+
+    app.dependency_overrides[get_current_admin] = lambda: mock_admin
+    app.dependency_overrides[get_db] = lambda: MockDBSession()
+
+    mock_llm = MockProvider(
+        mock_response_content="Terima kasih atas laporan Anda. Sesuai SOP BSP UMB, teknisi telah memeriksa AC di Ruang D-302."
+    )
+
+    with patch("app.services.reply.get_llm_provider", return_value=mock_llm):
+        try:
+            response = client.post("/api/admin/complaints/200/generate-rag-reply")
+            assert response.status_code == 200
+            data = response.json()
+            assert data["complaint_id"] == 200
+            assert data["target_biro"] == "BSP"
+            assert data["is_sensitive"] is False
+            assert "draft_text" in data
+            assert len(data["retrieved_sop"]) >= 1
+            assert data["retrieved_sop"][0]["biro"] == "BSP"
+        finally:
+            app.dependency_overrides.clear()
+
+
+def test_generate_rag_reply_endpoint_sensitive_rejected():
+    """Endpoint POST /generate-rag-reply menolak kasus sensitif (KSJ) dengan status 409 Conflict."""
+    mock_admin = Admin(id=3, email="admin.ppks@mercubuana.ac.id", role="admin_biro", biro="PPKS")
+    mock_complaint = Complaint(
+        id=201,
+        ticket_code="PPKS2001",
+        text_masked="Saya mengalami pelecehan seksual di tangga gedung",
+        sensitive=True,
+        needs_human_review=True,
+        status="diproses",
+    )
+    mock_complaint.reply = None
+    mock_complaint.analyses = []
+
+    class MockQuery:
+        def scalar_one_or_none(self):
+            return mock_complaint
+
+    class MockDBSession:
+        def execute(self, stmt):
+            return MockQuery()
+
+    app.dependency_overrides[get_current_admin] = lambda: mock_admin
+    app.dependency_overrides[get_db] = lambda: MockDBSession()
+
+    try:
+        response = client.post("/api/admin/complaints/201/generate-rag-reply")
+        assert response.status_code == 409
+        err = response.json()["detail"]
+        assert err["code"] == "SENSITIVE_NO_AUTOREPLY"
+    finally:
+        app.dependency_overrides.clear()
+
