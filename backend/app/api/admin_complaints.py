@@ -15,6 +15,7 @@ from app.schemas.admin import (
     IssueDetailItem,
     ComplaintUpdateRequest,
     ReplyDraftResponse,
+    RAGReplyResponse,
     ReplyApprovalRequest,
     ReplyApprovalResponse,
 )
@@ -397,14 +398,19 @@ async def generate_complaint_reply_draft(
     # Ekstraksi konteks analisis terkini
     summary = ""
     issues_detail = []
+    target_biro = "ALL"
     if complaint.analyses:
         latest = complaint.analyses[-1]
         summary = latest.summary or ""
         issues_detail = [f"{iss.category}: {iss.detail}" for iss in latest.issues]
+        if latest.result_json and isinstance(latest.result_json, dict):
+            target_biro = latest.result_json.get("target_biro") or "ALL"
 
-    from app.services.reply import generate_reply_draft
+    from app.services.reply import generate_rag_reply_draft
 
-    draft_text, error = await generate_reply_draft(
+    draft_text, error, retrieved_sop = await generate_rag_reply_draft(
+        complaint_text=complaint.text_masked,
+        target_biro=target_biro,
         summary=summary or complaint.text_masked[:200],
         issues_detail=issues_detail,
         is_sensitive=complaint.sensitive,
@@ -432,7 +438,94 @@ async def generate_complaint_reply_draft(
         complaint_id=complaint.id,
         draft_text=draft_text,
         is_sensitive=False,
+        retrieved_sop=retrieved_sop,
     )
+
+
+@router.post(
+    "/{id}/generate-rag-reply",
+    response_model=RAGReplyResponse,
+    summary="Generate Draf Balasan Resmi Berbasis RAG SOP Kampus",
+    description="Menghasilkan draf rekomendasi balasan resmi yang diperkuat kutipan pasal/SOP resmi unit UMB terkait.",
+)
+async def generate_rag_reply_endpoint(
+    id: int,
+    current_admin: Admin = Depends(get_current_admin),
+    db: Session = Depends(get_db),
+):
+    stmt = (
+        select(Complaint)
+        .options(
+            selectinload(Complaint.analyses).selectinload(Analysis.issues),
+            selectinload(Complaint.reply),
+        )
+        .where(Complaint.id == id)
+    )
+    complaint = db.execute(stmt).scalar_one_or_none()
+
+    if not complaint:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Keluhan dengan ID {id} tidak ditemukan.",
+        )
+
+    # Aturan Wajib #5: Kasus Sensitif DILARANG dibuatkan balasan otomatis
+    if complaint.sensitive:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail={
+                "code": "SENSITIVE_NO_AUTOREPLY",
+                "message": "Keluhan berkategori sensitif (KSJ) tidak boleh dibuatkan balasan otomatis. Harus ditangani manual secara etis oleh Satgas PPKS.",
+            },
+        )
+
+    # Ekstraksi konteks analisis terkini
+    summary = ""
+    issues_detail = []
+    target_biro = current_admin.biro if current_admin.biro not in ("ALL", "BKP") else "ALL"
+    if complaint.analyses:
+        latest = complaint.analyses[-1]
+        summary = latest.summary or ""
+        issues_detail = [f"{iss.category}: {iss.detail}" for iss in latest.issues]
+        if latest.result_json and isinstance(latest.result_json, dict) and target_biro == "ALL":
+            target_biro = latest.result_json.get("target_biro") or "ALL"
+
+    from app.services.reply import generate_rag_reply_draft
+
+    draft_text, error, retrieved_sop = await generate_rag_reply_draft(
+        complaint_text=complaint.text_masked,
+        target_biro=target_biro,
+        summary=summary or complaint.text_masked[:200],
+        issues_detail=issues_detail,
+        is_sensitive=complaint.sensitive,
+    )
+
+    if error or not draft_text:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=error or "Gagal membuat draf balasan RAG.",
+        )
+
+    # Simpan atau update ke tabel replies
+    if not complaint.reply:
+        reply_obj = Reply(
+            complaint_id=complaint.id,
+            draft_text=draft_text,
+        )
+        db.add(reply_obj)
+    else:
+        complaint.reply.draft_text = draft_text
+
+    db.commit()
+
+    return RAGReplyResponse(
+        complaint_id=complaint.id,
+        draft_text=draft_text,
+        target_biro=target_biro,
+        is_sensitive=False,
+        retrieved_sop=retrieved_sop,
+    )
+
 
 
 @router.post(

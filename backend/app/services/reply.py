@@ -126,3 +126,52 @@ async def generate_reply_draft(
             cleaned_draft = re.sub(re.escape(v), "akan kami tindak lanjuti", cleaned_draft, flags=re.IGNORECASE)
 
     return cleaned_draft, None
+
+
+async def generate_rag_reply_draft(
+    complaint_text: str,
+    target_biro: str,
+    summary: str,
+    issues_detail: List[str],
+    is_sensitive: bool = False,
+    provider: Optional[LLMProvider] = None,
+    top_k_sop: int = 2,
+    use_cache: bool = True,
+) -> Tuple[Optional[str], Optional[str], List[dict]]:
+    """
+    Menghasilkan draf balasan biro resmi yang diperkuat oleh potongan SOP relevan (RAG).
+    Returns:
+    - cleaned_draft: str atau None
+    - error: str atau None
+    - retrieved_sop: List[dict] potongan SOP yang dipakai sebagai rujukan resmi
+    """
+    if is_sensitive:
+        return (
+            None,
+            "Keluhan berkategori sensitif (KSJ) tidak boleh dibuatkan balasan otomatis. Harus ditangani manual oleh Satgas PPKS.",
+            [],
+        )
+
+    # 1. Retrieval SOP relevan via RAG Service
+    from app.services.rag_service import retrieve_relevant_sop, format_sop_context_for_prompt
+
+    retrieved_chunks = retrieve_relevant_sop(
+        complaint_text=complaint_text,
+        target_biro=target_biro,
+        top_k=top_k_sop,
+    )
+
+    sop_context_str = format_sop_context_for_prompt(retrieved_chunks)
+
+    # 2. Panggil engine generator draf balasan dengan injeksi konteks SOP
+    draft, err = await generate_reply_draft(
+        summary=summary,
+        issues_detail=issues_detail,
+        faq_context=sop_context_str,
+        is_sensitive=is_sensitive,
+        provider=provider,
+        use_cache=use_cache,
+    )
+
+    return draft, err, retrieved_chunks
+

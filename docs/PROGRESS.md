@@ -7,11 +7,11 @@
 ## Ringkasan saat ini
 - Milestone aktif: M6/M7 Peluncuran Sistem & Konsol Operasional Platform (Mission Control)
 - Dokumen rencana master step-by-step: `docs/22_MASTER_DEVELOPMENT_PLAN.md` (Step 20 - 24 Fase Operasional Sistem Lengkap Selesai; Fase 4 & 6 Ekspansi Dataset Masif 11 Unit UMB)
-- Tugas sedang dikerjakan: Step 34: Knowledge Base SOP UMB & Engine RAG untuk Balasan Biro (Sub-Step 34A s.d. 34D)
-- Selesai baru saja: (1) Selesai tuntas Step 10: Arsitektur Autentikasi Admin JWT & Multi-Tenant 10 Biro Resmi Kampus UMB + Satgas PPKS (Total 11 Unit: BSP, BAP, ULT, BTI, BAK, BPM, DITMAWA, PPKS, HUMAS, PERPUS, BKP); (2) Sinkronisasi BiroEnum Pydantic v2, filter BIRO_TO_CATEGORY, dan normalisasi backward-compatibility BIMA -> DITMAWA; (3) Seeding live 11 akun resmi staf biro UMB di Supabase PostgreSQL; (4) Unit test multi-tenant lulus 100% (total 62/62 tes backend passing); (5) Sinkronisasi frontend lib/constants.js; (6) Commit dan push langsung ke branch main (`15c55ff` & `8bce569`).
+- Tugas sedang dikerjakan: Selesai tuntas Step 34; bersiap untuk Step 31 (Test Suite & Grounding Chatbot) atau Step 14A (Dataset Masif BSP).
+- Selesai baru saja: (1) Selesai tuntas Step 34 (Knowledge Base SOP UMB & Engine RAG untuk Balasan Biro): Sub-Step 34A (10 berkas dokumen SOP resmi UMB di backend/app/knowledge_base/), Sub-Step 34B (Chunking semantik dan Fast Vector Retriever terisolasi multi-tenant <15ms di backend/app/services/rag_service.py), Sub-Step 34C (Injeksi RAG dan proteksi kasus sensitif KSJ di backend/app/services/reply.py), Sub-Step 34D (Endpoint REST API POST /generate-rag-reply dan 9 unit test di backend/tests/test_rag_service.py lulus 100%; total 71/71 backend test passing); (2) Selesai tuntas Step 10: Multi-Tenant 10 Biro Resmi Kampus UMB + Satgas PPKS (Total 11 Unit) dan seeding akun staf Supabase.
 - Arahan Dosen NLP & Kebutuhan Demo: Dataset 4.000+ data per unit untuk pematangan model klasifikasi lokal (IndoBERT Colab GPU) dan evaluasi zero/few-shot LLM Gemini tanpa miss; stratified split 70% Train (~30.800 data), 15% Val (~6.600 data), 15% Test Locked (~6.600 data).
 - Hambatan: —
-- Keputusan menunggu manusia: Menunggu penyelesaian 3 dataset kamus (`kamus_slang_jaksel_kampus.json`, `kamus_singkatan_chat_wa.json`, `aturan_morfologi_dan_typo.json`) dari Lukman via Claude Web untuk injeksi ke generator dataset masif 4.000+ baris per unit. Sambil menunggu Lukman, tim menyelesaikan fondasi backend 11 unit UMB.
+- Keputusan menunggu manusia: Menunggu penyelesaian 3 dataset kamus (`kamus_slang_jaksel_kampus.json`, `kamus_singkatan_chat_wa.json`, `aturan_morfologi_dan_typo.json`) dari Lukman via Claude Web untuk injeksi ke generator dataset masif 4.000+ baris per unit (Step 14A–14K). Sambil menunggu Lukman, fondasi backend dan RAG 10 SOP kampus UMB telah 100% tuntas dan teruji.
 
 ## Milestone
 
@@ -91,10 +91,10 @@
 | **T-34** | **Embedding dan deteksi keluhan mirip** | E3 | — | — | — | — | — | — | done | Vektor embedding dan klasterisasi inkremental terverifikasi penuh di Supabase |
 | T-34.1 | `embeddings.py` | E3 | Agen | Penting | M4 | 5-6 | Haikal 1.5j | T-02 | done | Ekstraksi embedding L2-normalized 128-dim & Cosine Similarity tuntas |
 | T-34.2 | `duplicates.py` dan cluster inkremental | E3 | Agen | Penting | M4 | 6-7 | Haikal 2j | T-34.1, T-15 | done | Deteksi duplikat semantik & klasterisasi tabel clusters/cluster_members Supabase aktif |
-| **T-36** | **Draf balasan** | E3 | — | — | — | — | — | — | paket | selesai jika semua sub-tugas selesai |
+| **T-36** | **Draf balasan** | E3 | — | — | — | — | — | — | done | Engine RAG SOP 10 biro UMB dan generator draf balasan resmi tuntas |
 | T-36.1 | `reply.py` | E3 | Agen | Penting | M4 | 6 | Lukman 2j | T-25.2 | done | reply.py tuntas dengan anti over-promising, proteksi KSJ, sanitasi output LLM, dan DiskCache |
-| T-71 | Dokumen FAQ/SOP untuk RAG | E3 | Manusia | Opsional | M4 | 7 | Haikal 1j | — | human |  |
-| T-36.2 | RAG FAQ untuk balasan | E3 | Agen | Opsional | M4 | 8 | Lukman 2.5j | T-36.1, T-71, T-34.1 | todo |  |
+| T-71 | Dokumen FAQ/SOP untuk RAG | E3 | Manusia | Opsional | M4 | 7 | Haikal 1j | — | done | 10 dokumen SOP resmi Markdown UMB terkompilasi di backend/app/knowledge_base/ |
+| T-36.2 | RAG FAQ untuk balasan | E3 | Agen | Opsional | M4 | 8 | Lukman 2.5j | T-36.1, T-71, T-34.1 | done | rag_service.py terintegrasi 10 SOP, latensi <15ms, isolasi multi-tenant, 9/9 test lulus |
 | T-21 | Metrik evaluasi | E4 | Agen | Inti | M3 | 3 | Haikal 1.5j | T-06 | todo |  |
 | T-18 | Pra-proses khas Indonesia | E4 | Agen | Inti | M3 | 4 | Haikal 1.5j | T-06 | todo |  |
 | T-29 | `report.py` | E4 | Agen | Inti | M3 | 4-5 | Haikal 2j | T-21 | todo |  |

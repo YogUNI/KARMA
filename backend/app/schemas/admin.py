@@ -101,7 +101,18 @@ class ReplyDraftResponse(BaseModel):
     complaint_id: int
     draft_text: str
     is_sensitive: bool = False
+    retrieved_sop: Optional[List[Dict[str, Any]]] = None
     warning: Optional[str] = None
+
+
+class RAGReplyResponse(BaseModel):
+    complaint_id: int
+    draft_text: str
+    target_biro: str
+    is_sensitive: bool = False
+    retrieved_sop: List[Dict[str, Any]] = []
+    warning: Optional[str] = None
+
 
 
 class ReplyApprovalRequest(BaseModel):
