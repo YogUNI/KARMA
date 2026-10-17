@@ -30,9 +30,14 @@ BIRO_TO_CATEGORY = {
     "BSP": ["FAS"],
     "BTI": ["ADM"],
     "BAK": ["KEU"],
-    "BIMA": ["KMH"],
+    "DITMAWA": ["KMH"],
+    "BIMA": ["KMH"],  # Alias kemahasiswaan
     "PPKS": ["KSJ"],
+    "ULT": ["ADM"],   # Unit Layanan Terpadu Gedung D
+    "PERPUS": ["ADM"],# Perpustakaan UMB Menara Tower
+    "HUMAS": ["LNN"], # Humas & Customer Care
 }
+
 
 
 @router.get(

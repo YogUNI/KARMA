@@ -30,14 +30,20 @@ class PriorityEnum(str, Enum):
 
 
 class BiroEnum(str, Enum):
-    BSP = "BSP"  # Biro Sarana dan Prasarana
-    BAP = "BAP"  # Biro Administrasi Pembelajaran
-    BPM = "BPM"  # Biro Penjaminan Mutu & Dosen
-    BTI = "BTI"  # Biro Teknologi Informasi
-    BAK = "BAK"  # Biro Administrasi Keuangan
-    BIMA = "BIMA"  # Biro Kemahasiswaan
-    PPKS = "PPKS"  # Satgas PPKS (Kasus Sensitif)
-    LNN = "LNN"  # Lainnya
+    BSP = "BSP"          # Biro Sarana dan Prasarana
+    BAP = "BAP"          # Biro Administrasi Pembelajaran
+    ULT = "ULT"          # Unit Layanan Terpadu (Loket Gd. D Meruya)
+    BTI = "BTI"          # Biro Teknologi Informasi
+    BAK = "BAK"          # Biro Administrasi Keuangan
+    BPM = "BPM"          # Biro Penjaminan Mutu & Dekanat
+    DITMAWA = "DITMAWA"  # Direktorat Kemahasiswaan
+    PPKS = "PPKS"        # Satgas PPKS (Kasus Sensitif)
+    HUMAS = "HUMAS"      # Biro Humas & Customer Care
+    PERPUS = "PERPUS"    # Perpustakaan UMB & Literasi Riset
+    BKP = "BKP"          # Biro Kepuasan Pengguna / Rektorat
+    BIMA = "BIMA"        # Alias backward-compatibility untuk Kemahasiswaan
+    LNN = "LNN"          # Layanan Umum Lainnya
+
 
 
 class EntitiesSchema(BaseModel):
@@ -129,13 +135,19 @@ class AnalysisResult(BaseModel):
             CategoryEnum.FAS: BiroEnum.BSP,
             CategoryEnum.KEU: BiroEnum.BAK,
             CategoryEnum.ADM: BiroEnum.BTI,
-            CategoryEnum.KMH: BiroEnum.BIMA,
+            CategoryEnum.KMH: BiroEnum.DITMAWA,
             CategoryEnum.KSJ: BiroEnum.PPKS,
             CategoryEnum.LNN: BiroEnum.LNN,
         }
 
+        # Normalisasi BIMA ke DITMAWA untuk backward compatibility
+        if self.target_biro == BiroEnum.BIMA:
+            self.target_biro = BiroEnum.DITMAWA
+
         # Jika target_biro pada issue belum diisi, infer dari category
         for issue in self.issues:
+            if issue.target_biro == BiroEnum.BIMA:
+                issue.target_biro = BiroEnum.DITMAWA
             if not issue.target_biro and issue.category in CATEGORY_TO_BIRO_MAP:
                 issue.target_biro = CATEGORY_TO_BIRO_MAP[issue.category]
             if not issue.core_subject:
@@ -155,4 +167,5 @@ class AnalysisResult(BaseModel):
             self.core_subject = self.issues[0].core_subject or self.issues[0].detail
 
         return self
+
 

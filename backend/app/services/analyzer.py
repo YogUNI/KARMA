@@ -192,14 +192,18 @@ def heuristic_triage_fallback(text_masked: str, error_reason: Optional[str] = No
             raw_response="HEURISTIC_GROUNDED_PPKS",
         )
 
-    # 2. Skor Kata Kunci untuk 6 Biro Kampus Lainnya
+    # 2. Skor Kata Kunci untuk Seluruh Biro Kampus UMB
     biro_scores = {
-        "BAP": 0,  # AKD
-        "BSP": 0,  # FAS
-        "BTI": 0,  # ADM (TI)
-        "BAK": 0,  # KEU
-        "BPM": 0,  # DSN
-        "BIMA": 0, # KMH
+        "BAP": 0,      # AKD
+        "BSP": 0,      # FAS
+        "ULT": 0,      # ADM (Loket Gd. D)
+        "BTI": 0,      # ADM (TI)
+        "BAK": 0,      # KEU
+        "BPM": 0,      # DSN
+        "DITMAWA": 0,  # KMH
+        "BIMA": 0,     # KMH (alias)
+        "HUMAS": 0,    # LNN
+        "PERPUS": 0,   # ADM (Perpustakaan)
     }
 
     lexicon = {
@@ -207,22 +211,28 @@ def heuristic_triage_fallback(text_masked: str, error_reason: Optional[str] = No
             "krs", "kartu rencana studi", "war krs", "isi krs", "revisi krs", "kuota",
             "kelas penuh", "paralel", "tambah kuota", "buka kelas", "matkul", "mata kuliah",
             "jadwal", "bentrok", "tabrakan jadwal", "khs", "transkrip", "ipk", "ips", "sks",
-            "konversi", "surat aktif", "sidang", "skripsi", "tugas akhir", "yudisium", "wisuda", "cuti"
+            "konversi", "yudisium", "wisuda", "cuti"
         ],
         "BSP": [
             "ac", "pendingin", "panas", "gerah", "pengap", "dingin", "bocor", "lift", "elevator",
-            "menara", "proyektor", "infocus", "hdmi", "vga", "kabel", "mic", "sound", "speaker",
-            "kursi", "meja", "bangku", "papan tulis", "spidol", "lampu", "listrik", "colokan",
-            "genset", "toilet", "wc", "kamar mandi", "wastafel", "kran", "air mati", "bau",
-            "kotor", "sampah", "kebersihan", "cleaning", "banjir", "gedung", "gedung t", "gedung d", "gedung b",
-            "gedung c", "fasilitas", "parkir", "parkiran", "satpam", "security", "tangga", "lantai"
+            "mic", "sound", "speaker", "kursi", "meja", "bangku", "papan tulis", "spidol",
+            "lampu", "listrik", "colokan", "genset", "toilet", "wc", "kamar mandi", "wastafel",
+            "kran", "air mati", "bau", "kotor", "sampah", "kebersihan", "cleaning", "banjir",
+            "gedung t", "gedung d", "gedung b", "gedung c", "fasilitas", "parkir", "parkiran",
+            "tangga", "lantai", "sarpras"
+        ],
+        "ULT": [
+            "ult", "unit layanan terpadu", "loket gedung d", "gedung d lantai dasar", "surat aktif",
+            "surat aktif kuliah", "surat pengantar magang", "surat riset", "legalisir", "legalisir ijazah",
+            "legalisir transkrip", "cap basah", "pinjam ruang ujian", "layanan tatap muka", "loket ult"
         ],
         "BTI": [
             "sia", "portal sia", "siakad", "server", "server down", "error 500", "error 502",
             "error 504", "crash", "sso", "single sign on", "login gagal", "akun terkunci",
             "password", "reset password", "lupa password", "wifi", "wi-fi", "internet",
             "@umb-hotspot", "umb-hotspot", "eduroam", "koneksi lemot", "email student",
-            "email kampus", "elearning", "e-learning", "moodle", "postiga"
+            "email kampus", "elearning", "e-learning", "moodle", "postiga", "proyektor", "infocus",
+            "thin client", "pc lab"
         ],
         "BAK": [
             "ukt", "spp", "biaya", "biaya kuliah", "uang kuliah", "uang semester", "tagihan",
@@ -236,9 +246,22 @@ def heuristic_triage_fallback(text_masked: str, error_reason: Optional[str] = No
             "tidak masuk", "kosong", "sering bolos", "telat", "terlambat", "tanpa kabar",
             "kelas pengganti", "rps", "silabus", "mutu", "etika mengajar", "diskriminatif"
         ],
+        "DITMAWA": [
+            "beasiswa", "kip", "kip-k", "ormawa", "bem", "hima", "ukm", "lomba",
+            "dispensasi lomba", "prestasi", "dana kegiatan", "proposal kegiatan", "kemahasiswaan",
+            "skp", "satuan kredit prestasi", "jas almamater", "almamater", "klinik kampus", "ditmawa"
+        ],
         "BIMA": [
             "beasiswa", "kip", "kip-k", "ormawa", "bem", "hima", "ukm", "lomba",
             "dispensasi lomba", "prestasi", "dana kegiatan", "proposal kegiatan", "kemahasiswaan"
+        ],
+        "HUMAS": [
+            "humas", "customer care", "osticket", "informasi publik", "siaran pers", "medsos umb",
+            "biro humas", "keluhan umum"
+        ],
+        "PERPUS": [
+            "perpustakaan", "perpus", "turnitin", "plagiasi", "plagiarisme", "e-journal", "scopus",
+            "sciencedirect", "ieee", "bebas pustaka", "pinjam buku", "perpanjang buku", "menara tower lt 3"
         ],
     }
 
@@ -256,11 +279,18 @@ def heuristic_triage_fallback(text_masked: str, error_reason: Optional[str] = No
     biro_meta = {
         "BAP": (CategoryEnum.AKD, BiroEnum.BAP, "Kendala akademik perkuliahan atau registrasi kartu rencana studi (KRS)"),
         "BSP": (CategoryEnum.FAS, BiroEnum.BSP, "Kendala fasilitas, sarana prasarana, atau kenyamanan ruang perkuliahan"),
+        "ULT": (CategoryEnum.ADM, BiroEnum.ULT, "Kendala administrasi fisik loket, legalisir ijazah, atau surat pengantar tatap muka"),
         "BTI": (CategoryEnum.ADM, BiroEnum.BTI, "Kendala infrastruktur teknologi informasi, portal digital, atau jaringan WiFi kampus"),
         "BAK": (CategoryEnum.KEU, BiroEnum.BAK, "Kendala administrasi keuangan, tagihan UKT/SPP, atau sistem perbankan"),
         "BPM": (CategoryEnum.DSN, BiroEnum.BPM, "Kendala pelaksanaan perkuliahan, transparansi penilaian, atau kehadiran dosen"),
-        "BIMA": (CategoryEnum.KMH, BiroEnum.BIMA, "Kendala kegiatan ormawa, beasiswa kemahasiswaan, atau dispensasi prestasi"),
+        "DITMAWA": (CategoryEnum.KMH, BiroEnum.DITMAWA, "Kendala kegiatan ormawa, beasiswa kemahasiswaan, SKP, atau dispensasi prestasi"),
+        "BIMA": (CategoryEnum.KMH, BiroEnum.DITMAWA, "Kendala kegiatan ormawa, beasiswa kemahasiswaan, SKP, atau dispensasi prestasi"),
+        "PPKS": (CategoryEnum.KSJ, BiroEnum.PPKS, "Pengaduan keamanan, pencegahan kekerasan seksual, atau perundungan"),
+        "HUMAS": (CategoryEnum.LNN, BiroEnum.HUMAS, "Pertanyaan umum layanan civitas, siaran informasi kampus, atau customer care"),
+        "PERPUS": (CategoryEnum.ADM, BiroEnum.PERPUS, "Kendala layanan perpustakaan, cek plagiarisme Turnitin, akses e-journal, atau bebas pustaka"),
+        "BKP": (CategoryEnum.LNN, BiroEnum.BKP, "Pengawasan mutu pelayanan dan evaluasi kepuasan mahasiswa lintas biro"),
     }
+
 
     if best_score > 0:
         cat_enum, target_biro_enum, default_detail = biro_meta[best_biro]

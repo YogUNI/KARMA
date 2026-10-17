@@ -101,29 +101,47 @@ Sistem KARMA mengarahkan aspirasi mahasiswa ke dashboard biro resmi UMB secara o
 * **Tujuan**: Menyediakan API publik untuk submit aspirasi mahasiswa dan tracking status tiket.
 * **Hasil**: `POST /api/complaints` (menghasilkan tiket 8-karakter unik, memicu masking, AI triase, dan simpan record ke Supabase), `GET /api/complaints/{ticket_code}/status`, live data pertama berhasil masuk ke Supabase.
 
-#### [CURRENT STEP] Step 10: Autentikasi Admin JWT & Multi-Tenant Biro Kampus (`T-40`, `T-41.1`, `T-41.2`) 🚀
-* **Tujuan**: Menyediakan portal autentikasi resmi admin kampus UMB dan memisahkan akses antrean keluhan berdasarkan biro masing-masing (`BAP`, `BSP`, `BTI`, `BAK`, `BIMA`, `PPKS`, `ALL`).
-* **Detail Pekerjaan**:
-  1. Skrip Seeding Akun Seluruh Biro UMB (`scripts/create_admin.py`):
-     - Super Admin / BKP (`admin@karma.ac.id`)
-     - Biro Pembelajaran / Akademik (`biro.akademik@mercubuana.ac.id`)
-     - Biro Sarana Prasarana (`biro.sarana@mercubuana.ac.id`)
-     - Biro Teknologi Informasi (`biro.ti@mercubuana.ac.id`)
-     - Biro Administrasi Keuangan (`biro.keuangan@mercubuana.ac.id`)
-     - Biro Kemahasiswaan (`biro.kemahasiswaan@mercubuana.ac.id`)
-     - Satgas PPKS Kasus Sensitif (`satgas.ppks@mercubuana.ac.id`)
-  2. `POST /api/auth/login`: Verifikasi password bcrypt (atau argon2) dan penerbitan token JWT HS256 dengan payload `sub`, `email`, `role`, dan `biro`.
-  3. Dependency Keamanan FastAPI `get_current_admin`: Memvalidasi Authorization Bearer JWT pada setiap endpoint admin.
-  4. `GET /api/admin/complaints`: Menampilkan daftar keluhan dengan filtering otomatis:
-     - Jika admin biro (misal: `BSP`), hanya tampilkan keluhan yang memiliki isu kategori fasilitas `FAS`.
-     - Jika Super Admin (`ALL`), tampilkan seluruh keluhan kampus.
-     - Mendukung filter status (`baru`, `diproses`, `selesai`), prioritas, pencarian kata kunci (`q`), dan paginasi.
-  5. `GET /api/admin/complaints/{id}`: Menampilkan detail lengkap keluhan, hasil bedah AI, multi-isu, entitas, dan riwayat balasan.
-  6. `PATCH /api/admin/complaints/{id}`: Update status penanganan tiket dan disposisi antar biro.
+#### [CURRENT STEP] Step 10: Arsitektur Autentikasi Admin JWT & Multi-Tenant 10 Biro Resmi Kampus UMB + Satgas PPKS (Total 11 Unit) (`T-40`, `T-41.1`, `T-41.2`) 🚀
+* **Tujuan**: Membangun dan menyelaraskan arsitektur autentikasi resmi admin kampus UMB dan memisahkan akses antrean keluhan secara multi-tenant terisolasi untuk seluruh 10 Unit Biro Resmi UMB + Satgas PPKS (`BSP`, `BAP`, `ULT`, `BTI`, `BAK`, `BPM`, `DITMAWA`, `PPKS`, `HUMAS`, `PERPUS`, `BKP`).
+* **Sub-Step Pelaksanaan Terstruktur**:
+  - **Sub-Step 10A: Sinkronisasi Skema Enum Pydantic v2 & Kontrak Biro 11 Unit** (`backend/app/schemas/analysis.py`, `backend/app/schemas/admin.py`, `backend/pytest.ini`):
+    * Daftarkan seluruh 11 unit resmi UMB ke `BiroEnum`: `BSP`, `BAP`, `ULT`, `BTI`, `BAK`, `BPM`, `DITMAWA`, `PPKS`, `HUMAS`, `PERPUS`, `BKP`, `LNN`.
+    * Pasang validator backward-compatibility untuk alias `BIMA` -> `DITMAWA`.
+    * Pasang konfigurasi `backend/pytest.ini` (`pythonpath = . ..`).
+  - **Sub-Step 10B: Sinkronisasi Engine Disposisi & Multi-Tenant Filtering Inbox** (`backend/app/services/analyzer.py` & `backend/app/api/admin_complaints.py`):
+    * Perbarui `biro_meta` dan kamus `lexicon` di `analyzer.py` agar mengenali entitas/kata kunci 4 unit baru (`ULT` loket tatap muka/legalisir, `PERPUS` turnitin/jurnal, `HUMAS` informasi umum civitas, `DITMAWA` ormawa/SKP).
+    * Perbarui pemetaan `BIRO_TO_CATEGORY` di `admin_complaints.py` agar tiap biro memiliki filter antrean presisi:
+      - `BAP` -> `["AKD"]`
+      - `BPM` -> `["DSN"]`
+      - `BSP` -> `["FAS"]`
+      - `BTI` -> `["ADM"]`
+      - `BAK` -> `["KEU"]`
+      - `DITMAWA` -> `["KMH"]` (alias `BIMA` -> `["KMH"]`)
+      - `PPKS` -> `["KSJ"]`
+      - `ULT` -> `["ADM"]` (Loket Gedung D Lantai Dasar)
+      - `PERPUS` -> `["ADM"]` (Menara Tower Lt. 3-4)
+      - `HUMAS` -> `["LNN"]` (Customer Care & Informasi)
+      - `BKP` / `ALL` -> Seluruh kategori kampus tanpa batas
+  - **Sub-Step 10C: Seeding Lengkap 11 Akun Biro Resmi UMB** (`scripts/create_admin.py`):
+    * Seeding 11 kredensial akun staf resmi kampus UMB:
+      1. Super Admin / BKP: `admin@karma.ac.id` (`BKP` / `ALL`)
+      2. Biro Pembelajaran / Akademik: `biro.akademik@mercubuana.ac.id` (`BAP`)
+      3. Biro Penjaminan Mutu & Dekanat: `biro.mutu@mercubuana.ac.id` (`BPM`)
+      4. Biro Sarana dan Prasarana: `biro.sarana@mercubuana.ac.id` (`BSP`)
+      5. Unit Layanan Terpadu (ULT Gedung D): `layanan.terpadu@mercubuana.ac.id` (`ULT`)
+      6. Biro Operasional Teknologi Informasi: `biro.ti@mercubuana.ac.id` (`BTI`)
+      7. Biro Administrasi Keuangan: `biro.keuangan@mercubuana.ac.id` (`BAK`)
+      8. Direktorat Kemahasiswaan: `biro.kemahasiswaan@mercubuana.ac.id` (`DITMAWA`)
+      9. Satgas PPKS Kampus: `satgas.ppks@mercubuana.ac.id` (`PPKS`)
+      10. Biro Humas & Customer Care: `humas@mercubuana.ac.id` (`HUMAS`)
+      11. Perpustakaan UMB & Literasi Riset: `perpustakaan@mercubuana.ac.id` (`PERPUS`)
+  - **Sub-Step 10D: Sinkronisasi Konstanta Frontend & Automated Test Suite Multi-Tenant** (`frontend/src/lib/constants.js`, `backend/tests/test_auth_api.py`, `backend/tests/test_admin_multitenant.py`):
+    * Perbarui `BIROS` di `frontend/src/lib/constants.js` mencakup 11 unit dengan badge warna elegan.
+    * Tambahkan test suite backend untuk memvalidasi login seluruh 11 akun dan isolasi data inbox biro.
 * **Kriteria Selesai (DoD)**:
-  - Seluruh akun biro UMB bisa login dan menerima token JWT valid.
-  - Data inbox terfilter presisi sesuai kewenangan biro masing-masing.
-  - Unit test auth dan admin inbox lulus 100%.
+  - Seluruh 11 akun biro UMB bisa login dan menerima token JWT valid.
+  - Data inbox terfilter presisi sesuai kewenangan biro masing-masing tanpa kebocoran data (*zero cross-tenant data leak*).
+  - Test suite backend 100% lulus dan commit langsung ke branch `main`.
 
 #### Step 11: Modul Draf Balasan Resmi & Persetujuan Admin (`reply.py` - `T-36.1`, `T-41.3`) — [STATUS: SELESAI] ✅
 * **Tujuan**: Membantu biro menyusun draf tanggapan empatik secara otomatis dan mewajibkan persetujuan (*approval*) manusia sebelum tampil ke mahasiswa.

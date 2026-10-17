@@ -33,7 +33,7 @@ class ComplaintListItem(BaseModel):
     sensitive: bool
     needs_human_review: bool
     categories: List[str]
-    target_biro: Optional[str] = Field(default=None, description="Biro penanggung jawab utama (BSP, BAP, BPM, BTI, BAK, BIMA, PPKS)")
+    target_biro: Optional[str] = Field(default=None, description="Biro penanggung jawab utama (BSP, BAP, ULT, BTI, BAK, BPM, DITMAWA, PPKS, HUMAS, PERPUS, BKP)")
     core_subject: Optional[str] = Field(default=None, description="Inti pokok masalah 1 kalimat padat")
     summary: Optional[str] = None
     created_at: datetime
@@ -50,7 +50,7 @@ class ComplaintListResponse(BaseModel):
 class IssueDetailItem(BaseModel):
     id: int
     category: str
-    target_biro: Optional[str] = Field(default=None, description="Biro penanggung jawab spesifik isu")
+    target_biro: Optional[str] = Field(default=None, description="Biro penanggung jawab spesifik isu (BSP, BAP, ULT, BTI, BAK, BPM, DITMAWA, PPKS, HUMAS, PERPUS, BKP)")
     core_subject: Optional[str] = Field(default=None, description="Inti pokok masalah spesifik isu")
     detail: str
     entities: Optional[Dict[str, Any]] = None

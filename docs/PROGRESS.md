@@ -7,11 +7,11 @@
 ## Ringkasan saat ini
 - Milestone aktif: M6/M7 Peluncuran Sistem & Konsol Operasional Platform (Mission Control)
 - Dokumen rencana master step-by-step: `docs/22_MASTER_DEVELOPMENT_PLAN.md` (Step 20 - 24 Fase Operasional Sistem Lengkap Selesai; Fase 4 & 6 Ekspansi Dataset Masif 11 Unit UMB)
-- Tugas sedang dikerjakan: Dokumentasi Arsitektur Dataset Ultra-Masif 44.000+ Baris & Protokol Fokus Tunggal Per Biro (Single-Biro Deep Focus Protocol)
+- Tugas sedang dikerjakan: Step 10: Arsitektur Autentikasi Admin JWT & Multi-Tenant 10 Biro Resmi Kampus UMB + Satgas PPKS (Total 11 Unit)
 - Selesai baru saja: (1) Formalisasi ADR-013 Revisi: Target dataset dinaikkan masif menjadi minimal 4.000+ baris per unit (total 44.000+ s.d. 45.000+ data berlabel 11 kolom ground truth untuk 11 unit UMB); (2) Penetapan Single-Biro Deep Focus Protocol: eksekusi pengembangan dataset biro wajib difokuskan pada 1 unit tertentu terlebih dahulu hingga 100% tuntas (4.000+ data) sebelum beralih ke biro berikutnya; (3) Sinkronisasi menyeluruh di `docs/22`, `docs/23`, `docs/15`, `docs/07`, dan `AGENTS.md`; (4) Ratifikasi aturan khusus commit & push langsung ke `main` bagi Yoga (Lead & Repo Owner).
 - Arahan Dosen NLP & Kebutuhan Demo: Dataset 4.000+ data per unit untuk pematangan model klasifikasi lokal (IndoBERT Colab GPU) dan evaluasi zero/few-shot LLM Gemini tanpa miss; stratified split 70% Train (~30.800 data), 15% Val (~6.600 data), 15% Test Locked (~6.600 data).
 - Hambatan: —
-- Keputusan menunggu manusia: Menunggu penyelesaian 3 dataset kamus (`kamus_slang_jaksel_kampus.json`, `kamus_singkatan_chat_wa.json`, `aturan_morfologi_dan_typo.json`) dari Lukman via Claude Web untuk injeksi ke generator dataset masif.
+- Keputusan menunggu manusia: Menunggu penyelesaian 3 dataset kamus (`kamus_slang_jaksel_kampus.json`, `kamus_singkatan_chat_wa.json`, `aturan_morfologi_dan_typo.json`) dari Lukman via Claude Web untuk injeksi ke generator dataset masif 4.000+ baris. Sambil menunggu, tim mengeksekusi Step 10 ekspansi multi-tenant 11 unit UMB.
 
 ## Milestone
 
