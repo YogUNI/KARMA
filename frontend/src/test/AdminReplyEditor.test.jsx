@@ -125,4 +125,34 @@ describe('AdminReplyEditor Component (Sub-Step 36C)', () => {
 
     expect(handleApprove).toHaveBeenCalledWith(baseComplaint.reply.draft_text);
   });
+
+  it('disables submission when text is under 10 characters and displays warning', () => {
+    render(
+      <AdminReplyEditor
+        complaint={{ ...baseComplaint, reply: { draft_text: '' } }}
+        onApprove={vi.fn()}
+      />
+    );
+
+    const textarea = screen.getByPlaceholderText(/Tulis atau sunting draf/i);
+    fireEvent.change(textarea, { target: { value: 'Halo' } }); // 4 karakter
+
+    expect(screen.getByText(/Minimal 10 karakter/i)).toBeInTheDocument();
+    const approveBtn = screen.getByRole('button', { name: /Setujui & Publikasikan Balasan/i });
+    expect(approveBtn).toBeDisabled();
+  });
+
+  it('triggers confirmation modal on Ctrl+Enter shortcut in textarea', () => {
+    render(
+      <AdminReplyEditor
+        complaint={baseComplaint}
+        onApprove={vi.fn()}
+      />
+    );
+
+    const textarea = screen.getByPlaceholderText(/Tulis atau sunting draf/i);
+    fireEvent.keyDown(textarea, { key: 'Enter', ctrlKey: true });
+
+    expect(screen.getByText(/Konfirmasi Persetujuan Tanggapan Resmi/i)).toBeInTheDocument();
+  });
 });

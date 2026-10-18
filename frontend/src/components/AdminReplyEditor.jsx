@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Card from './Card';
 import Button from './Button';
 import Textarea from './Textarea';
@@ -16,7 +16,17 @@ export default function AdminReplyEditor({
   const [isEditing, setIsEditing] = useState(false);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
 
+  const prevDraftRef = useRef(complaint.reply?.draft_text);
+
   useEffect(() => {
+    // Jika ada draf baru hasil generate RAG
+    if (complaint.reply?.draft_text && complaint.reply.draft_text !== prevDraftRef.current) {
+      setReplyText(complaint.reply.draft_text);
+      prevDraftRef.current = complaint.reply.draft_text;
+      return;
+    }
+    prevDraftRef.current = complaint.reply?.draft_text;
+
     if (!isEditing) {
       setReplyText(complaint.reply?.final_text || complaint.reply?.draft_text || '');
     }
@@ -24,9 +34,16 @@ export default function AdminReplyEditor({
 
   const isSensitive = Boolean(complaint.sensitive);
   const isApproved = Boolean(complaint.reply?.final_text);
+  const isMatchingDraft = Boolean(
+    complaint.reply?.draft_text && replyText.trim() === complaint.reply.draft_text.trim()
+  );
+  const isModified = Boolean(
+    complaint.reply?.draft_text && !isMatchingDraft && replyText.trim().length > 0
+  );
+  const isValidLength = replyText.trim().length >= 10;
 
   const handleOpenConfirm = () => {
-    if (!replyText.trim()) return;
+    if (!isValidLength) return;
     setShowConfirmModal(true);
   };
 
@@ -34,6 +51,13 @@ export default function AdminReplyEditor({
     await onApprove(replyText);
     setShowConfirmModal(false);
     setIsEditing(false);
+  };
+
+  const handleKeyDown = (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+      e.preventDefault();
+      handleOpenConfirm();
+    }
   };
 
   return (
@@ -99,17 +123,21 @@ export default function AdminReplyEditor({
                   rows={4}
                   value={replyText}
                   onChange={(e) => setReplyText(e.target.value)}
+                  onKeyDown={handleKeyDown}
                   placeholder="Ketik arahan dan tindak lanjut pendampingan resmi kampus untuk pelapor kasus ini..."
                 />
                 <div className="flex items-center justify-between text-[11px] text-slate-400 font-mono px-0.5">
                   <span>{replyText.length} karakter • {replyText.trim() ? replyText.trim().split(/\s+/).length : 0} kata</span>
+                  {replyText.trim().length > 0 && replyText.trim().length < 10 && (
+                    <span className="text-amber-700 font-sans font-semibold">Minimal 10 karakter</span>
+                  )}
                   <span className="text-[10px] text-rose-800 font-sans">Protokol Satgas PPKS</span>
                 </div>
                 <div className="flex justify-end pt-1">
                   <Button
                     type="button"
                     size="sm"
-                    disabled={!replyText.trim() || isSubmitting}
+                    disabled={!isValidLength || isSubmitting}
                     onClick={handleOpenConfirm}
                     className="rounded-xl font-heading font-bold text-xs"
                   >
@@ -179,9 +207,13 @@ export default function AdminReplyEditor({
                   rows={4}
                   value={replyText}
                   onChange={(e) => setReplyText(e.target.value)}
+                  onKeyDown={handleKeyDown}
                 />
                 <div className="flex items-center justify-between text-[11px] text-slate-400 font-mono px-0.5">
                   <span>{replyText.length} karakter • {replyText.trim() ? replyText.trim().split(/\s+/).length : 0} kata</span>
+                  {replyText.trim().length > 0 && replyText.trim().length < 10 && (
+                    <span className="text-amber-700 font-sans font-semibold">Minimal 10 karakter</span>
+                  )}
                   {complaint.reply?.final_text && replyText !== complaint.reply.final_text && (
                     <button
                       type="button"
@@ -208,7 +240,7 @@ export default function AdminReplyEditor({
                   <Button
                     type="button"
                     size="sm"
-                    disabled={!replyText.trim() || isSubmitting}
+                    disabled={!isValidLength || isSubmitting}
                     onClick={handleOpenConfirm}
                     className="rounded-xl font-heading font-bold text-xs"
                   >
@@ -227,12 +259,12 @@ export default function AdminReplyEditor({
                   <span className="text-xs font-heading font-bold text-slate-800">
                     Draf Rekomendasi Respons:
                   </span>
-                  {complaint.reply?.draft_text && replyText === complaint.reply.draft_text ? (
+                  {isMatchingDraft ? (
                     <span className="inline-flex items-center gap-1.5 text-[10.5px] font-mono font-bold text-indigo-800 bg-indigo-50 border border-indigo-200/80 px-2 py-0.5 rounded-md">
                       <span className="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>
                       Rujukan SOP Resmi
                     </span>
-                  ) : replyText && complaint.reply?.draft_text && replyText !== complaint.reply.draft_text ? (
+                  ) : isModified ? (
                     <span className="inline-flex items-center gap-1 text-[10.5px] font-mono font-bold text-slate-600 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-md">
                       Telah Disunting
                     </span>
@@ -272,6 +304,7 @@ export default function AdminReplyEditor({
                 rows={5}
                 value={replyText}
                 onChange={(e) => setReplyText(e.target.value)}
+                onKeyDown={handleKeyDown}
                 placeholder="Tulis atau sunting draf tanggapan resmi kampus di sini..."
               />
 
@@ -280,7 +313,10 @@ export default function AdminReplyEditor({
                   <span>{replyText.length} karakter</span>
                   <span>•</span>
                   <span>{replyText.trim() ? replyText.trim().split(/\s+/).length : 0} kata</span>
-                  {complaint.reply?.draft_text && replyText !== complaint.reply.draft_text && (
+                  {replyText.trim().length > 0 && replyText.trim().length < 10 && (
+                    <span className="text-amber-700 font-sans font-semibold">• Minimal 10 karakter</span>
+                  )}
+                  {isModified && (
                     <>
                       <span>•</span>
                       <button
@@ -308,7 +344,7 @@ export default function AdminReplyEditor({
               <Button
                 type="button"
                 size="sm"
-                disabled={!replyText.trim() || isSubmitting || isGeneratingRAG}
+                disabled={!isValidLength || isSubmitting || isGeneratingRAG}
                 onClick={handleOpenConfirm}
                 className="rounded-xl font-heading font-bold text-xs shadow-soft-xs"
               >
