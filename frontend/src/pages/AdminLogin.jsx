@@ -171,6 +171,7 @@ export default function AdminLogin() {
                   </svg>
                 </div>
                 <input
+                  id="admin-email-input"
                   type="email"
                   required
                   value={email}
@@ -202,6 +203,7 @@ export default function AdminLogin() {
                   </svg>
                 </div>
                 <input
+                  id="admin-password-input"
                   type={showPassword ? 'text' : 'password'}
                   required
                   value={password}
@@ -224,6 +226,7 @@ export default function AdminLogin() {
 
             {/* Submit Button */}
             <button
+              id="admin-login-submit-btn"
               type="submit"
               disabled={isLoading}
               className="w-full inline-flex justify-center items-center gap-2 py-3 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 active:scale-[0.98] text-slate-950 font-heading font-extrabold text-sm shadow-soft-sm hover:shadow-soft-md transition-all cursor-pointer disabled:opacity-60"

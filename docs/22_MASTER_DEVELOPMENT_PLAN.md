@@ -613,7 +613,7 @@ Fase ini mengimplementasikan konsol kendali misi (*Mission Control*) khusus **Ti
 * **Alur Git & Commit (Khusus Yoga)**: Selesai & lolos verifikasi -> langsung commit di branch `main`:  
   `git add ml/eval/ experiments/results/ && git commit -m "feat(eval): benchmark ilmiah 3 metode dan uji ketahanan gaya bahasa (Step 35)"`
 
-#### Step 36: Integrasi UI RAG di Admin, Halaman Evaluasi Model & Kesiapan Demo Sidang — [STATUS: IN PROGRESS] 🔄
+#### Step 36: Integrasi UI RAG di Admin, Halaman Evaluasi Model & Kesiapan Demo Sidang — [STATUS: SELESAI] ✅
 * **Tujuan**: Menghadirkan visualisasi kecerdasan NLP dan RAG langsung di antarmuka web KARMA agar staf biro dapat memanfaatkan pasal SOP resmi kampus dalam merumuskan balasan mahasiswa.
 * **Sub-Step Pelaksanaan Terstruktur**:
   - **Sub-Step 36A: Wiring API Client RAG & Kontrak Respons di Frontend (`frontend/src/lib/api.js`, `frontend/src/lib/mockApi.js`, `frontend/src/test/api.test.jsx`)** ✅ [DONE]:
@@ -624,9 +624,9 @@ Fase ini mengimplementasikan konsol kendali misi (*Mission Control*) khusus **Ti
   - **Sub-Step 36B: Desain Komponen Kartu Rekomendasi SOP Resmi UMB di Panel Admin (`frontend/src/components/SOPRecommendationCard.jsx` & `Detail.jsx`)** ✅ [DONE]:
     * Merancang kartu rekomendasi SOP dengan badge biro, judul SOP, alur layanan, kutipan pasal/ketentuan, highlight tag operasional SLA/Lokasi/Disambiguasi, tombol salin pasal ke clipboard, proteksi kasus sensitif KSJ (Aturan Wajib #5), dan sinkronisasi reactive state draf balasan ke `AdminReplyEditor.jsx` (17/17 tes Vitest passing).
   - **Sub-Step 36C: Tombol Aksi *"Buat Draf via RAG SOP"*, Animasi Loading & Proteksi KSJ di Editor Admin (`frontend/src/components/AdminReplyEditor.jsx`)** ✅ [DONE]:
-    * Tombol trigger pembuatan draf RAG dengan status visual loading terukur (*"Menelusuri SOP & Merumuskan..."*), badge draf SOP vs telah disunting, counter karakter & kata, reset ke draf awal, dan proteksi keras kasus sensitif KSJ (Aturan Wajib #5) (23/23 tes Vitest lulus 100%).
-  - **Sub-Step 36D: Verifikasi Browser End-to-End & Vitest Suite Kesiapan Demo Sidang** 📋 [NEXT]:
-    * Validasi alur interaksi live di browser subagent, perekaman WebP, dan pengujian end-to-end menyeluruh.
+    * Tombol trigger pembuatan draf RAG dengan status visual loading terukur (*"Menelusuri SOP & Merumuskan..."*), badge draf SOP vs telah disunting, counter karakter & kata, reset ke draf awal, dan proteksi keras kasus sensitif KSJ (Aturan Wajib #5) (25/25 tes Vitest lulus 100%).
+  - **Sub-Step 36D: Verifikasi Browser End-to-End & Vitest Suite Kesiapan Demo Sidang** ✅ [DONE]:
+    * Validasi alur interaksi live di browser subagent (`rag_admin_verify`): login via `/portal-biro-umb?auth_key=umb2026`, buka keluhan reguler ID 11, trigger RAG generation, validasi kutipan regulasi SOP dan draf terisi reaktif, copy pasal (*"Tersalin!"*), sunting teks dan deteksi badge *"[Telah Disunting]"*, reset draf SOP semula, buka keluhan sensitif ID 16 (KSJ), validasi banner hotline Satgas PPKS (`0897-6982-663`), badge *"Draf RAG Otomatis Terkunci"*, dan proteksi mutlak tombol RAG tidak muncul (Aturan Wajib #5). Seluruh 25 tes Vitest dan 73 tes Pytest lulus 100%. Rekaman WebP demo tersimpan di artifact.
 * **DoD**: Seluruh UI RAG terhubung live ke backend, draf balasan memuat regulasi SOP kampus, siap didemokan ke dosen penguji.
 * **Alur Git & Commit (Khusus Yoga)**: Selesai per sub-step -> langsung commit di branch `main`.
 
@@ -676,7 +676,7 @@ Fase ini mengimplementasikan konsol kendali misi (*Mission Control*) khusus **Ti
 | **Step 33** | Training IndoBERT di Google Colab GPU & Baseline TF-IDF | **Planned** 📋 | Haikal / Yoga |
 | **Step 34** | Knowledge Base SOP UMB & Engine RAG untuk Balasan Biro (10 SOP) | **Done** ✅ | Lukman / Yoga |
 | **Step 35** | 3-Way Scientific Benchmark & Uji Ketahanan Gaya Bahasa (11 Unit) | **Planned** 📋 | Haikal / Lukman |
-| **Step 36** | Integrasi UI RAG di Admin, Halaman Evaluasi Model & Demo Sidang | **Planned** 📋 | Yoga (Lead) |
+| **Step 36** | Integrasi UI RAG di Admin, Halaman Evaluasi Model & Demo Sidang | **Done** ✅ | Yoga (Lead) |
 
 
 

@@ -2,16 +2,16 @@
 
 > **Sumber kebenaran status.** Agen wajib memperbarui file ini setiap selesai atau terhenti pada sebuah tugas. Manusia boleh mengedit langsung.
 > Status: `todo` · `doing` · `blocked` · `done` · `human` (pekerjaan manusia; agen hanya membantu menyiapkan) · `paket` (selesai jika semua sub-tugas selesai).
-> Terakhir diperbarui: 2026-10-16 oleh Yoga (Fullstack Lead & Repo Owner)
+> Terakhir diperbarui: 2026-10-18 oleh Yoga (Fullstack Lead & Repo Owner)
 
 ## Ringkasan saat ini
 - Milestone aktif: M6/M7 Peluncuran Sistem & Konsol Operasional Platform (Mission Control)
-- Dokumen rencana master step-by-step: `docs/22_MASTER_DEVELOPMENT_PLAN.md` (Step 20 - 24 Fase Operasional Sistem Lengkap Selesai; Fase 4 & 6 Ekspansi Dataset Masif 11 Unit UMB)
-- Tugas sedang dikerjakan: Step 36 (Integrasi UI RAG di Dashboard Admin Keluhan) — Sub-Step 36C selesai, bersiap untuk Sub-Step 36D (Verifikasi Browser End-to-End & Vitest Suite Kesiapan Demo Sidang).
-- Selesai baru saja: (1) Selesai tuntas Sub-Step 36C: Tombol Aksi "Buat Draf via RAG SOP" / "Generasi Ulang Draf SOP" di `AdminReplyEditor.jsx`, animasi loading status, penghitung karakter & kata, reset ke draf awal, proteksi penuh kasus sensitif KSJ (Aturan Wajib #5), dan 6 unit test di `frontend/src/test/AdminReplyEditor.test.jsx` lulus 100% (total 23/23 tes Vitest passing); (2) Selesai tuntas Sub-Step 36B: Desain Komponen Kartu Rekomendasi SOP Resmi UMB di Panel Admin (`frontend/src/components/SOPRecommendationCard.jsx` & `Detail.jsx`); (3) Selesai tuntas Sub-Step 36A: Wiring API Client RAG di `frontend/src/lib/api.js`; (4) Selesai tuntas Step 34 (Knowledge Base SOP UMB & Engine RAG untuk Balasan Biro) dan seluruh 73 tes backend passing 100%.
+- Dokumen rencana master step-by-step: `docs/22_MASTER_DEVELOPMENT_PLAN.md` (Step 20 - 24 Fase Operasional Sistem Lengkap Selesai; Step 34 & Step 36 Knowledge Base & UI RAG SOP Lengkap Selesai)
+- Tugas sedang dikerjakan: Step 36 (Integrasi UI RAG di Dashboard Admin Keluhan) — [SELESAI TUNTAS] ✅ (Sub-Step 36A, 36B, 36C, 36D tuntas 100%, 25/25 tes Vitest passing, 73/73 Pytest passing, dan rekaman verifikasi browser E2E lolos).
+- Selesai baru saja: (1) Selesai tuntas Sub-Step 36D: Verifikasi Browser End-to-End & Vitest Suite Kesiapan Demo Sidang; verifikasi login otoritas biro UMB, kartu rujukan regulasi SOP, copy pasal ("Tersalin!"), trigger RAG generation, sunting teks dan deteksi "[Telah Disunting]", reset draf SOP semula, banner hotline Satgas PPKS (0897-6982-663), badge "Draf RAG Otomatis Terkunci", dan kepatuhan mutlak Aturan Wajib #5 (KSJ locked); (2) Selesai tuntas Sub-Step 36C: Tombol Aksi "Buat Draf via RAG SOP" / "Generasi Ulang Draf SOP" di `AdminReplyEditor.jsx`; (3) Selesai tuntas Sub-Step 36B: Desain Komponen Kartu Rekomendasi SOP Resmi UMB di Panel Admin (`frontend/src/components/SOPRecommendationCard.jsx` & `Detail.jsx`); (4) Selesai tuntas Sub-Step 36A: Wiring API Client RAG di `frontend/src/lib/api.js`; (5) Selesai tuntas Step 34 (Knowledge Base SOP UMB & Engine RAG untuk Balasan Biro).
 - Arahan Dosen NLP & Kebutuhan Demo: Dataset 4.000+ data per unit untuk pematangan model klasifikasi lokal (IndoBERT Colab GPU) dan evaluasi zero/few-shot LLM Gemini tanpa miss; stratified split 70% Train (~30.800 data), 15% Val (~6.600 data), 15% Test Locked (~6.600 data).
 - Hambatan: —
-- Keputusan menunggu manusia: Menunggu penyelesaian 3 dataset kamus (`kamus_slang_jaksel_kampus.json`, `kamus_singkatan_chat_wa.json`, `aturan_morfologi_dan_typo.json`) dari Lukman via Claude Web untuk injeksi ke generator dataset masif 4.000+ baris per unit (Step 14A–14K). Sambil menunggu Lukman, fondasi backend dan RAG 10 SOP kampus UMB telah 100% tuntas dan teruji.
+- Keputusan menunggu manusia: Menunggu penyelesaian 3 dataset kamus (`kamus_slang_jaksel_kampus.json`, `kamus_singkatan_chat_wa.json`, `aturan_morfologi_dan_typo.json`) dari Lukman via Claude Web untuk injeksi ke generator dataset masif 4.000+ baris per unit (Step 14A–14K). Sambil menunggu Lukman, fondasi backend dan RAG 10 SOP kampus UMB beserta visualisasi UI panel admin telah 100% tuntas dan teruji end-to-end.
 
 ## Milestone
 

@@ -67,6 +67,7 @@ export default function SOPRecommendationCard({
 
   return (
     <div
+      id="sop-recommendation-card"
       className={`bg-white border border-slate-200/90 rounded-3xl p-6 shadow-soft-xs space-y-4 transition-all ${className}`}
     >
       {/* Header Utama RAG */}
@@ -236,6 +237,7 @@ export default function SOPRecommendationCard({
                     </div>
 
                     <button
+                      id={`sop-copy-btn-${idx}`}
                       type="button"
                       onClick={() => handleCopy(chunk.content, idx)}
                       className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg font-heading font-bold text-[10.5px] transition-all border ${
@@ -292,6 +294,7 @@ export default function SOPRecommendationCard({
 
           {onGenerateRAG && (
             <button
+              id="sop-generate-rag-btn"
               type="button"
               onClick={onGenerateRAG}
               disabled={isGenerating}

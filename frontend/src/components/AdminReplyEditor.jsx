@@ -114,12 +114,13 @@ export default function AdminReplyEditor({
                   <span className="text-xs font-heading font-bold text-slate-800">
                     Tulis Tanggapan Resmi Kampus (Manual)
                   </span>
-                  <span className="inline-flex items-center gap-1.5 text-[10.5px] font-mono font-bold text-rose-800 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-md">
+                  <span id="rag-locked-badge" className="inline-flex items-center gap-1.5 text-[10.5px] font-mono font-bold text-rose-800 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-md">
                     <span className="w-1.5 h-1.5 rounded-full bg-rose-600"></span>
                     Draf RAG Otomatis Terkunci
                   </span>
                 </div>
                 <Textarea
+                  id="admin-reply-textarea"
                   rows={4}
                   value={replyText}
                   onChange={(e) => setReplyText(e.target.value)}
@@ -135,6 +136,7 @@ export default function AdminReplyEditor({
                 </div>
                 <div className="flex justify-end pt-1">
                   <Button
+                    id="admin-reply-approve-btn"
                     type="button"
                     size="sm"
                     disabled={!isValidLength || isSubmitting}
@@ -274,6 +276,7 @@ export default function AdminReplyEditor({
                 {/* Tombol Aksi RAG SOP */}
                 {onGenerateRAG && !isSensitive && (
                   <button
+                    id="rag-reply-generate-btn"
                     type="button"
                     onClick={onGenerateRAG}
                     disabled={isGeneratingRAG || isSubmitting}
@@ -301,6 +304,7 @@ export default function AdminReplyEditor({
               </div>
 
               <Textarea
+                id="admin-reply-textarea"
                 rows={5}
                 value={replyText}
                 onChange={(e) => setReplyText(e.target.value)}
@@ -320,6 +324,7 @@ export default function AdminReplyEditor({
                     <>
                       <span>•</span>
                       <button
+                        id="admin-reply-reset-btn"
                         type="button"
                         onClick={() => setReplyText(complaint.reply.draft_text)}
                         className="text-indigo-600 hover:text-indigo-800 font-sans font-medium underline underline-offset-2 transition-colors"
@@ -342,6 +347,7 @@ export default function AdminReplyEditor({
                 Tanggapan ini akan dapat dilihat mahasiswa pelapor pada halaman lacak tiket setelah disetujui.
               </span>
               <Button
+                id="admin-reply-approve-btn"
                 type="button"
                 size="sm"
                 disabled={!isValidLength || isSubmitting || isGeneratingRAG}
