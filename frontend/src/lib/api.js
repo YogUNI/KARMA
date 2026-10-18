@@ -36,9 +36,11 @@ async function realRequest(endpoint, options = {}) {
     ...options.headers,
   };
 
-  const timeoutMs = options.timeout || 15000;
+  const timeoutMs = options.timeout || 30000;
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+  const timeoutId = setTimeout(() => {
+    controller.abort(new Error('Waktu permintaan ke server telah habis (timeout). Silakan periksa jaringan dan coba lagi.'));
+  }, timeoutMs);
 
   try {
     const res = await fetch(url, { ...options, headers, signal: controller.signal });
@@ -63,6 +65,9 @@ async function realRequest(endpoint, options = {}) {
     return data;
   } catch (err) {
     clearTimeout(timeoutId);
+    if (err.name === 'AbortError' || err.message?.includes('aborted')) {
+      throw new Error('Proses analisis triase AI kampus membutuhkan waktu lebih lama. Silakan klik tombol kirim kembali.');
+    }
     throw err;
   }
 }
@@ -75,7 +80,7 @@ export const api = {
       return await realRequest('/complaints', {
         method: 'POST',
         body: JSON.stringify(payload),
-        timeout: 45000,
+        timeout: 60000,
       });
     } catch (err) {
       // Fallback ke mock HANYA jika eksplisit FORCE_MOCK, di vitest ('Failed to parse URL'), atau backend 503

@@ -1,4 +1,5 @@
 import abc
+import asyncio
 import hashlib
 import json
 import logging
@@ -223,7 +224,7 @@ class LLMProvider(abc.ABC):
                         f"Retry {attempt + 1}/{max_retries} for {self.provider_name} "
                         f"after HTTP {exc.response.status_code}. Waiting {backoff_delay}s."
                     )
-                    time.sleep(backoff_delay)
+                    await asyncio.sleep(backoff_delay)
                     backoff_delay *= 2.0
                     attempt += 1
                     continue
@@ -236,7 +237,7 @@ class LLMProvider(abc.ABC):
                         f"Retry {attempt + 1}/{max_retries} for {self.provider_name} "
                         f"after network exception. Waiting {backoff_delay}s."
                     )
-                    time.sleep(backoff_delay)
+                    await asyncio.sleep(backoff_delay)
                     backoff_delay *= 2.0
                     attempt += 1
                     continue
