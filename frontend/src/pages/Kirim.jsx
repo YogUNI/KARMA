@@ -72,7 +72,7 @@ export default function Kirim() {
       });
 
       navigate(`/sukses?ticket=${res.ticket_code}`, {
-        state: { ticket_code: res.ticket_code, is_anonymous: isAnonymous },
+        state: { ticket_code: res.ticket_code, is_anonymous: isAnonymous, is_new_submission: true },
       });
     } catch (err) {
       setError(err.message || 'Gagal mengirim aspirasi. Silakan periksa koneksi dan coba lagi.');

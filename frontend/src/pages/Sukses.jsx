@@ -11,11 +11,26 @@ export default function Sukses() {
   const ticketCode = searchParams.get('ticket') || location.state?.ticket_code;
 
   // Notifikasi status log terapung (Floating Status Capsule - sama seperti pusat kendali MT)
-  const [toastLog, setToastLog] = useState(() => ({
-    type: 'success',
-    title: 'Aspirasi Resmi Diterbitkan',
-    message: `Tiket #${ticketCode || ''} berhasil didisposisi ke server kampus. Segera simpan bukti resi ini.`,
-  }));
+  // Hanya ditampilkan saat pertama kali baru saja sukses submit (is_new_submission)
+  // Tidak akan muncul berulang saat halaman di-refresh atau diakses ulang langsung lewat URL
+  const [toastLog, setToastLog] = useState(() => {
+    if (!ticketCode) return null;
+    const isNew = location.state?.is_new_submission;
+    const storageKey = `karma_notified_${ticketCode}`;
+    const alreadyShown = typeof window !== 'undefined' && sessionStorage.getItem(storageKey);
+    
+    if (isNew && !alreadyShown) {
+      if (typeof window !== 'undefined') {
+        sessionStorage.setItem(storageKey, 'true');
+      }
+      return {
+        type: 'success',
+        title: 'Aspirasi Resmi Diterbitkan',
+        message: `Tiket #${ticketCode} berhasil didisposisi ke server kampus. Segera simpan bukti resi ini.`,
+      };
+    }
+    return null;
+  });
 
   // Auto-hide toast setelah 4.5 detik
   useEffect(() => {
