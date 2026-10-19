@@ -68,14 +68,16 @@ def get_dashboard_stats(
 
     if target_biro:
         allowed_cats = BIRO_TO_CATEGORY[target_biro]
-        query = query.join(Complaint.analyses).outerjoin(Analysis.issues).filter(
-            or_(
-                Issue.category.in_(allowed_cats),
-                Analysis.result_json["target_biro"].astext == target_biro,
+        query = query.filter(
+            Complaint.analyses.any(
+                or_(
+                    Analysis.result_json["target_biro"].astext == target_biro,
+                    Analysis.issues.any(Issue.category.in_(allowed_cats)),
+                )
             )
         )
 
-    complaints = db.execute(query.distinct()).scalars().all()
+    complaints = db.execute(query).scalars().all()
 
     total = len(complaints)
     new_count = sum(1 for c in complaints if c.status == "baru")

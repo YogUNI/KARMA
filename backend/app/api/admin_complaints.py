@@ -1,7 +1,7 @@
 import logging
 from typing import Optional, List
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy import select, func, desc, asc, or_
+from sqlalchemy import select, func, desc, asc, or_, case
 from sqlalchemy.orm import Session, selectinload
 
 from app.db.session import get_db
@@ -76,19 +76,23 @@ def list_complaints(
 
     if target_biro:
         allowed_cats = BIRO_TO_CATEGORY[target_biro]
-        query = query.join(Complaint.analyses).outerjoin(Analysis.issues).filter(
-            or_(
-                Issue.category.in_(allowed_cats),
-                Analysis.result_json["target_biro"].astext == target_biro,
+        query = query.filter(
+            Complaint.analyses.any(
+                or_(
+                    Analysis.result_json["target_biro"].astext == target_biro,
+                    Analysis.issues.any(Issue.category.in_(allowed_cats)),
+                )
             )
         )
 
     # 2. Filter Kategori Query Param (jika diberikan)
     if category:
         cat_clean = category.strip().upper()
-        if "issues" not in [t.name for t in query.froms if hasattr(t, "name")]:
-            query = query.join(Complaint.analyses).join(Analysis.issues)
-        query = query.filter(Issue.category == cat_clean)
+        query = query.filter(
+            Complaint.analyses.any(
+                Analysis.issues.any(Issue.category == cat_clean)
+            )
+        )
 
     # 3. Filter Status, Prioritas, Sensitif, Review
     if status:
@@ -105,7 +109,7 @@ def list_complaints(
         query = query.filter(Complaint.text_masked.ilike(f"%{q.strip()}%"))
 
     # Hitung total items
-    count_stmt = select(func.count()).select_from(query.distinct().subquery())
+    count_stmt = select(func.count()).select_from(query.order_by(None).subquery())
     total = db.execute(count_stmt).scalar() or 0
 
     # 5. Sorting
@@ -113,7 +117,7 @@ def list_complaints(
         query = query.order_by(asc(Complaint.created_at))
     elif sort == "priority_desc":
         # Urutan prioritas: Tinggi > Sedang > Rendah
-        priority_case = func.case(
+        priority_case = case(
             (Complaint.priority == "Tinggi", 1),
             (Complaint.priority == "Sedang", 2),
             (Complaint.priority == "Rendah", 3),
@@ -125,7 +129,7 @@ def list_complaints(
 
     # 6. Paginasi
     offset = (page - 1) * page_size
-    query = query.distinct().offset(offset).limit(page_size)
+    query = query.offset(offset).limit(page_size)
     complaints = db.execute(query).scalars().all()
 
     # Format hasil item response

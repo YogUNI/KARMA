@@ -23,6 +23,7 @@ export default function Inbox() {
 
   const [complaints, setComplaints] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [errorMessage, setErrorMessage] = useState('');
   const [searchInput, setSearchInput] = useState(searchParam);
 
   const updateParam = (key, value) => {
@@ -47,6 +48,7 @@ export default function Inbox() {
 
   const loadComplaints = async () => {
     setIsLoading(true);
+    setErrorMessage('');
     try {
       const data = await api.getComplaints({
         status: statusParam || undefined,
@@ -74,6 +76,7 @@ export default function Inbox() {
       setComplaints(items);
     } catch (err) {
       console.error(err);
+      setErrorMessage(err.message || 'Gagal memuat berkas keluhan dari server.');
     } finally {
       setIsLoading(false);
     }
@@ -81,7 +84,7 @@ export default function Inbox() {
 
   useEffect(() => {
     loadComplaints();
-  }, [statusParam, priorityParam, categoryParam, sensitiveParam, needsReviewParam, searchParam, sortParam]);
+  }, [statusParam, priorityParam, categoryParam, sensitiveParam, needsReviewParam, searchParam, biroParam, sortParam]);
 
   const formatDate = (isoString) => {
     if (!isoString) return '-';
@@ -256,6 +259,19 @@ export default function Inbox() {
         {/* ============================================================== */}
         {isLoading ? (
           <LoadingState message="Memuat berkas triase dari basis data kampus..." />
+        ) : errorMessage ? (
+          <Card className="p-8 text-center bg-rose-50/50 border-rose-200 rounded-3xl">
+            <div className="w-12 h-12 mx-auto mb-3 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center">
+              <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+              </svg>
+            </div>
+            <h3 className="font-heading font-black text-slate-900 text-base mb-1">Gagal Menghubungkan ke Pusat Data Triase</h3>
+            <p className="text-xs text-slate-600 max-w-md mx-auto mb-4">{errorMessage}</p>
+            <Button size="sm" onClick={loadComplaints} className="bg-slate-900 text-white hover:bg-slate-800">
+              Coba Muat Ulang
+            </Button>
+          </Card>
         ) : complaints.length === 0 ? (
           <EmptyState
             title="Tidak ada berkas keluhan yang cocok"
