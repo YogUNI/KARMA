@@ -101,6 +101,20 @@ Format: `ADR-nnn · tanggal · status (diusulkan/diterima/diganti) · keputusan 
 - Konsekuensi: Penyediaan skrip otomatisasi sinkronisasi dataset (`scripts/sync_dataset_repo.py`) yang memvalidasi filter sebelum commit & push ke Hugging Face.
 - Dokumen terdampak: `docs/15`, `docs/19`, `docs/22`, `docs/07`, `docs/PROGRESS.md`, `AGENTS.md`.
 
+### ADR-016 · 2026-10-23 · diterima · Protokol Eksekusi Sub-Langkah Mikro Terisolasi (Single-Task Deep Focus Protocol) untuk Pipeline NLP & Model Training
+- Konteks: Eksekusi pemrosesan data masif (44.550 data dari 11 biro) menuju tahapan SFT IndoBERT dan Gemini AI Studio sangat krusial dan berisiko tinggi jika dijalankan sebagai satu langkah raksasa tanpa verifikasi parsial.
+- Keputusan:
+  1. Menerapkan **Protokol Eksekusi Sub-Langkah Mikro Terisolasi (Single-Task Deep Focus Protocol)**: Memecah setiap proses besar menjadi langkah-langkah mikro yang terisolasi, mandiri, dan terverifikasi secara ketat sebelum beranjak ke langkah berikutnya.
+  2. Memecah eksekusi Step 15 menjadi 5 sub-langkah berurutan:
+     - **Step 15A**: Audit Konsolidasi 44.550 Data Pra-Split & Profiling Matriks 11 Biro.
+     - **Step 15B**: Algoritma Stratified Split Ilmiah 70% Train, 15% Val, 15% Test & Audit Zero-Leakage ($\text{Train} \cap \text{Val} = \emptyset, \text{Train} \cap \text{Test} = \emptyset$).
+     - **Step 15C**: Penyegelan Kriptografis SHA-256 Data Uji, Proteksi Read-Only & Ratifikasi ADR-007.
+     - **Step 15D**: Engine Ekspor JSONL Google AI Studio & SFT Tuning (`gemini_train.jsonl` & `gemini_val.jsonl`).
+     - **Step 15E**: Automated Pytest Suite, Dual-Repo Sync (Hugging Face & GitHub) & Git Commit Main.
+- Alasan: Menjamin ketelitian absolut, mencegah bias/kebocoran data antar-split (*zero data leakage*), menghindari over-promising, dan memberikan visibilitas penuh bagi tim pengembang atas setiap perubahan kecil.
+- Konsekuensi: Setiap sub-langkah memiliki file input/output terdefinisi, kriteria pengujian mandiri (*definition of done*), dan checkpoint verifikasi sebelum lanjut.
+- Dokumen terdampak: `docs/15`, `docs/22`, `docs/23`, `docs/PROGRESS.md`, `AGENTS.md`.
+
 ### Template ADR baru
 
 ```

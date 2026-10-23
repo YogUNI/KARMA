@@ -150,28 +150,56 @@ Tujuan: Membangun dataset skala ultra-masif (target: **4.000+ baris data per bir
 * **Alur Git & Commit (Khusus Yoga)**: Setiap 1 biro tuntas diverifikasi -> langsung commit di branch `main`:  
   `git add data/biro/dataset_<nama_biro>.csv && git commit -m "feat(dataset): dataset masif 4.000+ data biro <nama_biro> (Step 1.1)"`
 
-#### Step 1.2: Stratified Data Splitting Ilmiah Skala Ultra-Masif (`scripts/split_dataset.py`)
-* **Tujuan**: Membagi 44.000+ data secara adil (*stratified*) berdasarkan target biro/unit dan gaya bahasa tanpa kebocoran data.
-* **Rincian Pekerjaan**:
-  1. Buat skrip `scripts/split_dataset.py` menggunakan `scikit-learn` (`train_test_split` stratified on `biro`):
-     - **Train Set (70% - ~30.800 data)**: Disimpan di `data/splits/train.csv` (untuk pelatihan TF-IDF dan Fine-Tuning IndoBERT).
-     - **Validation Set (15% - ~6.600 data)**: Disimpan di `data/splits/val.csv` (untuk tuning hyperparameter, pemilihan threshold, evaluasi prompt).
-     - **Test Set Locked (15% - ~6.600 data)**: Disimpan di `data/splits/test_locked/test.csv` (DIKUNCI, hanya dievaluasi sekali di akhir dengan flag `--final`).
-  2. Verifikasi proporsi per biro di tiap split tetap seimbang (~2.800 train, ~600 val, ~600 test per unit).
-* **Kriteria Selesai (DoD)**: File `train.csv`, `val.csv`, dan `test.csv` terbentuk, distribusi kelas terverifikasi lewat unit test.
-* **Alur Git & Commit (Khusus Yoga)**: Selesai & lolos verifikasi -> langsung commit di branch `main`:  
-  `git add scripts/split_dataset.py data/splits/ && git commit -m "feat(data): stratified split masif 70-15-15 44.000+ data 11 unit UMB (Step 1.2)"`
+> 🎯 **Protokol Eksekusi Sub-Langkah Mikro Terisolasi (Single-Task Deep Focus Protocol - ADR-016):**  
+> Mengingat skala dataset yang sangat besar (44.550 baris data dari 11 biro) dan dampaknya yang krusial terhadap integritas bobot model IndoBERT serta Gemini Tuned Model, proses data splitting dan ekspor tuning **DIPECAH MENJADI 5 SUB-LANGKAH MIKRO TERPISAH (Step 15A s.d. 15E)**. Setiap sub-langkah wajib diaudit, diverifikasi secara matematis, dan dinyatakan lulus sebelum beralih ke sub-langkah berikutnya.
 
-#### Step 1.3: Generator Dataset Fine-Tuning LLM (`scripts/export_jsonl.py`)
-* **Tujuan**: Menghasilkan file `.jsonl` standar industri untuk fine-tuning Gemini via Google AI Studio atau Llama SFT dari split data masif.
+#### Step 15A: Audit Konsolidasi 44.550 Data Pra-Split & Profiling Matriks 11 Biro
+* **Tujuan**: Memastikan kesehatan, konsistensi skema 11 kolom ground truth, dan ketiadaan nilai null di seluruh 11 file biro (`data/biro/*.csv`, tepat 4.050 baris per biro, total 44.550 baris data unik) sebelum proses partisi.
 * **Rincian Pekerjaan**:
-  1. Buat skrip `scripts/export_jsonl.py`:
-     - Konversi pasangan `text` -> JSON target triase (`{"target_biro": "...", "urgency": "...", "core_subject": "..."}`).
-     - Hasilkan `data/jsonl/gemini_train.jsonl` (~30.800 baris) dan `data/jsonl/gemini_val.jsonl` (~6.600 baris).
-  2. Validasi format JSONL agar sesuai dengan spesifikasi Google AI Studio Tuning.
-* **Kriteria Selesai (DoD)**: File `.jsonl` tervalidasi tanpa syntax error JSON.
-* **Alur Git & Commit (Khusus Yoga)**: Selesai & lolos verifikasi -> langsung commit di branch `main`:  
-  `git add scripts/export_jsonl.py data/jsonl/ && git commit -m "feat(data): ekspor dataset JSONL skala masif untuk Gemini tuning (Step 1.3)"`
+  1. Buat skrip audit `scripts/consolidate_datasets.py` yang membaca seluruh berkas di `data/biro/`.
+  2. Verifikasi 11 kolom wajib: `id`, `text_raw`, `text_masked`, `target_biro`, `topic_category`, `core_subject`, `entities_json`, `evidence_span`, `priority`, `emotion`, `linguistic_style`.
+  3. Hitung dan simpan profil matriks komprehensif ke `data/splits/dataset_profile.json` (distribusi per biro, distribusi 6 gaya bahasa, distribusi prioritas, dan verifikasi zero ID collision lintas biro).
+* **DoD**: File `data/splits/dataset_profile.json` terbentuk, 44.550 data terverifikasi 100% konsisten tanpa null.
+
+#### Step 15B: Algoritma Stratified Split Ilmiah 70% Train, 15% Val, 15% Test & Audit Zero-Leakage (`scripts/split_dataset.py`)
+* **Tujuan**: Membagi 44.550 data secara seimbang (*stratified*) berdasarkan target biro/unit dan ragam bahasa mahasiswa dengan seed tetap `random_state=42` yang dapat direproduksi (*fully reproducible*).
+* **Rincian Pekerjaan**:
+  1. Buat skrip `scripts/split_dataset.py` menggunakan `scikit-learn` (`train_test_split` stratified berbobot `target_biro` + `linguistic_style`):
+     - **Train Set (70% - 31.185 baris)**: Disimpan di `data/splits/train.csv` (tepat 2.835 data per biro untuk training IndoBERT & baseline TF-IDF).
+     - **Validation Set (15% - 6.682 baris)**: Disimpan di `data/splits/val.csv` (607-608 data per biro untuk tuning hyperparameter & evaluasi prompt).
+     - **Test Set Locked (15% - 6.683 baris)**: Disimpan di `data/splits/test_locked/test.csv` (607-608 data per biro, DIKUNCI KETAT untuk evaluasi akhir).
+  2. **Audit Matematis Zero-Leakage**:
+     $$\text{Train} \cap \text{Val} = \emptyset, \quad \text{Train} \cap \text{Test} = \emptyset, \quad \text{Val} \cap \text{Test} = \emptyset$$
+     Memverifikasi tidak ada teks keluhan yang sama atau ID yang tumpang tindih lintas split.
+* **DoD**: File `train.csv`, `val.csv`, dan `test.csv` terbentuk, proporsi 11 biro seimbang sempurna, dan audit zero-leakage lulus 100%.
+
+#### Step 15C: Penyegelan Kriptografis SHA-256 Data Uji, Proteksi Read-Only & Ratifikasi ADR-007
+* **Tujuan**: Mengunci dataset uji sesuai **Aturan Wajib #1 di `AGENTS.md`** agar tidak dapat dimodifikasi atau dibaca sebelum evaluasi final.
+* **Rincian Pekerjaan**:
+  1. Hitung sidik jari kriptografis **SHA-256** dari `data/splits/test_locked/test.csv`.
+  2. Simpan checksum di `data/splits/test_locked/checksum.sha256`.
+  3. Kunci hak akses berkas menjadi *read-only*.
+  4. Ratifikasi nilai hash SHA-256 secara resmi di `docs/15_DECISIONS_AND_GLOSSARY.md` pada klausul **ADR-007**.
+* **DoD**: Checksum tersimpan, file test berstatus read-only, dan ADR-007 terisi resmi.
+
+#### Step 15D: Engine Ekspor JSONL Google AI Studio & SFT Tuning (`scripts/export_jsonl.py`)
+* **Tujuan**: Mengonversi dataset latih dan validasi masif menjadi format `.jsonl` standar industri untuk fine-tuning Gemini via Google AI Studio atau Llama SFT.
+* **Rincian Pekerjaan**:
+  1. Buat skrip `scripts/export_jsonl.py`.
+  2. Ekspor pasangan `input_text` (teks tersamar) dan `output_text` (JSON analisis 11 kolom triase padat):
+     - `data/jsonl/gemini_train.jsonl` (31.185 baris data)
+     - `data/jsonl/gemini_val.jsonl` (6.682 baris data)
+  3. Validasi sintaksis JSON baris-per-baris (*syntax validation*) untuk menjamin kesesuaian dengan Google AI Studio Tuning API.
+* **DoD**: Dua file `.jsonl` terbentuk rapi, parseable 100% tanpa error format.
+
+#### Step 15E: Automated Pytest Suite, Dual-Repo Sync & Git Commit
+* **Tujuan**: Verifikasi pengujian otomatis ujung-ke-ujung dan sinkronisasi rilis publik ke dua repositori (ADR-015).
+* **Rincian Pekerjaan**:
+  1. Buat test suite backend `backend/tests/test_dataset_splits.py` (memvalidasi volume 44.550 data, proporsi kelas, zero duplicate, dan validitas JSONL).
+  2. Jalankan seluruh suite tes backend (110+ pytest passing) dan frontend (25 vitest passing).
+  3. Jalankan `scripts/sync_dataset_repo.py` untuk menyinkronkan data splits dan JSONL ke Hugging Face Hub (`YogaSWD/indonesian-campus-complaints`) dan GitHub Open Dataset.
+  4. Perbarui `docs/PROGRESS.md` dan commit langsung ke branch `main` repositori privat KARMA.
+* **DoD**: Seluruh pengujian lulus 100%, dataset tersinkron ke Hugging Face & GitHub, Git clean.
 
 ---
 
