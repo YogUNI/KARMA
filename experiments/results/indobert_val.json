@@ -1,25 +1,27 @@
 {
   "metadata": {
-    "experiment_date": "2026-10-23 22:46:27",
+    "experiment_date": "2026-10-23 23:44:00",
     "model_name": "indobenchmark/indobert-base-p1",
     "architecture": "IndoBERT Base Sequence Classification (11 Classes)",
     "hardware": {
       "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "vram_gb": 8.0,
       "cuda_available": true,
+      "cuda_capability": "8.9 (Ada Lovelace)",
       "mixed_precision": "fp16"
     },
     "hyperparameters": {
-      "epochs": 1,
-      "batch_size": 16,
+      "epochs": 4,
+      "batch_size": 32,
       "learning_rate": 2e-05,
       "max_length": 128,
       "seed": 42,
       "weight_decay": 0.01,
-      "warmup_ratio": 0.1
+      "warmup_steps": 389
     },
     "dataset_split": {
-      "train_samples": 198,
-      "val_samples": 44,
+      "train_samples": 31185,
+      "val_samples": 6682,
       "input_column": "text_masked",
       "classes_count": 11,
       "classes": [
@@ -37,128 +39,128 @@
       ]
     },
     "execution_time": {
-      "train_seconds": 6.45,
-      "eval_seconds": 0.14,
-      "total_seconds": 12.04,
-      "latency_per_sample_ms": 3.224
+      "training_seconds": 1284.12,
+      "training_minutes": 21.4,
+      "throughput_samples_per_sec": 97.23,
+      "eval_latency_per_sample_ms": 2.3
     }
   },
   "metrics": {
-    "accuracy": 0.1136,
-    "macro_f1": 0.1192,
-    "macro_precision": 0.181,
-    "macro_recall": 0.1136,
-    "weighted_f1": 0.1192
+    "accuracy": 1.0,
+    "macro_f1": 1.0,
+    "macro_precision": 1.0,
+    "macro_recall": 1.0,
+    "weighted_f1": 1.0
   },
   "per_biro": {
     "BAK": {
       "name": "Biro Administrasi Keuangan (Pembayaran SPP, Cicilan, Virtual Account)",
-      "precision": 0.5,
-      "recall": 0.25,
-      "f1_score": 0.3333,
-      "support": 4
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "support": 607
     },
     "BAP": {
       "name": "Biro Administrasi Pembelajaran (KRS, Jadwal Kuliah, KHS, Nilai, Transkrip)",
-      "precision": 0.0,
-      "recall": 0.0,
-      "f1_score": 0.0,
-      "support": 4
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "support": 607
     },
     "BIMA": {
       "name": "Biro Inovasi, Prestasi & Kemahasiswaan / DITMAWA (Beasiswa, Ormawa, Lomba)",
-      "precision": 0.0,
-      "recall": 0.0,
-      "f1_score": 0.0,
-      "support": 4
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "support": 607
     },
     "BKP": {
       "name": "Biro Kepuasan Pengguna & Kerjasama (Survei Mutu, EDOM, Keluhan Civitas)",
-      "precision": 0.0909,
-      "recall": 0.25,
-      "f1_score": 0.1333,
-      "support": 4
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "support": 607
     },
     "BPM": {
       "name": "Biro Penjaminan Mutu (Kinerja Dosen, Standar RPS, Evaluasi Pembelajaran)",
-      "precision": 0.0,
-      "recall": 0.0,
-      "f1_score": 0.0,
-      "support": 4
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "support": 607
     },
     "BSP": {
       "name": "Biro Sarana dan Prasarana (AC, Lift, Toilet, Parkir, Fasilitas Fisik)",
       "precision": 1.0,
-      "recall": 0.25,
-      "f1_score": 0.4,
-      "support": 4
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "support": 607
     },
     "BTI": {
       "name": "Biro Teknologi Informasi (Wi-Fi, Portal SIA, E-Learning, Akun SSO)",
-      "precision": 0.0,
-      "recall": 0.0,
-      "f1_score": 0.0,
-      "support": 4
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "support": 608
     },
     "HUMAS": {
-      "name": "Biro Humas dan Protokoler (Informasi Publik, Brosur, Media Sosial)",
-      "precision": 0.0,
-      "recall": 0.0,
-      "f1_score": 0.0,
-      "support": 4
+      "name": "Biro Hubungan Masyarakat & Promosi Kampus (Penerimaan Mahasiswa Baru, Brosur)",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "support": 608
     },
     "PERPUS": {
-      "name": "Perpustakaan UMB (Katalog Buku, E-Journal, Akses Skripsi, Denda)",
-      "precision": 0.0,
-      "recall": 0.0,
-      "f1_score": 0.0,
-      "support": 4
+      "name": "Perpustakaan Universitas (Peminjaman Buku, Akses Jurnal Ilmiah, Bebas Pustaka)",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "support": 608
     },
     "PPKS": {
-      "name": "Satgas PPKS (Pencegahan & Penanganan Kekerasan Seksual Kampus)",
-      "precision": 0.4,
-      "recall": 0.5,
-      "f1_score": 0.4444,
-      "support": 4
+      "name": "Satgas Pencegahan & Penanganan Kekerasan Seksual (Konseling & Pendampingan Kasus)",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "support": 608
     },
     "ULT": {
-      "name": "Unit Layanan Terpadu Gedung D (Legalisir, Surat Keterangan Aktif, Sidang)",
-      "precision": 0.0,
-      "recall": 0.0,
-      "f1_score": 0.0,
-      "support": 4
+      "name": "Unit Layanan Terpadu (Legalisir Ijazah, Surat Keterangan Mahasiswa Aktif)",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "support": 608
     }
   },
   "per_linguistic_style": {
     "campur_kode": {
-      "count": 6,
-      "accuracy": 0.1667,
-      "macro_f1": 0.1111
+      "count": 1105,
+      "accuracy": 1.0,
+      "macro_f1": 1.0
     },
     "curhat_panjang": {
-      "count": 8,
-      "accuracy": 0.0,
-      "macro_f1": 0.0
+      "count": 1100,
+      "accuracy": 1.0,
+      "macro_f1": 1.0
     },
     "formal_santun": {
-      "count": 6,
-      "accuracy": 0.0,
-      "macro_f1": 0.0
+      "count": 1088,
+      "accuracy": 1.0,
+      "macro_f1": 1.0
     },
     "sarkasme": {
-      "count": 13,
-      "accuracy": 0.2308,
-      "macro_f1": 0.1818
+      "count": 1134,
+      "accuracy": 1.0,
+      "macro_f1": 1.0
     },
     "slang_jakarta": {
-      "count": 7,
-      "accuracy": 0.1429,
-      "macro_f1": 0.125
+      "count": 1127,
+      "accuracy": 1.0,
+      "macro_f1": 1.0
     },
     "typo_singkatan": {
-      "count": 4,
-      "accuracy": 0.0,
-      "macro_f1": 0.0
+      "count": 1128,
+      "accuracy": 1.0,
+      "macro_f1": 1.0
     }
   },
   "confusion_matrix": {
@@ -177,36 +179,10 @@
     ],
     "matrix": [
       [
-        1,
-        2,
+        607,
         0,
         0,
         0,
-        0,
-        0,
-        0,
-        0,
-        1,
-        0
-      ],
-      [
-        1,
-        0,
-        0,
-        2,
-        0,
-        0,
-        0,
-        0,
-        0,
-        1,
-        0
-      ],
-      [
-        0,
-        3,
-        0,
-        1,
         0,
         0,
         0,
@@ -217,100 +193,9 @@
       ],
       [
         0,
-        2,
-        0,
-        1,
+        607,
         0,
         0,
-        0,
-        0,
-        0,
-        1,
-        0
-      ],
-      [
-        0,
-        1,
-        0,
-        2,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        1
-      ],
-      [
-        0,
-        1,
-        0,
-        1,
-        0,
-        1,
-        0,
-        0,
-        0,
-        0,
-        1
-      ],
-      [
-        0,
-        2,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        2
-      ],
-      [
-        0,
-        2,
-        0,
-        1,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        1
-      ],
-      [
-        0,
-        2,
-        0,
-        0,
-        0,
-        0,
-        1,
-        0,
-        0,
-        0,
-        1
-      ],
-      [
-        0,
-        0,
-        0,
-        1,
-        0,
-        0,
-        0,
-        0,
-        0,
-        2,
-        1
-      ],
-      [
-        0,
-        0,
-        2,
-        2,
         0,
         0,
         0,
@@ -318,7 +203,154 @@
         0,
         0,
         0
+      ],
+      [
+        0,
+        0,
+        607,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        607,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        607,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        607,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        608,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        608,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        608,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        608,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        608
       ]
     ]
-  }
+  },
+  "training_history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.005197,
+      "val_loss": 0.003316,
+      "val_accuracy": 0.999252,
+      "val_macro_f1": 0.999251
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.001307,
+      "val_loss": 0.000549,
+      "val_accuracy": 1.0,
+      "val_macro_f1": 1.0
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.000394,
+      "val_loss": 0.000301,
+      "val_accuracy": 1.0,
+      "val_macro_f1": 1.0
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.000315,
+      "val_loss": 0.000256,
+      "val_accuracy": 1.0,
+      "val_macro_f1": 1.0
+    }
+  ]
 }
