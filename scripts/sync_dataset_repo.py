@@ -2,6 +2,7 @@ import csv
 import json
 import os
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 from huggingface_hub import HfApi, login
@@ -11,11 +12,14 @@ if hasattr(sys.stdout, "reconfigure"):
 
 # ==============================================================================
 # SCRIPT SINKRONISASI DATASET PUBLIK & GATEWAY SANITASI OTOMATIS (ADR-015)
-# Repositori Target: YogaSWD/indonesian-campus-complaints (Hugging Face Hub)
+# Repositori Target:
+# 1. Hugging Face Hub: YogaSWD/indonesian-campus-complaints
+# 2. GitHub Dataset: YogUNI/indonesian-campus-complaints
 # ==============================================================================
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-REPO_ID = "YogaSWD/indonesian-campus-complaints"
+HF_REPO_ID = "YogaSWD/indonesian-campus-complaints"
+GITHUB_REPO_URL = "https://github.com/YogUNI/indonesian-campus-complaints.git"
 PUBLIC_STAGING_DIR = PROJECT_ROOT / "data" / "public_export"
 
 BIRO_DIR = PROJECT_ROOT / "data" / "biro"
@@ -64,12 +68,9 @@ def run_sanitization_gateway():
 
 def prepare_staging_directory(biro_files):
     """Menyiapkan folder staging data/public_export/ dengan struktur bersih."""
-    print("\n[GATEWAY 2/3] Menyiapkan Staging Directory untuk Hugging Face...")
+    print("\n[GATEWAY 2/3] Menyiapkan Staging Directory untuk Publik (HF & GitHub)...")
 
-    if PUBLIC_STAGING_DIR.exists():
-        shutil.rmtree(PUBLIC_STAGING_DIR)
     PUBLIC_STAGING_DIR.mkdir(parents=True, exist_ok=True)
-
     staging_data_dir = PUBLIC_STAGING_DIR / "data"
     staging_data_dir.mkdir(parents=True, exist_ok=True)
 
@@ -211,22 +212,40 @@ If you use this dataset or the accompanying dictionaries in your research, pleas
 
 def upload_to_huggingface():
     """Mengunggah folder staging publik langsung ke Hugging Face Hub."""
-    print(f"\n[GATEWAY 3/3] Mengunggah Dataset ke Hugging Face ({REPO_ID})...")
+    print(f"\n[GATEWAY 3a/3] Mengunggah Dataset ke Hugging Face ({HF_REPO_ID})...")
 
     api = HfApi()
     user = api.whoami()
     print(f" -> Terautentikasi sebagai: {user['name']} ({user.get('email', '')})")
 
-    upload_result = api.upload_folder(
+    api.upload_folder(
         folder_path=str(PUBLIC_STAGING_DIR),
-        repo_id=REPO_ID,
+        repo_id=HF_REPO_ID,
         repo_type="dataset",
-        commit_message="feat(dataset): sync sanitized 4.050 BSP complaints and 10.372 Lukman dictionaries"
+        commit_message="feat(dataset): sync latest sanitized campus complaints dataset"
     )
-    print("\n" + "=" * 70)
-    print(f"🚀 [SUKSES TOTAL] Dataset berhasil disinkronkan ke Hugging Face!")
-    print(f"URL Publik: https://huggingface.co/datasets/{REPO_ID}")
-    print("=" * 70 + "\n")
+    print(f" -> [OK] Berhasil disinkronkan ke Hugging Face: https://huggingface.co/datasets/{HF_REPO_ID}")
+
+
+def upload_to_github():
+    """Mengunggah folder staging publik langsung ke GitHub Repository."""
+    print(f"\n[GATEWAY 3b/3] Mengunggah Dataset ke GitHub ({GITHUB_REPO_URL})...")
+
+    git_dir = PUBLIC_STAGING_DIR / ".git"
+    if not git_dir.exists():
+        subprocess.run(["git", "init"], cwd=PUBLIC_STAGING_DIR, check=True)
+        subprocess.run(["git", "branch", "-M", "main"], cwd=PUBLIC_STAGING_DIR, check=True)
+        subprocess.run(["git", "remote", "add", "origin", GITHUB_REPO_URL], cwd=PUBLIC_STAGING_DIR, check=True)
+
+    subprocess.run(["git", "add", "."], cwd=PUBLIC_STAGING_DIR, check=True)
+
+    diff_check = subprocess.run(["git", "status", "--porcelain"], cwd=PUBLIC_STAGING_DIR, capture_output=True, text=True)
+    if diff_check.stdout.strip():
+        subprocess.run(["git", "commit", "-m", "feat(dataset): sync latest sanitized campus complaints dataset"], cwd=PUBLIC_STAGING_DIR, check=True)
+        subprocess.run(["git", "push", "origin", "main"], cwd=PUBLIC_STAGING_DIR, check=True)
+        print(f" -> [OK] Berhasil disinkronkan ke GitHub: https://github.com/YogUNI/indonesian-campus-complaints")
+    else:
+        print(f" -> [OK] GitHub repository sudah up to date.")
 
 
 def main():
@@ -234,6 +253,13 @@ def main():
         biro_files = run_sanitization_gateway()
         prepare_staging_directory(biro_files)
         upload_to_huggingface()
+        upload_to_github()
+
+        print("\n" + "=" * 70)
+        print("🚀 [SUKSES TOTAL] Dataset berhasil disinkronkan ke 2 Repositori Publik!")
+        print(f"1. Hugging Face: https://huggingface.co/datasets/{HF_REPO_ID}")
+        print(f"2. GitHub Repo : https://github.com/YogUNI/indonesian-campus-complaints")
+        print("=" * 70 + "\n")
     except Exception as e:
         print(f"\n[ERROR] Gagal melakukan sinkronisasi dataset: {e}", file=sys.stderr)
         sys.exit(1)
