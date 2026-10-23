@@ -7,11 +7,11 @@
 ## Ringkasan saat ini
 - Milestone aktif: M6/M7 Peluncuran Sistem & Konsol Operasional Platform (Mission Control)
 - Dokumen rencana master step-by-step: `docs/22_MASTER_DEVELOPMENT_PLAN.md` (Step 20 - 24 Fase Operasional Sistem Lengkap Selesai; Step 34 & Step 36 Knowledge Base & UI RAG SOP Lengkap Selesai)
-- Tugas sedang dikerjakan: Step 15 (Stratified Data Splitting & JSONL Exporter SFT) — [SUB-LANGKAH AKTIF: Step 15C (Penyegelan Kriptografis SHA-256 Data Uji, Proteksi Read-Only & Ratifikasi ADR-007) sesuai ADR-016 Single-Task Deep Focus Protocol]
-- Selesai baru saja: (0) Selesai tuntas Step 15B: Algoritma Stratified Split Ilmiah 70% Train, 15% Val, 15% Test & Audit Zero-Leakage (`scripts/split_dataset.py`), mempartisi 44.550 data masif dengan random seed 42 menjadi Train (31.185 baris / tepat 2.835 per biro), Val (6.682 baris / 607-608 per biro), dan Test Locked (6.683 baris / 607-608 per biro), verifikasi matematis 100% zero-leakage pairwise disjoint pada ID, teks raw, dan teks masked, menjaga sebaran 6 gaya bahasa mahasiswa dengan variansi < 0.04%, menghasilkan `split_report.json` dan `split_report_summary.md`, tervalidasi 110/110 pytest backend; (1) Selesai tuntas Step 15A: Audit Konsolidasi 44.550 Data Pra-Split & Profiling Matriks 11 Biro UMB (`scripts/consolidate_datasets.py`);
+- Tugas sedang dikerjakan: Step 15 (Stratified Data Splitting & JSONL Exporter SFT) — [SUB-LANGKAH AKTIF: Step 15D (Engine Ekspor Format JSONL Google AI Studio & SFT Tuning) sesuai ADR-016 Single-Task Deep Focus Protocol]
+- Selesai baru saja: (0) Selesai tuntas Step 15C: Penyegelan Kriptografis SHA-256 Data Uji, Proteksi Read-Only & Ratifikasi ADR-007 (`scripts/lock_test_set.py` & `scripts/verify_test_lock.py`), mengunci 6.683 baris data uji di `data/splits/test_locked/test.csv`, menghitung dan memvalidasi sidik jari SHA-256 `2febf653aa1b87c24d6dc6262f897630c69cc4f7d4587f87e8c76c8ce7aa01c9`, proteksi read-only OS level Windows aktif, dan ratifikasi resmi ADR-007 di `docs/15_DECISIONS_AND_GLOSSARY.md` sesuai Aturan Wajib #1 AGENTS.md; (1) Selesai tuntas Step 15B: Algoritma Stratified Split Ilmiah 70% Train, 15% Val, 15% Test & Audit Zero-Leakage (`scripts/split_dataset.py`);
 - Arahan Dosen NLP & Kebutuhan Demo: Dataset 4.000+ data per unit untuk pematangan model klasifikasi lokal (IndoBERT Colab GPU) dan evaluasi zero/few-shot LLM Gemini tanpa miss; stratified split 70% Train (~31.185 data), 15% Val (~6.682 data), 15% Test Locked (~6.683 data) dari total 44.550 data masif.
 - Hambatan: —
-- Keputusan menunggu manusia: — (Step 15B selesai tuntas dengan 100% zero-leakage; siap melangkah ke Step 15C Penyegelan Kriptografis SHA-256 Data Uji, Proteksi Read-Only & Ratifikasi ADR-007).
+- Keputusan menunggu manusia: — (Step 15C selesai tuntas dengan segel SHA-256 terverifikasi; siap melangkah ke Step 15D Engine Ekspor Format JSONL Google AI Studio & SFT Tuning).
 
 ## Milestone
 
@@ -212,6 +212,8 @@
 | 2026-10-23 | Yoga / Agen | ADR-016 (Single-Task Deep Focus) | Ratifikasi ADR-016: Pemecahan Step 15 menjadi 5 sub-langkah mikro terisolasi (Step 15A s.d. 15E) untuk audit, stratified split, penyegelan SHA-256, dan ekspor JSONL | main (f4d17f0) |
 | 2026-10-23 | Yoga / Agen | Step 15A (Audit & Profiling 44.550) | Eksekusi tuntas Step 15A: Audit konsolidasi pra-split 11 berkas biro (`scripts/consolidate_datasets.py`), resolusi tabrakan duplikat masking di 5 biro (BAK, BAP, BIMA, BPM, BTI), verifikasi keunikan 100% 44.550 data pada `id`, `text_raw`, dan `text_masked`, verbatim evidence matching 100%, pembentukan `dataset_master_44550.csv`, `dataset_profile.json`, dan `dataset_profile_summary.md`, validasi 110/110 pytest & 25/25 vitest passing | main |
 | 2026-10-23 | Yoga / Agen | Step 15B (Stratified Split & Zero-Leakage) | Eksekusi tuntas Step 15B: Algoritma Stratified Split Ilmiah (`scripts/split_dataset.py`, random_seed=42) mempartisi 44.550 data menjadi Train (31.185 baris / 70%), Val (6.682 baris / 15%), dan Test Locked (6.683 baris / 15%), 100% tepat 2.835 data per biro di Train, audit matematis zero-leakage 100% pairwise disjoint pada ID, teks mentah, dan teks tersamar, variansi proporsi 6 gaya bahasa < 0.04%, menghasilkan `split_report.json` dan `split_report_summary.md`, validasi 110/110 pytest passing | main |
+| 2026-10-23 | Yoga / Agen | Step 15C (Penyegelan SHA-256 Data Uji) | Eksekusi tuntas Step 15C: Penyegelan kriptografis 6.683 baris data uji `data/splits/test_locked/test.csv`, pembuatan `checksum.sha256` (`2febf653aa1b87c24d6dc6262f897630c69cc4f7d4587f87e8c76c8ce7aa01c9`), penguncian hak akses Read-Only via `attrib +r`, pembuatan `scripts/lock_test_set.py` & `scripts/verify_test_lock.py`, serta ratifikasi resmi ADR-007 di `docs/15_DECISIONS_AND_GLOSSARY.md` sesuai Aturan Wajib #1 | main |
+
 
 
 

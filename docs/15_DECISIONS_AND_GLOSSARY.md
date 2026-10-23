@@ -43,11 +43,12 @@ Format: `ADR-nnn · tanggal · status (diusulkan/diterima/diganti) · keputusan 
 - Alasan: tiga orang dan tiga agen menulis ke satu repo; `main` yang rusak menghentikan semua; data/rahasia yang masuk Git sulit ditarik.
 - Dokumen terdampak: `19`, `12`, `AGENTS.md`, `16`, `14`, `18`, `.github/`.
 
-### ADR-007 · TBD · diusulkan · Nilai ambang
-- `CONFIDENCE_THRESHOLD`: TBD (dari val)
-- `DUP_THRESHOLD_HIGH/LOW`: TBD (dari val)
-- Hash SHA256 `test.csv`: TBD (T-13)
+### ADR-007 · 2026-10-23 · diterima · Penyegelan Kriptografis Data Uji & Nilai Ambang Evaluasi
+- Hash SHA-256 `test.csv` (6.683 baris teranotasi 11 kolom): `2febf653aa1b87c24d6dc6262f897630c69cc4f7d4587f87e8c76c8ce7aa01c9` (disegel resmi pada Step 15C melalui `scripts/lock_test_set.py` dengan atribut OS *Read-Only* dan verifikasi `scripts/verify_test_lock.py` sesuai Aturan Wajib #1 `AGENTS.md`).
+- `CONFIDENCE_THRESHOLD`: TBD (dari tuning val)
+- `DUP_THRESHOLD_HIGH/LOW`: TBD (dari tuning val)
 - Konfigurasi beku untuk evaluasi akhir (prompt, k, penyedia, model, tanggal): TBD (T-32)
+
 
 ### ADR-008 · TBD · diusulkan · Penyedia LLM utama dan cadangan
 - Isi setelah T-03 dan T-31 (nama model dan tanggal tercatat).
