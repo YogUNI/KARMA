@@ -1,79 +1,79 @@
 {
   "model": "Latent Semantic Analysis (LSA / TruncatedSVD) + K-Means",
-  "dataset_size": 13350,
+  "dataset_size": 16350,
   "vocabulary_size": 2500,
   "number_of_topics": 7,
-  "explained_variance_ratio_sum": 0.07604408206076738,
+  "explained_variance_ratio_sum": 0.07412322861857636,
   "topics": [
     {
       "topic_id": 1,
       "title": "Fasilitas Fisik, Aset Kampus & Kenyamanan Belajar (BSP)",
-      "dominant_biro": "BAP",
-      "sample_count": 3187,
-      "sample_percentage": 23.87,
+      "dominant_biro": "BSP",
+      "sample_count": 3014,
+      "sample_percentage": 18.43,
       "top_keywords": [
         "biro_akademik_bap",
-        "sarpras",
         "tlg",
+        "penjaminan_mutu_bpm",
         "umb",
-        "bikin",
         "mahasiswa",
+        "mutu",
+        "bikin",
         "lapor",
-        "segera",
-        "gercep",
-        "akademik"
+        "sarpras",
+        "nim"
       ],
       "representative_core_subjects": [
-        "Akses pengisian KRS terkunci di sistem karena status keuangan belum divalidasi oleh BAK",
-        "Akses pengisian KRS terkunci di sistem karena status keuangan belum divalidasi oleh BAK",
-        "Akses pengisian KRS terkunci di sistem karena status keuangan belum divalidasi oleh BAK",
-        "Akses pengisian KRS terkunci di sistem karena status keuangan belum divalidasi oleh BAK",
-        "Akses pengisian KRS terkunci di sistem karena status keuangan belum divalidasi oleh BAK"
+        "Pengisian Kartu Rencana Studi (KRS) di portal SIA tidak dapat diakses dan mengalami kendala sistem",
+        "Pengisian Kartu Rencana Studi (KRS) di portal SIA tidak dapat diakses dan mengalami kendala sistem",
+        "Persetujuan validasi (ACC) KRS oleh Dosen Pembimbing Akademik belum diproses mendekati batas akhir",
+        "Jadwal perkuliahan mata kuliah Tugas Akhir dan Skripsi bentrok dengan jadwal mata kuliah lain di portal SIA",
+        "Mata kuliah Mekanika Rekayasa kurikulum wajib tidak muncul dalam daftar pilihan kelas KRS di SIA"
       ]
     },
     {
       "topic_id": 2,
       "title": "Administrasi Akademik, Pengisian KRS & Jadwal Kuliah (BAP)",
-      "dominant_biro": "BPM",
-      "sample_count": 5243,
-      "sample_percentage": 39.27,
+      "dominant_biro": "BSP",
+      "sample_count": 423,
+      "sample_percentage": 2.59,
       "top_keywords": [
-        "biro_akademik_bap",
-        "akademik",
-        "perihal",
-        "bagian",
-        "kartu_rencana_studi",
-        "bagian akademik",
-        "administrasi",
-        "perkuliahan",
-        "yth",
-        "portal"
+        "all",
+        "students super",
+        "super",
+        "super frustrated",
+        "asap",
+        "all students",
+        "makes",
+        "asap makes",
+        "students",
+        "frustrated during"
       ],
       "representative_core_subjects": [
-        "Nomor Virtual Account pembayaran Bank BCA berstatus kadaluarsa (expired) dan gagal di-generate ulang di portal BAK",
-        "Pemberlakuan denda keterlambatan SPP sebesar Rp 500.000 membengkak tanpa adanya pemberitahuan resmi dari BAK",
-        "Akses pengisian KRS terkunci di sistem karena status keuangan belum divalidasi oleh BAK",
-        "Pemberlakuan denda keterlambatan SPP sebesar Rp 500.000 membengkak tanpa adanya pemberitahuan resmi dari BAK",
-        "Status pembayaran UKT via Virtual Account Bank Mandiri belum tersinkronisasi lunas di portal SIA sudah sejak 5 hari lalu"
+        "Pengisian Kartu Rencana Studi (KRS) di portal SIA tidak dapat diakses dan mengalami kendala sistem",
+        "Persetujuan validasi (ACC) KRS oleh Dosen Pembimbing Akademik belum diproses mendekati batas akhir",
+        "Jadwal perkuliahan mata kuliah Manajemen Keuangan bentrok dengan jadwal mata kuliah lain di portal SIA",
+        "Mata kuliah Kerja Praktik dan Magang kurikulum wajib tidak muncul dalam daftar pilihan kelas KRS di SIA",
+        "Nilai akhir semester mata kuliah Public Relations belum diinput dosen ke KHS portal SIA"
       ]
     },
     {
       "topic_id": 3,
       "title": "Infrastruktur IT, Server Portal SIA & Jaringan WiFi (BTI)",
       "dominant_biro": "BSP",
-      "sample_count": 306,
-      "sample_percentage": 2.29,
+      "sample_count": 446,
+      "sample_percentage": 2.73,
       "top_keywords": [
-        "biro_akademik_bap",
-        "please",
-        "during",
-        "super",
-        "frustrated during",
-        "students",
-        "please fix",
-        "super frustrated",
-        "asap",
-        "all students"
+        "mutu",
+        "penjaminan_mutu_bpm",
+        "penjaminan mutu",
+        "penjaminan",
+        "dosen",
+        "pengajaran",
+        "perihal",
+        "tim",
+        "evaluasi",
+        "penjaminan_mutu_bpm umb"
       ],
       "representative_core_subjects": [
         "Pengisian Kartu Rencana Studi (KRS) di portal SIA tidak dapat diakses dan mengalami kendala sistem",
@@ -87,104 +87,104 @@
       "topic_id": 4,
       "title": "Keuangan Mahasiswa, Sinkronisasi UKT & Virtual Account (BAK)",
       "dominant_biro": "BSP",
-      "sample_count": 309,
-      "sample_percentage": 2.31,
+      "sample_count": 330,
+      "sample_percentage": 2.02,
       "top_keywords": [
         "tlg",
         "responnya",
         "tlg responnya",
         "tkt",
-        "lapor",
+        "penjaminan_mutu_bpm",
         "kmrn tkt",
-        "knp2",
-        "tkt knp2",
-        "knp2 tlg",
-        "kmrn"
+        "kmrn",
+        "lapor",
+        "smstr",
+        "tkt knp2"
       ],
       "representative_core_subjects": [
-        "Informasi jadwal pembukaan periode pengisian KRS belum dibuka sesuai kalender akademik",
-        "Jadwal perkuliahan mata kuliah Kalkulus Diferensial dan Integral bentrok dengan jadwal mata kuliah lain di portal SIA",
-        "Kapasitas kuota kelas mata kuliah wajib Pancasila dan Kewarganegaraan telah penuh dan membutuhkan kelas paralel tambahan",
-        "Nilai akhir semester mata kuliah Pemrograman Web belum diinput dosen ke KHS portal SIA",
-        "Nilai akhir semester mata kuliah Ekonomi Makro belum diinput dosen ke KHS portal SIA"
+        "Pengisian Kartu Rencana Studi (KRS) di portal SIA tidak dapat diakses dan mengalami kendala sistem",
+        "Pengisian Kartu Rencana Studi (KRS) di portal SIA tidak dapat diakses dan mengalami kendala sistem",
+        "Pengisian Kartu Rencana Studi (KRS) di portal SIA tidak dapat diakses dan mengalami kendala sistem",
+        "Persetujuan validasi (ACC) KRS oleh Dosen Pembimbing Akademik belum diproses mendekati batas akhir",
+        "Mahasiswa tidak kebagian alokasi kelas mata kuliah wajib Keamanan Siber dan Kriptografi akibat kuota terbatas"
       ]
     },
     {
       "topic_id": 5,
       "title": "Audit Mutu Pembelajaran, Kinerja & Etika Pengajaran Dosen (BPM)",
       "dominant_biro": "BAP",
-      "sample_count": 1418,
-      "sample_percentage": 10.62,
+      "sample_count": 1998,
+      "sample_percentage": 12.22,
       "top_keywords": [
+        "bonus",
+        "kesabaran",
         "diajak",
-        "serasa diajak",
-        "mantap",
         "uji kesabaran",
         "uji",
-        "serasa",
-        "kesabaran",
-        "bonus",
         "diajak uji",
-        "fasilitas"
+        "serasa diajak",
+        "mantap",
+        "serasa",
+        "biro_akademik_bap"
       ],
       "representative_core_subjects": [
+        "Status pembayaran UKT via Virtual Account Bank Mandiri belum tersinkronisasi lunas di portal SIA sudah 2 hari yang lalu",
         "Permohonan dispensasi cicilan pembayaran uang kuliah tahap 4 belum diproses pihak BAK",
+        "Status pembayaran UKT via Virtual Account Bank Mandiri belum tersinkronisasi lunas di portal SIA sudah sejak 5 hari lalu",
         "Permohonan dispensasi cicilan pembayaran uang kuliah tahap 4 belum diproses pihak BAK",
-        "Permohonan dispensasi cicilan pembayaran uang kuliah tahap 3 belum diproses pihak BAK",
-        "Permohonan dispensasi cicilan pembayaran uang kuliah tahap 4 belum diproses pihak BAK",
-        "Permohonan dispensasi cicilan pembayaran uang kuliah tahap 4 belum diproses pihak BAK"
+        "Permohonan dispensasi cicilan pembayaran uang kuliah tahap 3 belum diproses pihak BAK"
       ]
     },
     {
       "topic_id": 6,
       "title": "Kegiatan Ormawa, Dana Organisasi & Prestasi Kemahasiswaan (BIMA)",
-      "dominant_biro": "BSP",
-      "sample_count": 285,
-      "sample_percentage": 2.13,
+      "dominant_biro": "BPM",
+      "sample_count": 3160,
+      "sample_percentage": 19.33,
       "top_keywords": [
-        "team",
-        "from",
-        "honestly",
-        "immediate",
-        "need",
-        "seriously need",
-        "need immediate",
-        "seriously",
-        "maintenance",
-        "problem"
+        "biro_akademik_bap",
+        "akademik",
+        "tlg",
+        "memohon",
+        "kartu_rencana_studi",
+        "portal",
+        "yth",
+        "sehubungan",
+        "bagian akademik",
+        "tkt"
       ],
       "representative_core_subjects": [
         "Pengisian Kartu Rencana Studi (KRS) di portal SIA tidak dapat diakses dan mengalami kendala sistem",
-        "Persetujuan validasi (ACC) KRS oleh Dosen Pembimbing Akademik belum diproses mendekati batas akhir",
-        "Jadwal perkuliahan mata kuliah Manajemen Keuangan bentrok dengan jadwal mata kuliah lain di portal SIA",
-        "Mata kuliah Kerja Praktik dan Magang kurikulum wajib tidak muncul dalam daftar pilihan kelas KRS di SIA",
-        "Nilai akhir semester mata kuliah Public Relations belum diinput dosen ke KHS portal SIA"
+        "Pengisian Kartu Rencana Studi (KRS) di portal SIA tidak dapat diakses dan mengalami kendala sistem",
+        "Pengisian Kartu Rencana Studi (KRS) di portal SIA tidak dapat diakses dan mengalami kendala sistem",
+        "Pengisian Kartu Rencana Studi (KRS) di portal SIA tidak dapat diakses dan mengalami kendala sistem",
+        "Pengisian KRS mahasiswa terkunci oleh sistem SIA sehingga tidak bisa menambah/mengubah mata kuliah"
       ]
     },
     {
       "topic_id": 7,
       "title": "Kekerasan Seksual, Perundungan & Perlindungan Mahasiswa (PPKS)",
-      "dominant_biro": "BSP",
-      "sample_count": 2602,
-      "sample_percentage": 19.49,
+      "dominant_biro": "BAP",
+      "sample_count": 6979,
+      "sample_percentage": 42.69,
       "top_keywords": [
-        "satgas_ppks",
-        "tlg",
-        "memohon",
-        "dilakukan",
-        "kepada",
-        "segera dilakukan",
-        "memohon perhatian",
-        "kepada pengelola",
-        "tkt",
-        "pengelola"
+        "ingin menginformasikan",
+        "bahwa terjadi",
+        "menginformasikan bahwa",
+        "menginformasikan",
+        "bahwa",
+        "terjadi",
+        "ingin",
+        "terjadi kendala",
+        "biro",
+        "tlg"
       ],
       "representative_core_subjects": [
-        "Pencetakan transkrip akademik sementara/akhir belum diselesaikan oleh bagian evaluasi BAP",
-        "Kepastian tanggal pelaksanaan dan gladi resik periode wisuda belum diumumkan BAP",
-        "Kepastian tanggal pelaksanaan dan gladi resik periode wisuda belum diumumkan BAP",
-        "Kendala sistem dan sinkronisasi berkas pendaftaran wisuda di portal BAP",
-        "Prosedur administrasi pengunduran diri kuliah atau perpindahan program studi di BAP belum ada kepastian"
+        "Nomor Virtual Account pembayaran Bank BCA berstatus kadaluarsa (expired) dan gagal di-generate ulang di portal BAK",
+        "Pemberlakuan denda keterlambatan SPP sebesar Rp 500.000 membengkak tanpa adanya pemberitahuan resmi dari BAK",
+        "Akses pengisian KRS terkunci di sistem karena status keuangan belum divalidasi oleh BAK",
+        "Pemberlakuan denda keterlambatan SPP sebesar Rp 500.000 membengkak tanpa adanya pemberitahuan resmi dari BAK",
+        "Status pembayaran UKT via Virtual Account Bank Mandiri belum tersinkronisasi lunas di portal SIA sudah sejak 5 hari lalu"
       ]
     }
   ],
@@ -194,60 +194,60 @@
     "children": [
       {
         "id": "topic_1",
-        "name": "[BAP] Fasilitas Fisik, Aset Kampus & Kenyamanan Belajar",
+        "name": "[BSP] Fasilitas Fisik, Aset Kampus & Kenyamanan Belajar",
         "metrics": {
-          "volume": 3187,
-          "share": "23.87%"
+          "volume": 3014,
+          "share": "18.43%"
         },
         "keywords": [
           "biro_akademik_bap",
-          "sarpras",
           "tlg",
+          "penjaminan_mutu_bpm",
           "umb",
-          "bikin",
-          "mahasiswa"
+          "mahasiswa",
+          "mutu"
         ],
         "sub_issues": [
-          "Akses pengisian KRS terkunci di sistem karena status keuangan belum divalidasi oleh BAK",
-          "Akses pengisian KRS terkunci di sistem karena status keuangan belum divalidasi oleh BAK",
-          "Akses pengisian KRS terkunci di sistem karena status keuangan belum divalidasi oleh BAK"
+          "Pengisian Kartu Rencana Studi (KRS) di portal SIA tidak dapat diakses dan mengalami kendala sistem",
+          "Pengisian Kartu Rencana Studi (KRS) di portal SIA tidak dapat diakses dan mengalami kendala sistem",
+          "Persetujuan validasi (ACC) KRS oleh Dosen Pembimbing Akademik belum diproses mendekati batas akhir"
         ]
       },
       {
         "id": "topic_2",
-        "name": "[BPM] Administrasi Akademik, Pengisian KRS & Jadwal Kuliah",
+        "name": "[BSP] Administrasi Akademik, Pengisian KRS & Jadwal Kuliah",
         "metrics": {
-          "volume": 5243,
-          "share": "39.27%"
+          "volume": 423,
+          "share": "2.59%"
         },
         "keywords": [
-          "biro_akademik_bap",
-          "akademik",
-          "perihal",
-          "bagian",
-          "kartu_rencana_studi",
-          "bagian akademik"
+          "all",
+          "students super",
+          "super",
+          "super frustrated",
+          "asap",
+          "all students"
         ],
         "sub_issues": [
-          "Nomor Virtual Account pembayaran Bank BCA berstatus kadaluarsa (expired) dan gagal di-generate ulang di portal BAK",
-          "Pemberlakuan denda keterlambatan SPP sebesar Rp 500.000 membengkak tanpa adanya pemberitahuan resmi dari BAK",
-          "Akses pengisian KRS terkunci di sistem karena status keuangan belum divalidasi oleh BAK"
+          "Pengisian Kartu Rencana Studi (KRS) di portal SIA tidak dapat diakses dan mengalami kendala sistem",
+          "Persetujuan validasi (ACC) KRS oleh Dosen Pembimbing Akademik belum diproses mendekati batas akhir",
+          "Jadwal perkuliahan mata kuliah Manajemen Keuangan bentrok dengan jadwal mata kuliah lain di portal SIA"
         ]
       },
       {
         "id": "topic_3",
         "name": "[BSP] Infrastruktur IT, Server Portal SIA & Jaringan WiFi",
         "metrics": {
-          "volume": 306,
-          "share": "2.29%"
+          "volume": 446,
+          "share": "2.73%"
         },
         "keywords": [
-          "biro_akademik_bap",
-          "please",
-          "during",
-          "super",
-          "frustrated during",
-          "students"
+          "mutu",
+          "penjaminan_mutu_bpm",
+          "penjaminan mutu",
+          "penjaminan",
+          "dosen",
+          "pengajaran"
         ],
         "sub_issues": [
           "Pengisian Kartu Rencana Studi (KRS) di portal SIA tidak dapat diakses dan mengalami kendala sistem",
@@ -259,84 +259,84 @@
         "id": "topic_4",
         "name": "[BSP] Keuangan Mahasiswa, Sinkronisasi UKT & Virtual Account",
         "metrics": {
-          "volume": 309,
-          "share": "2.31%"
+          "volume": 330,
+          "share": "2.02%"
         },
         "keywords": [
           "tlg",
           "responnya",
           "tlg responnya",
           "tkt",
-          "lapor",
+          "penjaminan_mutu_bpm",
           "kmrn tkt"
         ],
         "sub_issues": [
-          "Informasi jadwal pembukaan periode pengisian KRS belum dibuka sesuai kalender akademik",
-          "Jadwal perkuliahan mata kuliah Kalkulus Diferensial dan Integral bentrok dengan jadwal mata kuliah lain di portal SIA",
-          "Kapasitas kuota kelas mata kuliah wajib Pancasila dan Kewarganegaraan telah penuh dan membutuhkan kelas paralel tambahan"
+          "Pengisian Kartu Rencana Studi (KRS) di portal SIA tidak dapat diakses dan mengalami kendala sistem",
+          "Pengisian Kartu Rencana Studi (KRS) di portal SIA tidak dapat diakses dan mengalami kendala sistem",
+          "Pengisian Kartu Rencana Studi (KRS) di portal SIA tidak dapat diakses dan mengalami kendala sistem"
         ]
       },
       {
         "id": "topic_5",
         "name": "[BAP] Audit Mutu Pembelajaran, Kinerja & Etika Pengajaran Dosen",
         "metrics": {
-          "volume": 1418,
-          "share": "10.62%"
+          "volume": 1998,
+          "share": "12.22%"
         },
         "keywords": [
+          "bonus",
+          "kesabaran",
           "diajak",
-          "serasa diajak",
-          "mantap",
           "uji kesabaran",
           "uji",
-          "serasa"
+          "diajak uji"
         ],
         "sub_issues": [
+          "Status pembayaran UKT via Virtual Account Bank Mandiri belum tersinkronisasi lunas di portal SIA sudah 2 hari yang lalu",
           "Permohonan dispensasi cicilan pembayaran uang kuliah tahap 4 belum diproses pihak BAK",
-          "Permohonan dispensasi cicilan pembayaran uang kuliah tahap 4 belum diproses pihak BAK",
-          "Permohonan dispensasi cicilan pembayaran uang kuliah tahap 3 belum diproses pihak BAK"
+          "Status pembayaran UKT via Virtual Account Bank Mandiri belum tersinkronisasi lunas di portal SIA sudah sejak 5 hari lalu"
         ]
       },
       {
         "id": "topic_6",
-        "name": "[BSP] Kegiatan Ormawa, Dana Organisasi & Prestasi Kemahasiswaan",
+        "name": "[BPM] Kegiatan Ormawa, Dana Organisasi & Prestasi Kemahasiswaan",
         "metrics": {
-          "volume": 285,
-          "share": "2.13%"
+          "volume": 3160,
+          "share": "19.33%"
         },
         "keywords": [
-          "team",
-          "from",
-          "honestly",
-          "immediate",
-          "need",
-          "seriously need"
+          "biro_akademik_bap",
+          "akademik",
+          "tlg",
+          "memohon",
+          "kartu_rencana_studi",
+          "portal"
         ],
         "sub_issues": [
           "Pengisian Kartu Rencana Studi (KRS) di portal SIA tidak dapat diakses dan mengalami kendala sistem",
-          "Persetujuan validasi (ACC) KRS oleh Dosen Pembimbing Akademik belum diproses mendekati batas akhir",
-          "Jadwal perkuliahan mata kuliah Manajemen Keuangan bentrok dengan jadwal mata kuliah lain di portal SIA"
+          "Pengisian Kartu Rencana Studi (KRS) di portal SIA tidak dapat diakses dan mengalami kendala sistem",
+          "Pengisian Kartu Rencana Studi (KRS) di portal SIA tidak dapat diakses dan mengalami kendala sistem"
         ]
       },
       {
         "id": "topic_7",
-        "name": "[BSP] Kekerasan Seksual, Perundungan & Perlindungan Mahasiswa",
+        "name": "[BAP] Kekerasan Seksual, Perundungan & Perlindungan Mahasiswa",
         "metrics": {
-          "volume": 2602,
-          "share": "19.49%"
+          "volume": 6979,
+          "share": "42.69%"
         },
         "keywords": [
-          "satgas_ppks",
-          "tlg",
-          "memohon",
-          "dilakukan",
-          "kepada",
-          "segera dilakukan"
+          "ingin menginformasikan",
+          "bahwa terjadi",
+          "menginformasikan bahwa",
+          "menginformasikan",
+          "bahwa",
+          "terjadi"
         ],
         "sub_issues": [
-          "Pencetakan transkrip akademik sementara/akhir belum diselesaikan oleh bagian evaluasi BAP",
-          "Kepastian tanggal pelaksanaan dan gladi resik periode wisuda belum diumumkan BAP",
-          "Kepastian tanggal pelaksanaan dan gladi resik periode wisuda belum diumumkan BAP"
+          "Nomor Virtual Account pembayaran Bank BCA berstatus kadaluarsa (expired) dan gagal di-generate ulang di portal BAK",
+          "Pemberlakuan denda keterlambatan SPP sebesar Rp 500.000 membengkak tanpa adanya pemberitahuan resmi dari BAK",
+          "Akses pengisian KRS terkunci di sistem karena status keuangan belum divalidasi oleh BAK"
         ]
       }
     ]
