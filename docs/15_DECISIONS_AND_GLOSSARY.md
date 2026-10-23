@@ -73,6 +73,17 @@ Format: `ADR-nnn · tanggal · status (diusulkan/diterima/diganti) · keputusan 
 - Konsekuensi: Kebutuhan kapasitas penyimpanan dataset meningkat (format CSV terkompresi bersih), generator dataset dirancang modular per biro, waktu fine-tuning IndoBERT Colab T4 membutuhkan ~45-50 menit per epoch, dan akurasi model diproyeksikan melampaui 98%.
 - Dokumen terdampak: `docs/07`, `docs/15`, `docs/22`, `docs/23`, `docs/PROGRESS.md`, `AGENTS.md`.
 
+### ADR-014 · 2026-10-16 · diterima · Wajib Penyerapan Kamus & Leksikon Otentik Lukman (data/dictionaries/*.csv) dalam Generator Dataset Biro
+- Konteks: Folder `data/dictionaries/` telah memuat 4 berkas leksikon komprehensif karya Lukman (10.372 baris `karma_kamus_singkatan_slang.csv`, 1.037 baris `karma_leksikon_sensitif.csv`, 62 pola `karma_aturan_pola_normalisasi.csv`, dan 498 pola `karma_pola_imbuhan_informal.csv`). Agar dataset keluhan mahasiswa per biro (4.000+ data per unit) tidak repetitif dan mencerminkan kosakata riil mahasiswa kampus UMB, generator dataset dilarang hanya mengandalkan template string buatan sendiri.
+- Keputusan:
+  1. Seluruh generator dataset biro (`scripts/generate_<biro>_dataset.py`) **WAJIB membaca dan menyerap secara programatis (via pandas/csv)** data dari `data/dictionaries/karma_kamus_singkatan_slang.csv` berdasarkan pemetaan kategori domain biro masing-masing (`frasa_bsp`: 740, `frasa_bap`: 645, `frasa_bti`: 931, `frasa_kmh`: 665, `frasa_perpus`: 585, `frasa_bak`: 533, `frasa_bop_ult`: 452 & `frasa_ult`: 138, `frasa_humas`: 295, `frasa_lintas`: 672, `frasa_kepuasan`: 290 & `frasa_umbcan`: 265).
+  2. Mengintegrasikan leksikon gaya bahasa (`slang_genz`, `singkatan_konsonan`, `typo_qwerty`, `entitas_umb`) dan aturan imbuhan/normalisasi Lukman ke dalam variasi teks keluhan.
+  3. Mengintegrasikan `karma_leksikon_sensitif.csv` secara penuh untuk dataset `PPKS` (`KSJ`) dan filter kasus sensitif/etik.
+  4. Unit test `backend/tests/test_biro_datasets.py` memverifikasi kehadiran frasa kamus Lukman di dalam dataset yang dihasilkan.
+- Alasan: Menjamin integritas ilmiah, mencegah data artifisial yang terisolasi dari riset tim, dan memaksimalkan pemanfaatan aset leksikon 10.300+ entri yang telah dibangun dengan teliti.
+- Konsekuensi: Script generator dataset per biro mengimpor `pandas`/`csv` dan membaca file kamus secara dinamis sebelum membentuk baris data.
+- Dokumen terdampak: `docs/07`, `docs/15`, `docs/22`, `docs/23`, `docs/PROGRESS.md`, `AGENTS.md`.
+
 ### Template ADR baru
 
 ```
@@ -87,6 +98,7 @@ Format: `ADR-nnn · tanggal · status (diusulkan/diterima/diganti) · keputusan 
 ### Riwayat perubahan kontrak
 - 2026-10-16: Penyelarasan batas wewenang triase biro dan kanal resmi UMB berdasarkan ADR-012 dan riset empiris Haikal. Commit: main.
 - 2026-10-16: Ratifikasi ADR-013: Ekspansi dataset skala ultra-masif 10 Unit Resmi UMB + Satgas PPKS (minimal 4.000+ baris/unit, total 44.000+ data) & protokol fokus 1 biro tuntas bertahap (*Single-Biro Deep Focus Protocol*). Commit: main.
+- 2026-10-16: Ratifikasi ADR-014: Wajib penyerapan kamus & leksikon otentik Lukman (`data/dictionaries/*.csv`) dalam generator dataset 11 biro UMB. Commit: main.
 
 ---
 

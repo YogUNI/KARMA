@@ -183,6 +183,32 @@ Sesuai arahan dosen penguji NLP dan evaluasi mendalam tim KARMA, target dataset 
 
 > 🎯 **Prinsip Fokus Tunggal Per Biro (*Single-Biro Deep Focus Protocol*):**  
 > Agar kualitas dataset benar-benar maksimal, padat, dan matang, **eksekusi pengembangan dataset WAJIB fokus menyelesaikan 1 biro tertentu terlebih dahulu hingga 100% tuntas (4.000+ baris data)** sebelum berpindah ke biro berikutnya. Dilarang membagi fokus ke banyak biro secara setengah-setengah. Setiap file biro harus diaudit bebas duplikat, diverifikasi validitas *evidence span*-nya, dan di-commit langsung di branch `main`.
+>
+> 📖 **Protokol Wajib Integrasi Kamus & Leksikon Otentik Lukman (`data/dictionaries/*.csv`):**  
+> Setiap kali men-generate dataset 4.000+ per biro (Step 14A s.d. 14K), script generator Python (`scripts/generate_<biro>_dataset.py`) **WAJIB membaca langsung (programmatically load via pandas/csv) file kamus dari Lukman di `data/dictionaries/`**, dengan ketentuan:  
+> 1. `data/dictionaries/karma_kamus_singkatan_slang.csv` (10.372 baris):  
+>    - **Wajib menyerap frasa domain spesifik biro terkait** sebagai variasi inti `evidence_span` dan keluhan:  
+>      * `BSP`: kategori `frasa_bsp` (740 entri, 27 klaster kerusakan sarpras kampus UMB)  
+>      * `BAP`: kategori `frasa_bap` (645 entri masalah akademik, KRS, KHS, sidang, nilai)  
+>      * `BTI`: kategori `frasa_bti` (931 entri insiden IT, SIA down, WiFi, proyektor teknis, email)  
+>      * `DITMAWA`: kategori `frasa_kmh` (665 entri ormawa, beasiswa KIP, SKP, dispensasi lomba)  
+>      * `PERPUS`: kategori `frasa_perpus` (585 entri Turnitin, jurnal ScienceDirect/Scopus, bebas pustaka)  
+>      * `BAK`: kategori `frasa_bak` (533 entri UKT, tagihan ganda, VA bank, dispensasi cicilan)  
+>      * `ULT`: kategori `frasa_bop_ult` (452 entri) & `frasa_ult` (138 entri loket fisik Gedung D Lt. Dasar)  
+>      * `HUMAS`: kategori `frasa_humas` (295 entri osTicket Customer Care, informasi umum UMB)  
+>      * `BPM`: kategori `frasa_lintas` (672 entri) & evaluasi mutu dosen/RPS/EDOM  
+>      * `BKP`: kategori `frasa_kepuasan` (290 entri) & `frasa_umbcan` (265 entri survei kepuasan rektorat)  
+>    - **Wajib menyerap leksikon variasi linguistik mahasiswa**:  
+>      * `slang_genz` (119 entri) & `slang` (29 entri)  
+>      * `singkatan_konsonan` (202 entri) & `konjungsi_preposisi` (150 entri)  
+>      * `typo_qwerty` (2.675 entri) untuk fat-finger realism  
+>      * `entitas_umb` (34 entri) & `fasilitas_teknis` (71 entri) untuk grounding lokasi nyata kampus  
+> 2. `data/dictionaries/karma_leksikon_sensitif.csv` (1.037 baris):  
+>    - **Wajib diserap penuh untuk Step 14G (`PPKS` - `KSJ`, 4.000+ data)** serta filter keamanan sensitif (`sensitif_kekerasan_seksual`, `sensitif_perundungan`, `sensitif_kesehatan_mental`, `sensitif_ancaman`, `sensitif_etik`).  
+> 3. `data/dictionaries/karma_aturan_pola_normalisasi.csv` (62 aturan regex) & `karma_pola_imbuhan_informal.csv` (498 entri):  
+>    - Dijadikan acuan pola variasi tata bahasa, imbuhan tidak baku, dan deformasi kalimat percakapan santai.  
+> 
+> ⚠️ **Dilarang keras** hanya mengandalkan template string buatan sendiri yang di-hardcode tanpa programmatically menyerap entri riil yang sudah disusun oleh Lukman di folder `data/dictionaries/`.
 
 #### Step 14A: Dataset Masif Biro Sarana & Prasarana (`BSP` - `FAS`)
 * **Tujuan**: Membangun dataset masif khusus keluhan fisik/sarpras kampus UMB (Gedung D, Menara Tower, Lab B-202, AC mati, proyektor kedap-kedip, lift macet, toilet rusak, parkiran semrawut).

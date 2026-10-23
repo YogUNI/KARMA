@@ -148,13 +148,23 @@ Agar dataset yang dihasilkan benar-benar kaya, padat, dan tidak repetitif, tim p
 2. **Audit Integritas Data**: Setiap file yang selesai wajib lolos uji validasi otomatis (zero empty values, validitas substring `evidence_span`, ketepatan `core_subject` 1 kalimat padat, dan proporsi 5 gaya bahasa seimbang).
 3. **Commit Terisolasi**: Selesai 1 file biro dan diverifikasi 100% hijau, langsung di-commit di branch `main` (`git add data/biro/dataset_<biro>.csv && git commit -m "..."`).
 
-### 12.2 Matriks Distribusi Bahasa Mahasiswa (Per File):
+### 12.2 Protokol Wajib Penyerapan Kamus & Leksikon Otentik Lukman (`data/dictionaries/*.csv`)
+Dalam membangun dataset 4.000+ data per biro, **script generator WAJIB membaca langsung (programmatically load) file-file kamus leksikon yang disusun oleh Lukman di `data/dictionaries/`**. Dilarang hanya mengandalkan template string buatan sendiri.
+
+| Berkas Referensi Lukman | Volume | Pemetaan Kategori & Peran Injeksi Dataset |
+|---|---|---|
+| `karma_kamus_singkatan_slang.csv` | 10.372 baris | **Domain Frasa Biro Wajib Diserap**: <br>• `BSP`: `frasa_bsp` (740 entri, 27 klaster kerusakan fisik)<br>• `BAP`: `frasa_bap` (645 entri masalah KRS, KHS, nilai)<br>• `BTI`: `frasa_bti` (931 entri insiden IT, SSO, WiFi, proyektor)<br>• `DITMAWA`: `frasa_kmh` (665 entri ormawa, beasiswa, SKP)<br>• `PERPUS`: `frasa_perpus` (585 entri Turnitin, jurnal, bebas pustaka)<br>• `BAK`: `frasa_bak` (533 entri UKT, tagihan, dispensasi, VA)<br>• `ULT`: `frasa_bop_ult` (452 entri) & `frasa_ult` (138 entri loket fisik D)<br>• `HUMAS`: `frasa_humas` (295 entri osTicket & info umum)<br>• `BPM`: `frasa_lintas` (672 entri) & mutu dosen/RPS<br>• `BKP`: `frasa_kepuasan` (290 entri) & `frasa_umbcan` (265 entri)<br>**Leksikon Gaya Bahasa**: `slang_genz` (119), `singkatan_konsonan` (202), `typo_qwerty` (2.675), `entitas_umb` (34), `fasilitas_teknis` (71) |
+| `karma_leksikon_sensitif.csv` | 1.037 baris | **Domain Wajib Satgas PPKS (`KSJ`) & Filter Kasus Sensitif**: <br>• `sensitif_kekerasan_seksual` (186 entri)<br>• `sensitif_kesehatan_mental` (221 entri)<br>• `sensitif_etik` (310 entri)<br>• `sensitif_perundungan` (140 entri)<br>• `sensitif_ancaman` (140 entri) |
+| `karma_aturan_pola_normalisasi.csv` | 62 pola | Digunakan sebagai aturan pemodelan deformasi teks regex dan variasi penulisan chat |
+| `karma_pola_imbuhan_informal.csv` | 498 pola | Digunakan sebagai acuan variasi afiksasi/imbuhan informal mahasiswa (*-in, nge-, di-...-in*) |
+
+### 12.3 Matriks Distribusi Bahasa Mahasiswa (Per File):
 - **25% Slang Jaksel & Bahasa Gaul** (*literally, which is, jujurly, salty, fomo, toxic, spill, drop out, gercep, mager*)
 - **25% Singkatan Chat WA/SMS & Typo Fat-Finger** (*dgn, yg, kpn, bgt, kmrn, sdh, blm, tkt, tlg, sm, ac mti neh*)
 - **20% Santun Formal & Birokratis** (*Kepada Yth. Kepala Biro..., Sehubungan dengan kendala..., Bersama surat ini*)
 - **15% Emosional, Panik & Curhat Panjang** (*Kronologi panjang bangun pagi, macet, antre loket, panik terancam DO*)
 - **15% Sarkasme Pedas, Campur Kode & Dialek Daerah** (*"Makasih UMB atas sauna gratis di ruang 402", partikel mah, teh, atuh, dong, rek*)
 
-### 12.3 Standar 11 Kolom Ground Truth:
+### 12.4 Standar 11 Kolom Ground Truth:
 `id`, `text_raw`, `text_masked`, `biro`, `category_code`, `core_subject`, `entities`, `evidence_span`, `urgency`, `sentiment`, `style_tag`.
 Semua file disimpan di `data/biro/` dengan format UTF-8 dan zero missing values.

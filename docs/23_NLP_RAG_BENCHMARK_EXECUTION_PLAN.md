@@ -110,6 +110,9 @@ Tujuan: Membangun dataset skala ultra-masif (target: **4.000+ baris data per bir
 
 > 🎯 **Prinsip Fokus Tunggal Per Biro (*Single-Biro Deep Focus Protocol*):**  
 > Untuk menjaga standar kualitas tinggi dan kedalaman linguistik tiap domain, **eksekusi pengembangan dataset biro wajib difokuskan pada 1 biro tertentu terlebih dahulu hingga 100% tuntas (4.000+ baris)** sebelum berpindah ke unit berikutnya. Dilarang membagi fokus setengah-setengah. Setiap file unit wajib diaudit bebas duplikat, diverifikasi validitas *evidence span*-nya, dan di-commit langsung di branch `main`.
+>
+> 📖 **Protokol Wajib Integrasi Kamus & Leksikon Otentik Lukman (`data/dictionaries/*.csv`):**  
+> Seluruh generator dataset biro (`scripts/generate_<biro>_dataset.py`) **WAJIB membaca langsung (programmatically load) file kamus dari Lukman di `data/dictionaries/`** (`karma_kamus_singkatan_slang.csv` untuk frasa spesifik biro, leksikon slang, singkatan, dan typo; `karma_leksikon_sensitif.csv` untuk PPKS/kasus sensitif; serta aturan normalisasi dan imbuhan informal). Dilarang keras hanya mengandalkan template string hardcoded.
 
 #### Step 1.1: Finalisasi & Generator Dataset Skala Ultra-Masif 10 Unit Resmi UMB + Satgas PPKS (`data/biro/*.csv`)
 * **Tujuan**: Menjawab arahan dosen pembimbing NLP dan keputusan Yoga (Repo Owner) bahwa untuk pematangan model tingkat industri yang sesungguhnya, sistem KARMA memperluas kuantitas menjadi **skala ultra-masif (minimal 4.000+ baris per unit, total 44.000+ s.d. 45.000+ data beranotasi lengkap 11 kolom ground truth)** di 11 unit agar model NLP dan LLM memiliki ketahanan 100% (*zero misrouting*) terhadap variasi bahasa mahasiswa yang sangat bebas.

@@ -197,6 +197,7 @@
 | 2026-10-16 | Yoga / Agen | Riset Empiris Biro (ADR-012) | Integrasi menyeluruh riset Haikal per 15 Oktober 2026: 10 unit UMB, ULT Gedung D Lt. Dasar, hotline resmi, batas wewenang BTI vs BSP & BIMA vs BAK, pembaruan `docs/22`, `docs/23`, `docs/15`, dan `umb_biro_knowledge.json` | main |
 | 2026-10-16 | Yoga / Agen | ADR-013 & Dokumen Ultra-Masif | Ratifikasi ADR-013 Revisi (target 4.000+ data per biro, total 44.000+ data 11 unit UMB) & penetapan Single-Biro Deep Focus Protocol (fokus 1 biro tuntas bertahap), pembaharuan komprehensif `docs/22`, `docs/23`, `docs/15`, `docs/07`, dan `AGENTS.md` | main |
 | 2026-10-23 | Yoga / Agen | Step 14A (NLP/BSP) | Eksekusi tuntas Step 14A: Generator dataset masif Biro Sarana & Prasarana UMB (`scripts/generate_bsp_dataset.py`) menghasilkan 4.050 baris data unik (`data/biro/dataset_bsp_sarpras.csv`), 100% zero duplicate, validasi evidence span verbatim, sebaran 6 gaya bahasa & 12 skenario sarpras, validasi pytest 110/110 lulus | main |
+| 2026-10-23 | Yoga / Agen | ADR-014 & Protokol Kamus Lukman | Ratifikasi ADR-014: Wajib penyerapan kamus & leksikon otentik Lukman (`data/dictionaries/*.csv`, 10.372 baris singkatan/slang, 1.037 baris leksikon sensitif, aturan normalisasi & imbuhan) dalam seluruh generator dataset biro UMB, pembaruan `AGENTS.md`, `docs/22`, `docs/23`, `docs/07`, dan `docs/15` | main |
 
 ## Checkpoint data (diisi manusia mingguan)
 | Minggu | Respons terkumpul | Target | Terlabel | Catatan |

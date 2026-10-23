@@ -71,6 +71,7 @@ Aturan khusus per area ada di `.agents/rules/`. Prompt kerja berulang ada di `.a
 11. **Database PostgreSQL.** Skema hanya berubah lewat Alembic. Jangan menjalankan `DROP`/`TRUNCATE`/`DELETE` massal, `alembic downgrade`, `--reset`, atau `docker compose down -v` pada database `karma`; operasi destruktif hanya pada `karma_test`. Jangan menulis kredensial DB di kode atau `alembic.ini`. Query selalu berparameter (tanpa f-string SQL).
 12. **Kepemilikan & Git.** Jangan mengubah file di folder milik peran lain (`docs/19 §2`) di luar tugas yang eksplisit; Haikal & Lukman wajib kerja di branch fitur dan via PR (dilarang push ke `main`); Yoga (Repo Owner) berhak mengembangkan dan melakukan `git push` ke `main` atas instruksi eksplisit.
 13. **Taksonomi, skema JSON, dan nama endpoint adalah kontrak.** Jangan mengubahnya sendiri. Jika perlu berubah, usulkan perubahan dan tunggu persetujuan, lalu perbarui dokumen terkait dalam commit yang sama.
+14. **Integrasi Kamus Leksikon Lukman.** Seluruh generator dataset biro (`data/biro/*.csv`) WAJIB secara programatis membaca dan menyerap entri kamus otentik karya Lukman di `data/dictionaries/` (`karma_kamus_singkatan_slang.csv`, `karma_leksikon_sensitif.csv`, aturan normalisasi, dan imbuhan). Dilarang membuat dataset biro hanya dari template hardcoded tanpa menyerap leksikon kamus tersebut.
 
 ## 4. Protokol kerja untuk setiap tugas
 
