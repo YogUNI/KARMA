@@ -644,7 +644,7 @@ Fase ini mengimplementasikan konsol kendali misi (*Mission Control*) khusus **Ti
 | **Step 12** | Integrasi Jembatan Frontend (Frontend-Backend Full Wiring) | **Done** ✅ | Yoga |
 | **Step 13** | Deteksi Duplikat Semantik & Pengelompokan Cluster | **Done** ✅ | Haikal / Lukman |
 | **Step 14** | Fondasi Blueprint Generator & Skema Dataset 11 Unit UMB | **Done** ✅ | Haikal / Yoga |
-| **Step 14A** | Dataset Masif Biro Sarana & Prasarana (`BSP` - 4.000+ data) | **In Progress** 🔄 | Haikal / All |
+| **Step 14A** | Dataset Masif Biro Sarana & Prasarana (`BSP` - 4.050 data) | **Done** ✅ | Haikal / Yoga |
 | **Step 14B** | Dataset Masif Biro Administrasi Pembelajaran (`BAP` - 4.000+ data) | **In Progress** 🔄 | Haikal / All |
 | **Step 14C** | Dataset Masif Biro Penjaminan Mutu & Dosen (`BPM` - 4.000+ data) | **In Progress** 🔄 | Haikal / All |
 | **Step 14D** | Dataset Masif Biro Teknologi Informasi (`BTI` - 4.000+ data) | **In Progress** 🔄 | Haikal / All |

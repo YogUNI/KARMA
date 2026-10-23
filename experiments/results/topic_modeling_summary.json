@@ -1,131 +1,105 @@
 {
   "model": "Latent Semantic Analysis (LSA / TruncatedSVD) + K-Means",
-  "dataset_size": 7350,
+  "dataset_size": 10350,
   "vocabulary_size": 2500,
   "number_of_topics": 7,
-  "explained_variance_ratio_sum": 0.06447909648298365,
+  "explained_variance_ratio_sum": 0.05872661568094215,
   "topics": [
     {
       "topic_id": 1,
       "title": "Fasilitas Fisik, Aset Kampus & Kenyamanan Belajar (BSP)",
       "dominant_biro": "BIMA",
-      "sample_count": 872,
-      "sample_percentage": 11.86,
+      "sample_count": 1199,
+      "sample_percentage": 11.58,
       "top_keywords": [
         "tlg",
         "nim",
         "satgas_ppks",
         "mahasiswa",
-        "kuliah",
-        "biro_akademik_bap",
-        "nilai",
         "kampus",
-        "yth",
-        "tkt"
+        "kuliah",
+        "segera",
+        "gedung",
+        "umb",
+        "lapor"
       ],
       "representative_core_subjects": [
         "Penerbitan Surat Keterangan Mahasiswa Aktif (SKMA) di BAP belum selesai sudah hampir 2 minggu",
+        "Verifikasi berkas pendaftaran sidang skripsi tertunda di BAP sudah hampir 2 minggu",
         "Penerbitan Surat Keterangan Mahasiswa Aktif (SKMA) di BAP belum selesai sudah 2 minggu",
         "Penerbitan Surat Keterangan Mahasiswa Aktif (SKMA) di BAP belum selesai sudah hampir 2 minggu",
-        "Penerbitan Surat Keterangan Mahasiswa Aktif (SKMA) di BAP belum selesai sudah 4 hari",
-        "Penerbitan Surat Keterangan Mahasiswa Aktif (SKMA) di BAP belum selesai sudah hampir 2 minggu"
+        "Penerbitan Surat Keterangan Mahasiswa Aktif (SKMA) di BAP belum selesai sudah 4 hari"
       ]
     },
     {
       "topic_id": 2,
       "title": "Administrasi Akademik, Pengisian KRS & Jadwal Kuliah (BAP)",
       "dominant_biro": "BPM",
-      "sample_count": 2126,
-      "sample_percentage": 28.93,
+      "sample_count": 1199,
+      "sample_percentage": 11.58,
       "top_keywords": [
         "satgas_ppks",
-        "satgas_ppks satgas_ppks",
         "oknum",
-        "fisik",
-        "area",
-        "pelecehan",
-        "kampus",
+        "nilai",
+        "tlg",
+        "biro_akademik_bap",
+        "tkt",
+        "satgas_ppks satgas_ppks",
         "tlg satgas_ppks",
-        "gedung",
-        "seksual"
+        "biro_keuangan_bak",
+        "nim"
       ],
       "representative_core_subjects": [
         "Akses pengisian KRS terkunci di sistem karena status keuangan belum divalidasi oleh BAK",
-        "Muncul tagihan ganda biaya sertifikasi kompetensi profesi pada rincian pembayaran semester mahasiswa di portal keuangan",
+        "Permohonan dispensasi cicilan pembayaran uang kuliah tahap 2 belum diproses pihak BAK",
         "Akses pengisian KRS terkunci di sistem karena status keuangan belum divalidasi oleh BAK",
-        "Akses pengisian KRS terkunci di sistem karena status keuangan belum divalidasi oleh BAK",
-        "Muncul tagihan ganda biaya SKS mata kuliah paralel pada rincian pembayaran semester mahasiswa di portal keuangan"
+        "Pemberlakuan denda keterlambatan SPP sebesar Rp 250.000 membengkak tanpa adanya pemberitahuan resmi dari BAK",
+        "Pemberlakuan denda keterlambatan SPP sebesar Rp 250.000 membengkak tanpa adanya pemberitahuan resmi dari BAK"
       ]
     },
     {
       "topic_id": 3,
       "title": "Infrastruktur IT, Server Portal SIA & Jaringan WiFi (BTI)",
-      "dominant_biro": "BAK",
-      "sample_count": 826,
-      "sample_percentage": 11.24,
+      "dominant_biro": "BSP",
+      "sample_count": 3964,
+      "sample_percentage": 38.3,
       "top_keywords": [
-        "tlg",
-        "kls",
         "satgas_ppks",
-        "tkt",
-        "portal_sia",
+        "satgas_ppks satgas_ppks",
         "oknum",
-        "kmpus",
-        "kartu_rencana_studi",
         "tlg satgas_ppks",
-        "satgas_ppks satgas_ppks"
+        "ancam",
+        "fisik",
+        "pelecehan",
+        "area",
+        "kampus",
+        "butuh"
       ],
       "representative_core_subjects": [
-        "Nomor Virtual Account pembayaran Bank BCA berstatus kadaluarsa (expired) dan gagal di-generate ulang di portal BAK",
-        "Pemberlakuan denda keterlambatan SPP sebesar Rp 500.000 membengkak tanpa adanya pemberitahuan resmi dari BAK",
-        "Pemberlakuan denda keterlambatan SPP sebesar Rp 500.000 membengkak tanpa adanya pemberitahuan resmi dari BAK",
-        "Status pembayaran UKT via Virtual Account Bank Mandiri belum tersinkronisasi lunas di portal SIA sudah sejak 5 hari lalu",
-        "Status pembayaran UKT via Virtual Account Bank BCA belum tersinkronisasi lunas di portal SIA sudah hampir seminggu"
+        "Surat izin rekomendasi peminjaman Aula Gedung Tower Menara Lantai 8 untuk kegiatan Himpunan Mahasiswa Teknik Sipil dipersulit oleh staf kemahasiswaan",
+        "Surat izin rekomendasi peminjaman Aula Gedung Tower Menara Lantai 8 untuk kegiatan Himpunan Mahasiswa Teknik Informatika (HMTI) dipersulit oleh staf kemahasiswaan",
+        "Surat izin rekomendasi peminjaman Aula Gedung Tower Menara Lantai 8 untuk kegiatan Himpunan Mahasiswa Teknik Sipil dipersulit oleh staf kemahasiswaan",
+        "Surat izin rekomendasi peminjaman Aula Gedung Tower Menara Lantai 8 untuk kegiatan BEM Universitas Mercu Buana dipersulit oleh staf kemahasiswaan",
+        "Surat izin rekomendasi peminjaman Aula Gedung Tower Menara Lantai 8 untuk kegiatan KSR PMI Unit UMB dipersulit oleh staf kemahasiswaan"
       ]
     },
     {
       "topic_id": 4,
       "title": "Keuangan Mahasiswa, Sinkronisasi UKT & Virtual Account (BAK)",
-      "dominant_biro": "PPKS",
-      "sample_count": 955,
-      "sample_percentage": 12.99,
-      "top_keywords": [
-        "mati",
-        "total",
-        "mati total",
-        "toilet",
-        "pendingin_ruangan",
-        "gedung",
-        "menara",
-        "lantai",
-        "sarpras",
-        "lift"
-      ],
-      "representative_core_subjects": [
-        "Ancaman penyebaran foto/video pribadi (KBGO) dan pemerasan oleh oknum senior organisasi kampus",
-        "Ancaman penyebaran foto/video pribadi (KBGO) dan pemerasan oleh oknum oknum asisten laboratorium",
-        "Pelecehan seksual non-verbal dan catcalling ekstrim saat kegiatan malam di area lorong lantai 4 Gedung D yang sepi",
-        "Tindakan pelecehan fisik di lorong lantai 4 Gedung D yang sepi dan permohonan pendampingan Satgas PPKS",
-        "Pelecehan seksual non-verbal dan catcalling ekstrim saat kegiatan malam di area ruang sekretariat UKM lantai dasar"
-      ]
-    },
-    {
-      "topic_id": 5,
-      "title": "Audit Mutu Pembelajaran, Kinerja & Etika Pengajaran Dosen (BPM)",
       "dominant_biro": "BTI",
-      "sample_count": 644,
-      "sample_percentage": 8.76,
+      "sample_count": 655,
+      "sample_percentage": 6.33,
       "top_keywords": [
-        "biro_kemahasiswaan_bima",
-        "beasiswa",
         "tlg",
-        "mati",
-        "sertifikat",
-        "lomba",
-        "kita",
-        "juara",
-        "juara lomba",
-        "total"
+        "kls",
+        "tkt",
+        "lapor",
+        "portal_sia",
+        "kartu_rencana_studi",
+        "trs",
+        "kluar",
+        "biro_it_bti",
+        "kmpus"
       ],
       "representative_core_subjects": [
         "Akun email resmi mahasiswa @student.mercubuana.ac.id tidak dapat menerima pesan verifikasi",
@@ -136,55 +110,81 @@
       ]
     },
     {
-      "topic_id": 6,
-      "title": "Kegiatan Ormawa, Dana Organisasi & Prestasi Kemahasiswaan (BIMA)",
-      "dominant_biro": "BPM",
-      "sample_count": 1378,
-      "sample_percentage": 18.75,
+      "topic_id": 5,
+      "title": "Audit Mutu Pembelajaran, Kinerja & Etika Pengajaran Dosen (BPM)",
+      "dominant_biro": "BAK",
+      "sample_count": 910,
+      "sample_percentage": 8.79,
       "top_keywords": [
-        "virtual_account",
-        "biro_keuangan_bak",
-        "bayar",
-        "bank",
-        "virtual_account bank",
-        "nomor",
-        "nomor virtual_account",
-        "expired",
-        "biaya_ukt",
-        "portal"
+        "nilai",
+        "dosen",
+        "kartu_hasil_studi",
+        "mata",
+        "mata kuliah",
+        "transkrip",
+        "kuliah",
+        "mutu",
+        "tugas",
+        "penjaminan_mutu_bpm"
       ],
       "representative_core_subjects": [
-        "Akses pengisian KRS terkunci di sistem karena status keuangan belum divalidasi oleh BAK",
-        "Muncul tagihan ganda biaya sertifikasi kompetensi profesi pada rincian pembayaran semester mahasiswa di portal keuangan",
-        "Permohonan dispensasi cicilan pembayaran uang kuliah tahap 2 belum diproses pihak BAK",
-        "Akses pengisian KRS terkunci di sistem karena status keuangan belum divalidasi oleh BAK",
-        "Pemberlakuan denda keterlambatan SPP sebesar Rp 250.000 membengkak tanpa adanya pemberitahuan resmi dari BAK"
+        "Nomor Virtual Account pembayaran Bank BCA berstatus kadaluarsa (expired) dan gagal di-generate ulang di portal BAK",
+        "Pemberlakuan denda keterlambatan SPP sebesar Rp 500.000 membengkak tanpa adanya pemberitahuan resmi dari BAK",
+        "Pemberlakuan denda keterlambatan SPP sebesar Rp 500.000 membengkak tanpa adanya pemberitahuan resmi dari BAK",
+        "Status pembayaran UKT via Virtual Account Bank Mandiri belum tersinkronisasi lunas di portal SIA sudah sejak 5 hari lalu",
+        "Akses pengisian KRS terkunci di sistem karena status keuangan belum divalidasi oleh BAK"
+      ]
+    },
+    {
+      "topic_id": 6,
+      "title": "Kegiatan Ormawa, Dana Organisasi & Prestasi Kemahasiswaan (BIMA)",
+      "dominant_biro": "PPKS",
+      "sample_count": 965,
+      "sample_percentage": 9.32,
+      "top_keywords": [
+        "biro_kemahasiswaan_bima",
+        "beasiswa",
+        "lomba",
+        "sertifikat",
+        "dikasih",
+        "satuan_kredit_prestasi",
+        "kita",
+        "upload",
+        "surat",
+        "tlg"
+      ],
+      "representative_core_subjects": [
+        "Ancaman penyebaran foto/video pribadi (KBGO) dan pemerasan oleh oknum senior organisasi kampus",
+        "Ancaman penyebaran foto/video pribadi (KBGO) dan pemerasan oleh oknum oknum asisten laboratorium",
+        "Pelecehan seksual non-verbal dan catcalling ekstrim saat kegiatan malam di area lorong lantai 4 Gedung D yang sepi",
+        "Tindakan pelecehan fisik di lorong lantai 4 Gedung D yang sepi dan permohonan pendampingan Satgas PPKS",
+        "Pelecehan seksual non-verbal dan catcalling ekstrim saat kegiatan malam di area ruang sekretariat UKM lantai dasar"
       ]
     },
     {
       "topic_id": 7,
       "title": "Kekerasan Seksual, Perundungan & Perlindungan Mahasiswa (PPKS)",
-      "dominant_biro": "BSP",
-      "sample_count": 549,
-      "sample_percentage": 7.47,
+      "dominant_biro": "BPM",
+      "sample_count": 1458,
+      "sample_percentage": 14.09,
       "top_keywords": [
         "biro_it_bti",
-        "lisensi",
         "student",
+        "lisensi",
+        "akun",
         "email",
-        "email student",
         "tlg biro_it_bti",
-        "server",
         "bantuan",
+        "email student",
         "mengalami",
-        "mengalami kendala"
+        "server"
       ],
       "representative_core_subjects": [
-        "Surat izin rekomendasi peminjaman Aula Gedung Tower Menara Lantai 8 untuk kegiatan Himpunan Mahasiswa Teknik Sipil dipersulit oleh staf kemahasiswaan",
-        "Surat izin rekomendasi peminjaman Aula Gedung Tower Menara Lantai 8 untuk kegiatan Himpunan Mahasiswa Teknik Informatika (HMTI) dipersulit oleh staf kemahasiswaan",
-        "Surat izin rekomendasi peminjaman Aula Gedung Tower Menara Lantai 8 untuk kegiatan Himpunan Mahasiswa Teknik Sipil dipersulit oleh staf kemahasiswaan",
-        "Surat izin rekomendasi peminjaman Aula Gedung Tower Menara Lantai 8 untuk kegiatan BEM Universitas Mercu Buana dipersulit oleh staf kemahasiswaan",
-        "Surat izin rekomendasi peminjaman Aula Gedung Tower Menara Lantai 8 untuk kegiatan KSR PMI Unit UMB dipersulit oleh staf kemahasiswaan"
+        "Muncul tagihan ganda biaya sertifikasi kompetensi profesi pada rincian pembayaran semester mahasiswa di portal keuangan",
+        "Muncul tagihan ganda biaya SKS mata kuliah paralel pada rincian pembayaran semester mahasiswa di portal keuangan",
+        "Muncul tagihan ganda biaya SKS mata kuliah paralel pada rincian pembayaran semester mahasiswa di portal keuangan",
+        "Muncul tagihan ganda biaya praktikum laboratorium komputer pada rincian pembayaran semester mahasiswa di portal keuangan",
+        "Muncul tagihan ganda iuran pengembangan fasilitas kemahasiswaan pada rincian pembayaran semester mahasiswa di portal keuangan"
       ]
     }
   ],
@@ -196,100 +196,79 @@
         "id": "topic_1",
         "name": "[BIMA] Fasilitas Fisik, Aset Kampus & Kenyamanan Belajar",
         "metrics": {
-          "volume": 872,
-          "share": "11.86%"
+          "volume": 1199,
+          "share": "11.58%"
         },
         "keywords": [
           "tlg",
           "nim",
           "satgas_ppks",
           "mahasiswa",
-          "kuliah",
-          "biro_akademik_bap"
+          "kampus",
+          "kuliah"
         ],
         "sub_issues": [
           "Penerbitan Surat Keterangan Mahasiswa Aktif (SKMA) di BAP belum selesai sudah hampir 2 minggu",
-          "Penerbitan Surat Keterangan Mahasiswa Aktif (SKMA) di BAP belum selesai sudah 2 minggu",
-          "Penerbitan Surat Keterangan Mahasiswa Aktif (SKMA) di BAP belum selesai sudah hampir 2 minggu"
+          "Verifikasi berkas pendaftaran sidang skripsi tertunda di BAP sudah hampir 2 minggu",
+          "Penerbitan Surat Keterangan Mahasiswa Aktif (SKMA) di BAP belum selesai sudah 2 minggu"
         ]
       },
       {
         "id": "topic_2",
         "name": "[BPM] Administrasi Akademik, Pengisian KRS & Jadwal Kuliah",
         "metrics": {
-          "volume": 2126,
-          "share": "28.93%"
+          "volume": 1199,
+          "share": "11.58%"
         },
         "keywords": [
           "satgas_ppks",
-          "satgas_ppks satgas_ppks",
           "oknum",
-          "fisik",
-          "area",
-          "pelecehan"
+          "nilai",
+          "tlg",
+          "biro_akademik_bap",
+          "tkt"
         ],
         "sub_issues": [
           "Akses pengisian KRS terkunci di sistem karena status keuangan belum divalidasi oleh BAK",
-          "Muncul tagihan ganda biaya sertifikasi kompetensi profesi pada rincian pembayaran semester mahasiswa di portal keuangan",
+          "Permohonan dispensasi cicilan pembayaran uang kuliah tahap 2 belum diproses pihak BAK",
           "Akses pengisian KRS terkunci di sistem karena status keuangan belum divalidasi oleh BAK"
         ]
       },
       {
         "id": "topic_3",
-        "name": "[BAK] Infrastruktur IT, Server Portal SIA & Jaringan WiFi",
+        "name": "[BSP] Infrastruktur IT, Server Portal SIA & Jaringan WiFi",
         "metrics": {
-          "volume": 826,
-          "share": "11.24%"
+          "volume": 3964,
+          "share": "38.3%"
         },
         "keywords": [
-          "tlg",
-          "kls",
           "satgas_ppks",
-          "tkt",
-          "portal_sia",
-          "oknum"
+          "satgas_ppks satgas_ppks",
+          "oknum",
+          "tlg satgas_ppks",
+          "ancam",
+          "fisik"
         ],
         "sub_issues": [
-          "Nomor Virtual Account pembayaran Bank BCA berstatus kadaluarsa (expired) dan gagal di-generate ulang di portal BAK",
-          "Pemberlakuan denda keterlambatan SPP sebesar Rp 500.000 membengkak tanpa adanya pemberitahuan resmi dari BAK",
-          "Pemberlakuan denda keterlambatan SPP sebesar Rp 500.000 membengkak tanpa adanya pemberitahuan resmi dari BAK"
+          "Surat izin rekomendasi peminjaman Aula Gedung Tower Menara Lantai 8 untuk kegiatan Himpunan Mahasiswa Teknik Sipil dipersulit oleh staf kemahasiswaan",
+          "Surat izin rekomendasi peminjaman Aula Gedung Tower Menara Lantai 8 untuk kegiatan Himpunan Mahasiswa Teknik Informatika (HMTI) dipersulit oleh staf kemahasiswaan",
+          "Surat izin rekomendasi peminjaman Aula Gedung Tower Menara Lantai 8 untuk kegiatan Himpunan Mahasiswa Teknik Sipil dipersulit oleh staf kemahasiswaan"
         ]
       },
       {
         "id": "topic_4",
-        "name": "[PPKS] Keuangan Mahasiswa, Sinkronisasi UKT & Virtual Account",
+        "name": "[BTI] Keuangan Mahasiswa, Sinkronisasi UKT & Virtual Account",
         "metrics": {
-          "volume": 955,
-          "share": "12.99%"
+          "volume": 655,
+          "share": "6.33%"
         },
         "keywords": [
-          "mati",
-          "total",
-          "mati total",
-          "toilet",
-          "pendingin_ruangan",
-          "gedung"
-        ],
-        "sub_issues": [
-          "Ancaman penyebaran foto/video pribadi (KBGO) dan pemerasan oleh oknum senior organisasi kampus",
-          "Ancaman penyebaran foto/video pribadi (KBGO) dan pemerasan oleh oknum oknum asisten laboratorium",
-          "Pelecehan seksual non-verbal dan catcalling ekstrim saat kegiatan malam di area lorong lantai 4 Gedung D yang sepi"
-        ]
-      },
-      {
-        "id": "topic_5",
-        "name": "[BTI] Audit Mutu Pembelajaran, Kinerja & Etika Pengajaran Dosen",
-        "metrics": {
-          "volume": 644,
-          "share": "8.76%"
-        },
-        "keywords": [
-          "biro_kemahasiswaan_bima",
-          "beasiswa",
           "tlg",
-          "mati",
-          "sertifikat",
-          "lomba"
+          "kls",
+          "tkt",
+          "lapor",
+          "portal_sia",
+          "kartu_rencana_studi"
         ],
         "sub_issues": [
           "Akun email resmi mahasiswa @student.mercubuana.ac.id tidak dapat menerima pesan verifikasi",
@@ -298,45 +277,66 @@
         ]
       },
       {
-        "id": "topic_6",
-        "name": "[BPM] Kegiatan Ormawa, Dana Organisasi & Prestasi Kemahasiswaan",
+        "id": "topic_5",
+        "name": "[BAK] Audit Mutu Pembelajaran, Kinerja & Etika Pengajaran Dosen",
         "metrics": {
-          "volume": 1378,
-          "share": "18.75%"
+          "volume": 910,
+          "share": "8.79%"
         },
         "keywords": [
-          "virtual_account",
-          "biro_keuangan_bak",
-          "bayar",
-          "bank",
-          "virtual_account bank",
-          "nomor"
+          "nilai",
+          "dosen",
+          "kartu_hasil_studi",
+          "mata",
+          "mata kuliah",
+          "transkrip"
         ],
         "sub_issues": [
-          "Akses pengisian KRS terkunci di sistem karena status keuangan belum divalidasi oleh BAK",
-          "Muncul tagihan ganda biaya sertifikasi kompetensi profesi pada rincian pembayaran semester mahasiswa di portal keuangan",
-          "Permohonan dispensasi cicilan pembayaran uang kuliah tahap 2 belum diproses pihak BAK"
+          "Nomor Virtual Account pembayaran Bank BCA berstatus kadaluarsa (expired) dan gagal di-generate ulang di portal BAK",
+          "Pemberlakuan denda keterlambatan SPP sebesar Rp 500.000 membengkak tanpa adanya pemberitahuan resmi dari BAK",
+          "Pemberlakuan denda keterlambatan SPP sebesar Rp 500.000 membengkak tanpa adanya pemberitahuan resmi dari BAK"
+        ]
+      },
+      {
+        "id": "topic_6",
+        "name": "[PPKS] Kegiatan Ormawa, Dana Organisasi & Prestasi Kemahasiswaan",
+        "metrics": {
+          "volume": 965,
+          "share": "9.32%"
+        },
+        "keywords": [
+          "biro_kemahasiswaan_bima",
+          "beasiswa",
+          "lomba",
+          "sertifikat",
+          "dikasih",
+          "satuan_kredit_prestasi"
+        ],
+        "sub_issues": [
+          "Ancaman penyebaran foto/video pribadi (KBGO) dan pemerasan oleh oknum senior organisasi kampus",
+          "Ancaman penyebaran foto/video pribadi (KBGO) dan pemerasan oleh oknum oknum asisten laboratorium",
+          "Pelecehan seksual non-verbal dan catcalling ekstrim saat kegiatan malam di area lorong lantai 4 Gedung D yang sepi"
         ]
       },
       {
         "id": "topic_7",
-        "name": "[BSP] Kekerasan Seksual, Perundungan & Perlindungan Mahasiswa",
+        "name": "[BPM] Kekerasan Seksual, Perundungan & Perlindungan Mahasiswa",
         "metrics": {
-          "volume": 549,
-          "share": "7.47%"
+          "volume": 1458,
+          "share": "14.09%"
         },
         "keywords": [
           "biro_it_bti",
-          "lisensi",
           "student",
+          "lisensi",
+          "akun",
           "email",
-          "email student",
           "tlg biro_it_bti"
         ],
         "sub_issues": [
-          "Surat izin rekomendasi peminjaman Aula Gedung Tower Menara Lantai 8 untuk kegiatan Himpunan Mahasiswa Teknik Sipil dipersulit oleh staf kemahasiswaan",
-          "Surat izin rekomendasi peminjaman Aula Gedung Tower Menara Lantai 8 untuk kegiatan Himpunan Mahasiswa Teknik Informatika (HMTI) dipersulit oleh staf kemahasiswaan",
-          "Surat izin rekomendasi peminjaman Aula Gedung Tower Menara Lantai 8 untuk kegiatan Himpunan Mahasiswa Teknik Sipil dipersulit oleh staf kemahasiswaan"
+          "Muncul tagihan ganda biaya sertifikasi kompetensi profesi pada rincian pembayaran semester mahasiswa di portal keuangan",
+          "Muncul tagihan ganda biaya SKS mata kuliah paralel pada rincian pembayaran semester mahasiswa di portal keuangan",
+          "Muncul tagihan ganda biaya SKS mata kuliah paralel pada rincian pembayaran semester mahasiswa di portal keuangan"
         ]
       }
     ]

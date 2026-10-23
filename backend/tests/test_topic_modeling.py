@@ -34,7 +34,7 @@ def test_topic_modeling_generates_valid_json_and_mindmap():
     # Jalankan topic modeling dengan 7 topik
     res = run_topic_modeling(n_topics=7)
 
-    assert res["dataset_size"] == 7350
+    assert res["dataset_size"] >= 7350
     assert res["number_of_topics"] == 7
     assert len(res["topics"]) == 7
     assert "mindmap" in res
@@ -49,5 +49,5 @@ def test_topic_modeling_generates_valid_json_and_mindmap():
 
     with open(out_file, "r", encoding="utf-8") as f:
         data = json.load(f)
-    assert data["dataset_size"] == 7350
+    assert data["dataset_size"] >= 7350
     assert len(data["topics"]) == 7
