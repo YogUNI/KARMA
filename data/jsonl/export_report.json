@@ -1,0 +1,42 @@
+{
+  "metadata": {
+    "title": "KARMA JSONL Export Report for SFT & Google AI Studio Tuning",
+    "exported_at": "2026-10-23T21:41:50.382203",
+    "train_rows": 31185,
+    "val_rows": 6682,
+    "total_sft_rows": 37867,
+    "target_model_compatibility": [
+      "Google AI Studio (Gemini 1.5 Flash / Pro Tuned Model)",
+      "Vertex AI Gemini Fine-Tuning",
+      "OpenAI Fine-Tuning API",
+      "Unsloth / LLaMA-Factory / Axolotl SFT"
+    ],
+    "zero_syntax_errors_verified": true
+  },
+  "files_generated": [
+    {
+      "file": "gemini_train.jsonl",
+      "type": "Standard Text / Prompt-Completion",
+      "rows": 31185,
+      "size_mb": 67.65
+    },
+    {
+      "file": "gemini_val.jsonl",
+      "type": "Standard Text / Prompt-Completion",
+      "rows": 6682,
+      "size_mb": 14.49
+    },
+    {
+      "file": "gemini_chat_train.jsonl",
+      "type": "Chat Multi-Turn (Messages Format)",
+      "rows": 31185,
+      "size_mb": 45.89
+    },
+    {
+      "file": "gemini_chat_val.jsonl",
+      "type": "Chat Multi-Turn (Messages Format)",
+      "rows": 6682,
+      "size_mb": 9.83
+    }
+  ]
+}
