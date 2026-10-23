@@ -1,16 +1,16 @@
 {
   "model": "Latent Semantic Analysis (LSA / TruncatedSVD) + K-Means",
-  "dataset_size": 32400,
+  "dataset_size": 36450,
   "vocabulary_size": 2500,
   "number_of_topics": 7,
-  "explained_variance_ratio_sum": 0.07558522600943543,
+  "explained_variance_ratio_sum": 0.07463719393746453,
   "topics": [
     {
       "topic_id": 1,
       "title": "Fasilitas Fisik, Aset Kampus & Kenyamanan Belajar (BSP)",
-      "dominant_biro": "PPKS",
-      "sample_count": 3707,
-      "sample_percentage": 11.44,
+      "dominant_biro": "BSP",
+      "sample_count": 713,
+      "sample_percentage": 1.96,
       "top_keywords": [
         "satgas_ppks",
         "tlg",
@@ -19,87 +19,9 @@
         "kampus",
         "lapor",
         "satgas_ppks satgas_ppks",
-        "bikin",
         "nim",
-        "kendala"
-      ],
-      "representative_core_subjects": [
-        "Permohonan informasi mekanisme rujukan dan narahubung resmi pelaporan penanganan kekerasan ke Satgas PPKS melalui Kemahasiswaan",
-        "Permohonan pelindungan dan pendampingan advokasi kemahasiswaan untuk disposisi formal ke Satgas PPKS UMB",
-        "Permohonan informasi mekanisme rujukan dan narahubung resmi pelaporan penanganan kekerasan ke Satgas PPKS melalui Kemahasiswaan",
-        "Permohonan pelindungan dan pendampingan advokasi kemahasiswaan untuk disposisi formal ke Satgas PPKS UMB",
-        "Permohonan informasi mekanisme rujukan dan narahubung resmi pelaporan penanganan kekerasan ke Satgas PPKS melalui Kemahasiswaan"
-      ]
-    },
-    {
-      "topic_id": 2,
-      "title": "Administrasi Akademik, Pengisian KRS & Jadwal Kuliah (BAP)",
-      "dominant_biro": "BSP",
-      "sample_count": 15325,
-      "sample_percentage": 47.3,
-      "top_keywords": [
-        "satgas_ppks",
-        "satgas_ppks satgas_ppks",
-        "satgas_ppks umb",
-        "korban",
-        "perlindungan",
-        "pendampingan",
-        "tim satgas_ppks",
-        "secara",
-        "safe",
-        "aman"
-      ],
-      "representative_core_subjects": [
-        "Nominal tagihan pembayaran kuliah di portal tidak sesuai dengan jumlah SKS atau skema pembayaran mahasiswa",
-        "Nominal tagihan pembayaran kuliah di portal tidak sesuai dengan jumlah SKS atau skema pembayaran mahasiswa",
-        "Nominal tagihan pembayaran kuliah di portal tidak sesuai dengan jumlah SKS atau skema pembayaran mahasiswa",
-        "Nominal tagihan pembayaran kuliah di portal tidak sesuai dengan jumlah SKS atau skema pembayaran mahasiswa",
-        "Nominal tagihan pembayaran kuliah di portal tidak sesuai dengan jumlah SKS atau skema pembayaran mahasiswa"
-      ]
-    },
-    {
-      "topic_id": 3,
-      "title": "Infrastruktur IT, Server Portal SIA & Jaringan WiFi (BTI)",
-      "dominant_biro": "BSP",
-      "sample_count": 688,
-      "sample_percentage": 2.12,
-      "top_keywords": [
-        "tlg",
-        "tlg responnya",
         "responnya",
-        "tkt",
-        "lapor",
-        "kmrn tkt",
-        "kmrn",
-        "gercep",
-        "bikin",
-        "biro_akademik_bap"
-      ],
-      "representative_core_subjects": [
-        "Muncul tagihan ganda (double billing) untuk komponen perkuliahan yang sama pada portal keuangan",
-        "Bukti transfer pembayaran kuliah dan struk bank resmi tidak diakui valid oleh loket keuangan BAK",
-        "Bukti transfer pembayaran kuliah dan struk bank resmi tidak diakui valid oleh loket keuangan BAK",
-        "Tagihan uang kuliah semester baru belum muncul di portal pembayaran menjelang batas akhir pembayaran",
-        "Tagihan uang kuliah semester baru belum muncul di portal pembayaran menjelang batas akhir pembayaran"
-      ]
-    },
-    {
-      "topic_id": 4,
-      "title": "Keuangan Mahasiswa, Sinkronisasi UKT & Virtual Account (BAK)",
-      "dominant_biro": "BSP",
-      "sample_count": 680,
-      "sample_percentage": 2.1,
-      "top_keywords": [
-        "ult",
-        "loket",
-        "tlg",
-        "staf",
-        "loket ult",
-        "gedung",
-        "pelayanan",
-        "jadwal",
-        "antrean",
-        "layanan"
+        "kendala"
       ],
       "representative_core_subjects": [
         "Pembayaran uang kuliah via Bank Central Asia (VA BCA) sudah berhasil dipotong namun status di portal SIA belum tercatat lunas",
@@ -110,43 +32,147 @@
       ]
     },
     {
-      "topic_id": 5,
-      "title": "Audit Mutu Pembelajaran, Kinerja & Etika Pengajaran Dosen (BPM)",
-      "dominant_biro": "ULT",
-      "sample_count": 6487,
-      "sample_percentage": 20.02,
+      "topic_id": 2,
+      "title": "Administrasi Akademik, Pengisian KRS & Jadwal Kuliah (BAP)",
+      "dominant_biro": "HUMAS",
+      "sample_count": 6020,
+      "sample_percentage": 16.52,
       "top_keywords": [
-        "asap makes",
-        "students",
-        "asap",
-        "super",
-        "students super",
-        "super frustrated",
-        "makes",
-        "frustrated",
-        "frustrated during",
-        "makes all"
+        "satgas_ppks",
+        "satgas_ppks satgas_ppks",
+        "satgas_ppks umb",
+        "korban",
+        "pendampingan",
+        "perlindungan",
+        "tim satgas_ppks",
+        "secara",
+        "safe",
+        "space"
       ],
       "representative_core_subjects": [
-        "Pembayaran uang kuliah via Bank Central Asia (VA BCA) sudah berhasil dipotong namun status di portal SIA belum tercatat lunas",
+        "Potongan beasiswa prestasi/KIP belum diterapkan pada tagihan semester sehingga masih tertagih nominal penuh",
         "Bukti transfer pembayaran kuliah dan struk bank resmi tidak diakui valid oleh loket keuangan BAK",
-        "Nomor Virtual Account Bank Syariah Indonesia (VA BSI) tidak dapat digunakan untuk transaksi pembayaran kuliah",
-        "Pemberlakuan denda keterlambatan pembayaran SPP membengkak tanpa adanya pemberitahuan resmi",
-        "Pemberlakuan denda keterlambatan pembayaran SPP membengkak tanpa adanya pemberitahuan resmi"
+        "Permohonan keringanan biaya kuliah atau penyesuaian nominal SPP semester ini ke biro keuangan",
+        "Munculnya biaya tambahan tidak terduga pada rincian tagihan semester tanpa kejelasan pos penggunaan",
+        "Rincian komponen tagihan biaya kuliah pada portal keuangan tidak transparan dan tidak ada penjelasan pos rincian"
+      ]
+    },
+    {
+      "topic_id": 3,
+      "title": "Infrastruktur IT, Server Portal SIA & Jaringan WiFi (BTI)",
+      "dominant_biro": "PPKS",
+      "sample_count": 3636,
+      "sample_percentage": 9.98,
+      "top_keywords": [
+        "tlg",
+        "tlg responnya",
+        "tkt",
+        "responnya",
+        "gercep",
+        "lapor",
+        "kmrn",
+        "kmrn tkt",
+        "bikin",
+        "biro_akademik_bap"
+      ],
+      "representative_core_subjects": [
+        "Permohonan informasi mekanisme rujukan dan narahubung resmi pelaporan penanganan kekerasan ke Satgas PPKS melalui Kemahasiswaan",
+        "Permohonan pelindungan dan pendampingan advokasi kemahasiswaan untuk disposisi formal ke Satgas PPKS UMB",
+        "Permohonan informasi mekanisme rujukan dan narahubung resmi pelaporan penanganan kekerasan ke Satgas PPKS melalui Kemahasiswaan",
+        "Permohonan pelindungan dan pendampingan advokasi kemahasiswaan untuk disposisi formal ke Satgas PPKS UMB",
+        "Permohonan informasi mekanisme rujukan dan narahubung resmi pelaporan penanganan kekerasan ke Satgas PPKS melalui Kemahasiswaan"
+      ]
+    },
+    {
+      "topic_id": 4,
+      "title": "Keuangan Mahasiswa, Sinkronisasi UKT & Virtual Account (BAK)",
+      "dominant_biro": "BAK",
+      "sample_count": 18109,
+      "sample_percentage": 49.68,
+      "top_keywords": [
+        "tlg",
+        "ult",
+        "loket",
+        "responnya",
+        "tlg responnya",
+        "humas",
+        "lapor",
+        "tkt",
+        "staf",
+        "penting"
+      ],
+      "representative_core_subjects": [
+        "Nominal tagihan pembayaran kuliah di portal tidak sesuai dengan jumlah SKS atau skema pembayaran mahasiswa",
+        "Nominal tagihan pembayaran kuliah di portal tidak sesuai dengan jumlah SKS atau skema pembayaran mahasiswa",
+        "Nominal tagihan pembayaran kuliah di portal tidak sesuai dengan jumlah SKS atau skema pembayaran mahasiswa",
+        "Nominal tagihan pembayaran kuliah di portal tidak sesuai dengan jumlah SKS atau skema pembayaran mahasiswa",
+        "Nominal tagihan pembayaran kuliah di portal tidak sesuai dengan jumlah SKS atau skema pembayaran mahasiswa"
+      ]
+    },
+    {
+      "topic_id": 5,
+      "title": "Audit Mutu Pembelajaran, Kinerja & Etika Pengajaran Dosen (BPM)",
+      "dominant_biro": "BSP",
+      "sample_count": 688,
+      "sample_percentage": 1.89,
+      "top_keywords": [
+        "students",
+        "frustrated",
+        "makes all",
+        "super",
+        "all students",
+        "super frustrated",
+        "asap",
+        "asap makes",
+        "students super",
+        "frustrated during"
+      ],
+      "representative_core_subjects": [
+        "Muncul tagihan ganda (double billing) untuk komponen perkuliahan yang sama pada portal keuangan",
+        "Bukti transfer pembayaran kuliah dan struk bank resmi tidak diakui valid oleh loket keuangan BAK",
+        "Bukti transfer pembayaran kuliah dan struk bank resmi tidak diakui valid oleh loket keuangan BAK",
+        "Tagihan uang kuliah semester baru belum muncul di portal pembayaran menjelang batas akhir pembayaran",
+        "Tagihan uang kuliah semester baru belum muncul di portal pembayaran menjelang batas akhir pembayaran"
       ]
     },
     {
       "topic_id": 6,
       "title": "Kegiatan Ormawa, Dana Organisasi & Prestasi Kemahasiswaan (BIMA)",
-      "dominant_biro": "BTI",
-      "sample_count": 3773,
-      "sample_percentage": 11.65,
+      "dominant_biro": "ULT",
+      "sample_count": 3877,
+      "sample_percentage": 10.64,
+      "top_keywords": [
+        "ult",
+        "loket",
+        "gedung",
+        "staf",
+        "jadwal",
+        "loket ult",
+        "perkuliahan",
+        "administrasi",
+        "operasional",
+        "ruangan"
+      ],
+      "representative_core_subjects": [
+        "Bukti transfer pembayaran kuliah dan struk bank resmi tidak diakui valid oleh loket keuangan BAK",
+        "Nomor Virtual Account pembayaran Bank Syariah Indonesia (VA BSI) mengalami kedaluwarsa (expired) atau format tagihan keliru",
+        "Pemberlakuan denda keterlambatan pembayaran SPP membengkak tanpa adanya pemberitahuan resmi",
+        "Permohonan surat keterangan bebas tagihan keuangan atau kuitansi pembayaran resmi belum diterbitkan",
+        "Pembayaran uang kuliah via Bank Central Asia (VA BCA) sudah berhasil dipotong namun status di portal SIA belum tercatat lunas"
+      ]
+    },
+    {
+      "topic_id": 7,
+      "title": "Kekerasan Seksual, Perundungan & Perlindungan Mahasiswa (PPKS)",
+      "dominant_biro": "BPM",
+      "sample_count": 3407,
+      "sample_percentage": 9.35,
       "top_keywords": [
         "hormat",
+        "demi",
+        "hormat mahasiswa",
         "mahasiswa melaporkan",
         "melaporkan perihal",
-        "hormat mahasiswa",
-        "demi",
         "melaporkan",
         "perihal",
         "demi kelancaran",
@@ -156,35 +182,9 @@
       "representative_core_subjects": [
         "Nominal tagihan pembayaran kuliah di portal tidak sesuai dengan jumlah SKS atau skema pembayaran mahasiswa",
         "Nominal tagihan pembayaran kuliah di portal tidak sesuai dengan jumlah SKS atau skema pembayaran mahasiswa",
-        "Nominal tagihan pembayaran kuliah di portal tidak sesuai dengan jumlah SKS atau skema pembayaran mahasiswa",
-        "Muncul tagihan ganda (double billing) untuk komponen perkuliahan yang sama pada portal keuangan",
-        "Muncul tagihan ganda (double billing) untuk komponen perkuliahan yang sama pada portal keuangan"
-      ]
-    },
-    {
-      "topic_id": 7,
-      "title": "Kekerasan Seksual, Perundungan & Perlindungan Mahasiswa (PPKS)",
-      "dominant_biro": "BPM",
-      "sample_count": 1740,
-      "sample_percentage": 5.37,
-      "top_keywords": [
-        "tlg",
-        "tkt",
-        "tlg responnya",
-        "responnya",
-        "kmrn tkt",
-        "kmrn",
-        "knp2 tlg",
-        "knp2",
-        "tkt knp2",
-        "smstr"
-      ],
-      "representative_core_subjects": [
-        "Nominal tagihan pembayaran kuliah di portal tidak sesuai dengan jumlah SKS atau skema pembayaran mahasiswa",
         "Pembayaran uang kuliah via Bank Central Asia (VA BCA) sudah berhasil dipotong namun status di portal SIA belum tercatat lunas",
-        "Pembayaran uang kuliah via Bank Mandiri (VA Mandiri) sudah berhasil dipotong namun status di portal SIA belum tercatat lunas",
-        "Pembayaran uang kuliah via Bank DKI (VA Bank DKI) sudah berhasil dipotong namun status di portal SIA belum tercatat lunas",
-        "Pembayaran uang kuliah via Bank Central Asia (VA BCA) sudah berhasil dipotong namun status di portal SIA belum tercatat lunas"
+        "Pembayaran uang kuliah via Bank Negara Indonesia (VA BNI) sudah berhasil dipotong namun status di portal SIA belum tercatat lunas",
+        "Pembayaran uang kuliah via Bank Mandiri (VA Mandiri) sudah berhasil dipotong namun status di portal SIA belum tercatat lunas"
       ]
     }
   ],
@@ -194,10 +194,10 @@
     "children": [
       {
         "id": "topic_1",
-        "name": "[PPKS] Fasilitas Fisik, Aset Kampus & Kenyamanan Belajar",
+        "name": "[BSP] Fasilitas Fisik, Aset Kampus & Kenyamanan Belajar",
         "metrics": {
-          "volume": 3707,
-          "share": "11.44%"
+          "volume": 713,
+          "share": "1.96%"
         },
         "keywords": [
           "satgas_ppks",
@@ -208,25 +208,67 @@
           "lapor"
         ],
         "sub_issues": [
-          "Permohonan informasi mekanisme rujukan dan narahubung resmi pelaporan penanganan kekerasan ke Satgas PPKS melalui Kemahasiswaan",
-          "Permohonan pelindungan dan pendampingan advokasi kemahasiswaan untuk disposisi formal ke Satgas PPKS UMB",
-          "Permohonan informasi mekanisme rujukan dan narahubung resmi pelaporan penanganan kekerasan ke Satgas PPKS melalui Kemahasiswaan"
+          "Pembayaran uang kuliah via Bank Central Asia (VA BCA) sudah berhasil dipotong namun status di portal SIA belum tercatat lunas",
+          "Pembayaran uang kuliah via Bank Mandiri (VA Mandiri) sudah berhasil dipotong namun status di portal SIA belum tercatat lunas",
+          "Pembayaran uang kuliah via Bank Mandiri (VA Mandiri) sudah berhasil dipotong namun status di portal SIA belum tercatat lunas"
         ]
       },
       {
         "id": "topic_2",
-        "name": "[BSP] Administrasi Akademik, Pengisian KRS & Jadwal Kuliah",
+        "name": "[HUMAS] Administrasi Akademik, Pengisian KRS & Jadwal Kuliah",
         "metrics": {
-          "volume": 15325,
-          "share": "47.3%"
+          "volume": 6020,
+          "share": "16.52%"
         },
         "keywords": [
           "satgas_ppks",
           "satgas_ppks satgas_ppks",
           "satgas_ppks umb",
           "korban",
-          "perlindungan",
-          "pendampingan"
+          "pendampingan",
+          "perlindungan"
+        ],
+        "sub_issues": [
+          "Potongan beasiswa prestasi/KIP belum diterapkan pada tagihan semester sehingga masih tertagih nominal penuh",
+          "Bukti transfer pembayaran kuliah dan struk bank resmi tidak diakui valid oleh loket keuangan BAK",
+          "Permohonan keringanan biaya kuliah atau penyesuaian nominal SPP semester ini ke biro keuangan"
+        ]
+      },
+      {
+        "id": "topic_3",
+        "name": "[PPKS] Infrastruktur IT, Server Portal SIA & Jaringan WiFi",
+        "metrics": {
+          "volume": 3636,
+          "share": "9.98%"
+        },
+        "keywords": [
+          "tlg",
+          "tlg responnya",
+          "tkt",
+          "responnya",
+          "gercep",
+          "lapor"
+        ],
+        "sub_issues": [
+          "Permohonan informasi mekanisme rujukan dan narahubung resmi pelaporan penanganan kekerasan ke Satgas PPKS melalui Kemahasiswaan",
+          "Permohonan pelindungan dan pendampingan advokasi kemahasiswaan untuk disposisi formal ke Satgas PPKS UMB",
+          "Permohonan informasi mekanisme rujukan dan narahubung resmi pelaporan penanganan kekerasan ke Satgas PPKS melalui Kemahasiswaan"
+        ]
+      },
+      {
+        "id": "topic_4",
+        "name": "[BAK] Keuangan Mahasiswa, Sinkronisasi UKT & Virtual Account",
+        "metrics": {
+          "volume": 18109,
+          "share": "49.68%"
+        },
+        "keywords": [
+          "tlg",
+          "ult",
+          "loket",
+          "responnya",
+          "tlg responnya",
+          "humas"
         ],
         "sub_issues": [
           "Nominal tagihan pembayaran kuliah di portal tidak sesuai dengan jumlah SKS atau skema pembayaran mahasiswa",
@@ -235,19 +277,19 @@
         ]
       },
       {
-        "id": "topic_3",
-        "name": "[BSP] Infrastruktur IT, Server Portal SIA & Jaringan WiFi",
+        "id": "topic_5",
+        "name": "[BSP] Audit Mutu Pembelajaran, Kinerja & Etika Pengajaran Dosen",
         "metrics": {
           "volume": 688,
-          "share": "2.12%"
+          "share": "1.89%"
         },
         "keywords": [
-          "tlg",
-          "tlg responnya",
-          "responnya",
-          "tkt",
-          "lapor",
-          "kmrn tkt"
+          "students",
+          "frustrated",
+          "makes all",
+          "super",
+          "all students",
+          "super frustrated"
         ],
         "sub_issues": [
           "Muncul tagihan ganda (double billing) untuk komponen perkuliahan yang sama pada portal keuangan",
@@ -256,87 +298,45 @@
         ]
       },
       {
-        "id": "topic_4",
-        "name": "[BSP] Keuangan Mahasiswa, Sinkronisasi UKT & Virtual Account",
+        "id": "topic_6",
+        "name": "[ULT] Kegiatan Ormawa, Dana Organisasi & Prestasi Kemahasiswaan",
         "metrics": {
-          "volume": 680,
-          "share": "2.1%"
+          "volume": 3877,
+          "share": "10.64%"
         },
         "keywords": [
           "ult",
           "loket",
-          "tlg",
+          "gedung",
           "staf",
-          "loket ult",
-          "gedung"
+          "jadwal",
+          "loket ult"
         ],
         "sub_issues": [
-          "Pembayaran uang kuliah via Bank Central Asia (VA BCA) sudah berhasil dipotong namun status di portal SIA belum tercatat lunas",
-          "Pembayaran uang kuliah via Bank Mandiri (VA Mandiri) sudah berhasil dipotong namun status di portal SIA belum tercatat lunas",
-          "Pembayaran uang kuliah via Bank Mandiri (VA Mandiri) sudah berhasil dipotong namun status di portal SIA belum tercatat lunas"
-        ]
-      },
-      {
-        "id": "topic_5",
-        "name": "[ULT] Audit Mutu Pembelajaran, Kinerja & Etika Pengajaran Dosen",
-        "metrics": {
-          "volume": 6487,
-          "share": "20.02%"
-        },
-        "keywords": [
-          "asap makes",
-          "students",
-          "asap",
-          "super",
-          "students super",
-          "super frustrated"
-        ],
-        "sub_issues": [
-          "Pembayaran uang kuliah via Bank Central Asia (VA BCA) sudah berhasil dipotong namun status di portal SIA belum tercatat lunas",
           "Bukti transfer pembayaran kuliah dan struk bank resmi tidak diakui valid oleh loket keuangan BAK",
-          "Nomor Virtual Account Bank Syariah Indonesia (VA BSI) tidak dapat digunakan untuk transaksi pembayaran kuliah"
-        ]
-      },
-      {
-        "id": "topic_6",
-        "name": "[BTI] Kegiatan Ormawa, Dana Organisasi & Prestasi Kemahasiswaan",
-        "metrics": {
-          "volume": 3773,
-          "share": "11.65%"
-        },
-        "keywords": [
-          "hormat",
-          "mahasiswa melaporkan",
-          "melaporkan perihal",
-          "hormat mahasiswa",
-          "demi",
-          "melaporkan"
-        ],
-        "sub_issues": [
-          "Nominal tagihan pembayaran kuliah di portal tidak sesuai dengan jumlah SKS atau skema pembayaran mahasiswa",
-          "Nominal tagihan pembayaran kuliah di portal tidak sesuai dengan jumlah SKS atau skema pembayaran mahasiswa",
-          "Nominal tagihan pembayaran kuliah di portal tidak sesuai dengan jumlah SKS atau skema pembayaran mahasiswa"
+          "Nomor Virtual Account pembayaran Bank Syariah Indonesia (VA BSI) mengalami kedaluwarsa (expired) atau format tagihan keliru",
+          "Pemberlakuan denda keterlambatan pembayaran SPP membengkak tanpa adanya pemberitahuan resmi"
         ]
       },
       {
         "id": "topic_7",
         "name": "[BPM] Kekerasan Seksual, Perundungan & Perlindungan Mahasiswa",
         "metrics": {
-          "volume": 1740,
-          "share": "5.37%"
+          "volume": 3407,
+          "share": "9.35%"
         },
         "keywords": [
-          "tlg",
-          "tkt",
-          "tlg responnya",
-          "responnya",
-          "kmrn tkt",
-          "kmrn"
+          "hormat",
+          "demi",
+          "hormat mahasiswa",
+          "mahasiswa melaporkan",
+          "melaporkan perihal",
+          "melaporkan"
         ],
         "sub_issues": [
           "Nominal tagihan pembayaran kuliah di portal tidak sesuai dengan jumlah SKS atau skema pembayaran mahasiswa",
-          "Pembayaran uang kuliah via Bank Central Asia (VA BCA) sudah berhasil dipotong namun status di portal SIA belum tercatat lunas",
-          "Pembayaran uang kuliah via Bank Mandiri (VA Mandiri) sudah berhasil dipotong namun status di portal SIA belum tercatat lunas"
+          "Nominal tagihan pembayaran kuliah di portal tidak sesuai dengan jumlah SKS atau skema pembayaran mahasiswa",
+          "Pembayaran uang kuliah via Bank Central Asia (VA BCA) sudah berhasil dipotong namun status di portal SIA belum tercatat lunas"
         ]
       }
     ]
