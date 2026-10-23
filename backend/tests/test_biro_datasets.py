@@ -5,13 +5,13 @@ from pathlib import Path
 
 BIRO_DIR = Path(__file__).resolve().parent.parent.parent / "data" / "biro"
 
-VALID_BIROS = {"BSP", "BAP", "BPM", "BTI", "BAK", "BIMA", "PPKS"}
+VALID_BIROS = {"BSP", "BAP", "BPM", "BTI", "BAK", "BIMA", "PPKS", "ULT"}
 VALID_CATEGORIES = {"FAS", "AKD", "DSN", "ADM", "KEU", "KMH", "KSJ"}
 VALID_PRIORITIES = {"Rendah", "Sedang", "Tinggi"}
 
 def test_validate_all_biro_datasets():
     csv_files = list(BIRO_DIR.glob("dataset_*.csv"))
-    assert len(csv_files) == 7, f"Harus ada tepat 7 file dataset biro, ditemukan: {len(csv_files)}"
+    assert len(csv_files) == 8, f"Harus ada tepat 8 file dataset biro, ditemukan: {len(csv_files)}"
 
     total_rows = 0
     for file in csv_files:
