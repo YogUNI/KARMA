@@ -1,0 +1,148 @@
+{
+  "metadata": {
+    "title": "KARMA Stratified Split Report (70% - 15% - 15%)",
+    "generated_at": "2026-10-23T21:22:45.277744",
+    "random_seed": 42,
+    "total_rows": 44550,
+    "train_rows": 31185,
+    "train_percent": 70.0,
+    "val_rows": 6682,
+    "val_percent": 15.0,
+    "test_rows": 6683,
+    "test_percent": 15.0,
+    "zero_leakage_verified": true
+  },
+  "zero_leakage_audit": {
+    "id_overlap": {
+      "train_val": 0,
+      "train_test": 0,
+      "val_test": 0
+    },
+    "raw_text_overlap": {
+      "train_val": 0,
+      "train_test": 0,
+      "val_test": 0
+    },
+    "masked_text_overlap": {
+      "train_val": 0,
+      "train_test": 0,
+      "val_test": 0
+    }
+  },
+  "distributions": {
+    "train": {
+      "biro": {
+        "BAP": 2835,
+        "BPM": 2835,
+        "BSP": 2835,
+        "BKP": 2835,
+        "PPKS": 2835,
+        "BIMA": 2835,
+        "BTI": 2835,
+        "BAK": 2835,
+        "PERPUS": 2835,
+        "ULT": 2835,
+        "HUMAS": 2835
+      },
+      "category": {
+        "ADM": 8505,
+        "LNN": 5670,
+        "DSN": 2835,
+        "AKD": 2835,
+        "FAS": 2835,
+        "KSJ": 2835,
+        "KMH": 2835,
+        "KEU": 2835
+      },
+      "priority": {
+        "Sedang": 15923,
+        "Tinggi": 11468,
+        "Rendah": 3794
+      },
+      "linguistic_style": {
+        "sarkasme": 5293,
+        "typo_singkatan": 5256,
+        "slang_jakarta": 5256,
+        "campur_kode": 5167,
+        "curhat_panjang": 5137,
+        "formal_santun": 5076
+      }
+    },
+    "val": {
+      "biro": {
+        "HUMAS": 608,
+        "PPKS": 608,
+        "ULT": 608,
+        "PERPUS": 608,
+        "BTI": 608,
+        "BIMA": 607,
+        "BSP": 607,
+        "BKP": 607,
+        "BPM": 607,
+        "BAP": 607,
+        "BAK": 607
+      },
+      "category": {
+        "ADM": 1824,
+        "LNN": 1215,
+        "KSJ": 608,
+        "KMH": 607,
+        "FAS": 607,
+        "DSN": 607,
+        "AKD": 607,
+        "KEU": 607
+      },
+      "priority": {
+        "Sedang": 3416,
+        "Tinggi": 2478,
+        "Rendah": 788
+      },
+      "linguistic_style": {
+        "sarkasme": 1134,
+        "typo_singkatan": 1128,
+        "slang_jakarta": 1127,
+        "campur_kode": 1105,
+        "curhat_panjang": 1100,
+        "formal_santun": 1088
+      }
+    },
+    "test": {
+      "biro": {
+        "BIMA": 608,
+        "BKP": 608,
+        "BSP": 608,
+        "BAK": 608,
+        "BPM": 608,
+        "BAP": 608,
+        "HUMAS": 607,
+        "PPKS": 607,
+        "ULT": 607,
+        "BTI": 607,
+        "PERPUS": 607
+      },
+      "category": {
+        "ADM": 1821,
+        "LNN": 1215,
+        "KMH": 608,
+        "FAS": 608,
+        "AKD": 608,
+        "DSN": 608,
+        "KEU": 608,
+        "KSJ": 607
+      },
+      "priority": {
+        "Sedang": 3452,
+        "Tinggi": 2457,
+        "Rendah": 774
+      },
+      "linguistic_style": {
+        "sarkasme": 1134,
+        "typo_singkatan": 1126,
+        "slang_jakarta": 1125,
+        "campur_kode": 1108,
+        "curhat_panjang": 1101,
+        "formal_santun": 1089
+      }
+    }
+  }
+}
