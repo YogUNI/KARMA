@@ -3,270 +3,423 @@ import json
 import random
 from pathlib import Path
 
-# Path output
-OUTPUT_FILE = Path(__file__).resolve().parent.parent / "data" / "biro" / "dataset_bak_keuangan.csv"
+# ==============================================================================
+# SCRIPT GENERATOR DATASET MASIF BIRO ADMINISTRASI KEUANGAN (BAK - KEU)
+# Terintegrasi Penuh dengan Kamus Leksikon Otentik Lukman (ADR-014)
+# ==============================================================================
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+OUTPUT_FILE = PROJECT_ROOT / "data" / "biro" / "dataset_bak_keuangan.csv"
 OUTPUT_FILE.parent.mkdir(parents=True, exist_ok=True)
 
-# 1. TEMPLATE DASAR LINGUISTIK KEUANGAN & PEMBAYARAN KULIAH (BAK)
-# Kategori isu:
-# 1. Status pembayaran UKT / SPP via Virtual Account (VA) belum sinkron lunas
-# 2. Tagihan ganda (double billing) biaya praktikum lab / SKS semester
-# 3. Permohonan dispensasi cicilan uang kuliah tahap 2/3 karena orang tua sakit/kendala ekonomi
-# 4. Denda keterlambatan pembayaran membengkak tanpa reminder resmi
-# 5. Kendala generate nomor Virtual Account (VA expired / bank mitra offline)
-# 6. Keterlambatan pencairan refund kelebihan bayar uang kuliah
-# 7. Penolakan registrasi KRS karena sistem keuangan belum buka kunci lunas
+DICT_FILE = PROJECT_ROOT / "data" / "dictionaries" / "karma_kamus_singkatan_slang.csv"
 
-BASE_SCENARIOS = [
-    # ISU 1: Status Pembayaran UKT via VA Belum Tersinkronisasi Lunas
-    {
-        "issue_type": "ukt_va_belum_lunas",
-        "core_template": "Status pembayaran UKT via Virtual Account {bank_name} belum tersinkronisasi lunas di portal SIA sudah {durasi}",
-        "evidence_base": "Saya sudah bayar UKT via Virtual Account {bank_name} dari {durasi} tapi di status portal SIA belum terverifikasi lunas",
-        "priority": "Tinggi",
-        "emotion": "panik_cemas",
-        "variations": [
-            # Singkatan ekstrem / Typo
-            ("min sy sdh trf ukt via va {bank_singkat} dr {durasi_singkat} resi ada tp d sia msh blm lunas tkt kelewat tgl krs tlg bak sync", "typo_singkatan"),
-            ("byr spp lwt va {bank_singkat} saldo sdh kepotong tp status portal msh nunggak tlg admin bak update pmbayaran nim sy", "typo_singkatan"),
-            ("halo bak tlg bgt verifikasi manual bayar ukt va {bank_singkat} udh {durasi_singkat} blm centang ijo d sia tkt cuti paksa", "typo_singkatan"),
-            # Slang Jaksel / Gen-Z
-            ("jujurly panik bgt bayar UKT via VA {bank_name} udah dari {durasi} tapi status di SIA masih merah belum lunas, which is besok terakhir isi KRS", "slang_jakarta"),
-            ("literally uang kuliah udah sukses didebit sama {bank_name} tapi sistem BAK lelet bgt update datanya, please help min", "slang_jakarta"),
-            ("BAK tolong gercep dong, bukti transfer VA {bank_name} udah valid tapi portal masih nolak pilih mata kuliah", "slang_jakarta"),
-            # Formal santun
-            ("Yth. Bagian Rekonsiliasi Pembayaran BAK UMB, saya telah melakukan pembayaran UKT semester ini melalui Virtual Account {bank_name} pada {durasi}. Namun status pada portal akademik SIA masih belum terverifikasi lunas. Mohon sinkronisasi data.", "formal_santun"),
-            ("Selamat siang Biro Administrasi Keuangan, mohon bantuan pengecekan transaksi pembayaran kuliah saya via VA {bank_name}. Mutasi rekening telah terpotong namun portal belum ter-update. Terima kasih.", "formal_santun"),
-            # Sarkasme / Emosi
-            ("Giliran mahasiswa telat bayar denda cepet banget muncul, giliran udah bayar UKT via {bank_name} status lunasnya ga diupdate berhari-hari.", "sarkasme")
-        ]
-    },
-    # ISU 2: Tagihan Ganda (Double Billing) Biaya Praktikum / SKS
-    {
-        "issue_type": "tagihan_ganda_double_billing",
-        "core_template": "Muncul tagihan ganda {jenis_tagihan} pada rincian pembayaran semester mahasiswa di portal keuangan",
-        "evidence_base": "muncul tagihan ganda {jenis_tagihan} di rincian tagihan semester ini, padahal cuma ambil 1 mata kuliah",
-        "priority": "Tinggi",
-        "emotion": "kaget_marah",
-        "variations": [
-            # Singkatan ekstrem
-            ("min ada tagihan ganda {jenis_tagihan_singkat} d rincian spp smstr ini tbtb nambah {nominal} pdhl cmn ambil 1 matkul tlg revisi", "typo_singkatan"),
-            ("knp tagihan uang lab d portal bak kluar 2x ya min dobel bayar {nominal} mhon d hapus 1 tagihan yg dobel", "typo_singkatan"),
-            ("rincian bpp sy ga ssuai sks yg d ambil ada selisih biaya {nominal} lbh mhal tlg cek sistem billing bak", "typo_singkatan"),
-            # Slang Jaksel
-            ("shock bgt liat billing semester ini ada double charge {jenis_tagihan} sebesar {nominal}, which is gue ga pernah ambil kelas itu", "slang_jakarta"),
-            ("literally sistem billing BAK ngaco parah, masa biaya praktikum ditagih dua kali tolong direvisi secepatnya", "slang_jakarta"),
-            # Formal santun
-            ("Yth. Sub Bagian Verifikasi Tagihan BAK, terdapat kekeliruan perhitungan tagihan ganda pada akun saya berupa {jenis_tagihan} dengan kelebihan nominal {nominal}. Mohon penerbitan tagihan koreksi.", "formal_santun")
-        ]
-    },
-    # ISU 3: Permohonan Dispensasi Cicilan Uang Kuliah
-    {
-        "issue_type": "dispensasi_cicilan_ukt",
-        "core_template": "Permohonan dispensasi cicilan pembayaran uang kuliah tahap {tahap_cicilan} belum diproses pihak BAK",
-        "evidence_base": "mohon bantuan dispensasi pembayaran cicilan uang kuliah tahap {tahap_cicilan} karena orang tua sedang sakit, surat permohonan ke BAK belum direspons",
-        "priority": "Tinggi",
-        "emotion": "cemas_berharap",
-        "variations": [
-            # Singkatan ekstrem
-            ("mhon bntuan dispensasi cicilan ukt thp {tahap_cicilan} krena ortu kena phk surat sdh d ajukan k loket bak tp blm respon tkt d drop out", "typo_singkatan"),
-            ("min sy ajukan penangguhan spp smpe tgl {tgl_janji} berkas d bak blm d ttd kabiro tlg bgt buka akses krs dlu", "typo_singkatan"),
-            ("bap sm bak tolong bntu dispensasi byr uang kuliah sy ortu msh sakit blm ada dana full tlg ksh wktu smp akhir bln", "typo_singkatan"),
-            # Slang Jaksel
-            ("plis BAK tolong approve pengajuan cicilan UKT tahap {tahap_cicilan} keluarga gue lagi ada musibah, takut bgt ga bisa lanjut semester ini", "slang_jakarta"),
-            ("literally butuh dispensasi waktu bayar cicilan SPP beberapa minggu ke depan, surat keterangan ke BAK belum ada kabar sama sekali", "slang_jakarta"),
-            # Formal santun
-            ("Kepada Yth. Kepala Biro Administrasi Keuangan UMB, sehubungan dengan kondisi finansial keluarga yang terdampak musibah, saya mengajukan permohonan dispensasi penangguhan pembayaran cicilan UKT tahap {tahap_cicilan}. Mohon kebijaksanaan pihak kampus.", "formal_santun")
-        ]
-    },
-    # ISU 4: Denda Keterlambatan Membengkak Tanpa Reminder
-    {
-        "issue_type": "denda_keterlambatan_membengkak",
-        "core_template": "Pemberlakuan denda keterlambatan SPP sebesar {nominal_denda} membengkak tanpa adanya pemberitahuan resmi dari BAK",
-        "evidence_base": "Denda keterlambatan pembayaran spp langsung membengkak tanpa ada surat pemberitahuan reminder sebelumnya dari biro keuangan",
-        "priority": "Sedang",
-        "emotion": "kecewa_kesal",
-        "variations": [
-            # Singkatan ekstrem
-            ("denda telat byr spp lgsg muncul {nominal_denda} pdhl cmn telat 1 hr ga ada wa/email reminder dr bak kberatan bgt", "typo_singkatan"),
-            ("min knp denda keterlambatan ukt tbtb bengkak {nominal_denda} tnp info resmi d kalender akademik tlg hapus dendanya", "typo_singkatan"),
-            # Slang Jaksel
-            ("parah bgt denda telat bayar UKT langsung digetok {nominal_denda} padahal baru lewat sehari dari deadline, ga ada toleransi sama sekali", "slang_jakarta"),
-            # Formal santun
-            ("Yth. Layanan Keuangan BAK, kami ingin menyampaikan keberatan atas pembebanan denda keterlambatan sebesar {nominal_denda} yang muncul pada tagihan portal tanpa adanya peringatan resmi sebelumnya.", "formal_santun")
-        ]
-    },
-    # ISU 5: Nomor Virtual Account Expired / Bank Offline
-    {
-        "issue_type": "va_expired_bank_error",
-        "core_template": "Nomor Virtual Account pembayaran {bank_name} berstatus kadaluarsa (expired) dan gagal di-generate ulang di portal BAK",
-        "evidence_base": "Nomor Virtual Account pembayaran {bank_name} expired dan tidak bisa bayar di m-banking",
-        "priority": "Tinggi",
-        "emotion": "panik",
-        "variations": [
-            # Singkatan ekstrem
-            ("min nomor va {bank_singkat} d portal sia expired pas mau trf d mbanking kluar 'tagihan kadaluarsa' tlg generate ulang va baru", "typo_singkatan"),
-            ("va bank {bank_singkat} sy eror ga kluar nomor va nya tombol 'bayar' d portal bak ga bs d klik tlg bntu min", "typo_singkatan"),
-            # Slang Jaksel
-            ("literally nomor VA {bank_name} gue expired pas mau bayar di ATM, pas mau generate ulang tombolnya disable tolong BAK fix", "slang_jakarta"),
-            # Formal santun
-            ("Selamat siang pihak BAK, nomor Virtual Account bank mitra {bank_name} pada akun mahasiswa saya tidak dapat digunakan (inquiry failed / expired). Mohon bantuan penerbitan kode bayar yang baru.", "formal_santun")
-        ]
-    },
-    # ISU 6: Keterlambatan Refund / Pengembalian Kelebihan Bayar
-    {
-        "issue_type": "refund_kelebihan_bayar_mandek",
-        "core_template": "Proses pengembalian dana (refund) kelebihan bayar uang kuliah sebesar {nominal} belum cair sudah {durasi}",
-        "evidence_base": "pengajuan refund kelebihan bayar uang kuliah sebesar {nominal} belum ditransfer ke rekening",
-        "priority": "Sedang",
-        "emotion": "kecewa_menunggu",
-        "variations": [
-            # Singkatan ekstrem
-            ("pengajuan refund kelebihan byr ukt sy {nominal} dr {durasi_singkat} blm d trf k rek tlg bak kpn cairnya", "typo_singkatan"),
-            ("uang refund praktikum sy blm kluar d bak pdhl berkas buku tabungan udh d ksh dr {durasi_singkat} lalu", "typo_singkatan"),
-            # Slang Jaksel
-            ("proses refund kelebihan bayar SPP di BAK lama bgt udah {durasi}, padahal pas nagih mahasiswa harus on time", "slang_jakarta"),
-            # Formal santun
-            ("Yth. Bagian Perbendaharaan BAK UMB, permohonan pengembalian dana (refund) atas kelebihan pembayaran uang kuliah dengan nomor ajuan resmi belum terealisasi sejak {durasi}. Mohon informasi estimasi pencairan dana ke rekening.", "formal_santun")
-        ]
-    },
-    # ISU 7: Gembok KRS Akibat Administrasi Keuangan
-    {
-        "issue_type": "krs_terkunci_status_keuangan",
-        "core_template": "Akses pengisian KRS terkunci di sistem karena status keuangan belum divalidasi oleh BAK",
-        "evidence_base": "menu pemilihan KRS terkunci dengan keterangan belum menyelesaikan administrasi keuangan",
-        "priority": "Tinggi",
-        "emotion": "panik_marah",
-        "variations": [
-            # Singkatan ekstrem
-            ("krs sy d gembok sia tulisan 'selesaikan administrasi keuangan' pdhl sy udh lunas tlg bak sinkron k bap sgera", "typo_singkatan"),
-            ("min tlg buka gembok krs sy bukti bayar bpp udh sah tp sia ttp nolak tkt ga dpt kls smstr ini", "typo_singkatan"),
-            # Slang Jaksel
-            ("literally menu KRS gue digembok sistem dengan alasan belum bayar, padahal resi pelunasan udah ada di tangan tolong BAK koordinasi sama akademik", "slang_jakarta"),
-            # Formal santun
-            ("Dengan hormat pihak BAK, mohon pembukaan blokir akses KRS pada portal akademik saya dikarenakan kewajiban administrasi keuangan telah diselesaikan secara penuh.", "formal_santun")
-        ]
-    }
-]
+# ==============================================================================
+# 1. ENTITAS KEUANGAN, BANK MITRA & KOMPONEN BIAYA KULIAH UMB
+# ==============================================================================
 
-# SLOT ENTITAS REALISTIS KEUANGAN KAMPUS UNIVERSITAS MERCU BUANA (UMB)
 BANK_LIST = [
-    ("Bank BCA", "bca"),
-    ("Bank Mandiri", "mandiri"),
-    ("Bank BNI", "bni"),
-    ("Bank BRI", "bri")
+    ("Bank Central Asia (VA BCA)", "BCA"),
+    ("Bank Negara Indonesia (VA BNI)", "BNI"),
+    ("Bank Mandiri (VA Mandiri)", "Mandiri"),
+    ("Bank Syariah Indonesia (VA BSI)", "BSI"),
+    ("Bank DKI (VA Bank DKI)", "Bank DKI")
 ]
 
-DURASI_LIST = [
-    ("3 hari lalu", "3hr lalu"), ("2 hari yang lalu", "2hr lalu"), ("dari kemarin", "dr kmrn"),
-    ("hampir seminggu", "hmpir 1mggu"), ("sejak 5 hari lalu", "5hr lalu")
+KOMPONEN_BIAYA_LIST = [
+    ("Uang Kuliah Tunggal (UKT)", "UKT"),
+    ("BPP Pokok Semester", "BPP pokok"),
+    ("SKS Variabel Semester", "SKS variabel"),
+    ("Biaya Praktikum Laboratorium Komputer", "uang lab"),
+    ("Biaya Ujian Skripsi dan Tugas Akhir", "uang sidang"),
+    ("Biaya Pendaftaran Wisuda dan Toga", "uang wisuda"),
+    ("Biaya Ujian Remedial Semester Antara", "uang remed")
 ]
 
-NOMINAL_LIST = ["Rp 750.000", "Rp 1.200.000", "Rp 500.000", "Rp 2.500.000", "Rp 1.800.000"]
-NOMINAL_DENDA_LIST = ["Rp 150.000", "Rp 250.000", "Rp 300.000", "Rp 500.000"]
-JENIS_TAGIHAN_LIST = [
-    ("biaya praktikum laboratorium komputer", "uang lab"),
-    ("biaya SKS mata kuliah paralel", "sks paralel"),
-    ("iuran pengembangan fasilitas kemahasiswaan", "iuran fas"),
-    ("biaya sertifikasi kompetensi profesi", "uang sertifikasi")
-]
+TAHAP_CICILAN_LIST = ["Tahap 1", "Tahap 2", "Tahap 3", "Tahap 4", "Semester Antara"]
 
-TAHAP_CICILAN_LIST = ["2", "3", "4"]
-TGL_JANJI_LIST = ["25 Oktober", "30 Oktober", "15 November", "10 Desember"]
+SEMESTER_LIST = ["1", "2", "3", "4", "5", "6", "7", "8", "Antara"]
+
+NOMINAL_LIST = [
+    "Rp 250.000", "Rp 500.000", "Rp 750.000", "Rp 1.200.000",
+    "Rp 2.500.000", "Rp 3.800.000", "Rp 5.400.000", "Rp 7.600.000"
+]
 
 STUDENT_NAMES = [
-    "Dewi Anggraini", "Rizki Pratama", "Siti Nurhaliza", "Arif Budiman", "Nadira Azzahra",
-    "Fikri Firmansyah", "Aulia Rahma", "Bayu Segara", "Indra Kusuma", "Lestari Ayu"
+    "Tiara Safitri", "Muhammad Ilham", "Rizky Ramadhan", "Dinda Ayu Lestari",
+    "Fajar Prasetyo", "Nabila Putri", "Dimas Anggara", "Siti Nurhaliza",
+    "Bagus Setiawan", "Alya Zahra", "Aldi Pratama", "Clarissa Amanda",
+    "Rendy Kurniawan", "Farhan Maulana", "Annisa Rahmawati", "Kevin Sanjaya",
+    "Vania Stephanie", "Bima Arya", "Syifa Nurul", "Fikri Ramadhani",
+    "Aditya Nugraha", "Zahra Salsabila", "Reza Pratama", "Maya Anggraini",
+    "Bayu Wicaksono", "Dian Sastro", "Nurul Hidayati", "Putri Maharani"
 ]
 
 NIM_LIST = [
-    "41521010087", "41522010014", "41820010065", "41619010043", "41523010021",
-    "41121010098", "41220010034", "41421010076", "41522010177", "41821010045"
+    "41522010045", "41619010012", "41821010088", "41520010099",
+    "55121010034", "41122010023", "41220010067", "41421010011",
+    "41523010156", "41822010044", "41620010089", "55221010078",
+    "41521010002", "41120010055", "41823010112", "41622010071",
+    "41521010077", "41522010012", "41820010044", "41522010199"
 ]
 
+TEXT_PREFIXES = [
+    "", "Lapor min, ", "Halo BAK UMB, ", "Mau tanya sekaligus lapor kendala pembayaran, ",
+    "Permisi admin keuangan, ", "Selamat siang bagian kasir BAK, ", "Pagi admin, ", "Sore min BAK, ",
+    "Malam bagian administrasi keuangan, ", "Tolong dong min, ", "Min mau ngadu soal tagihan kuliah, ",
+    "Mohon bantuannya min, ", "Punten admin BAK, "
+]
 
-def generate_bak_massive_dataset(target_count=1050):
-    records = []
+TEXT_SUFFIXES = [
+    "", " Mohon segera dicek ya pihak BAK.", " Tlg bgt min responnya penting bgt.",
+    " Makasih sebelumnya atas bantuannya.", " Ditunggu verifikasinya ya tim keuangan.",
+    " Tolong banget ini urgen mau isi KRS.", " Semoga sistem billing segera normal.",
+    " Thanks min.", " Trims admin BAK.", " Mohon konfirmasinya ya min.",
+    " Bikin panik banget takut kena cuti paksa.", " Tolong dibantu ya min jangan dipersulit."
+]
+
+# ==============================================================================
+# 2. PEMETAAN 21 KLASTER BENTUK BAKU LUKMAN KE PRIORITAS, EMOSI, & CORE SUBJECT
+# ==============================================================================
+
+CLUSTER_CONFIG = {
+    "sudah membayar tetapi belum tercatat lunas": {
+        "issue_type": "ukt_va_belum_lunas",
+        "priority": "Tinggi",
+        "emotion": "panik_cemas",
+        "core_base": "Pembayaran uang kuliah via {bank} sudah berhasil dipotong namun status di portal SIA belum tercatat lunas"
+    },
+    "tagihan menghalangi akses KRS atau ujian": {
+        "issue_type": "krs_terkunci_keuangan",
+        "priority": "Tinggi",
+        "emotion": "panik_marah",
+        "core_base": "Akses pengisian KRS atau cetak kartu ujian terkunci oleh sistem karena status verifikasi keuangan belum dibuka"
+    },
+    "permohonan keringanan biaya": {
+        "issue_type": "keringanan_biaya_kuliah",
+        "priority": "Sedang",
+        "emotion": "cemas_berharap",
+        "core_base": "Permohonan keringanan biaya kuliah atau penyesuaian nominal SPP semester ini ke biro keuangan"
+    },
+    "rincian biaya tidak jelas": {
+        "issue_type": "rincian_biaya_tidak_transparan",
+        "priority": "Sedang",
+        "emotion": "bingung_kecewa",
+        "core_base": "Rincian komponen tagihan biaya kuliah pada portal keuangan tidak transparan dan tidak ada penjelasan pos rincian"
+    },
+    "potongan beasiswa belum diterapkan": {
+        "issue_type": "beasiswa_belum_terpotong",
+        "priority": "Tinggi",
+        "emotion": "cemas_kaget",
+        "core_base": "Potongan beasiswa prestasi/KIP belum diterapkan pada tagihan semester sehingga masih tertagih nominal penuh"
+    },
+    "bukti pembayaran tidak diakui": {
+        "issue_type": "bukti_transfer_ditolak",
+        "priority": "Tinggi",
+        "emotion": "marah_frustrasi",
+        "core_base": "Bukti transfer pembayaran kuliah dan struk bank resmi tidak diakui valid oleh loket keuangan BAK"
+    },
+    "pembayaran belum terdeteksi": {
+        "issue_type": "transaksi_belum_terdeteksi",
+        "priority": "Tinggi",
+        "emotion": "panik_cemas",
+        "core_base": "Transaksi pembayaran uang kuliah melalui {bank} belum terdeteksi pada sistem rekonsiliasi BAK"
+    },
+    "virtual account tidak dapat dipakai": {
+        "issue_type": "va_tidak_dapat_digunakan",
+        "priority": "Tinggi",
+        "emotion": "panik",
+        "core_base": "Nomor Virtual Account {bank} tidak dapat digunakan untuk transaksi pembayaran kuliah"
+    },
+    "tagihan belum muncul": {
+        "issue_type": "tagihan_belum_terbit",
+        "priority": "Sedang",
+        "emotion": "bingung_cemas",
+        "core_base": "Tagihan uang kuliah semester baru belum muncul di portal pembayaran menjelang batas akhir pembayaran"
+    },
+    "permohonan pembayaran cicilan": {
+        "issue_type": "dispensasi_cicilan_ukt",
+        "priority": "Tinggi",
+        "emotion": "cemas_berharap",
+        "core_base": "Permohonan pengajuan pembayaran cicilan uang kuliah tahap {tahap} belum diproses oleh BAK"
+    },
+    "pengajuan cicilan ditolak atau belum disetujui": {
+        "issue_type": "cicilan_ditolak_belum_acc",
+        "priority": "Tinggi",
+        "emotion": "kecewa_cemas",
+        "core_base": "Pengajuan cicilan uang kuliah tahap {tahap} ditolak atau belum disetujui oleh pimpinan BAK"
+    },
+    "keterlambatan pembayaran": {
+        "issue_type": "keterlambatan_pembayaran_kuliah",
+        "priority": "Sedang",
+        "emotion": "cemas",
+        "core_base": "Keterlambatan pembayaran uang kuliah dan permohonan pembukaan akses tenggat waktu pembayaran"
+    },
+    "denda keterlambatan": {
+        "issue_type": "denda_keterlambatan_membengkak",
+        "priority": "Sedang",
+        "emotion": "kecewa_kesal",
+        "core_base": "Pemberlakuan denda keterlambatan pembayaran SPP membengkak tanpa adanya pemberitahuan resmi"
+    },
+    "permohonan pengembalian dana": {
+        "issue_type": "refund_kelebihan_bayar",
+        "priority": "Sedang",
+        "emotion": "berharap_kesal",
+        "core_base": "Permohonan pengembalian dana (refund) kelebihan pembayaran uang kuliah belum dicairkan oleh BAK"
+    },
+    "biaya tambahan tidak jelas": {
+        "issue_type": "biaya_tambahan_tidak_jelas",
+        "priority": "Sedang",
+        "emotion": "kaget_kecewa",
+        "core_base": "Munculnya biaya tambahan tidak terduga pada rincian tagihan semester tanpa kejelasan pos penggunaan"
+    },
+    "permohonan bukti pembayaran atau surat bebas tagihan": {
+        "issue_type": "surat_bebas_keuangan",
+        "priority": "Rendah",
+        "emotion": "berharap",
+        "core_base": "Permohonan surat keterangan bebas tagihan keuangan atau kuitansi pembayaran resmi belum diterbitkan"
+    },
+    "informasi cara pembayaran": {
+        "issue_type": "informasi_pembayaran_kuliah",
+        "priority": "Rendah",
+        "emotion": "bingung",
+        "core_base": "Permintaan informasi panduan alur dan mekanisme pembayaran biaya kuliah via bank mitra UMB"
+    },
+    "virtual account bermasalah": {
+        "issue_type": "virtual_account_error",
+        "priority": "Tinggi",
+        "emotion": "panik_kesal",
+        "core_base": "Nomor Virtual Account pembayaran {bank} mengalami kedaluwarsa (expired) atau format tagihan keliru"
+    },
+    "tagihan tidak sesuai": {
+        "issue_type": "nominal_tagihan_keliru",
+        "priority": "Tinggi",
+        "emotion": "kaget_kecewa",
+        "core_base": "Nominal tagihan pembayaran kuliah di portal tidak sesuai dengan jumlah SKS atau skema pembayaran mahasiswa"
+    },
+    "kelebihan atau kesalahan pembayaran": {
+        "issue_type": "kesalahan_transfer_kelebihan",
+        "priority": "Tinggi",
+        "emotion": "panik_cemas",
+        "core_base": "Terjadi kelebihan transfer pembayaran kuliah atau kesalahan input nomor rekening pembayaran"
+    },
+    "tagihan ganda": {
+        "issue_type": "tagihan_ganda_double_billing",
+        "priority": "Tinggi",
+        "emotion": "kaget_marah",
+        "core_base": "Muncul tagihan ganda (double billing) untuk komponen perkuliahan yang sama pada portal keuangan"
+    }
+}
+
+
+def load_lukman_bak_dictionary():
+    """Membaca 533 entri frasa_bak otentik karya Lukman dari data/dictionaries/."""
+    if not DICT_FILE.exists():
+        raise FileNotFoundError(f"File kamus Lukman tidak ditemukan: {DICT_FILE}")
+
+    with open(DICT_FILE, mode="r", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        bak_entries = [row for row in reader if row.get("kategori") == "frasa_bak"]
+
+    print(f"[INFO] Berhasil memuat {len(bak_entries)} frasa otentik BAK karya Lukman dari {DICT_FILE.name}")
+    return bak_entries
+
+
+# ==============================================================================
+# 3. GENERATOR ENGINE DENGAN INTEGRASI KAMUS LUKMAN & 6 GAYA BAHASA
+# ==============================================================================
+
+def generate_bak_massive_dataset(target_count=4050):
+    lukman_bak_phrases = load_lukman_bak_dictionary()
+    random.seed(42)
+
     headers = [
         "id", "text_raw", "text_masked", "target_biro", "topic_category",
         "core_subject", "entities_json", "evidence_span", "priority", "emotion", "linguistic_style"
     ]
 
-    count = 0
-    while count < target_count:
-        scenario = random.choice(BASE_SCENARIOS)
-        tmpl_text, style = random.choice(scenario["variations"])
+    records = []
+    seen_texts = set()
+
+    # Template per gaya bahasa yang menyematkan {frasa} otentik Lukman
+    STYLE_TEMPLATES = {
+        "slang_jakarta": [
+            "literally {frasa} pas lagi urgent bgt mau KRS, which is bikin panik ga bisa lanjut kuliah",
+            "jujurly pas cek billing tagihan tuh {frasa}, vibesnya jadi ga kondusif tolong BAK gercep dong",
+            "asli {frasa} di portal pembayaran semester {semester} bikin bad mood bgt padahal ortu udah transfer",
+            "which is kok di bagian keuangan bisa {frasa}, tolong loket BAK ditindaklanjuti please",
+            "plis pihak BAK gercep benerin, ada kendala {frasa} bikin heboh satu angkatan",
+            "stress bgt {frasa} dari kemarin, masa kudu kena cuti paksa please help BAK",
+            "gue udah bolak-balik cek mutasi bank tapi {frasa}, tolong rekonsiliasi BAK tanggap dong"
+        ],
+        "typo_singkatan": [
+            "min tlg bgt {frasa} d portal keuangan sia dr kmrn tkt ktinggalan krs tlg bak sync",
+            "lapor bak {frasa} d sia dr kmrn tkt knp2 tlg bgt responnya ya min",
+            "udh lama {frasa} kok blm d benerin jg y min capek bgt nunggu status lunas",
+            "min cek billing {bank_s} dong kyaknya {frasa} nih pdhl resi ada",
+            "tlg min {frasa} bkn ribet bgt ganggu aktivitas krs smstr {semester}",
+            "sy mhs smstr {semester} ngeluh {frasa} tlg d bntu solusinya gercep ya tim bak",
+            "min gmn ini {frasa} tkt ga dpt kelas tlg d respon dan d update statusnya"
+        ],
+        "formal_santun": [
+            "Selamat siang Biro Administrasi Keuangan (BAK) UMB, kami ingin menginformasikan bahwa terjadi kendala {frasa}. Mohon tindak lanjutnya.",
+            "Yth. Tim Rekonsiliasi Keuangan BAK UMB, sehubungan dengan adanya permasalahan {frasa} pada semester {semester}, kami memohon verifikasi pembayaran.",
+            "Dengan hormat, saya mahasiswa melaporkan perihal {frasa} terkait tagihan perkuliahan demi kelancaran administrasi akademik. Terima kasih.",
+            "Kepada pengelola layanan keuangan kampus, kami memohon perhatian atas {frasa} agar segera dilakukan pembukaan status lunas pada portal.",
+            "Permisi bapak/ibu kasir BAK, kami mendapati kendala {frasa}. Mohon konfirmasi mengenai tindak lanjut proses tersebut.",
+            "Yth. Kepala Biro Administrasi Keuangan, sehubungan dengan tenggat waktu pembayaran, kami memohon kebijakan dan bantuan terkait {frasa}."
+        ],
+        "curhat_panjang": [
+            "Dari kemarin saya sudah coba bolak-balik cek status tagihan di portal karena khawatir tidak bisa ikut perkuliahan di semester {semester}, tapi ternyata {frasa}. Padahal keluarga saya sudah mengusahakan pembayaran tepat waktu tapi statusnya belum ada kepastian sama sekali.",
+            "Waktu mau menyelesaikan administrasi registrasi semester ini, prosesnya terhambat banget gara-gara {frasa}. Orang tua saya di kampung juga ikut cemas karena takut saya tidak bisa mengisi kartu rencana studi.",
+            "Saya mau menyampaikan keluhan perihal kendala di bagian administrasi keuangan, masalahnya {frasa} ini sudah berlangsung berhari-hari dan takutnya berimbas pada status keaktifan kuliah saya.",
+            "Tadi pas mau konfirmasi bukti transfer {bank} ke loket, kami mendapati kendala {frasa}, mohon sekali pihak BAK memberikan solusi yang jelas dan mempermudah mahasiswa.",
+            "Sudah coba menghubungi kontak BAK tapi belum ada balasan, sementara di sistem {frasa}, tolong diprioritaskan penyelesaiannya agar mahasiswa tidak dirugikan."
+        ],
+        "sarkasme": [
+            "Luar biasa layanan keuangan kampus kita, pas giliran mahasiswa telat bayar denda cepet banget muncul tapi pas {frasa} lambatnya bukan main.",
+            "Mantap sistem billing BAK semester ini, bonus {frasa} serasa lagi diajak uji kesabaran tiap login portal.",
+            "Terima kasih BAK atas suguhan {frasa}, bikin mahasiswa makin terbiasa bolak-balik loket tanpa hasil.",
+            "Katanya universitas modern berbasis digital tapi urusan tagihan malah {frasa}, tolong kinerjanya dibuktikan.",
+            "Hebat banget pelayanannya, sudah bayar lunas tepat waktu tapi statusnya {frasa}."
+        ],
+        "campur_kode": [
+            "Excuse me BAK finance team, on my tuition billing portal I found {frasa}, really confused how to settle this.",
+            "Please verify {frasa} ASAP, it makes all students super frustrated during enrollment period.",
+            "Honestly regarding tuition fee payment there is an issue {frasa}, seriously need immediate assistance from BAK.",
+            "We encountered {frasa} for semester {semester}, please kindly double check our payment record.",
+            "Why is {frasa} still happening? This payment issue really blocks our study plan progress."
+        ]
+    }
+
+    used_lukman_phrases = set()
+    phrase_index = 0
+    total_phrases = len(lukman_bak_phrases)
+
+    max_attempts = target_count * 30
+    attempts = 0
+
+    while len(records) < target_count and attempts < max_attempts:
+        attempts += 1
+
+        # Utamakan frasa yang belum terserap agar 100% terserap tuntas
+        unabsorbed = [e for e in lukman_bak_phrases if e["bentuk_tidak_baku"].strip() not in used_lukman_phrases]
+        if unabsorbed:
+            entry = unabsorbed[0]
+        else:
+            entry = lukman_bak_phrases[phrase_index % total_phrases]
+            phrase_index += 1
+
+        bentuk_tidak_baku = entry["bentuk_tidak_baku"].strip()
+        bentuk_baku = entry["bentuk_baku"].strip()
+
+        cfg = CLUSTER_CONFIG.get(bentuk_baku, {
+            "issue_type": "kendala_keuangan_umum",
+            "priority": "Sedang",
+            "emotion": "cemas",
+            "core_base": f"Permasalahan administrasi keuangan {bentuk_baku} di portal BAK"
+        })
+
+        # Pilih gaya bahasa secara seimbang
+        style = random.choice(list(STYLE_TEMPLATES.keys()))
+        tmpl = random.choice(STYLE_TEMPLATES[style])
 
         bank, bank_s = random.choice(BANK_LIST)
-        durasi, durasi_s = random.choice(DURASI_LIST)
+        komponen, komponen_s = random.choice(KOMPONEN_BIAYA_LIST)
+        tahap = random.choice(TAHAP_CICILAN_LIST)
+        semester = random.choice(SEMESTER_LIST)
         nominal = random.choice(NOMINAL_LIST)
-        nominal_denda = random.choice(NOMINAL_DENDA_LIST)
-        tagihan, tagihan_s = random.choice(JENIS_TAGIHAN_LIST)
-        tahap_cicilan = random.choice(TAHAP_CICILAN_LIST)
-        tgl_janji = random.choice(TGL_JANJI_LIST)
 
-        raw_text = tmpl_text.format(
-            bank_name=bank, bank_singkat=bank_s,
-            durasi=durasi, durasi_singkat=durasi_s,
-            nominal=nominal, nominal_denda=nominal_denda,
-            jenis_tagihan=tagihan, jenis_tagihan_singkat=tagihan_s,
-            tahap_cicilan=tahap_cicilan, tgl_janji=tgl_janji
+        # Bangun kalimat keluhan dasar yang memuat persis bentuk_tidak_baku Lukman
+        base_body = tmpl.format(
+            frasa=bentuk_tidak_baku,
+            bank=bank,
+            bank_s=bank_s,
+            komponen=komponen,
+            komponen_s=komponen_s,
+            tahap=tahap,
+            semester=semester,
+            nominal=nominal
         )
 
-        core_subject = scenario["core_template"].format(
-            bank_name=bank, durasi=durasi,
-            nominal=nominal, nominal_denda=nominal_denda,
-            jenis_tagihan=tagihan, tahap_cicilan=tahap_cicilan
-        )
+        prefix = random.choice(TEXT_PREFIXES) if style != "formal_santun" else ""
+        suffix = random.choice(TEXT_SUFFIXES) if style != "formal_santun" else ""
+        body_text = f"{prefix}{base_body}{suffix}".strip()
 
-        words = raw_text.split()
-        if len(words) <= 7:
-            evidence_span = raw_text
-        else:
-            evidence_span = " ".join(words[:min(8, len(words))])
+        evidence_span = bentuk_tidak_baku
 
-        if random.random() < 0.30:
+        # Tambahkan PII pada 30% baris untuk uji modul masking
+        has_pii = random.random() < 0.30
+        if has_pii:
             name = random.choice(STUDENT_NAMES)
             nim = random.choice(NIM_LIST)
-            prefix_raw = f"Saya {name} NIM {nim}. "
-            prefix_masked = "Saya [NAMA] NIM [NIM]. "
-            text_raw = prefix_raw + raw_text
-            text_masked = prefix_masked + raw_text
+            pii_templates = [
+                (f"Saya {name} NIM {nim}. ", "Saya [NAMA] NIM [NIM]. "),
+                (f"Nama saya {name} ({nim}). ", "Nama saya [NAMA] ([NIM]). "),
+                (f"Laporan dari {name} NIM {nim}: ", "Laporan dari [NAMA] NIM [NIM]: "),
+                (f"Saya mahasiswa UMB {name} ({nim}), ", "Saya mahasiswa UMB [NAMA] ([NIM]), ")
+            ]
+            raw_p, masked_p = random.choice(pii_templates)
+            text_raw = raw_p + body_text
+            text_masked = masked_p + body_text
         else:
-            text_raw = raw_text
-            text_masked = raw_text
+            text_raw = body_text
+            text_masked = body_text
 
-        assert evidence_span.lower() in text_raw.lower(), f"Evidence span '{evidence_span}' mismatch in '{text_raw}'"
+        # Deduplikasi ketat
+        text_norm = text_raw.strip().lower()
+        if text_norm in seen_texts:
+            continue
+        seen_texts.add(text_norm)
+
+        # Validasi integritas evidence_span
+        assert evidence_span.lower() in text_raw.lower(), f"Evidence '{evidence_span}' tidak cocok pada '{text_raw}'"
+        assert evidence_span.lower() in text_masked.lower(), f"Evidence '{evidence_span}' tidak cocok pada '{text_masked}'"
+
+        core_subject = cfg["core_base"].format(bank=bank, tahap=tahap, komponen=komponen, semester=semester)
+
+        entities_data = {
+            "biro": "BAK",
+            "kategori": "Keuangan & Pembayaran",
+            "kampus": "Universitas Mercu Buana",
+            "bank_mitra": bank if "bank" in cfg["core_base"] else None,
+            "komponen_biaya": komponen if "komponen" in cfg["core_base"] else None,
+            "semester": semester,
+            "jenis_isu": cfg["issue_type"],
+            "referensi_lukman_id": entry.get("id", "")
+        }
 
         row = {
-            "id": f"BAK-{count + 1:04d}",
+            "id": f"BAK-{len(records) + 1:04d}",
             "text_raw": text_raw,
             "text_masked": text_masked,
             "target_biro": "BAK",
             "topic_category": "KEU",
             "core_subject": core_subject,
-            "entities_json": json.dumps({
-                "biro": "BAK",
-                "kategori": "Administrasi Keuangan & Pembayaran",
-                "kampus": "Universitas Mercu Buana",
-                "bank_rekanan": bank,
-                "isu": scenario["issue_type"]
-            }, ensure_ascii=False),
+            "entities_json": json.dumps(entities_data, ensure_ascii=False),
             "evidence_span": evidence_span,
-            "priority": scenario["priority"],
-            "emotion": scenario["emotion"],
+            "priority": cfg["priority"],
+            "emotion": cfg["emotion"],
             "linguistic_style": style
         }
         records.append(row)
-        count += 1
+        used_lukman_phrases.add(bentuk_tidak_baku)
 
+    if len(records) < target_count:
+        raise RuntimeError(f"Gagal mencapai target {target_count}. Hanya berhasil membuat {len(records)} baris unik.")
+
+    # Tulis ke file CSV
     with open(OUTPUT_FILE, mode="w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=headers)
         writer.writeheader()
         writer.writerows(records)
 
-    print(f"[OK] Berhasil menghasilkan {len(records)} baris data di {OUTPUT_FILE.name}")
+    unique_phrases_count = len(set(e["bentuk_tidak_baku"].strip() for e in lukman_bak_phrases))
+    print(f"\n[SUKSES] Dataset masif BAK berhasil dibuat dengan integrasi kamus Lukman!")
+    print(f"File: {OUTPUT_FILE}")
+    print(f"Total baris: {len(records)} baris data.")
+    print(f"Total frasa otentik Lukman yang terserap: {len(used_lukman_phrases)} / {unique_phrases_count} unik ({len(used_lukman_phrases)/unique_phrases_count*100:.1f}%)")
 
 
 if __name__ == "__main__":
-    generate_bak_massive_dataset(1050)
+    generate_bak_massive_dataset(4050)
