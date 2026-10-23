@@ -21,13 +21,20 @@ PUBLIC_STAGING_DIR = PROJECT_ROOT / "data" / "public_export"
 BIRO_DIR = PROJECT_ROOT / "data" / "biro"
 DICT_DIR = PROJECT_ROOT / "data" / "dictionaries"
 
+# Daftar file biro yang SUDAH DIFINALISASI & TERVERIFIKASI PENUH (Step 14A, 14B, dst)
+# File draft yang belum selesai atau PPKS sensitif DILARANG masuk otomatis ke publik
+FINALIZED_BIROS = [
+    "dataset_bsp_sarpras.csv"  # Step 14A (4.050 baris Sarpras UMB, zero sensitive)
+    # Step 14B dataset_bap_akademik.csv akan ditambahkan saat tuntas
+]
+
 
 def run_sanitization_gateway():
     """
     Memvalidasi dan menyaring data sebelum disalin ke staging ekspor publik.
     Menjamin:
     1. Zero Real PII (Nama & NIM riil telah digantikan token / data sintetis).
-    2. Sterilisasi Kasus PPKS (Hanya aduan prosedural/kebijakan formal).
+    2. Sterilisasi Kasus Sensitif (File PPKS dilarang masuk tanpa audit manual bertiga).
     3. Zero Internal Secrets (Tidak ada token API, kredensial DB, .env).
     """
     print("\n[GATEWAY 1/3] Menjalankan Sanitization & Privacy Audit Gateway...")
@@ -35,9 +42,9 @@ def run_sanitization_gateway():
     if not BIRO_DIR.exists():
         raise RuntimeError(f"Direktori data biro tidak ditemukan: {BIRO_DIR}")
 
-    biro_files = list(BIRO_DIR.glob("dataset_*.csv"))
+    biro_files = [bf for bf in BIRO_DIR.glob("dataset_*.csv") if bf.name in FINALIZED_BIROS]
     if not biro_files:
-        raise RuntimeError(f"Tidak ada file dataset biro di: {BIRO_DIR}")
+        raise RuntimeError(f"Tidak ada file dataset biro yang terfinalisasi di: {BIRO_DIR}")
 
     total_public_rows = 0
     for bf in biro_files:
