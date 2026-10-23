@@ -18,10 +18,7 @@ def test_validate_all_biro_datasets():
         with open(file, mode="r", encoding="utf-8") as f:
             reader = csv.DictReader(f)
             rows = list(reader)
-            if file.name in ("dataset_bsp_sarpras.csv", "dataset_bap_akademik.csv", "dataset_bpm_mutudosen.csv", "dataset_bti_teknologi.csv", "dataset_bak_keuangan.csv", "dataset_bima_kemahasiswaan.csv"):
-                assert len(rows) >= 4000, f"{file.name} harus memiliki minimal 4000 baris data, ditemukan: {len(rows)}"
-            else:
-                assert len(rows) >= 30, f"{file.name} harus memiliki minimal 30 baris data, ditemukan: {len(rows)}"
+            assert len(rows) >= 4000, f"{file.name} harus memiliki minimal 4000 baris data, ditemukan: {len(rows)}"
 
             for row in rows:
                 total_rows += 1
