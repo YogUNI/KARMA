@@ -17,3 +17,7 @@ dist/
 data/raw/
 data/public_export/
 # data/splits/test_locked/   # putuskan bersama: boleh di Git privat, hash tercatat
+# --- bobot model deep learning (IndoBERT) ---
+ml/indobert/weights/
+*.pt
+*.bin

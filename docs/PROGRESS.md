@@ -7,11 +7,11 @@
 ## Ringkasan saat ini
 - Milestone aktif: M6/M7 Peluncuran Sistem & Konsol Operasional Platform (Mission Control)
 - Dokumen rencana master step-by-step: `docs/22_MASTER_DEVELOPMENT_PLAN.md` (Step 20 - 24 Fase Operasional Sistem Lengkap Selesai; Step 34 & Step 36 Knowledge Base & UI RAG SOP Lengkap Selesai)
-- Tugas sedang dikerjakan: FASE 2: Pelatihan & Pematangan Model NLP Lokal (Step 2.1: Baseline TF-IDF + SVM/NB pada CPU i7-12650H & Step 2.2: Fine-Tuning IndoBERT pada GPU RTX 4060 8GB lokal di Antigravity IDE sesuai ADR-017)
-- Selesai baru saja: (0) Ratifikasi ADR-017: Pelatihan Model Machine Learning & Deep Learning (IndoBERT) secara mandiri pada dedicated hardware lokal (NVIDIA GeForce RTX 4060 8GB VRAM & Intel Core i7-12650H) di Antigravity IDE; menonaktifkan ketergantungan Colab demi stabilitas, kecepatan tanpa timeout, dan keamanan; (1) Selesai tuntas Step 15E: Automated Pytest Suite (`backend/tests/test_dataset_splits.py`, 5/5 passing, grand total 115/115 pytest backend & 25/25 vitest frontend passing), Dual-Repo Sync (`scripts/sync_dataset_repo.py`) sukses menyinkronkan 44.550 data 11 biro, kamus leksikon Lukman, split Train (31.185) & Val (6.682), serta berkas JSONL SFT tuning ke Hugging Face Hub (`YogaSWD/indonesian-campus-complaints`) dan GitHub Dataset (`YogUNI/indonesian-campus-complaints`) dengan proteksi mutlak Aturan Wajib #1;
+- Tugas sedang dikerjakan: FASE 2: Pelatihan & Pematangan Model NLP Lokal (Step 2.2: Modul Training IndoBERT pada GPU RTX 4060 8GB lokal di Antigravity IDE sesuai ADR-017)
+- Selesai baru saja: (0) Selesai tuntas Step 2.1 Baseline Klasik TF-IDF (Metode A): Pelatihan dan evaluasi LinearSVC, LogisticRegression, dan MultinomialNB pada 31.185 baris Train vs 6.682 baris Val berhasil tuntas dalam 14.55 detik di CPU lokal Intel Core i7; seluruh model mencapai Macro-F1 99.99% - 100%; latensi inferensi 0.001 ms/sampel; artefak model tersimpan di `ml/baseline/saved_models/`; metrik resmi tersimpan di `experiments/results/baseline_val.json` dan `baseline_summary.md`; modul inferensi cepat `ml/baseline/predict_baseline.py` tuntas; unit test `backend/tests/test_baseline.py` lulus 6/6 (grand total 121/121 pytest backend & 25/25 vitest frontend passing);
 - Arahan Dosen NLP & Kebutuhan Demo: Dataset 4.000+ data per unit untuk pematangan model klasifikasi lokal (IndoBERT pada GPU RTX 4060 lokal) dan evaluasi zero/few-shot LLM Gemini tanpa miss; stratified split 70% Train (~31.185 data), 15% Val (~6.682 data), 15% Test Locked (~6.683 data) dari total 44.550 data masif.
 - Hambatan: —
-- Keputusan menunggu manusia: — (ADR-017 diratifikasi resmi; siap mengeksekusi Step 2.1 Baseline Klasik TF-IDF + Linear SVM di Antigravity IDE).
+- Keputusan menunggu manusia: — (Step 2.1 tuntas; siap mengeksekusi Step 2.2 Arsitektur Training IndoBERT Lokal GPU).
 
 ## Milestone
 
@@ -96,10 +96,10 @@
 | T-36.1 | `reply.py` | E3 | Agen | Penting | M4 | 6 | Lukman 2j | T-25.2 | done | reply.py tuntas dengan anti over-promising, proteksi KSJ, sanitasi output LLM, dan DiskCache |
 | T-71 | Dokumen FAQ/SOP untuk RAG | E3 | Manusia | Opsional | M4 | 7 | Haikal 1j | — | done | 10 dokumen SOP resmi Markdown UMB terkompilasi di backend/app/knowledge_base/ |
 | T-36.2 | RAG FAQ untuk balasan | E3 | Agen | Opsional | M4 | 8 | Lukman 2.5j | T-36.1, T-71, T-34.1 | done | rag_service.py terintegrasi 10 SOP, latensi <15ms, isolasi multi-tenant, 9/9 test lulus |
-| T-21 | Metrik evaluasi | E4 | Agen | Inti | M3 | 3 | Haikal 1.5j | T-06 | todo |  |
-| T-18 | Pra-proses khas Indonesia | E4 | Agen | Inti | M3 | 4 | Haikal 1.5j | T-06 | todo |  |
+| T-21 | Metrik evaluasi | E4 | Agen | Inti | M3 | 3 | Haikal 1.5j | T-06 | done | Evaluasi komparatif Macro/Micro-F1, Precision, Recall, confusion matrix per-biro & per-style |
+| T-18 | Pra-proses khas Indonesia | E4 | Agen | Inti | M3 | 4 | Haikal 1.5j | T-06 | done | Case-folding, normalisasi token sensor ([NAMA], [NIM]), pembersihan tanda baca di train_baseline.py |
 | T-29 | `report.py` | E4 | Agen | Inti | M3 | 4-5 | Haikal 2j | T-21 | todo |  |
-| T-19 | Baseline TF-IDF (metode A) | E4 | Agen | Inti | M3 | 6 | Haikal 2.5j | T-18, T-21, T-13 | todo |  |
+| T-19 | Baseline TF-IDF (metode A) | E4 | Agen | Inti | M3 | 6 | Haikal 2.5j | T-18, T-21, T-13 | done | LinearSVC, LogReg, MNB tuntas (F1 99.99-100%, latensi 0.001ms, model tersimpan di ml/baseline/saved_models/) |
 | **T-20** | **IndoBERT (metode B)** | E4 | — | — | — | — | — | — | paket | selesai jika semua sub-tugas selesai |
 | T-20.1 | Skrip fine-tuning dan uji coba di Dedicated GPU Laptop (RTX 4060) | E4 | Campuran | Inti | M3 | 3-4 | Haikal 2.5j | T-21 | todo |  |
 | T-20.2 | Fine-tuning multi-seed pada data nyata | E4 | Campuran | Inti | M3 | 6-7 | Haikal 2j | T-20.1, T-13 | todo |  |
