@@ -677,16 +677,16 @@ Fase ini mengimplementasikan konsol kendali misi (*Mission Control*) khusus **Ti
 | **Step 13** | Deteksi Duplikat Semantik & Pengelompokan Cluster | **Done** ✅ | Haikal / Lukman |
 | **Step 14** | Fondasi Blueprint Generator & Skema Dataset 11 Unit UMB | **Done** ✅ | Haikal / Yoga |
 | **Step 14A** | Dataset Masif Biro Sarana & Prasarana (`BSP` - 4.050 data) | **Done** ✅ | Haikal / Yoga |
-| **Step 14B** | Dataset Masif Biro Administrasi Pembelajaran (`BAP` - 4.000+ data) | **In Progress** 🔄 | Haikal / All |
-| **Step 14C** | Dataset Masif Biro Penjaminan Mutu & Dosen (`BPM` - 4.000+ data) | **In Progress** 🔄 | Haikal / All |
-| **Step 14D** | Dataset Masif Biro Teknologi Informasi (`BTI` - 4.000+ data) | **In Progress** 🔄 | Haikal / All |
-| **Step 14E** | Dataset Masif Biro Administrasi Keuangan (`BAK` - 4.000+ data) | **In Progress** 🔄 | Haikal / All |
-| **Step 14F** | Dataset Masif Direktorat Kemahasiswaan (`DITMAWA` - 4.000+ data) | **In Progress** 🔄 | Haikal / All |
-| **Step 14G** | Dataset Masif Satgas PPKS Kasus Sensitif (`PPKS` - 4.000+ data) | **In Progress** 🔄 | Haikal / All |
-| **Step 14H** | Dataset Masif Unit Layanan Terpadu (`ULT` - 4.000+ data) | **Planned** 📋 | Haikal / All |
-| **Step 14I** | Dataset Masif Biro Humas & Customer Care (`HUMAS` - 4.000+ data) | **Planned** 📋 | Haikal / All |
-| **Step 14J** | Dataset Masif Perpustakaan & Riset (`PERPUS` - 4.000+ data) | **Planned** 📋 | Haikal / All |
-| **Step 14K** | Dataset Masif Biro Kepuasan Pengguna (`BKP` - 4.000+ data) | **Planned** 📋 | Haikal / All |
+| **Step 14B** | Dataset Masif Biro Administrasi Pembelajaran (`BAP` - 4.050 data) | **Done** ✅ | Haikal / All |
+| **Step 14C** | Dataset Masif Biro Penjaminan Mutu & Dosen (`BPM` - 4.050 data) | **Done** ✅ | Haikal / All |
+| **Step 14D** | Dataset Masif Biro Teknologi Informasi (`BTI` - 4.050 data) | **Done** ✅ | Haikal / All |
+| **Step 14E** | Dataset Masif Biro Administrasi Keuangan (`BAK` - 4.050 data) | **Done** ✅ | Haikal / All |
+| **Step 14F** | Dataset Masif Direktorat Kemahasiswaan (`DITMAWA` - 4.050 data) | **Done** ✅ | Haikal / All |
+| **Step 14G** | Dataset Masif Satgas PPKS Kasus Sensitif (`PPKS` - 4.050 data) | **Done** ✅ | Haikal / All |
+| **Step 14H** | Dataset Masif Unit Layanan Terpadu (`ULT` - 4.050 data) | **Done** ✅ | Haikal / All |
+| **Step 14I** | Dataset Masif Biro Humas & Customer Care (`HUMAS` - 4.050 data) | **Done** ✅ | Haikal / All |
+| **Step 14J** | Dataset Masif Perpustakaan & Riset (`PERPUS` - 4.050 data) | **Done** ✅ | Haikal / All |
+| **Step 14K** | Dataset Masif Biro Kepuasan Pengguna (`BKP` - 4.050 data) | **Done** ✅ | Haikal / All |
 | **Step 15** | Injeksi Domain Knowledge & Profil Biro KARMA (`prompts/knowledge/`) | **Done** ✅ | Lukman |
 | **Step 16** | NLP Model: Information Extraction (Core Subject) & Biro Routing | **Done** ✅ | Lukman / Yoga |
 | **Step 17** | Topic Modeling Statistik (LDA/LSA) & Mindmap Isu Kampus | **Done** ✅ | Haikal |
