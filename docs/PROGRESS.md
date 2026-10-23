@@ -7,11 +7,11 @@
 ## Ringkasan saat ini
 - Milestone aktif: M6/M7 Peluncuran Sistem & Konsol Operasional Platform (Mission Control)
 - Dokumen rencana master step-by-step: `docs/22_MASTER_DEVELOPMENT_PLAN.md` (Step 20 - 24 Fase Operasional Sistem Lengkap Selesai; Step 34 & Step 36 Knowledge Base & UI RAG SOP Lengkap Selesai)
-- Tugas sedang dikerjakan: FASE 2: Pelatihan & Pematangan Model NLP Lokal (Step 2.3: Notebook Pelatihan GPU Lokal Antigravity IDE `notebooks/indobert_local_gpu.ipynb` & Step 2.4: Wrapper Inference Lokal `ml/indobert/predict.py`)
-- Selesai baru saja: (0) Selesai tuntas Step 2.2 Modul Arsitektur Training IndoBERT (`ml/indobert/train.py`): Skrip modular PyTorch Hugging Face Transformers teruji penuh pada GPU NVIDIA GeForce RTX 4060 Laptop (8GB VRAM) dengan mixed precision `fp16=True`; dry-run forward/backward pass & eval loop sukses tuntas (runtime 5.48s); bobot safetensors tersimpan di `ml/indobert/weights/best_model/`; dependensi ML dikunci di `requirements-ml.txt`; unit test `backend/tests/test_indobert_train.py` lulus 7/7 (grand total 128/128 pytest backend & 25/25 vitest frontend passing);
+- Tugas sedang dikerjakan: FASE 2: Pelatihan & Pematangan Model NLP Lokal (Step 2.4: Wrapper Inference Lokal `ml/indobert/predict.py`)
+- Selesai baru saja: (0) Selesai tuntas Step 2.3 Notebook Pelatihan GPU Lokal Antigravity IDE (`notebooks/indobert_local_gpu.ipynb`): Notebook interaktif 13-sel tuntas dibuat dengan diagnostik GPU NVIDIA RTX 4060, pemuatan dataset 31.185 Train & 6.682 Val, visualisasi kurva loss/Macro-F1 matplotlib, 11x11 Confusion Matrix heatmap, ekspor bobot, dan playground inferensi multi-gaya bahasa; unit test `backend/tests/test_indobert_notebook.py` lulus 2/2 (grand total 130/130 pytest backend & 25/25 vitest frontend passing);
 - Arahan Dosen NLP & Kebutuhan Demo: Dataset 4.000+ data per unit untuk pematangan model klasifikasi lokal (IndoBERT pada GPU RTX 4060 lokal) dan evaluasi zero/few-shot LLM Gemini tanpa miss; stratified split 70% Train (~31.185 data), 15% Val (~6.682 data), 15% Test Locked (~6.683 data) dari total 44.550 data masif.
 - Hambatan: —
-- Keputusan menunggu manusia: — (Step 2.2 tuntas; siap mengeksekusi Step 2.3 Notebook Pelatihan GPU Lokal & Step 2.4 Wrapper Inferensi IndoBERT).
+- Keputusan menunggu manusia: — (Step 2.3 tuntas; siap mengeksekusi Step 2.4 Wrapper Inferensi IndoBERT `ml/indobert/predict.py`).
 
 ## Milestone
 
