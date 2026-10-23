@@ -93,9 +93,12 @@ Format: `ADR-nnn · tanggal · status (diusulkan/diterima/diganti) · keputusan 
   2. Menerapkan aturan sinkronisasi terkunci:
      - Setiap pembaruan yang berkaitan dengan **DATASET / KAMUS** WAJIB di-sync dan di-push ke **KEDUA REPOSITORI** (Repo Dataset Hugging Face dan Repo Utama KARMA).
      - Setiap pembaruan yang berkaitan dengan **KODE / SISTEM** (FE, BE, UI, Database, Bugfix, Config) **HANYA** di-push ke Repo Utama KARMA (`YogUNI/KARMA`), dan **DILARANG KERAS** di-push ke Repo Dataset.
-  3. Menerapkan sanitasi ketat: Data di repo terbuka wajib 100% bebas dari PII mahasiswa riil, token API, dan kredensial database. Kasus sangat sensitif (PPKS) ditahan dari rilis publik mentah.
+  3. Menerapkan gerbang sanitasi otomatis (*Sanitization & Filtering Gateway* via `scripts/sync_dataset_repo.py`):
+     - Data publik di Hugging Face BUKAN salinan mentah internal; seluruh data wajib lolos filter sterilisasi PII (zero NIM, nama, no HP, email riil mahasiswa).
+     - Kasus sangat sensitif PPKS disterilkan dari teks vulgar/grafis dan diarahkan ke laporan prosedural/kebijakan umum kampus, serta dikonfigurasi sebagai Gated Dataset di Hugging Face.
+     - Kredensial database, API key, file `.env`, dan log tiket riil mahasiswa dilarang keras bocor ke repo publik.
 - Alasan: Memaksimalkan kontribusi ilmiah tim ke ekosistem AI/NLP terbuka tanpa mengorbankan keamanan sistem, privasi mahasiswa, dan integritas kode internal.
-- Konsekuensi: Penyediaan skrip otomatisasi sinkronisasi dataset (`scripts/sync_dataset_repo.py`) dan pemutakhiran berkala saat penambahan biro tuntas.
+- Konsekuensi: Penyediaan skrip otomatisasi sinkronisasi dataset (`scripts/sync_dataset_repo.py`) yang memvalidasi filter sebelum commit & push ke Hugging Face.
 - Dokumen terdampak: `docs/15`, `docs/19`, `docs/22`, `docs/07`, `docs/PROGRESS.md`, `AGENTS.md`.
 
 ### Template ADR baru

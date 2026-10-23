@@ -210,11 +210,11 @@ Sesuai arahan dosen penguji NLP dan evaluasi mendalam tim KARMA, target dataset 
 > 
 > ⚠️ **Dilarang keras** hanya mengandalkan template string buatan sendiri yang di-hardcode tanpa programmatically menyerap entri riil yang sudah disusun oleh Lukman di folder `data/dictionaries/`.
 >
-> 🔄 **Kebijakan Sinkronisasi Dua Repositori (Dual-Repository Sync Policy - ADR-015):**  
+> 🔄 **Kebijakan Sinkronisasi Dua Repositori & Gateway Sanitasi Publik (ADR-015):**  
 > Proyek KARMA memisahkan sistem internal (repo privat `YogUNI/KARMA`) dengan rilis dataset terbuka untuk komunitas/peneliti (repo Hugging Face Hub / GitHub Open Dataset).  
 > - **Update DATASET / KAMUS** (`data/biro/*.csv`, `data/dictionaries/*.csv`, dataset cards): **WAJIB di-push ke 2 REPOSITORI SEKALIGUS** (Repo Dataset Hugging Face dan Repo Utama KARMA).  
 > - **Update KODE SISTEM** (Frontend, Backend, Desain UI, Database Alembic, Bugfix): **HANYA di-push ke Repo Utama KARMA**, dan **DILARANG KERAS** di-push ke Repo Dataset Hugging Face.  
-> - Semua data di repo dataset publik wajib steril dari PII mahasiswa riil, token rahasia, dan kasus sensitif mentah.
+> - **Sanitization Gateway**: Dataset publik di Hugging Face BUKAN salinan mentah, melainkan disaring otomatis via `scripts/sync_dataset_repo.py` (zero PII riil, sterilisasi kasus PPKS vulgar menjadi laporan prosedural/bermartabat, konfigurasi Gated Dataset di Hugging Face, dan zero secret).
 
 #### Step 14A: Dataset Masif Biro Sarana & Prasarana (`BSP` - `FAS`)
 * **Tujuan**: Membangun dataset masif khusus keluhan fisik/sarpras kampus UMB (Gedung D, Menara Tower, Lab B-202, AC mati, proyektor kedap-kedip, lift macet, toilet rusak, parkiran semrawut).

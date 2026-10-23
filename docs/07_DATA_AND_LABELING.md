@@ -171,6 +171,12 @@ Semua file disimpan di `data/biro/` dengan format UTF-8 dan zero missing values.
 
 ### 12.5 Kebijakan Distribusi Publik & Sinkronisasi Dua Repositori (Dual-Repo Sync - ADR-015):
 Proyek KARMA memisahkan repositori internal sistem aplikasi (`YogUNI/KARMA`, private) dengan repositori dataset publik untuk komunitas NLP (Hugging Face Hub / GitHub Open Dataset).
-- **Update Dataset**: Setiap pembuatan atau pembaruan dataset biro (`data/biro/*.csv`) dan kamus Lukman (`data/dictionaries/*.csv`) **WAJIB di-push ke 2 repositori** (Repo Dataset Hugging Face dan Repo Utama KARMA).
-- **Update Non-Dataset**: Segala pembaruan kode frontend, backend, database, bugfix, dan service internal **HANYA di-push ke repo utama KARMA**, dan **DILARANG KERAS** masuk ke repo dataset Hugging Face.
-- **Sanitasi Privasi**: Kolom `text_masked` menjadi pilar utama perlindungan privasi. Tidak ada NIM, nama mahasiswa riil, no telepon asli, atau data mentah kekerasan seksual PPKS yang dipublikasikan secara terbuka tanpa sensor ketat.
+- **Aturan Pemisahan Konten**:
+  * **Update Dataset**: Pembuatan atau pembaruan dataset biro (`data/biro/*.csv`) dan kamus Lukman (`data/dictionaries/*.csv`) **WAJIB di-push ke 2 repositori** (Repo Dataset Hugging Face dan Repo Utama KARMA).
+  * **Update Non-Dataset**: Pembaruan kode frontend, backend, skema DB, bugfix, dan service internal **HANYA di-push ke repo utama KARMA**, dan **DILARANG KERAS** masuk ke repo dataset Hugging Face.
+- **Gerbang Penyaringan & Sanitasi Publik (Sanitization Gateway)**:
+  Dataset publik **BUKAN salinan mentah** dari sistem internal KARMA, melainkan melalui pipeline sanitasi otomatis (`scripts/sync_dataset_repo.py`):
+  1. *Zero Real PII*: Semua nama, NIM, kontak telepon, dan email mahasiswa riil disterilkan atau disamarkan dengan token standar (`[NAMA]`, `[NIM]`, `[NO_HP]`, `[EMAIL]`).
+  2. *Sterilisasi Konten PPKS*: Kasus pelecehan seksual/kekerasan di repo publik disaring ketat; narasi vulgar atau trauma grafis dilarang masuk. Versi publik difokuskan pada aduan prosedural/kebijakan formal (mekanisme pelaporan, kerahasiaan saksi, catcalling ringan, konseling psikologis).
+  3. *Hugging Face Gated Dataset*: Repositori publik diberi label Gated Dataset dan Lisensi Riset Terbuka (CC-BY-4.0).
+  4. *Zero System Secrets*: File `.env`, JWT secrets, kredensial PostgreSQL, dan log tiket mahasiswa dilarang keras bocor ke repo publik.

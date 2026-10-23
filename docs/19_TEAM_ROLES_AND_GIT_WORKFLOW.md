@@ -170,7 +170,18 @@ Untuk memaksimalkan manfaat riset bagi komunitas NLP dan portofolio tim sekaligu
   ➔ **WAJIB di-commit dan di-push ke DUA REPOSITORI SEKALIGUS** (Repo Dataset Hugging Face dan Repo Utama KARMA).
 * **Pembaruan Terkait KODE / SISTEM (Frontend, Backend, Desain UI, Database, Bugfix, Config, CI/CD)**:
   ➔ **HANYA di-push ke Repo Utama KARMA (`YogUNI/KARMA`)**. **DILARANG KERAS** di-push ke Repo Dataset Hugging Face agar repo dataset tetap murni dan bersih.
-* **Protokol Sensor & Privasi Publik**:
-  - Kolom teks di repo dataset hanya memuat teks tersamar (`text_masked`) atau `text_raw` yang sudah disterilkan dari PII riil mahasiswa (nama, NIM, no telepon mahasiswa nyata wajib menggunakan token generik).
-  - Kasus sangat sensitif (pelecehan seksual / trauma PPKS) tidak dipublikasikan secara mentah ke publik demi etika perlindungan korban.
-  - Kredensial DB, token API, dan `.env` dilarang keras masuk ke repo dataset.
+
+### 10.2 Pipeline Penyaringan Otomatis (Sanitization & Filtering Gateway Sebelum Rilis Publik)
+Dataset yang diunggah ke Hugging Face **BUKAN salinan mentah tanpa filter** dari database/sistem internal KARMA. Untuk menjamin keselamatan hukum, kepatuhan UU PDP, dan etika kecerdasan buatan, proses sinkronisasi wajib melewati gerbang sanitasi otomatis (`scripts/sync_dataset_repo.py`):
+
+1. **Sterilisasi Identitas Pribadi (Zero Real PII)**:
+   - Kolom `text_raw` diaudit ketat agar tidak ada nama mahasiswa asli, NIM riil, nomor WhatsApp aktif, atau alamat email pribadi.
+   - Kolom `text_masked` wajib menggunakan entitas pengganti terstandar: `[NAMA]`, `[NIM]`, `[NO_HP]`, `[EMAIL]`, `[DOSEN]`.
+2. **Penyaringan Kasus Sensitif Satgas PPKS (`dataset_ppks_satgas.csv`)**:
+   - Narasi pelecehan seksual yang bersifat vulgar, eksplisit, atau memuat detail trauma grafis **DILARANG KERAS** dirilis ke publik demi etika riset dan pencegahan viktimisasi sekunder.
+   - Versi publik untuk PPKS **hanya memuat aduan prosedural/kebijakan umum kampus** (mekanisme lapor, kerahasiaan saksi, catcalling verbal ringan di koridor, permohonan bimbingan konseling psikologis BPKPM).
+   - Di Hugging Face, repositori dataset dikonfigurasi sebagai **Gated Dataset / Research-Only** dengan lisensi akademik (CC-BY-4.0).
+3. **Penyaringan Leksikon Sensitif Lukman (`karma_leksikon_sensitif.csv`)**:
+   - Diberi lisensi riset akademis (*Research-Only*) sebagai sumber acuan pembuatan filter *content moderation* dan *safety alignment* NLP Bahasa Indonesia.
+4. **Isolasi Rahasia Sistem**:
+   - Seluruh file `.env`, API key, token JWT, konfigurasi port, dump SQL produksi, dan log keluhan mahasiswa yang masuk via web dilarang keluar dari repo private KARMA.
