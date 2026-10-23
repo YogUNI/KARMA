@@ -673,13 +673,13 @@ Keterlambatan di jalur ini langsung menggeser laporan. Pemantauan utama: jumlah 
 
 #### T-20 IndoBERT (metode B) *(paket; kerjakan sub-tugas)*
 
-##### T-20.1 Skrip fine-tuning dan uji coba di Colab
+##### T-20.1 Skrip fine-tuning dan uji coba di Dedicated GPU Laptop (NVIDIA RTX 4060)
 - **Tipe:** Campuran · **Prioritas:** Inti · **Milestone:** M3 · **Minggu:** 3-4
 - **Owner/jam:** Haikal 2.5j
 - **Depends:** T-21
 - **Baca:** 08, 13 §7, 20 §5
-- **Output:** `ml/indobert/train.py` dan `notebooks/indobert_colab.ipynb`; dry-run pada data sintetis (uji asap).
-- **Selesai jika:** Skrip berjalan end-to-end di Colab; bobot tidak di Git.
+- **Output:** `ml/indobert/train.py` dan `notebooks/indobert_local_gpu.ipynb`; dry-run pada GPU RTX 4060 lokal (uji asap).
+- **Selesai jika:** Skrip berjalan end-to-end pada GPU lokal; bobot tidak di Git (ADR-017).
 
 ##### T-20.2 Fine-tuning multi-seed pada data nyata
 - **Tipe:** Campuran · **Prioritas:** Inti · **Milestone:** M3 · **Minggu:** 6-7

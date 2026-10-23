@@ -25,7 +25,7 @@ Ini **proyek mata kuliah Natural Language Processing**, tim 3 orang (Yoga, Haika
 1. **Domain Knowledge & In-Context Learning (LLM Engine - Google Gemini)**:
    - LLM tidak dilatih dari nol (*from scratch*), melainkan dimatangkan pemahamannya melalui **Domain Knowledge Injection**: katalog wewenang resmi 10 biro UMB + Satgas PPKS (`BAP`, `ULT`, `BPM`, `BSP`, `BTI`, `BAK`, `DITMAWA`, `PPKS`, `HUMAS`, `PERPUS`, `BKP`), entitas fisik & digital kampus UMB, serta *few-shot exemplars* generasi v2 yang mengekstrak `core_subject` 1 kalimat padat dan `target_biro`.
 2. **Supervised Fine-Tuning (SFT) & Domain Adaptation (Local NLP Model)**:
-   - Dataset masif 44.000+ baris (`data/biro/*.csv`, 4.000+ per unit, dikembangkan mendalam satu per satu via *Single-Biro Deep Focus Protocol*) digunakan untuk **Fine-Tuning model lokal IndoBERT (`indobert-base-uncased`)** di Google Colab/GPU sebagai model klasifikasi lokal mandiri dan baseline pembanding terhadap LLM.
+   - Dataset masif 44.000+ baris (`data/biro/*.csv`, 4.000+ per unit, dikembangkan mendalam satu per satu via *Single-Biro Deep Focus Protocol*) digunakan untuk **Fine-Tuning model lokal IndoBERT (`indobert-base-uncased`)** secara mandiri pada hardware lokal developer (**NVIDIA GeForce RTX 4060 Laptop GPU 8GB GDDR6 VRAM & Intel Core i7-12650H**) di Antigravity IDE (bukan Google Colab) sebagai model klasifikasi lokal mandiri dan baseline pembanding terhadap LLM.
    - Tersedia opsi ekspor dataset format `.jsonl` untuk *Fine-Tuning Google Gemini Tuned Model* via Google AI Studio jika diperlukan (~30.800 train, ~6.600 val).
 3. **Unsupervised Topic Modeling & Issue Clustering**:
    - Pemodelan topik tanpa pengawasan (TF-IDF/N-Gram + LSA/LDA/BERTopic) untuk menganalisis klaster isu laten kampus dan menghasilkan visualisasi mindmap akademis untuk laporan tugas akhir.
@@ -93,7 +93,7 @@ Aturan khusus per area ada di `.agents/rules/`. Prompt kerja berulang ada di `.a
 ## 5. Stack (ringkas)
 
 - Backend: Python 3.11+, FastAPI, Pydantic v2, SQLAlchemy 2.x, Alembic, pytest, httpx
-- ML: pandas, scikit-learn, transformers, torch, sentence-transformers (jalan di Colab untuk fine-tuning)
+- ML: pandas, scikit-learn, transformers, torch (CUDA 12.8 aktif, NVIDIA RTX 4060 8GB lokal), sentence-transformers (dieksekusi lokal di laptop untuk training/evaluasi, menonaktifkan Colab)
 - Frontend: React (Vite), Tailwind CSS, Recharts, react-router, Vitest + Testing Library
 - DB: **PostgreSQL** (lokal lewat `docker-compose.yml`; database `karma` dan `karma_test`). Driver `psycopg` v3, URL `postgresql+psycopg://`. Tidak memakai SQLite.
 - LLM: lewat `backend/app/services/llm_provider.py` (abstraksi Gemini/OpenAI/DeepSeek). Nama model diatur lewat env, JANGAN di-hardcode.

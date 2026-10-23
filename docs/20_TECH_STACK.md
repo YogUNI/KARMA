@@ -44,7 +44,7 @@ Dokumen ini adalah **satu-satunya daftar teknologi resmi** KARMA. Dokumen lain (
 | scikit-learn | TF-IDF, LR/SVM, metrik | Diputuskan | |
 | pandas, numpy | Data | Diputuskan | |
 | Sastrawi | Stemming Indonesia | Kandidat (opsional) | Bandingkan dengan/tanpa; bukan wajib |
-| Hugging Face Transformers + PyTorch | Fine-tuning IndoBERT | Diputuskan | Dijalankan di Colab/Kaggle |
+| Hugging Face Transformers + PyTorch | Fine-tuning IndoBERT | Diputuskan | Dijalankan di Local GPU RTX 4060 Laptop (ADR-017) |
 | matplotlib | Grafik hasil eksperimen | Kandidat → T-29 | |
 
 ## 4. Frontend
@@ -81,7 +81,7 @@ Aturan: bandingkan 2-3 kandidat pada val (bukan test), pilih berdasarkan angka d
 | GitHub Projects (atau Trello) | Papan tugas | Diputuskan → T-58 |
 | Antigravity | IDE agen untuk vibe coding | Diputuskan |
 | Google Forms + Sheets | Pengumpulan data dan pelabelan | Diputuskan |
-| Google Colab / Kaggle | GPU gratis untuk IndoBERT | Diputuskan |
+| Dedicated Laptop GPU (NVIDIA RTX 4060 8GB) | GPU lokal untuk IndoBERT & ML | Diputuskan (ADR-017) |
 | Deployment publik | Hosting statis + hosting aplikasi + PostgreSQL terkelola | **Opsional** → T-53.3 (keputusan akhir minggu 8) |
 
 ## 7. Yang sengaja TIDAK dipakai
@@ -124,7 +124,7 @@ Aturan: bandingkan 2-3 kandidat pada val (bukan test), pilih berdasarkan angka d
 | Penyedia LLM | T-03, T-23.x, T-25.x, T-31 |
 | sentence-transformers | T-34.x, T-35.x |
 | scikit-learn, pandas | T-18, T-19, T-21, T-29 |
-| Transformers + PyTorch + Colab | T-20.x |
+| Transformers + PyTorch + Local GPU RTX 4060 | T-20.x |
 | React + Tailwind + Vite | T-16, T-74, T-44.x, T-45, T-46, T-47.x |
 | Recharts | T-48.1 |
 | Vitest/Testing Library | semua tugas frontend |

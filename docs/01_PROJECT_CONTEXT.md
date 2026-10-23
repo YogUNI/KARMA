@@ -41,7 +41,7 @@ Judul formal (proposal): *KARMA (Keluhan Akademik dan Respons Mahasiswa Otomatis
 |---|---|---|
 | Mahasiswa | Menulis keluhan bebas, mendapat kode tiket, melihat status/balasan | Tanpa akun. Anonim opsional. Mayoritas lewat ponsel |
 | Admin | Melihat keluhan terurut prioritas, ringkasan, keluhan mirip, mengoreksi label, menyetujui balasan | Login per biro UMB (10 biro + Satgas PPKS) dan Super Admin BKP |
-| Tim pengembang | Menjalankan eksperimen, mengekspor hasil | Python/Colab |
+| Tim pengembang | Menjalankan eksperimen, mengekspor hasil | Python Lokal & Dedicated GPU Laptop (RTX 4060) |
 
 ## 7. Prinsip rancangan
 

@@ -101,7 +101,7 @@ Prediksi per baris: `{id, pred_categories, pred_priority, pred_sensitive, confid
 | `ml/utils/kappa.py` | Cohen's kappa antar-pelabel |
 | `ml/utils/make_splits.py` | Split stratifikasi + hash test |
 | `ml/baseline/run_baseline.py` | Metode A |
-| `ml/indobert/train.py` | Metode B (Colab) |
+| `ml/indobert/train.py` | Metode B (Local GPU RTX 4060 Laptop) |
 | `ml/llm_eval/run_llm_eval.py` | Metode C/D/E, `--final` untuk test |
 | `ml/eval/metrics.py` | Fungsi metrik (diuji) |
 | `ml/eval/report.py` | Tabel/grafik/daftar kesalahan dari hasil |

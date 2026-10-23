@@ -575,15 +575,15 @@ Fase ini mengimplementasikan konsol kendali misi (*Mission Control*) khusus **Ti
 * **Alur Git & Commit (Khusus Yoga)**: Selesai & lolos verifikasi -> langsung commit di branch `main`:  
   `git add scripts/split_dataset.py scripts/export_jsonl.py data/splits/ data/jsonl/ && git commit -m "feat(data): stratified split masif 70-15-15 44.000+ data 11 unit UMB dan ekspor JSONL (Step 32)"`
 
-#### Step 33: Training IndoBERT di Google Colab GPU & Baseline TF-IDF — [STATUS: PLANNED] 📋
-* **Tujuan**: Melatih model deep learning lokal IndoBERT (`indobenchmark/indobert-base-p1`) dan baseline pembanding TF-IDF + Linear SVM.
+#### Step 33: Training IndoBERT di Dedicated GPU Laptop (NVIDIA RTX 4060) & Baseline TF-IDF — [STATUS: PLANNED] 📋
+* **Tujuan**: Melatih model deep learning lokal IndoBERT (`indobenchmark/indobert-base-p1`) dan baseline pembanding TF-IDF + Linear SVM secara mandiri pada hardware lokal developer (**NVIDIA GeForce RTX 4060 Laptop GPU 8GB VRAM & Intel Core i7-12650H**) di Antigravity IDE (menonaktifkan Google Colab per ADR-017).
 * **Detail**:
-  - `ml/baseline/train_baseline.py`: Ekstraksi TF-IDF N-gram dan evaluasi klasifikasi dasar.
-  - `ml/indobert/train.py` & `notebooks/indobert_colab.ipynb`: Training PyTorch di Colab GPU T4, AdamW, early stopping, simpan bobot model `.pt` dan metrik validasi.
+  - `ml/baseline/train_baseline.py`: Ekstraksi TF-IDF N-gram dan evaluasi klasifikasi dasar (Linear SVM & Logistic Regression).
+  - `ml/indobert/train.py` & `notebooks/indobert_local_gpu.ipynb`: Training PyTorch lokal memanfaatkan CUDA 12.8, mixed precision `fp16=True`, AdamW, early stopping, simpan bobot model `.pt` dan metrik validasi.
   - `ml/indobert/predict.py`: Modul inferensi lokal cepat (< 40ms) tanpa API pihak ketiga.
-* **DoD**: Model IndoBERT ter-train, log loss/F1 tercatat di `experiments/results/indobert_val.json`.
+* **DoD**: Model IndoBERT ter-train pada GPU lokal, log loss/F1 tercatat di `experiments/results/indobert_val.json`.
 * **Alur Git & Commit (Khusus Yoga)**: Selesai & lolos verifikasi -> langsung commit di branch `main`:  
-  `git add ml/baseline/ ml/indobert/ notebooks/ experiments/results/ && git commit -m "feat(ml): training IndoBERT Colab GPU dan baseline TF-IDF (Step 33)"`
+  `git add ml/baseline/ ml/indobert/ notebooks/ experiments/results/ && git commit -m "feat(ml): training IndoBERT dedicated RTX 4060 GPU dan baseline TF-IDF (Step 33)"`
 
 #### Step 34: Knowledge Base SOP UMB & Engine RAG untuk Balasan Biro (Fase 3: Step 3.1 - 3.4) — [STATUS: SELESAI] ✅
 * **Tujuan**: Membangun engine RAG (*Retrieval-Augmented Generation*) terpadu berbasis bank regulasi dan SOP resmi 10 unit UMB agar setiap draf tanggapan biro 100% faktual, menyebutkan nama gedung, loket, kontak resmi, dan pasal regulasi tanpa halusinasi, serta mewajibkan persetujuan (*human approval*) admin biro sebelum tampil ke mahasiswa.
@@ -705,7 +705,7 @@ Fase ini mengimplementasikan konsol kendali misi (*Mission Control*) khusus **Ti
 | **Step 30** | Integrasi State Percakapan, Starter Chips & Quick Action Pills | **Done** ✅ | Yoga |
 | **Step 31** | Pengujian Otomatis Backend, Stress-Test Anti-Halusinasi & Uji Gaya | **Planned** 📋 | Haikal / All |
 | **Step 32** | Stratified Data Splitting Ilmiah Skala Ultra-Masif (44.000+) & Exporter JSONL | **Planned** 📋 | Haikal |
-| **Step 33** | Training IndoBERT di Google Colab GPU & Baseline TF-IDF | **Planned** 📋 | Haikal / Yoga |
+| **Step 33** | Training IndoBERT di Dedicated GPU Laptop (NVIDIA RTX 4060) & Baseline TF-IDF | **Planned** 📋 | Haikal / Yoga |
 | **Step 34** | Knowledge Base SOP UMB & Engine RAG untuk Balasan Biro (10 SOP) | **Done** ✅ | Lukman / Yoga |
 | **Step 35** | 3-Way Scientific Benchmark & Uji Ketahanan Gaya Bahasa (11 Unit) | **Planned** 📋 | Haikal / Lukman |
 | **Step 36** | Integrasi UI RAG di Admin, Halaman Evaluasi Model & Demo Sidang | **Done** ✅ | Yoga (Lead) |

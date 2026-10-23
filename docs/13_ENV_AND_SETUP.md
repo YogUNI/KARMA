@@ -10,7 +10,7 @@
 | **PostgreSQL** | 16+ | Lewat Docker Compose (disarankan) **atau** instalasi native |
 | Docker Desktop / Docker Engine | terbaru | Hanya untuk menjalankan PostgreSQL lokal (opsional jika pakai instalasi native) |
 | Antigravity | terbaru | cek dokumentasi untuk cara membaca aturan proyek |
-| Akun | GitHub, Google AI Studio (Gemini), opsional OpenAI/DeepSeek, Google Colab/Kaggle | batas gratis bisa berubah, cek dokumentasi resmi |
+| Akun & Hardware | GitHub, Google AI Studio (Gemini), opsional OpenAI/DeepSeek, Dedicated GPU Laptop (RTX 4060) | batas gratis API bisa berubah, cek dokumentasi resmi |
 
 ## 2. Setup pertama kali
 
@@ -45,9 +45,10 @@ cp .env.example .env           # VITE_API_URL=http://localhost:8000
 npm run dev                    # http://localhost:5173
 ```
 
-ML (opsional lokal; fine-tuning di Colab):
+ML (dieksekusi langsung di hardware lokal developer; GPU NVIDIA RTX 4060 8GB + Intel Core i7 via Antigravity IDE per ADR-017):
 ```bash
 pip install -r requirements-ml.txt
+pip install accelerate
 ```
 
 Catatan password: jika password DB mengandung karakter khusus (`@`, `:`, `/`, `#`), **URL-encode** di `DATABASE_URL`, atau pakai password alfanumerik.
@@ -170,13 +171,16 @@ dist/
 ```
 Catatan: data uji **boleh** di Git privat agar tim punya versi sama; yang penting hash tercatat dan akses dibatasi. Putuskan bersama dan catat di ADR.
 
-## 7. Colab (fine-tuning IndoBERT)
+## 7. Pelatihan Lokal GPU (Fine-Tuning IndoBERT pada NVIDIA GeForce RTX 4060)
 
-1. Buka `notebooks/indobert_colab.ipynb`, pilih runtime GPU.
-2. Clone repo (atau unggah `train.csv`/`val.csv`), `pip install -r requirements-ml.txt`.
-3. Jalankan `ml/indobert/train.py` dengan seed berbeda; simpan bobot ke Drive, **bukan Git**.
-4. Unduh JSON hasil ke `experiments/results/`.
-Colab tidak membutuhkan PostgreSQL (paket ML tidak mengakses database).
+Per ADR-017, seluruh pelatihan ML/DL dieksekusi mandiri pada GPU/CPU lokal laptop developer (Axioo Pongo) via Antigravity IDE:
+1. GPU Hardware: NVIDIA GeForce RTX 4060 Laptop GPU (8GB GDDR6 VRAM, CUDA 12.8, Tensor Cores Ada Lovelace).
+2. CPU Hardware: 12th Gen Intel Core i7-12650H (10 Cores, 16 Threads).
+3. Buka notebook `notebooks/indobert_local_gpu.ipynb` atau jalankan skrip `python ml/indobert/train.py`.
+4. Pelatihan memanfaatkan PyTorch dengan `device = "cuda"`, mixed precision `fp16=True`, batch size 16-32.
+5. Bobot model tersimpan di folder lokal `ml/indobert/weights/` (diabaikan oleh Git via `.gitignore`).
+6. Metrik validasi tersimpan otomatis ke `experiments/results/indobert_val.json`.
+*Catatan: Google Colab dinonaktifkan sebagai ketergantungan utama dan hanya berstatus cadangan darurat.*
 
 ## 8. Troubleshooting setup
 

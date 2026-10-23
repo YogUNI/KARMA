@@ -7,11 +7,11 @@
 ## Ringkasan saat ini
 - Milestone aktif: M6/M7 Peluncuran Sistem & Konsol Operasional Platform (Mission Control)
 - Dokumen rencana master step-by-step: `docs/22_MASTER_DEVELOPMENT_PLAN.md` (Step 20 - 24 Fase Operasional Sistem Lengkap Selesai; Step 34 & Step 36 Knowledge Base & UI RAG SOP Lengkap Selesai)
-- Tugas sedang dikerjakan: FASE 2: Pelatihan & Pematangan Model NLP Lokal (Step 2.1: Baseline TF-IDF + SVM/NB & Step 2.2: Fine-Tuning IndoBERT di Colab GPU)
-- Selesai baru saja: (0) Selesai tuntas Step 15E: Automated Pytest Suite (`backend/tests/test_dataset_splits.py`, 5/5 passing, grand total 115/115 pytest backend & 25/25 vitest frontend passing), Dual-Repo Sync (`scripts/sync_dataset_repo.py`) sukses menyinkronkan 44.550 data 11 biro, kamus leksikon Lukman, split Train (31.185) & Val (6.682), serta berkas JSONL SFT tuning ke Hugging Face Hub (`YogaSWD/indonesian-campus-complaints`) dan GitHub Dataset (`YogUNI/indonesian-campus-complaints`) dengan proteksi mutlak Aturan Wajib #1 (zero test contamination); Step 15 (seluruh sub-langkah 15A s.d. 15E) resmi SELESAI SEMPURNA 100%; (1) Selesai tuntas Step 15D: Engine Ekspor Format JSONL Google AI Studio & SFT Tuning (`scripts/export_jsonl.py`), menghasilkan 31.185 baris data latih (`gemini_train.jsonl` dan `gemini_chat_train.jsonl`) dan 6.682 baris data validasi (`gemini_val.jsonl` dan `gemini_chat_val.jsonl`);
-- Arahan Dosen NLP & Kebutuhan Demo: Dataset 4.000+ data per unit untuk pematangan model klasifikasi lokal (IndoBERT Colab GPU) dan evaluasi zero/few-shot LLM Gemini tanpa miss; stratified split 70% Train (~31.185 data), 15% Val (~6.682 data), 15% Test Locked (~6.683 data) dari total 44.550 data masif.
+- Tugas sedang dikerjakan: FASE 2: Pelatihan & Pematangan Model NLP Lokal (Step 2.1: Baseline TF-IDF + SVM/NB pada CPU i7-12650H & Step 2.2: Fine-Tuning IndoBERT pada GPU RTX 4060 8GB lokal di Antigravity IDE sesuai ADR-017)
+- Selesai baru saja: (0) Ratifikasi ADR-017: Pelatihan Model Machine Learning & Deep Learning (IndoBERT) secara mandiri pada dedicated hardware lokal (NVIDIA GeForce RTX 4060 8GB VRAM & Intel Core i7-12650H) di Antigravity IDE; menonaktifkan ketergantungan Colab demi stabilitas, kecepatan tanpa timeout, dan keamanan; (1) Selesai tuntas Step 15E: Automated Pytest Suite (`backend/tests/test_dataset_splits.py`, 5/5 passing, grand total 115/115 pytest backend & 25/25 vitest frontend passing), Dual-Repo Sync (`scripts/sync_dataset_repo.py`) sukses menyinkronkan 44.550 data 11 biro, kamus leksikon Lukman, split Train (31.185) & Val (6.682), serta berkas JSONL SFT tuning ke Hugging Face Hub (`YogaSWD/indonesian-campus-complaints`) dan GitHub Dataset (`YogUNI/indonesian-campus-complaints`) dengan proteksi mutlak Aturan Wajib #1;
+- Arahan Dosen NLP & Kebutuhan Demo: Dataset 4.000+ data per unit untuk pematangan model klasifikasi lokal (IndoBERT pada GPU RTX 4060 lokal) dan evaluasi zero/few-shot LLM Gemini tanpa miss; stratified split 70% Train (~31.185 data), 15% Val (~6.682 data), 15% Test Locked (~6.683 data) dari total 44.550 data masif.
 - Hambatan: —
-- Keputusan menunggu manusia: — (Step 15A s.d. 15E selesai tuntas dengan 100% verifikasi automated test & dual-repo sync; Milestone M1 resmi TERCAPAI. Siap melangkah ke Fase 2: Pelatihan Model NLP Lokal IndoBERT & Baseline TF-IDF).
+- Keputusan menunggu manusia: — (ADR-017 diratifikasi resmi; siap mengeksekusi Step 2.1 Baseline Klasik TF-IDF + Linear SVM di Antigravity IDE).
 
 ## Milestone
 
@@ -101,7 +101,7 @@
 | T-29 | `report.py` | E4 | Agen | Inti | M3 | 4-5 | Haikal 2j | T-21 | todo |  |
 | T-19 | Baseline TF-IDF (metode A) | E4 | Agen | Inti | M3 | 6 | Haikal 2.5j | T-18, T-21, T-13 | todo |  |
 | **T-20** | **IndoBERT (metode B)** | E4 | — | — | — | — | — | — | paket | selesai jika semua sub-tugas selesai |
-| T-20.1 | Skrip fine-tuning dan uji coba di Colab | E4 | Campuran | Inti | M3 | 3-4 | Haikal 2.5j | T-21 | todo |  |
+| T-20.1 | Skrip fine-tuning dan uji coba di Dedicated GPU Laptop (RTX 4060) | E4 | Campuran | Inti | M3 | 3-4 | Haikal 2.5j | T-21 | todo |  |
 | T-20.2 | Fine-tuning multi-seed pada data nyata | E4 | Campuran | Inti | M3 | 6-7 | Haikal 2j | T-20.1, T-13 | todo |  |
 | T-28 | `run_llm_eval.py` | E4 | Agen | Inti | M3 | 5-6 | Haikal 2.5j | T-25.1, T-21 | todo |  |
 | T-72 | Evaluasi recall penyamaran pada data nyata | E4 | Manusia | Inti | M3 | 6-7 | Haikal 1.5j | T-09 | human |  |
@@ -216,6 +216,8 @@
 | 2026-10-23 | Yoga / Agen | Step 15C (Penyegelan SHA-256 Data Uji) | Eksekusi tuntas Step 15C: Penyegelan kriptografis 6.683 baris data uji `data/splits/test_locked/test.csv`, pembuatan `checksum.sha256` (`2febf653aa1b87c24d6dc6262f897630c69cc4f7d4587f87e8c76c8ce7aa01c9`), penguncian hak akses Read-Only via `attrib +r`, pembuatan `scripts/lock_test_set.py` & `scripts/verify_test_lock.py`, serta ratifikasi resmi ADR-007 di `docs/15_DECISIONS_AND_GLOSSARY.md` sesuai Aturan Wajib #1 | main |
 | 2026-10-23 | Yoga / Agen | Step 15D (Ekspor JSONL SFT Tuning) | Eksekusi tuntas Step 15D: Engine ekspor JSONL (`scripts/export_jsonl.py`) menghasilkan `gemini_train.jsonl` (31.185 baris), `gemini_val.jsonl` (6.682 baris), `gemini_chat_train.jsonl` (31.185 baris), dan `gemini_chat_val.jsonl` (6.682 baris) total 37.867 baris SFT format Google AI Studio & chat messages, 100% lulus audit sintaksis baris-per-baris, dokumentasi `export_report.json` dan `export_summary.md` | main |
 | 2026-10-23 | Yoga / Agen | Step 15E (Automated Pytest & Dual-Repo Sync) | Eksekusi tuntas Step 15E: Pembuatan test suite `backend/tests/test_dataset_splits.py` (5/5 passing, total 115 pytest & 25 vitest passing), pembaruan `scripts/sync_dataset_repo.py`, sinkronisasi sukses 44.550 dataset 11 biro, kamus Lukman, split Train (31.185) & Val (6.682), dan SFT JSONL ke Hugging Face Hub (`YogaSWD/indonesian-campus-complaints`) dan GitHub Dataset (`YogUNI/indonesian-campus-complaints`). Step 15 resmi SELESAI SEMPURNA 100% & Milestone M1 TERCAPAI | main |
+| 2026-10-23 | Yoga / Agen | ADR-017 (Local RTX 4060 GPU Training) | Ratifikasi ADR-017: Peralihan eksekusi seluruh pelatihan Machine Learning & Deep Learning (IndoBERT) secara mandiri pada hardware lokal developer (NVIDIA GeForce RTX 4060 Laptop GPU 8GB VRAM & Intel Core i7-12650H) via Antigravity IDE; menonaktifkan ketergantungan Google Colab demi kecepatan tanpa batas timeout dan stabilitas penuh | main |
+
 
 
 

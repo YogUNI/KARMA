@@ -1,7 +1,7 @@
 # 23 — Master Plan Eksekusi NLP: Fine-Tuning IndoBERT, Engine RAG & 3-Way Scientific Benchmark
 
 > **Dokumen Panduan Teknis & Riset Akademis KARMA (Mata Kuliah NLP UMB).**  
-> Dokumen ini merinci secara menyeluruh dan berurutan langkah demi langkah pematangan model NLP, pelatihan model lokal IndoBERT di Google Colab, perancangan engine RAG (*Retrieval-Augmented Generation*) berbasis SOP 7 Biro UMB, hingga pengujian ilmiah komparatif 3 metode (*Baseline vs IndoBERT vs LLM*).
+> Dokumen ini merinci secara menyeluruh dan berurutan langkah demi langkah pematangan model NLP, pelatihan model lokal IndoBERT pada dedicated GPU laptop developer (NVIDIA RTX 4060 8GB), perancangan engine RAG (*Retrieval-Augmented Generation*) berbasis SOP 11 Biro UMB, hingga pengujian ilmiah komparatif 3 metode (*Baseline vs IndoBERT vs LLM*).
 
 ---
 
@@ -80,8 +80,8 @@ Berdasarkan dokumen Haikal, terdapat aturan pemisahan tegas antar-biro yang waji
 │    PIPELINE TRIASE & DISPOSISI      │     │         PIPELINE ENGINE RAG         │
 │(Klasifikasi 11 Unit UMB & Core Subj)│     │  (Pencarian SOP & Draf Balasan)     │
 ├─────────────────────────────────────┤     ├─────────────────────────────────────┤
-│ 1. Baseline: TF-IDF + Linear SVM    │     │ 1. Bank Dokumen: SOP 8 Unit UMB     │
-│ 2. SFT: IndoBERT (Colab GPU)        │     │ 2. Semantic Vector Retriever        │
+│ 1. Baseline: TF-IDF + Linear SVM    │     │ 1. Bank Dokumen: SOP 11 Unit UMB    │
+│ 2. SFT: IndoBERT (Local RTX 4060 GPU)│    │ 2. Semantic Vector Retriever        │
 │ 3. LLM: Gemini In-Context Learning  │     │ 3. Generator Balasan Berbasis Regulasi│
 └──────────────────┬──────────────────┘     └──────────────────┬──────────────────┘
                    │                                           │
@@ -205,10 +205,13 @@ Tujuan: Membangun dataset skala ultra-masif (target: **4.000+ baris data per bir
 
 ### 🤖 FASE 2: Pelatihan & Pematangan Model NLP Lokal (IndoBERT & Baseline TF-IDF)
 
-Tujuan: Melatih model Machine Learning lokal dan Deep Learning IndoBERT di GPU Google Colab untuk membuktikan kemampuan klasifikasi independen tanpa ketergantungan API pihak ketiga.
+> ⚡ **Ketetapan Hardware & Lingkungan Eksekusi (ADR-017):**  
+> Seluruh pelatihan Machine Learning dan Deep Learning dieksekusi **secara mandiri pada hardware lokal developer (Axioo Pongo) via Antigravity IDE**, memaksimalkan **NVIDIA GeForce RTX 4060 Laptop GPU (8GB VRAM, Tensor Cores Ada Lovelace, CUDA 12.8)** dan prosesor **12th Gen Intel Core i7-12650H (10 Cores, 16 Threads)**. Google Colab dinonaktifkan sebagai ketergantungan utama dan hanya berstatus opsi cadangan darurat (*fallback*).
+
+Tujuan: Melatih model Machine Learning lokal dan Deep Learning IndoBERT pada GPU RTX 4060 lokal untuk membuktikan kemampuan klasifikasi independen tanpa ketergantungan API pihak ketiga.
 
 #### Step 2.1: Baseline Klasik (Metode A - TF-IDF + Linear SVM & Naive Bayes)
-* **Tujuan**: Membangun model pembanding standar (*traditional NLP baseline*).
+* **Tujuan**: Membangun model pembanding standar (*traditional NLP baseline*) menggunakan CPU Intel Core i7-12650H lokal.
 * **Rincian Pekerjaan**:
   1. Buat modul di `ml/baseline/train_baseline.py`:
      - Pra-proses teks: Case folding, pembersihan tanda baca (mempertahankan karakter kunci), tokenisasi.
@@ -217,49 +220,51 @@ Tujuan: Melatih model Machine Learning lokal dan Deep Learning IndoBERT di GPU G
   2. Evaluasi pada `data/splits/val.csv`:
      - Hitung Macro-F1, Precision, Recall per biro.
      - Simpan metrik ke `experiments/results/baseline_val.json`.
-* **Kriteria Selesai (DoD)**: Baseline selesai dalam < 10 detik di CPU, hasil terekam di JSON.
+* **Kriteria Selesai (DoD)**: Baseline selesai dalam < 10 detik di CPU lokal, hasil terekam di JSON.
 * **Alur Git & Commit (Khusus Yoga)**: Selesai & lolos verifikasi -> langsung commit di branch `main`:  
   `git add ml/baseline/ experiments/results/baseline_val.json && git commit -m "feat(ml): implementasi dan evaluasi baseline TF-IDF Linear SVM (Step 2.1)"`
 
 #### Step 2.2: Modul Arsitektur Training IndoBERT (`ml/indobert/train.py`)
-* **Tujuan**: Menulis skrip training PyTorch + Hugging Face Transformers untuk Fine-Tuning model BERT bahasa Indonesia.
+* **Tujuan**: Menulis skrip training PyTorch + Hugging Face Transformers untuk Fine-Tuning model BERT bahasa Indonesia pada GPU RTX 4060 (`cuda:0`).
 * **Rincian Pekerjaan**:
   1. Base checkpoint: `indobenchmark/indobert-base-p1` (atau `indolem/indobert-base-uncased`).
-  2. Arsitektur: `AutoModelForSequenceClassification` dengan kepala 7 kelas biro UMB.
-  3. Konfigurasi Training:
+  2. Arsitektur: `AutoModelForSequenceClassification` dengan kepala 11 kelas biro UMB.
+  3. Konfigurasi Training Lokal:
+     - Target Device: `cuda:0` (NVIDIA GeForce RTX 4060 8GB).
+     - Mixed Precision: `fp16=True` (memanfaatkan Tensor Cores Ada Lovelace).
      - Learning Rate: `2e-5` (dengan linear warmup & cosine decay).
      - Batch Size: 16 atau 32.
      - Max Token Length: 128 (mencakup 98% panjang keluhan mahasiswa).
      - Optimizer: AdamW (`weight_decay=0.01`).
-     - Loss: Cross-Entropy Loss (atau BCE with logits).
+     - Loss: Cross-Entropy Loss.
      - Epochs: 4–5 epoch dengan `EarlyStopping` (patience=2 berbasis Validation Macro-F1).
-  4. Simpan checkpoint terbaik berdasarkan Validation Macro-F1.
-* **Kriteria Selesai (DoD)**: Skrip `train.py` modular, mendukung multi-seed (`seed=42, 123, 999`), dan siap dipanggil via CLI/Notebook.
+  4. Simpan checkpoint terbaik berdasarkan Validation Macro-F1 ke `ml/indobert/weights/`.
+* **Kriteria Selesai (DoD)**: Skrip `train.py` modular, mendukung multi-seed (`seed=42, 123, 999`), dan siap dipanggil langsung via CLI Antigravity IDE atau Notebook lokal.
 * **Alur Git & Commit (Khusus Yoga)**: Selesai & lolos verifikasi -> langsung commit di branch `main`:  
   `git add ml/indobert/train.py ml/indobert/ && git commit -m "feat(ml): modul skrip training fine-tuning IndoBERT UMB (Step 2.2)"`
 
-#### Step 2.3: Google Colab GPU Notebook (`notebooks/indobert_colab.ipynb`)
-* **Tujuan**: Menyediakan notebook 1-klik yang mudah dijalankan di Google Colab (GPU T4 gratis) oleh tim (Yoga / Haikal).
+#### Step 2.3: Notebook Pelatihan GPU Lokal Antigravity IDE (`notebooks/indobert_local_gpu.ipynb`)
+* **Tujuan**: Menyediakan notebook interaktif 1-klik yang dijalankan langsung di Antigravity IDE memanfaatkan GPU NVIDIA GeForce RTX 4060 lokal.
 * **Rincian Pekerjaan**:
-  1. Buat notebook interaktif `notebooks/indobert_colab.ipynb`:
-     - Cell 1: Cek ketersediaan GPU (`nvidia-smi`).
-     - Cell 2: Install dependencies (`transformers`, `torch`, `accelerate`, `evaluate`).
-     - Cell 3: Mount Google Drive & clone / copy dataset KARMA.
-     - Cell 4: Eksekusi training `ml/indobert/train.py`.
-     - Cell 5: Plot kurva Training Loss vs Validation Loss & Macro-F1 per epoch.
-     - Cell 6: Ekspor bobot model (`karma_indobert_biro.pt`) ke Google Drive dan simpan metrik ke `experiments/results/indobert_val.json`.
-* **Kriteria Selesai (DoD)**: Notebook selesai dieksekusi di Colab T4 dalam waktu 15–20 menit, Macro-F1 validasi tercatat resmi.
+  1. Buat notebook interaktif `notebooks/indobert_local_gpu.ipynb`:
+     - Cell 1: Verifikasi GPU RTX 4060 lokal & PyTorch CUDA environment (`torch.cuda.get_device_name(0)`).
+     - Cell 2: Muat dataset `train.csv` (31.185 baris) dan `val.csv` (6.682 baris) langsung dari NVMe lokal.
+     - Cell 3: Eksekusi training IndoBERT dengan PyTorch Hugging Face Trainer (`fp16=True`).
+     - Cell 4: Plot visualisasi kurva Training Loss vs Validation Loss & Macro-F1 per epoch.
+     - Cell 5: Ekspor bobot model (`karma_indobert_biro.pt`) dan catat metrik resmi ke `experiments/results/indobert_val.json`.
+* **Kriteria Selesai (DoD)**: Notebook selesai dieksekusi di GPU RTX 4060 lokal tanpa timeout, Macro-F1 validasi tercatat resmi.
 * **Alur Git & Commit (Khusus Yoga)**: Selesai & lolos verifikasi -> langsung commit di branch `main`:  
-  `git add notebooks/indobert_colab.ipynb experiments/results/indobert_val.json && git commit -m "feat(ml): notebook Colab GPU T4 training IndoBERT UMB (Step 2.3)"`
+  `git add notebooks/indobert_local_gpu.ipynb experiments/results/indobert_val.json && git commit -m "feat(ml): notebook training IndoBERT GPU RTX 4060 lokal (Step 2.3)"`
 
 #### Step 2.4: Wrapper Inference Lokal (`ml/indobert/predict.py`)
-* **Tujuan**: Menghubungkan model IndoBERT yang sudah dilatih agar bisa memprediksi teks keluhan baru secara lokal.
+* **Tujuan**: Menghubungkan model IndoBERT yang sudah dilatih agar bisa memprediksi teks keluhan baru secara lokal di sistem backend.
 * **Rincian Pekerjaan**:
   1. Buat fungsi `predict_biro(text: str) -> dict` di `ml/indobert/predict.py`.
-  2. Return: `predicted_biro`, `confidence_score` (softmax probability), dan `distribution` probabilitas ke 7 biro.
-* **Kriteria Selesai (DoD)**: Model lokal dapat memprediksi teks keluhan dalam waktu < 40ms per kalimat di CPU.
+  2. Return: `predicted_biro`, `confidence_score` (softmax probability), dan distribusi probabilitas ke 11 biro UMB.
+* **Kriteria Selesai (DoD)**: Model lokal dapat memprediksi teks keluhan dalam waktu < 20ms per kalimat di GPU RTX 4060 atau < 50ms di CPU.
 * **Alur Git & Commit (Khusus Yoga)**: Selesai & lolos verifikasi -> langsung commit di branch `main`:  
   `git add ml/indobert/predict.py tests/ && git commit -m "feat(ml): wrapper inferensi lokal IndoBERT biro UMB (Step 2.4)"`
+
 
 ---
 
@@ -428,8 +433,8 @@ Tujuan: Menampilkan kecerdasan NLP, RAG, dan hasil riset secara elegan di aplika
 | Anggota Tim | Peran Utama | Tanggung Jawab Utama dalam Roadmap Ini | Kebijakan Git & Commit |
 |---|---|---|---|
 | **Yoga** | Fullstack Lead & Repo Owner | • Penggabungan & integrasi endpoint RAG ke antarmuka admin (`ComplaintDetail.jsx`)<br>• Pembangunan halaman showcase riset NLP (`/admin/evaluasi`) & playground interaktif<br>• Manajemen branch `main` & koordinasi pengujian ujung-ke-ujung | **Langsung Commit di Branch `main`:** Setiap step yang selesai dan lolos tes otomatis langsung di-commit ke branch `main` tanpa perlu PR perantara. |
-| **Haikal** | Data & ML Engineer | • Finalisasi dataset 7 biro UMB (`data/biro/*.csv`) & stratified split data<br>• Pelatihan Baseline TF-IDF & Fine-Tuning IndoBERT di Google Colab GPU<br>• Eksekusi skrip benchmark, uji ketahanan slang/typo, dan pembuatan Confusion Matrix | Bekerja di branch fitur (`feat/T-xx`), commit lokal, buka PR ke `main` untuk direview oleh Yoga. |
-| **Lukman** | NLP/LLM & Platform Engineer | • Penyusunan bank SOP 7 biro UMB (`backend/app/knowledge_base/`)<br>• Implementasi Vector Retriever & Engine RAG di `rag_service.py`<br>• Ekspor dataset `.jsonl` untuk opsi Gemini Tuned Model & pengujian prompt balasan resmi | Bekerja di branch fitur (`feat/T-xx`), commit lokal, buka PR ke `main` untuk direview oleh Yoga. |
+| **Haikal** | Data & ML Engineer | • Finalisasi dataset 11 biro UMB (`data/biro/*.csv`) & stratified split data<br>• Pelatihan Baseline TF-IDF & Fine-Tuning IndoBERT di GPU Laptop Lokal (NVIDIA RTX 4060)<br>• Eksekusi skrip benchmark, uji ketahanan slang/typo, dan pembuatan Confusion Matrix | Bekerja di branch fitur (`feat/T-xx`), commit lokal, buka PR ke `main` untuk direview oleh Yoga. |
+| **Lukman** | NLP/LLM & Platform Engineer | • Penyusunan bank SOP 11 biro UMB (`backend/app/knowledge_base/`)<br>• Implementasi Vector Retriever & Engine RAG di `rag_service.py`<br>• Ekspor dataset `.jsonl` untuk opsi Gemini Tuned Model & pengujian prompt balasan resmi | Bekerja di branch fitur (`feat/T-xx`), commit lokal, buka PR ke `main` untuk direview oleh Yoga. |
 
 > **Prinsip Eksekusi Yoga (Repo Owner):** Khusus pekerjaan yang dieksekusi bersama Yoga, setiap step yang telah terverifikasi tuntas dan lulus tes (pytest/vitest) **langsung di-commit langsung di branch `main`**.
 
@@ -438,8 +443,8 @@ Tujuan: Menampilkan kecerdasan NLP, RAG, dan hasil riset secara elegan di aplika
 ## 🎯 Definisi Selesai (Definition of Ready for Presentation)
 
 Proyek dinyatakan **100% Siap Ujian/Presentasi Dosen** apabila:
-1. [ ] Seluruh dataset 7 biro lengkap 7.350 baris dan ter-split (Train/Val/Test).
-2. [ ] IndoBERT selesai di-fine-tune di Google Colab dengan bobot model dan log validasi tersimpan.
+1. [ ] Seluruh dataset 11 biro lengkap 44.550 baris dan ter-split (Train/Val/Test).
+2. [ ] IndoBERT selesai di-fine-tune di GPU Lokal Laptop (RTX 4060) dengan bobot model dan log validasi tersimpan.
 3. [ ] Engine RAG aktif di backend dan mampu menghasilkan draf balasan biro berbasis SOP UMB nyata.
 4. [ ] Angka evaluasi ilmiah 3 metode (TF-IDF vs IndoBERT vs Gemini) tercatat resmi di `experiments/results/`.
 5. [ ] Halaman demo `/admin/evaluasi` dan `/admin/keluhan/:id` dapat didemokan secara interaktif dan lancar tanpa crash.

@@ -6,7 +6,7 @@
 - [ ] Akun GitHub ketiganya; repo privat dibuat; ketiganya collaborator (write)
 - [ ] Antigravity terpasang dan masuk (login) di komputer masing-masing
 - [ ] Kunci API **Gemini** (Google AI Studio) minimal satu orang; opsional OpenAI/DeepSeek. Catat batas gratis/biaya. **Kunci disimpan di `.env` masing-masing, tidak dibagikan lewat chat**
-- [ ] Akun Google Colab atau Kaggle (GPU gratis) untuk IndoBERT
+- [x] Dedicated Laptop GPU (NVIDIA RTX 4060 8GB GDDR6 VRAM) & CPU Intel Core i7 untuk IndoBERT lokal (ADR-017)
 - [ ] Google Drive/Sheets bersama (privat) untuk pelabelan dan data mentah
 - [ ] Grup chat tim dan jadwal sinkronisasi (2 kali per minggu)
 

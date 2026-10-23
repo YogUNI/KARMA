@@ -71,7 +71,7 @@ Format: `ADR-nnn · tanggal · status (diusulkan/diterima/diganti) · keputusan 
   3. Menerapkan proporsi distribusi linguistik seimbang di setiap file (25% Slang Jaksel/Gen Z, 25% Singkatan WA/SMS & Typo, 20% Formal Santun, 15% Emosional/Panik/Curhat Panjang, 15% Sarkasme/Campur Kode/Partikel Daerah).
   4. Menetapkan skema stratified split skala ultra-masif: **70% Train (~30.800 data)**, **15% Validation (~6.600 data)**, dan **15% Test Locked (~6.600 data ber-SHA256)**.
 - Alasan: Menjamin model klasifikasi lokal IndoBERT memiliki sampel representatif yang sangat kaya untuk tiap klaster topik biro, menguji variasi prompt LLM Gemini pada skala ribuan tanpa bias, serta menjamin kualitas ground truth karena setiap biro dirawat dan dimatangkan secara mendalam satu per satu.
-- Konsekuensi: Kebutuhan kapasitas penyimpanan dataset meningkat (format CSV terkompresi bersih), generator dataset dirancang modular per biro, waktu fine-tuning IndoBERT Colab T4 membutuhkan ~45-50 menit per epoch, dan akurasi model diproyeksikan melampaui 98%.
+- Konsekuensi: Kebutuhan kapasitas penyimpanan dataset meningkat (format CSV terkompresi bersih), generator dataset dirancang modular per biro, waktu fine-tuning IndoBERT pada GPU lokal laptop RTX 4060 diestimasi efisien ~15-20 menit per epoch (ADR-017), dan akurasi model diproyeksikan melampaui 98%.
 - Dokumen terdampak: `docs/07`, `docs/15`, `docs/22`, `docs/23`, `docs/PROGRESS.md`, `AGENTS.md`.
 
 ### ADR-014 · 2026-10-16 · diterima · Wajib Penyerapan Kamus & Leksikon Otentik Lukman (data/dictionaries/*.csv) dalam Generator Dataset Biro
@@ -115,6 +115,20 @@ Format: `ADR-nnn · tanggal · status (diusulkan/diterima/diganti) · keputusan 
 - Alasan: Menjamin ketelitian absolut, mencegah bias/kebocoran data antar-split (*zero data leakage*), menghindari over-promising, dan memberikan visibilitas penuh bagi tim pengembang atas setiap perubahan kecil.
 - Konsekuensi: Setiap sub-langkah memiliki file input/output terdefinisi, kriteria pengujian mandiri (*definition of done*), dan checkpoint verifikasi sebelum lanjut.
 - Dokumen terdampak: `docs/15`, `docs/22`, `docs/23`, `docs/PROGRESS.md`, `AGENTS.md`.
+
+### ADR-017 · 2026-10-23 · diterima · Pelatihan Model Machine Learning & Deep Learning (IndoBERT) Secara Mandiri pada Dedicated GPU/CPU Lokal (NVIDIA GeForce RTX 4060 8GB & Intel Core i7-12650H) di Antigravity IDE
+- Konteks: Rencana awal mengasumsikan pelatihan IndoBERT di Google Colab gratisan. Namun, audit perangkat keras mendeteksi bahwa laptop developer (Axioo Pongo) memiliki dedicated GPU mutakhir **NVIDIA GeForce RTX 4060 Laptop GPU (8GB GDDR6 VRAM, arsitektur Ada Lovelace, Tensor Cores generasi ke-4, CUDA 12.8, PyTorch 2.6.0+cu124 aktif)** serta prosesor **12th Gen Intel Core i7-12650H (10 Cores, 16 Threads, 16GB RAM)**.
+- Keputusan:
+  1. Seluruh proses pelatihan Machine Learning dan Deep Learning (Step 2.1 Baseline TF-IDF + SVM, Step 2.2-2.4 Fine-Tuning IndoBERT, serta notebook `.ipynb` terkait) **dialihkan sepenuhnya untuk dieksekusi secara lokal pada hardware developer via Antigravity IDE**.
+  2. Google Colab dinonaktifkan sebagai ketergantungan utama dan hanya dipertahankan sebagai opsi cadangan darurat (*emergency fallback*).
+  3. Konfigurasi training IndoBERT diatur menggunakan mixed precision `fp16=True`, batch size 16/32, max sequence length 128, dan target `cuda:0` untuk memaksimalkan 8GB VRAM RTX 4060.
+- Alasan:
+  - Performa GPU RTX 4060 lokal (Ada Lovelace) jauh melampaui GPU Tesla T4 (arsitektur Turing tahun 2018) pada Colab gratis.
+  - Menghilangkan latensi upload/download dataset masif 44.550 baris ke cloud dan meniadakan risiko putus koneksi (*session timeout/disconnect*).
+  - Keamanan data terjamin 100% di mesin lokal, eksekusi terintegrasi langsung di Antigravity IDE.
+- Konsekuensi: Dependensi ML lokal (`torch`, `transformers`, `accelerate`, `scikit-learn`) dijalankan langsung pada environment Python lokal; bobot model (`.pt`) disimpan di folder lokal `ml/indobert/weights/` (diabaikan oleh Git via `.gitignore`).
+- Dokumen terdampak: `docs/15`, `docs/20`, `docs/22`, `docs/23`, `docs/PROGRESS.md`.
+
 
 ### Template ADR baru
 

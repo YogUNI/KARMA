@@ -121,7 +121,7 @@ Potong dari bawah ke atas:
 1. **Akun & akses**
    - Buat repositori GitHub privat `karma` dan undang Haikal dan Lukman.
    - Buat API key: Gemini (Google AI Studio), dan opsional OpenAI dan DeepSeek. Mulai dari tier gratis/murah, cek batas penggunaan di dokumentasi masing-masing.
-   - Buat akun Google Colab/Kaggle untuk GPU (fine-tuning IndoBERT).
+   - Hardware lokal: Dedicated NVIDIA GeForce RTX 4060 Laptop GPU (8GB VRAM) & Intel Core i7-12650H untuk training ML/IndoBERT (ADR-017; meniadakan kebutuhan Colab).
 2. **Alat lokal**
    - Python 3.11+, Node.js LTS, Git, Antigravity, **Docker (untuk PostgreSQL lokal)** atau PostgreSQL native.
    - Nyalakan database: salin `.env.example` ke `.env`, isi `POSTGRES_PASSWORD` sendiri, lalu `docker compose up -d db` (tugas T-57; rincian di `docs/13`).
@@ -314,23 +314,23 @@ VERIFIKASI: skrip berjalan dan menghasilkan file hasil. Tulis tes kecil untuk fu
 
 ## 8. Fase 6 — Fine-tuning IndoBERT (Minggu 5)
 
-**Tujuan:** metode B. Dijalankan di Colab/Kaggle (GPU gratis).
+**Tujuan:** metode B. Dijalankan di Local GPU Laptop (NVIDIA GeForce RTX 4060 8GB GDDR6 VRAM, ADR-017).
 
 ### Langkah
 
 1. Pilih checkpoint IndoBERT di Hugging Face (misalnya keluarga `indobenchmark/indobert-base-p1`; cek ketersediaan dan lisensi saat ini).
-2. Siapkan dataset (multi-label: `problem_type="multi_label_classification"`, loss BCE).
-3. Hyperparameter awal: learning rate 2e-5 sampai 5e-5, batch 16, epoch 4-8, max length 128-256, seed tetap. Gunakan early stopping berdasarkan macro-F1 validasi.
-4. Karena data kecil, jalankan dengan **beberapa seed** (misalnya 3-5) dan laporkan rata-rata dan sebaran.
-5. Simpan bobot ke penyimpanan Drive (jangan ke Git), simpan prediksi ke `experiments/results/indobert_val.json`.
-6. Catat waktu latih dan penggunaan GPU.
+2. Siapkan dataset (multi-label atau multi-class target biro, loss BCE/CrossEntropy).
+3. Hyperparameter awal: learning rate 2e-5 sampai 5e-5, batch 16, epoch 4-8, max length 128, mixed precision `fp16=True`, seed tetap. Gunakan early stopping berdasarkan macro-F1 validasi.
+4. Karena hardware lokal kencang tanpa batas waktu Colab, jalankan dengan **beberapa seed** (misalnya 3-5) dan laporkan rata-rata dan sebaran.
+5. Simpan bobot ke penyimpanan lokal `ml/indobert/weights/` (jangan ke Git), simpan prediksi ke `experiments/results/indobert_val.json`.
+6. Catat waktu latih dan penggunaan GPU VRAM.
 
 ### Prompt Antigravity (membuat notebook/skrip)
 
 ```text
-KONTEKS: Fine-tuning IndoBERT untuk klasifikasi multi-label 8 kategori keluhan, dijalankan di Google Colab.
-TUGAS: Tulis ml/indobert/train.py (bisa dipakai di Colab) memakai Hugging Face Transformers dan PyTorch: baca train.csv dan val.csv, tokenisasi, model AutoModelForSequenceClassification dengan problem_type multi_label_classification, Trainer dengan evaluasi macro-F1 per epoch (ambang 0.5 dan opsi pencarian ambang per kelas pada val), early stopping, argumen seed, learning rate, epoch, max_length. Simpan metrik dan prediksi val ke JSON.
-BATASAN: Jangan membuka test. Jangan commit bobot model. Tuliskan juga notebooks/indobert_colab.ipynb yang memanggil skrip ini.
+KONTEKS: Fine-tuning IndoBERT untuk klasifikasi keluhan kampus UMB, dijalankan di dedicated GPU lokal laptop (NVIDIA GeForce RTX 4060 8GB).
+TUGAS: Tulis ml/indobert/train.py memakai Hugging Face Transformers dan PyTorch: baca train.csv dan val.csv, tokenisasi, model AutoModelForSequenceClassification dengan target biro, Trainer dengan evaluasi macro-F1 per epoch, mixed precision fp16, early stopping, argumen seed, learning rate, epoch, max_length. Simpan metrik dan prediksi val ke JSON.
+BATASAN: Jangan membuka test. Jangan commit bobot model. Tuliskan juga notebooks/indobert_local_gpu.ipynb yang memanggil skrip ini di Antigravity IDE.
 VERIFIKASI: jalankan pada 20 baris contoh untuk memastikan tidak error.
 ```
 
