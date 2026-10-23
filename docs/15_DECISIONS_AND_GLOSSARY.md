@@ -84,6 +84,20 @@ Format: `ADR-nnn · tanggal · status (diusulkan/diterima/diganti) · keputusan 
 - Konsekuensi: Script generator dataset per biro mengimpor `pandas`/`csv` dan membaca file kamus secara dinamis sebelum membentuk baris data.
 - Dokumen terdampak: `docs/07`, `docs/15`, `docs/22`, `docs/23`, `docs/PROGRESS.md`, `AGENTS.md`.
 
+### ADR-015 · 2026-10-23 · diterima · Strategi Sinkronisasi Dua Repositori (Dual-Repo Sync Policy: Private Fullstack KARMA vs Open-Source Dataset Hugging Face)
+- Konteks: Dataset aspirasi 11 biro UMB (44.000+ data teranotasi 11 kolom ground truth) dan kamus leksikon Lukman (10.372 baris) memiliki nilai ilmiah tinggi bagi komunitas riset NLP Bahasa Indonesia. Tim memutuskan memisahkan repositori internal aplikasi dengan repositori distribusi dataset terbuka ke platform Hugging Face Hub / GitHub Open Dataset.
+- Keputusan:
+  1. Menetapkan arsitektur dua repository:
+     - **Repo 1 (`YogUNI/KARMA`, Private)**: Seluruh source code sistem produksi (Frontend, Backend, Database Alembic, Engine LLM/NLP, Docker, internal docs).
+     - **Repo 2 (Hugging Face Hub / GitHub Open Dataset, Public)**: Khusus distribusi data publik terkurasi non-sensitif (`data/biro/*.csv`), leksikon kamus Lukman (`data/dictionaries/*.csv`), format JSONL/Parquet, dan dokumentasi *Dataset Card*.
+  2. Menerapkan aturan sinkronisasi terkunci:
+     - Setiap pembaruan yang berkaitan dengan **DATASET / KAMUS** WAJIB di-sync dan di-push ke **KEDUA REPOSITORI** (Repo Dataset Hugging Face dan Repo Utama KARMA).
+     - Setiap pembaruan yang berkaitan dengan **KODE / SISTEM** (FE, BE, UI, Database, Bugfix, Config) **HANYA** di-push ke Repo Utama KARMA (`YogUNI/KARMA`), dan **DILARANG KERAS** di-push ke Repo Dataset.
+  3. Menerapkan sanitasi ketat: Data di repo terbuka wajib 100% bebas dari PII mahasiswa riil, token API, dan kredensial database. Kasus sangat sensitif (PPKS) ditahan dari rilis publik mentah.
+- Alasan: Memaksimalkan kontribusi ilmiah tim ke ekosistem AI/NLP terbuka tanpa mengorbankan keamanan sistem, privasi mahasiswa, dan integritas kode internal.
+- Konsekuensi: Penyediaan skrip otomatisasi sinkronisasi dataset (`scripts/sync_dataset_repo.py`) dan pemutakhiran berkala saat penambahan biro tuntas.
+- Dokumen terdampak: `docs/15`, `docs/19`, `docs/22`, `docs/07`, `docs/PROGRESS.md`, `AGENTS.md`.
+
 ### Template ADR baru
 
 ```
@@ -99,6 +113,7 @@ Format: `ADR-nnn · tanggal · status (diusulkan/diterima/diganti) · keputusan 
 - 2026-10-16: Penyelarasan batas wewenang triase biro dan kanal resmi UMB berdasarkan ADR-012 dan riset empiris Haikal. Commit: main.
 - 2026-10-16: Ratifikasi ADR-013: Ekspansi dataset skala ultra-masif 10 Unit Resmi UMB + Satgas PPKS (minimal 4.000+ baris/unit, total 44.000+ data) & protokol fokus 1 biro tuntas bertahap (*Single-Biro Deep Focus Protocol*). Commit: main.
 - 2026-10-16: Ratifikasi ADR-014: Wajib penyerapan kamus & leksikon otentik Lukman (`data/dictionaries/*.csv`) dalam generator dataset 11 biro UMB. Commit: main.
+- 2026-10-23: Ratifikasi ADR-015: Strategi sinkronisasi dua repositori (Dual-Repo Sync Policy: Private Fullstack KARMA vs Open-Source Dataset Hugging Face). Commit: main.
 
 ---
 

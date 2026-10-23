@@ -168,3 +168,9 @@ Dalam membangun dataset 4.000+ data per biro, **script generator WAJIB membaca l
 ### 12.4 Standar 11 Kolom Ground Truth:
 `id`, `text_raw`, `text_masked`, `biro`, `category_code`, `core_subject`, `entities`, `evidence_span`, `urgency`, `sentiment`, `style_tag`.
 Semua file disimpan di `data/biro/` dengan format UTF-8 dan zero missing values.
+
+### 12.5 Kebijakan Distribusi Publik & Sinkronisasi Dua Repositori (Dual-Repo Sync - ADR-015):
+Proyek KARMA memisahkan repositori internal sistem aplikasi (`YogUNI/KARMA`, private) dengan repositori dataset publik untuk komunitas NLP (Hugging Face Hub / GitHub Open Dataset).
+- **Update Dataset**: Setiap pembuatan atau pembaruan dataset biro (`data/biro/*.csv`) dan kamus Lukman (`data/dictionaries/*.csv`) **WAJIB di-push ke 2 repositori** (Repo Dataset Hugging Face dan Repo Utama KARMA).
+- **Update Non-Dataset**: Segala pembaruan kode frontend, backend, database, bugfix, dan service internal **HANYA di-push ke repo utama KARMA**, dan **DILARANG KERAS** masuk ke repo dataset Hugging Face.
+- **Sanitasi Privasi**: Kolom `text_masked` menjadi pilar utama perlindungan privasi. Tidak ada NIM, nama mahasiswa riil, no telepon asli, atau data mentah kekerasan seksual PPKS yang dipublikasikan secara terbuka tanpa sensor ketat.

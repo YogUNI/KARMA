@@ -152,3 +152,25 @@ Jika yang berubah adalah kontrak (endpoint, skema, enum), ikuti PR-nya: perbarui
 ## 9. Ritual tim
 
 Lihat `docs/18 §5`. Tambahan khusus Git: setiap awal sinkronisasi mingguan, pastikan **tidak ada cabang yang menggantung lebih dari 3 hari** dan **tidak ada PR yang menunggu lebih dari 1 hari tanpa alasan**.
+
+## 10. Kebijakan Sinkronisasi Dua Repositori (Dual-Repository Sync Policy)
+
+Untuk memaksimalkan manfaat riset bagi komunitas NLP dan portofolio tim sekaligus menjaga kerahasiaan sistem internal aplikasi, proyek KARMA menerapkan pemisahan dua repositori:
+
+1. **Repositori 1: Repo Privat Sistem Utama (`YogUNI/KARMA`)**
+   - **Cakupan**: Seluruh kode sumber aplikasi (Frontend React/Vite, Backend FastAPI, skema DB Alembic, service NLP/LLM, prompt internal, file environment, test suite, dan dokumentasi arsitektur internal).
+   - **Sifat**: Private.
+
+2. **Repositori 2: Repo Publik Terbuka Khusus Dataset (Hugging Face Hub / GitHub Open Dataset)**
+   - **Cakupan**: Khusus berkas data publik terkurasi non-sensitif (`data/biro/*.csv`), leksikon kamus Lukman (`data/dictionaries/*.csv`), format data ramah ML (`.jsonl` dan `.parquet`), serta dokumentasi kartu dataset (`README.md` / *Dataset Card*) dan contoh kode analisis (*exploratory data analysis*).
+   - **Sifat**: Publik / Open Source (lisensi CC-BY-4.0 atau MIT).
+
+### 10.1 Aturan Sinkronisasi Terkunci (WAJIB DIPATUHI):
+* **Pembaruan Terkait DATASET / KAMUS (Step 14A s.d. 14K, ekspansi data biro, kamus slang/typo Lukman)**:
+  ➔ **WAJIB di-commit dan di-push ke DUA REPOSITORI SEKALIGUS** (Repo Dataset Hugging Face dan Repo Utama KARMA).
+* **Pembaruan Terkait KODE / SISTEM (Frontend, Backend, Desain UI, Database, Bugfix, Config, CI/CD)**:
+  ➔ **HANYA di-push ke Repo Utama KARMA (`YogUNI/KARMA`)**. **DILARANG KERAS** di-push ke Repo Dataset Hugging Face agar repo dataset tetap murni dan bersih.
+* **Protokol Sensor & Privasi Publik**:
+  - Kolom teks di repo dataset hanya memuat teks tersamar (`text_masked`) atau `text_raw` yang sudah disterilkan dari PII riil mahasiswa (nama, NIM, no telepon mahasiswa nyata wajib menggunakan token generik).
+  - Kasus sangat sensitif (pelecehan seksual / trauma PPKS) tidak dipublikasikan secara mentah ke publik demi etika perlindungan korban.
+  - Kredensial DB, token API, dan `.env` dilarang keras masuk ke repo dataset.
