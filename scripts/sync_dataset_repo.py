@@ -91,7 +91,27 @@ def prepare_staging_directory(biro_files):
             shutil.copy2(df, dest)
             print(f" -> Copied dictionary: {df.name}")
 
-    # 3. Buat Dataset Card (README.md) berstandar internasional
+    # 3. Salin Splits Publik (Train & Val saja; test_locked DILARANG KERAS disalin sesuai Aturan Wajib #1)
+    staging_splits_dir = PUBLIC_STAGING_DIR / "splits"
+    staging_splits_dir.mkdir(parents=True, exist_ok=True)
+    train_src = PROJECT_ROOT / "data" / "splits" / "train.csv"
+    val_src = PROJECT_ROOT / "data" / "splits" / "val.csv"
+    if train_src.exists():
+        shutil.copy2(train_src, staging_splits_dir / "train.csv")
+        shutil.copy2(val_src, staging_splits_dir / "val.csv")
+        print(" -> Copied public splits (train.csv [31.185] & val.csv [6.682]; test_locked strictly excluded)")
+
+    # 4. Salin JSONL SFT Tuning (gemini_train.jsonl & gemini_val.jsonl)
+    staging_jsonl_dir = PUBLIC_STAGING_DIR / "jsonl"
+    staging_jsonl_dir.mkdir(parents=True, exist_ok=True)
+    jsonl_train_src = PROJECT_ROOT / "data" / "jsonl" / "gemini_train.jsonl"
+    jsonl_val_src = PROJECT_ROOT / "data" / "jsonl" / "gemini_val.jsonl"
+    if jsonl_train_src.exists():
+        shutil.copy2(jsonl_train_src, staging_jsonl_dir / "gemini_train.jsonl")
+        shutil.copy2(jsonl_val_src, staging_jsonl_dir / "gemini_val.jsonl")
+        print(" -> Copied SFT tuning JSONL datasets (gemini_train.jsonl & gemini_val.jsonl)")
+
+    # 5. Buat Dataset Card (README.md) berstandar internasional
     dataset_card_content = generate_dataset_card(total_rows=len(list(staging_data_dir.glob("*.csv"))))
     readme_path = PUBLIC_STAGING_DIR / "README.md"
     with open(readme_path, mode="w", encoding="utf-8") as f:
