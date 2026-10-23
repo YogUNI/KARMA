@@ -15,4 +15,5 @@ experiments/results/*.tmp
 dist/
 # --- data mentah (berisi respons asli mahasiswa) ---
 data/raw/
+data/public_export/
 # data/splits/test_locked/   # putuskan bersama: boleh di Git privat, hash tercatat
