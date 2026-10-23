@@ -1,0 +1,324 @@
+{
+  "metadata": {
+    "experiment_date": "2026-10-23 22:46:27",
+    "model_name": "indobenchmark/indobert-base-p1",
+    "architecture": "IndoBERT Base Sequence Classification (11 Classes)",
+    "hardware": {
+      "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "cuda_available": true,
+      "mixed_precision": "fp16"
+    },
+    "hyperparameters": {
+      "epochs": 1,
+      "batch_size": 16,
+      "learning_rate": 2e-05,
+      "max_length": 128,
+      "seed": 42,
+      "weight_decay": 0.01,
+      "warmup_ratio": 0.1
+    },
+    "dataset_split": {
+      "train_samples": 198,
+      "val_samples": 44,
+      "input_column": "text_masked",
+      "classes_count": 11,
+      "classes": [
+        "BAK",
+        "BAP",
+        "BIMA",
+        "BKP",
+        "BPM",
+        "BSP",
+        "BTI",
+        "HUMAS",
+        "PERPUS",
+        "PPKS",
+        "ULT"
+      ]
+    },
+    "execution_time": {
+      "train_seconds": 6.45,
+      "eval_seconds": 0.14,
+      "total_seconds": 12.04,
+      "latency_per_sample_ms": 3.224
+    }
+  },
+  "metrics": {
+    "accuracy": 0.1136,
+    "macro_f1": 0.1192,
+    "macro_precision": 0.181,
+    "macro_recall": 0.1136,
+    "weighted_f1": 0.1192
+  },
+  "per_biro": {
+    "BAK": {
+      "name": "Biro Administrasi Keuangan (Pembayaran SPP, Cicilan, Virtual Account)",
+      "precision": 0.5,
+      "recall": 0.25,
+      "f1_score": 0.3333,
+      "support": 4
+    },
+    "BAP": {
+      "name": "Biro Administrasi Pembelajaran (KRS, Jadwal Kuliah, KHS, Nilai, Transkrip)",
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_score": 0.0,
+      "support": 4
+    },
+    "BIMA": {
+      "name": "Biro Inovasi, Prestasi & Kemahasiswaan / DITMAWA (Beasiswa, Ormawa, Lomba)",
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_score": 0.0,
+      "support": 4
+    },
+    "BKP": {
+      "name": "Biro Kepuasan Pengguna & Kerjasama (Survei Mutu, EDOM, Keluhan Civitas)",
+      "precision": 0.0909,
+      "recall": 0.25,
+      "f1_score": 0.1333,
+      "support": 4
+    },
+    "BPM": {
+      "name": "Biro Penjaminan Mutu (Kinerja Dosen, Standar RPS, Evaluasi Pembelajaran)",
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_score": 0.0,
+      "support": 4
+    },
+    "BSP": {
+      "name": "Biro Sarana dan Prasarana (AC, Lift, Toilet, Parkir, Fasilitas Fisik)",
+      "precision": 1.0,
+      "recall": 0.25,
+      "f1_score": 0.4,
+      "support": 4
+    },
+    "BTI": {
+      "name": "Biro Teknologi Informasi (Wi-Fi, Portal SIA, E-Learning, Akun SSO)",
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_score": 0.0,
+      "support": 4
+    },
+    "HUMAS": {
+      "name": "Biro Humas dan Protokoler (Informasi Publik, Brosur, Media Sosial)",
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_score": 0.0,
+      "support": 4
+    },
+    "PERPUS": {
+      "name": "Perpustakaan UMB (Katalog Buku, E-Journal, Akses Skripsi, Denda)",
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_score": 0.0,
+      "support": 4
+    },
+    "PPKS": {
+      "name": "Satgas PPKS (Pencegahan & Penanganan Kekerasan Seksual Kampus)",
+      "precision": 0.4,
+      "recall": 0.5,
+      "f1_score": 0.4444,
+      "support": 4
+    },
+    "ULT": {
+      "name": "Unit Layanan Terpadu Gedung D (Legalisir, Surat Keterangan Aktif, Sidang)",
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_score": 0.0,
+      "support": 4
+    }
+  },
+  "per_linguistic_style": {
+    "campur_kode": {
+      "count": 6,
+      "accuracy": 0.1667,
+      "macro_f1": 0.1111
+    },
+    "curhat_panjang": {
+      "count": 8,
+      "accuracy": 0.0,
+      "macro_f1": 0.0
+    },
+    "formal_santun": {
+      "count": 6,
+      "accuracy": 0.0,
+      "macro_f1": 0.0
+    },
+    "sarkasme": {
+      "count": 13,
+      "accuracy": 0.2308,
+      "macro_f1": 0.1818
+    },
+    "slang_jakarta": {
+      "count": 7,
+      "accuracy": 0.1429,
+      "macro_f1": 0.125
+    },
+    "typo_singkatan": {
+      "count": 4,
+      "accuracy": 0.0,
+      "macro_f1": 0.0
+    }
+  },
+  "confusion_matrix": {
+    "labels": [
+      "BAK",
+      "BAP",
+      "BIMA",
+      "BKP",
+      "BPM",
+      "BSP",
+      "BTI",
+      "HUMAS",
+      "PERPUS",
+      "PPKS",
+      "ULT"
+    ],
+    "matrix": [
+      [
+        1,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        3,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        2,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2
+      ],
+      [
+        0,
+        2,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        2,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        1
+      ],
+      [
+        0,
+        0,
+        2,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    ]
+  }
+}

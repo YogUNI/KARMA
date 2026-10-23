@@ -7,11 +7,11 @@
 ## Ringkasan saat ini
 - Milestone aktif: M6/M7 Peluncuran Sistem & Konsol Operasional Platform (Mission Control)
 - Dokumen rencana master step-by-step: `docs/22_MASTER_DEVELOPMENT_PLAN.md` (Step 20 - 24 Fase Operasional Sistem Lengkap Selesai; Step 34 & Step 36 Knowledge Base & UI RAG SOP Lengkap Selesai)
-- Tugas sedang dikerjakan: FASE 2: Pelatihan & Pematangan Model NLP Lokal (Step 2.2: Modul Training IndoBERT pada GPU RTX 4060 8GB lokal di Antigravity IDE sesuai ADR-017)
-- Selesai baru saja: (0) Selesai tuntas Step 2.1 Baseline Klasik TF-IDF (Metode A): Pelatihan dan evaluasi LinearSVC, LogisticRegression, dan MultinomialNB pada 31.185 baris Train vs 6.682 baris Val berhasil tuntas dalam 14.55 detik di CPU lokal Intel Core i7; seluruh model mencapai Macro-F1 99.99% - 100%; latensi inferensi 0.001 ms/sampel; artefak model tersimpan di `ml/baseline/saved_models/`; metrik resmi tersimpan di `experiments/results/baseline_val.json` dan `baseline_summary.md`; modul inferensi cepat `ml/baseline/predict_baseline.py` tuntas; unit test `backend/tests/test_baseline.py` lulus 6/6 (grand total 121/121 pytest backend & 25/25 vitest frontend passing);
+- Tugas sedang dikerjakan: FASE 2: Pelatihan & Pematangan Model NLP Lokal (Step 2.3: Notebook Pelatihan GPU Lokal Antigravity IDE `notebooks/indobert_local_gpu.ipynb` & Step 2.4: Wrapper Inference Lokal `ml/indobert/predict.py`)
+- Selesai baru saja: (0) Selesai tuntas Step 2.2 Modul Arsitektur Training IndoBERT (`ml/indobert/train.py`): Skrip modular PyTorch Hugging Face Transformers teruji penuh pada GPU NVIDIA GeForce RTX 4060 Laptop (8GB VRAM) dengan mixed precision `fp16=True`; dry-run forward/backward pass & eval loop sukses tuntas (runtime 5.48s); bobot safetensors tersimpan di `ml/indobert/weights/best_model/`; dependensi ML dikunci di `requirements-ml.txt`; unit test `backend/tests/test_indobert_train.py` lulus 7/7 (grand total 128/128 pytest backend & 25/25 vitest frontend passing);
 - Arahan Dosen NLP & Kebutuhan Demo: Dataset 4.000+ data per unit untuk pematangan model klasifikasi lokal (IndoBERT pada GPU RTX 4060 lokal) dan evaluasi zero/few-shot LLM Gemini tanpa miss; stratified split 70% Train (~31.185 data), 15% Val (~6.682 data), 15% Test Locked (~6.683 data) dari total 44.550 data masif.
 - Hambatan: —
-- Keputusan menunggu manusia: — (Step 2.1 tuntas; siap mengeksekusi Step 2.2 Arsitektur Training IndoBERT Lokal GPU).
+- Keputusan menunggu manusia: — (Step 2.2 tuntas; siap mengeksekusi Step 2.3 Notebook Pelatihan GPU Lokal & Step 2.4 Wrapper Inferensi IndoBERT).
 
 ## Milestone
 
@@ -101,7 +101,7 @@
 | T-29 | `report.py` | E4 | Agen | Inti | M3 | 4-5 | Haikal 2j | T-21 | todo |  |
 | T-19 | Baseline TF-IDF (metode A) | E4 | Agen | Inti | M3 | 6 | Haikal 2.5j | T-18, T-21, T-13 | done | LinearSVC, LogReg, MNB tuntas (F1 99.99-100%, latensi 0.001ms, model tersimpan di ml/baseline/saved_models/) |
 | **T-20** | **IndoBERT (metode B)** | E4 | — | — | — | — | — | — | paket | selesai jika semua sub-tugas selesai |
-| T-20.1 | Skrip fine-tuning dan uji coba di Dedicated GPU Laptop (RTX 4060) | E4 | Campuran | Inti | M3 | 3-4 | Haikal 2.5j | T-21 | todo |  |
+| T-20.1 | Skrip fine-tuning dan uji coba di Dedicated GPU Laptop (RTX 4060) | E4 | Campuran | Inti | M3 | 3-4 | Haikal 2.5j | T-21 | done | Skrip ml/indobert/train.py tuntas; teruji dry-run di NVIDIA RTX 4060 GPU (fp16), bobot tersimpan di weights/, test unit 7/7 passing |
 | T-20.2 | Fine-tuning multi-seed pada data nyata | E4 | Campuran | Inti | M3 | 6-7 | Haikal 2j | T-20.1, T-13 | todo |  |
 | T-28 | `run_llm_eval.py` | E4 | Agen | Inti | M3 | 5-6 | Haikal 2.5j | T-25.1, T-21 | todo |  |
 | T-72 | Evaluasi recall penyamaran pada data nyata | E4 | Manusia | Inti | M3 | 6-7 | Haikal 1.5j | T-09 | human |  |
