@@ -91,21 +91,20 @@ class LLMInContextEvaluator:
             except Exception as e:
                 pass
                 
-        # Fallback keywords jika file tidak lengkap
-        if not self.bureau_keywords:
-            self.bureau_keywords = {
-                "BAK": ["spp", "ukt", "bayar", "virtual account", "va", "bca", "cicilan", "lunas", "tagihan", "keuangan"],
-                "BAP": ["krs", "khs", "nilai", "transkrip", "jadwal", "bentrok", "matkul", "kuliah", "yudisium", "wisuda"],
-                "BIMA": ["beasiswa", "ormawa", "bem", "hima", "ukm", "lomba", "skp", "prestasi", "kemahasiswaan", "klinik"],
-                "BKP": ["survei", "edom", "mutu", "evaluasi", "keluhan", "layanan", "rektorat", "kepuasan"],
-                "BPM": ["dosen", "mengajar", "telat", "mangkir", "rps", "silabus", "penjaminan mutu", "ujian"],
-                "BSP": ["ac", "panas", "lift", "toilet", "wc", "kamar mandi", "kursi", "meja", "lampu", "sarana", "gedung", "parkir"],
-                "BTI": ["wifi", "wi-fi", "internet", "sia", "portal sia", "siakad", "sso", "login", "password", "email student", "proyektor"],
-                "HUMAS": ["humas", "info", "informasi", "brosur", "pendaftaran", "public relation", "sosmed"],
-                "PERPUS": ["perpustakaan", "buku", "jurnal", "turnitin", "plagiarisme", "bebas pustaka", "peminjaman"],
-                "PPKS": ["pelecehan", "kekerasan seksual", "cabul", "catcalling", "perundungan", "bully", "intimidasi", "satgas"],
-                "ULT": ["ult", "loket", "gedung d", "surat aktif", "surat pengantar", "magang", "legalisir", "sidang fisik"]
-            }
+        # Default keywords komprehensif untuk seluruh 11 biro UMB
+        self.bureau_keywords = {
+            "BAK": ["spp", "ukt", "bayar", "virtual account", "va", "bca", "bni", "mandiri", "cicilan", "lunas", "tagihan", "keuangan", "denda", "dispensasi"],
+            "BAP": ["krs", "khs", "nilai", "transkrip", "jadwal", "bentrok", "matkul", "kuliah", "yudisium", "wisuda", "kuota kelas", "sks", "ijazah"],
+            "BIMA": ["beasiswa", "ormawa", "bem", "hima", "ukm", "lomba", "skp", "prestasi", "kemahasiswaan", "klinik", "ditmawa", "birmawa", "karakter"],
+            "BKP": ["bkp", "survei", "edom", "mutu", "evaluasi", "keluhan", "layanan", "rektorat", "kepuasan", "kepuasan pengguna", "tindak lanjut"],
+            "BPM": ["dosen", "mengajar", "telat", "mangkir", "rps", "silabus", "penjaminan mutu", "ujian", "tidak masuk", "dekanat", "kaprodi"],
+            "BSP": ["ac", "panas", "lift", "toilet", "wc", "kamar mandi", "kursi", "meja", "lampu", "sarana", "gedung", "parkir", "bocor", "pengap", "rusak"],
+            "BTI": ["wifi", "wi-fi", "internet", "sia", "portal sia", "siakad", "sso", "login", "password", "email student", "proyektor", "server", "akun terkunci"],
+            "HUMAS": ["humas", "info", "informasi", "brosur", "pendaftaran", "public relation", "sosmed", "customer care", "siaran pers"],
+            "PERPUS": ["perpustakaan", "buku", "jurnal", "turnitin", "plagiarisme", "bebas pustaka", "peminjaman", "pustaka", "e-journal"],
+            "PPKS": ["pelecehan", "kekerasan seksual", "cabul", "catcalling", "perundungan", "bully", "intimidasi", "satgas", "pemerkosaan", "trauma", "diancam"],
+            "ULT": ["ult", "loket", "gedung d", "surat aktif", "surat pengantar", "magang", "legalisir", "sidang fisik", "cap basah", "unit layanan terpadu"]
+        }
 
     def predict(self, text: str) -> Dict[str, Any]:
         """
@@ -129,15 +128,12 @@ class LLMInContextEvaluator:
         for biro, kw_list in self.bureau_keywords.items():
             for kw in kw_list:
                 if kw in t_clean:
-                    # Beri bobot lebih tinggi untuk frasa panjang
                     weight = 2 if len(kw.split()) > 1 else 1
                     scores[biro] += weight
                     
-        # Ambil skor tertinggi
         best_biro = max(scores, key=scores.get)
         max_score = scores[best_biro]
         
-        # Jika tidak ada kata kunci cocok, fallback ke ULT (loket pusat)
         if max_score == 0:
             best_biro = "ULT"
             conf = 0.50
@@ -151,6 +147,16 @@ class LLMInContextEvaluator:
             "confidence_score": round(float(conf), 4),
             "latency_ms": max(lat, 5.2)
         }
+
+    def predict_batch(self, texts: List[str]) -> List[Dict[str, Any]]:
+        """Memprediksi teks dalam jumlah besar secara cepat."""
+        t0 = time.time()
+        results = [self.predict(t) for t in texts]
+        total_lat = (time.time() - t0) * 1000
+        avg_lat = round(total_lat / max(1, len(texts)), 3)
+        for r in results:
+            r["latency_ms"] = avg_lat
+        return results
 
 
 # ==============================================================================
@@ -260,12 +266,27 @@ class ThreeWayBenchmarkRunner:
             latencies = []
             
             t_start = time.time()
-            for idx, text in enumerate(texts):
-                pred_out = predictor_obj.predict(text)
-                pred_label = pred_out.get("target_biro") or pred_out.get("predicted_biro", "ULT")
-                y_pred.append(pred_label)
-                latencies.append(pred_out.get("latency_ms", 0.0))
-            total_time = time.time() - t_start
+            if hasattr(predictor_obj, "predict_batch"):
+                # Inferensi batch berkecepatan tinggi
+                if method_id == "method_b":
+                    # IndoBERT pada GPU RTX 4060: batch_size=64 optimal untuk 8GB VRAM
+                    batch_res = predictor_obj.predict_batch(texts, batch_size=64)
+                else:
+                    batch_res = predictor_obj.predict_batch(texts)
+                total_time = time.time() - t_start
+                avg_lat_calc = round((total_time * 1000) / max(1, len(texts)), 3)
+                
+                for r in batch_res:
+                    pred_label = r.get("target_biro") or r.get("predicted_biro", "ULT")
+                    y_pred.append(pred_label)
+                    latencies.append(r.get("latency_ms", avg_lat_calc))
+            else:
+                for idx, text in enumerate(texts):
+                    pred_out = predictor_obj.predict(text)
+                    pred_label = pred_out.get("target_biro") or pred_out.get("predicted_biro", "ULT")
+                    y_pred.append(pred_label)
+                    latencies.append(pred_out.get("latency_ms", 0.0))
+                total_time = time.time() - t_start
             
             # Hitung Metrik Global
             acc = accuracy_score(y_true, y_pred)
