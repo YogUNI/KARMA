@@ -62,7 +62,7 @@ Dataset dibagi menggunakan metode *Stratified Train-Val-Test Split* dengan propo
   1. *Zero Real PII:* Penyamaran token identitas mahasiswa (`[NAMA]`, `[NIM]`, `[KONTAK]`).
   2. *Sterilisasi Narasi PPKS:* Mengeliminasi konten grafis trauma; menyaring hanya narasi prosedural pelaporan dan perlindungan saksi.
   3. *Zero Internal Secrets:* Menjamin file privat `.env` dan kredensial database tidak bocor ke publik.
-  4. Rilis Publik tersinkron ke **Hugging Face Hub (`YogaSWD/indonesian-campus-complaints`)** dan **GitHub Open Dataset**.
+  4. Rilis Publik Tri-Platform tersinkron ke **Hugging Face Hub (`YogaSWD/indonesian-campus-complaints`)**, **GitHub Open Dataset (`YogUNI/indonesian-campus-complaints`)**, dan **Kaggle Datasets (`yogagustirachmadi/indonesian-campus-complaints`)** via `scripts/sync_dataset_repo.py` & `scripts/sync_kaggle.py`.
 
 ---
 

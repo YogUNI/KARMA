@@ -153,28 +153,30 @@ Jika yang berubah adalah kontrak (endpoint, skema, enum), ikuti PR-nya: perbarui
 
 Lihat `docs/18 §5`. Tambahan khusus Git: setiap awal sinkronisasi mingguan, pastikan **tidak ada cabang yang menggantung lebih dari 3 hari** dan **tidak ada PR yang menunggu lebih dari 1 hari tanpa alasan**.
 
-## 10. Kebijakan Sinkronisasi Dua Repositori (Dual-Repository Sync Policy)
+## 10. Kebijakan Sinkronisasi Tri-Platform Dataset Terbuka (Tri-Platform Open Data Sync Policy)
 
-Untuk memaksimalkan manfaat riset bagi komunitas NLP dan portofolio tim sekaligus menjaga kerahasiaan sistem internal aplikasi, proyek KARMA menerapkan pemisahan dua repositori:
+Untuk memaksimalkan manfaat riset bagi komunitas NLP dan portofolio tim sekaligus menjaga kerahasiaan sistem internal aplikasi, proyek KARMA menerapkan pemisahan repositori:
 
-1. **Repositori 1: Repo Privat Sistem Utama (`YogUNI/KARMA`)**
+1. **Repositori Sistem Utama: Repo Privat (`YogUNI/KARMA`)**
    - **Cakupan**: Seluruh kode sumber aplikasi (Frontend React/Vite, Backend FastAPI, skema DB Alembic, service NLP/LLM, prompt internal, file environment, test suite, dan dokumentasi arsitektur internal).
    - **Sifat**: Private.
 
-2. **Repositori 2 & 3: Distribusi Dataset Terbuka untuk Komunitas NLP**
+2. **Distribusi Dataset Terbuka Tri-Platform untuk Komunitas Riset AI Global**
    - **Hugging Face Hub**: [`YogaSWD/indonesian-campus-complaints`](https://huggingface.co/datasets/YogaSWD/indonesian-campus-complaints)
    - **GitHub Open Dataset**: [`YogUNI/indonesian-campus-complaints`](https://github.com/YogUNI/indonesian-campus-complaints)
-   - **Cakupan**: Khusus berkas data publik terkurasi non-sensitif (`data/biro/*.csv`), leksikon kamus Lukman (`data/dictionaries/*.csv`), format data ramah ML (`.jsonl` dan `.parquet`), serta dokumentasi kartu dataset (`README.md` / *Dataset Card*) dan contoh kode analisis (*exploratory data analysis*).
+   - **Kaggle Dataset**: [`yogagustirachmadi/indonesian-campus-complaints`](https://www.kaggle.com/datasets/yogagustirachmadi/indonesian-campus-complaints)
+   - **Cakupan**: Khusus berkas data publik terkurasi non-sensitif (`data/biro/*.csv`), leksikon kamus Lukman (`data/dictionaries/*.csv`), data splits (`train.csv`, `val.csv`), format data ramah ML (`.jsonl`), serta dokumentasi kartu dataset (`README.md` / *Dataset Card*).
    - **Sifat**: Publik / Open Source (lisensi CC-BY-4.0).
 
 ### 10.1 Aturan Sinkronisasi Terkunci (WAJIB DIPATUHI):
 * **Pembaruan Terkait DATASET / KAMUS (Step 14A s.d. 14K, ekspansi data biro, kamus slang/typo Lukman)**:
-  ➔ **WAJIB disinkronkan ke SEMUA repositori**: Repo Utama KARMA, Hugging Face, dan GitHub Dataset via perintah tunggal:
+  ➔ **WAJIB disinkronkan ke KETIGA platform**: Hugging Face, GitHub Dataset, dan Kaggle via:
   ```bash
   python scripts/sync_dataset_repo.py
+  python scripts/sync_kaggle.py
   ```
 * **Pembaruan Terkait KODE / SISTEM (Frontend, Backend, Desain UI, Database, Bugfix, Config, CI/CD)**:
-  ➔ **HANYA di-push ke Repo Utama KARMA (`YogUNI/KARMA`)**. **DILARANG KERAS** di-push ke Repo Dataset Hugging Face maupun GitHub Dataset agar repositori dataset tetap murni dan bersih.
+  ➔ **HANYA di-push ke Repo Utama KARMA (`YogUNI/KARMA`)**. **DILARANG KERAS** di-push ke platform rilis dataset agar repositori dataset tetap murni dan bersih.
 
 ### 10.2 Pipeline Penyaringan Otomatis (Sanitization & Filtering Gateway Sebelum Rilis Publik)
 Dataset yang diunggah ke Hugging Face dan GitHub Dataset **BUKAN salinan mentah tanpa filter** dari database/sistem internal KARMA. Untuk menjamin keselamatan hukum, kepatuhan UU PDP, dan etika kecerdasan buatan, proses sinkronisasi wajib melewati gerbang sanitasi otomatis (`scripts/sync_dataset_repo.py`):

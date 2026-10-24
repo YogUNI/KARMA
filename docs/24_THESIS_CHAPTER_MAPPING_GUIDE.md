@@ -109,7 +109,8 @@ Ambil seluruh rincian metodologi dari [experiments/MASTER_RESEARCH_LOGBOOK.md](f
   - Training Set (70%): `31.185 baris`
   - Validation Set (15%): `6.682 baris`
   - Test Set Terkunci (15%): `6.683 baris` (Segel SHA-256 pada `checksum.sha256` / ADR-007).
-* **Sumber File di Repo:** [docs/07_DATA_AND_LABELING.md](file:///c:/Users/Axioo%20Pongo/KARMA/docs/07_DATA_AND_LABELING.md), [scripts/split_dataset.py](file:///c:/Users/Axioo%20Pongo/KARMA/scripts/split_dataset.py).
+* **Publikasi Data Terbuka (Open Science Tri-Platform):** Dataset korpus publik 44.550 baris telah dirilis secara terbuka di 3 platform AI global: [Hugging Face](https://huggingface.co/datasets/YogaSWD/indonesian-campus-complaints), [GitHub Dataset](https://github.com/YogUNI/indonesian-campus-complaints), dan [Kaggle Datasets](https://www.kaggle.com/datasets/yogagustirachmadi/indonesian-campus-complaints).
+* **Sumber File di Repo:** [docs/07_DATA_AND_LABELING.md](file:///c:/Users/Axioo%20Pongo/KARMA/docs/07_DATA_AND_LABELING.md), [scripts/split_dataset.py](file:///c:/Users/Axioo%20Pongo/KARMA/scripts/split_dataset.py), [scripts/sync_kaggle.py](file:///c:/Users/Axioo%20Pongo/KARMA/scripts/sync_kaggle.py).
 
 #### 3.2 Desain Eksperimen 3 Metode
 1. **Metode A (Baseline):** TF-IDF (10.000 max features, sublinear TF) + LinearSVC pada CPU Intel i7-12650H.
