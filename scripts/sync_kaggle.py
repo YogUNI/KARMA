@@ -44,19 +44,30 @@ def sync_to_kaggle():
     slug = "indonesian-campus-complaints"
     dataset_id = f"{username}/{slug}"
 
-    # Siapkan file dataset-metadata.json di staging
-    metadata = {
-        "title": "Indonesian Campus Complaints & Aspirations (44K)",
-        "id": dataset_id,
-        "licenses": [
-            {
-                "name": "CC-BY-4.0"
-            }
-        ]
-    }
-    with open(META_PATH, "w", encoding="utf-8") as f:
-        json.dump(metadata, f, indent=2)
-    print(f"[METADATA] File metadata Kaggle dibuat di: {META_PATH}")
+    # Siapkan file dataset-metadata.json di staging (pastikan mempertahankan rich metadata)
+    if not META_PATH.exists() or "subtitle" not in json.loads(META_PATH.read_text(encoding="utf-8")):
+        from scripts.update_kaggle_presentation import (
+            DESCRIPTION_MD,
+            SUBTITLE,
+            KEYWORDS,
+            RESOURCES,
+        )
+        metadata = {
+            "title": "Indonesian Campus Complaints & Aspirations (44K)",
+            "id": dataset_id,
+            "subtitle": SUBTITLE,
+            "description": DESCRIPTION_MD,
+            "keywords": KEYWORDS,
+            "licenses": [{"name": "Attribution 4.0 International (CC BY 4.0)"}],
+            "expectedUpdateFrequency": "quarterly",
+            "userSpecifiedSources": "Universitas Mercu Buana (UMB) Academic NLP Research & Student Council Data",
+            "resources": RESOURCES,
+        }
+        with open(META_PATH, "w", encoding="utf-8") as f:
+            json.dump(metadata, f, indent=2, ensure_ascii=True)
+        print(f"[METADATA] File metadata Kaggle dibuat di: {META_PATH}")
+    else:
+        print(f"[METADATA] Menggunakan file metadata kaya yang sudah ada di: {META_PATH}")
 
     # Periksa apakah dataset sudah ada di akun Kaggle
     print(f"[KAGGLE] Memeriksa status dataset '{dataset_id}' di server Kaggle...")
