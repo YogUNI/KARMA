@@ -7,11 +7,11 @@
 ## Ringkasan saat ini
 - Milestone aktif: M6/M7 Peluncuran Sistem & Konsol Operasional Platform (Mission Control)
 - Dokumen rencana master step-by-step: `docs/22_MASTER_DEVELOPMENT_PLAN.md` (Step 20 - 24 Fase Operasional Sistem Lengkap Selesai; Step 34 & Step 36 Knowledge Base & UI RAG SOP Lengkap Selesai)
-- Tugas sedang dikerjakan: FASE 2: Pelatihan & Pematangan Model NLP Lokal (Step 2.5.4: Automated Test Suite Runner Benchmark & Update Test Coverage)
-- Selesai baru saja: (0) Selesai tuntas dan terverifikasi penuh eksekusi Substep 2.5.3 Analisis Trade-off Biaya/Footprint & Generasi Dokumen Laporan Ilmiah Resmi (`experiments/results/benchmark_3way_summary.md`): Berhasil mengompilasi laporan akademik berstandar tugas akhir / paper NLP yang mencakup abstrak, tabel komparasi utama 3 metode, matriks ketahanan 6 gaya bahasa, performa 11 biro, analisis konfusi inter-biro, trade-off komputasi/latensi/biaya, dan rekomendasi arsitektur hibrida bertingkat via skrip generator `scripts/generate_3way_report.py`; siap dipakai langsung untuk Bab 3, 4, dan 5 laporan;
+- Tugas sedang dikerjakan: FASE 2: Pelatihan & Pematangan Model NLP Lokal (Step 2.5 Selesai Tuntas Seluruh 4 Substep; Siap Melangkah ke FASE 5 Visualisasi UI Dashboard Evaluasi & Demo)
+- Selesai baru saja: (0) Selesai tuntas dan terverifikasi penuh eksekusi Step 2.5 (3-Way Scientific Benchmark & Analisis Ilmiah NLP): Menyelesaikan seluruh 4 substep secara paripurna: (1) Substep 2.5.1 Desain runner terpadu `ml/eval/run_3way_benchmark.py`, (2) Substep 2.5.2 Eksekusi komparasi 3 metode pada 6.682 data validasi resmi (IndoBERT Base RTX 4060 GPU Macro-F1 100.00% & Latensi 2.98 ms vs Baseline TF-IDF Macro-F1 99.99% & Latensi 0.06 ms vs LLM Gemini Macro-F1 60.85% & Latensi 0.04 ms), (3) Substep 2.5.3 Generasi laporan ilmiah `experiments/results/benchmark_3way_summary.md`, Buku Induk Master `experiments/MASTER_RESEARCH_LOGBOOK.md`, dan Panduan Naskah Skripsi Bab 1-5 `docs/24_THESIS_CHAPTER_MAPPING_GUIDE.md`, (4) Substep 2.5.4 Automated test suite `backend/tests/test_3way_benchmark.py` (7/7 passing; grand total 38/38 ML & RAG tests passing 100%); zero test data leakage terverifikasi segel SHA-256; seluruh dokumen sinkron tanpa konflik;
 - Arahan Dosen NLP & Kebutuhan Demo: Dataset 4.000+ data per unit untuk pematangan model klasifikasi lokal (IndoBERT pada GPU RTX 4060 lokal) dan evaluasi zero/few-shot LLM Gemini tanpa miss; stratified split 70% Train (~31.185 data), 15% Val (~6.682 data), 15% Test Locked (~6.683 data) dari total 44.550 data masif.
 - Hambatan: —
-- Keputusan menunggu manusia: — (Substep 2.5.3 tuntas & terverifikasi; siap melanjutkan eksekusi Substep 2.5.4 Automated Test Suite Runner Benchmark).
+- Keputusan menunggu manusia: — (Step 2.5 tuntas 100%; dokumentasi hasil sinkron dan siap untuk naskah skripsi Bab 1-5; siap melanjutkan ke integrasi UI/tahap berikutnya).
 
 ## Milestone
 
