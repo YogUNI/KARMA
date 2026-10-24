@@ -703,12 +703,13 @@ Fase ini mengimplementasikan konsol kendali misi (*Mission Control*) khusus **Ti
 | **Step 28** | Endpoint REST FastAPI, Rate Limiter & Integrasi Gemini | **Done** ✅ | Lukman / Yoga |
 | **Step 29** | Frontend Floating Action Button (FAB) & Desain Sinematik Chat Window | **Done** ✅ | Yoga |
 | **Step 30** | Integrasi State Percakapan, Starter Chips & Quick Action Pills | **Done** ✅ | Yoga |
-| **Step 31** | Pengujian Otomatis Backend, Stress-Test Anti-Halusinasi & Uji Gaya | **Planned** 📋 | Haikal / All |
-| **Step 32** | Stratified Data Splitting Ilmiah Skala Ultra-Masif (44.000+) & Exporter JSONL | **Planned** 📋 | Haikal |
-| **Step 33** | Training IndoBERT di Dedicated GPU Laptop (NVIDIA RTX 4060) & Baseline TF-IDF | **Planned** 📋 | Haikal / Yoga |
+| **Step 31** | Pengujian Otomatis Backend, Stress-Test Anti-Halusinasi & Uji Gaya | **Done** ✅ | Haikal / All |
+| **Step 32** | Stratified Data Splitting Ilmiah Skala Ultra-Masif (44.550) & Exporter JSONL | **Done** ✅ | Haikal |
+| **Step 33** | Training IndoBERT di Dedicated GPU Laptop (NVIDIA RTX 4060) & Baseline TF-IDF | **Done** ✅ | Haikal / Yoga |
 | **Step 34** | Knowledge Base SOP UMB & Engine RAG untuk Balasan Biro (10 SOP) | **Done** ✅ | Lukman / Yoga |
-| **Step 35** | 3-Way Scientific Benchmark & Uji Ketahanan Gaya Bahasa (11 Unit) | **Planned** 📋 | Haikal / Lukman |
-| **Step 36** | Integrasi UI RAG di Admin, Halaman Evaluasi Model & Demo Sidang | **Done** ✅ | Yoga (Lead) |
+| **Step 35** | 3-Way Scientific Benchmark & Uji Ketahanan 6 Gaya Bahasa (11 Unit UMB) | **Done** ✅ | Haikal / Lukman |
+| **Step 36** | Integrasi UI RAG di Admin (SOPRecommendationCard & AdminReplyEditor) | **Done** ✅ | Yoga (Lead) |
+| **Step 37** | Halaman Visualisasi Riset NLP Admin (`/admin/evaluasi`) & Live Playground | **Next Up** ⏳ | Yoga (Lead) |
 
 
 
