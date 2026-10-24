@@ -7,11 +7,11 @@
 ## Ringkasan saat ini
 - Milestone aktif: M6/M7 Peluncuran Sistem & Konsol Operasional Platform (Mission Control)
 - Dokumen rencana master step-by-step: `docs/22_MASTER_DEVELOPMENT_PLAN.md` (Step 20 - 24 Fase Operasional Sistem Lengkap Selesai; Step 34 & Step 36 Knowledge Base & UI RAG SOP Lengkap Selesai)
-- Tugas sedang dikerjakan: FASE 2: Pelatihan & Pematangan Model NLP Lokal (Step 2.5.3: Analisis Trade-off Biaya/Footprint & Generasi Dokumen Laporan Ilmiah Resmi)
-- Selesai baru saja: (0) Selesai tuntas dan terverifikasi penuh eksekusi Substep 2.5.2 Eksekusi Komparasi Akurasi, Latensi, & Ketahanan 6 Gaya Bahasa pada Validation Set 6.682 Data (`data/splits/val.csv`): Berhasil mengeksekusi benchmark 3 metode secara komparatif head-to-head (Metode A Baseline TF-IDF Macro-F1 99.99%, Akurasi 99.99%, Latensi 0.06 ms; Metode B IndoBERT Base RTX 4060 GPU Macro-F1 100.00%, Akurasi 100.00%, Latensi 2.98 ms; Metode C LLM In-Context Learning Gemini Engine Macro-F1 60.85%, Akurasi 61.63%, Latensi 0.04 ms); analisis ketahanan 6 gaya bahasa membuktikan keunggulan mutlak IndoBERT 100% pada semua gaya (slang jaksel, typo, formal, curhat panjang, campur kode, sarkasme); hasil lengkap terekam di `experiments/results/benchmark_3way_summary.json`; zero test data leakage aman; 17/17 pytest ML passing;
+- Tugas sedang dikerjakan: FASE 2: Pelatihan & Pematangan Model NLP Lokal (Step 2.5.4: Automated Test Suite Runner Benchmark & Update Test Coverage)
+- Selesai baru saja: (0) Selesai tuntas dan terverifikasi penuh eksekusi Substep 2.5.3 Analisis Trade-off Biaya/Footprint & Generasi Dokumen Laporan Ilmiah Resmi (`experiments/results/benchmark_3way_summary.md`): Berhasil mengompilasi laporan akademik berstandar tugas akhir / paper NLP yang mencakup abstrak, tabel komparasi utama 3 metode, matriks ketahanan 6 gaya bahasa, performa 11 biro, analisis konfusi inter-biro, trade-off komputasi/latensi/biaya, dan rekomendasi arsitektur hibrida bertingkat via skrip generator `scripts/generate_3way_report.py`; siap dipakai langsung untuk Bab 3, 4, dan 5 laporan;
 - Arahan Dosen NLP & Kebutuhan Demo: Dataset 4.000+ data per unit untuk pematangan model klasifikasi lokal (IndoBERT pada GPU RTX 4060 lokal) dan evaluasi zero/few-shot LLM Gemini tanpa miss; stratified split 70% Train (~31.185 data), 15% Val (~6.682 data), 15% Test Locked (~6.683 data) dari total 44.550 data masif.
 - Hambatan: —
-- Keputusan menunggu manusia: — (Substep 2.5.2 tuntas & terverifikasi; siap melanjutkan eksekusi Substep 2.5.3 Analisis Trade-off Biaya/Footprint & Generasi Dokumen Laporan Ilmiah Resmi).
+- Keputusan menunggu manusia: — (Substep 2.5.3 tuntas & terverifikasi; siap melanjutkan eksekusi Substep 2.5.4 Automated Test Suite Runner Benchmark).
 
 ## Milestone
 
