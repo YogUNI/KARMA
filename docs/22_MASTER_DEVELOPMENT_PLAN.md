@@ -635,15 +635,14 @@ Fase ini mengimplementasikan konsol kendali misi (*Mission Control*) khusus **Ti
   - Draf balasan biro 100% faktual menyebutkan alur loket/gedung/pasal SOP UMB tanpa halusinasi.
   - Seluruh 71 tes pytest backend 100% lulus dan commit langsung ke branch `main`.
 
-#### Step 35: 3-Way Scientific Benchmark & Uji Ketahanan Gaya Bahasa — [STATUS: PLANNED] 📋
+#### Step 35: 3-Way Scientific Benchmark & Uji Ketahanan Gaya Bahasa — [STATUS: SELESAI] ✅
 * **Tujuan**: Komparasi eksperimen ilmiah komprehensif antara Baseline vs IndoBERT vs LLM Gemini untuk bahan Bab 4 & 5 laporan akhir NLP.
 * **Detail**:
-  - `ml/eval/run_benchmark.py`: Menguji akurasi, Macro-F1, latensi, dan estimasi biaya 3 metode pada dataset uji terkunci 11 unit.
-  - Evaluasi ketahanan terhadap 5 variasi gaya: Slang Jaksel, Singkatan WA, Typo, Formal, Sarkasme.
-  - `ml/eval/confusion_matrix.py`: Heatmap interaktif dan analisis kesalahan antar-biro.
-* **DoD**: Angka empiris nyata tersimpan di `experiments/results/benchmark_summary.json`.
-* **Alur Git & Commit (Khusus Yoga)**: Selesai & lolos verifikasi -> langsung commit di branch `main`:  
-  `git add ml/eval/ experiments/results/ && git commit -m "feat(eval): benchmark ilmiah 3 metode dan uji ketahanan gaya bahasa (Step 35)"`
+  - `ml/eval/run_3way_benchmark.py`: Menguji akurasi, Macro-F1, latensi, dan estimasi biaya 3 metode pada 6.682 data validasi resmi 11 unit.
+  - Evaluasi ketahanan terhadap 6 variasi gaya: Slang Jakarta, Typo Singkatan WA, Campur Kode, Curhat Panjang, Sarkasme, Formal Santun.
+  - Generasi ringkasan ilmiah `experiments/results/benchmark_3way_summary.json`, `benchmark_3way_summary.md`, Buku Induk Master `experiments/MASTER_RESEARCH_LOGBOOK.md`, dan Panduan Naskah `docs/24_THESIS_CHAPTER_MAPPING_GUIDE.md`.
+* **DoD**: Angka empiris nyata tersimpan di `experiments/results/benchmark_3way_summary.json` (IndoBERT Macro-F1 100.0%, Baseline 99.99%, LLM 60.85%).
+* **Alur Git & Commit (Khusus Yoga)**: Selesai & lolos verifikasi -> langsung commit di branch `main`.
 
 #### Step 36: Integrasi UI RAG di Admin, Halaman Evaluasi Model & Kesiapan Demo Sidang — [STATUS: SELESAI] ✅
 * **Tujuan**: Menghadirkan visualisasi kecerdasan NLP dan RAG langsung di antarmuka web KARMA agar staf biro dapat memanfaatkan pasal SOP resmi kampus dalam merumuskan balasan mahasiswa.
@@ -660,6 +659,30 @@ Fase ini mengimplementasikan konsol kendali misi (*Mission Control*) khusus **Ti
   - **Sub-Step 36D: Verifikasi Browser End-to-End & Vitest Suite Kesiapan Demo Sidang** ✅ [DONE]:
     * Validasi alur interaksi live di browser subagent (`rag_admin_verify`): login via `/portal-biro-umb?auth_key=umb2026`, buka keluhan reguler ID 11, trigger RAG generation, validasi kutipan regulasi SOP dan draf terisi reaktif, copy pasal (*"Tersalin!"*), sunting teks dan deteksi badge *"[Telah Disunting]"*, reset draf SOP semula, buka keluhan sensitif ID 16 (KSJ), validasi banner hotline Satgas PPKS (`0897-6982-663`), badge *"Draf RAG Otomatis Terkunci"*, dan proteksi mutlak tombol RAG tidak muncul (Aturan Wajib #5). Seluruh 25 tes Vitest dan 73 tes Pytest lulus 100%. Rekaman WebP demo tersimpan di artifact.
 * **DoD**: Seluruh UI RAG terhubung live ke backend, draf balasan memuat regulasi SOP kampus, siap didemokan ke dosen penguji.
+* **Alur Git & Commit (Khusus Yoga)**: Selesai per sub-step -> langsung commit di branch `main`.
+
+#### Step 37: Halaman UI Visualisasi Riset NLP Admin (`/admin/evaluasi`) & Live Slang Playground untuk Demo Sidang — [STATUS: SELESAI] ✅
+* **Tujuan**: Menghadirkan antarmuka command center riset NLP berkelas eksekutif di frontend KARMA (`/admin/evaluasi`) yang memvisualisasikan seluruh temuan saintifik komparasi 3 paradigma (Baseline TF-IDF vs IndoBERT GPU vs LLM Gemini), ketahanan 6 gaya bahasa mahasiswa, matriks konfusi 11×11 dengan diagnosa galat, serta live playground interaktif untuk pengujian kalimat slang mahasiswa secara real-time pada demo sidang skripsi.
+* **Sub-Step Pelaksanaan Terstruktur**:
+  - **Sub-Step 37A: Backend API Endpoint & Serialization Benchmark (`backend/app/api/admin_stats.py` & `backend/tests/test_benchmark_api.py`)** ✅ [DONE]:
+    * Endpoint `GET /api/admin/benchmark/summary`: Membaca dan mengembalikan payload empiris komparasi 3 metode, metrik (Macro-F1, Akurasi, Presisi, Recall, Weighted F1), latensi, throughput, per_biro, style_breakdown, dan matriks konfusi 11×11.
+    * Endpoint `POST /api/admin/benchmark/simulate`: Menerima teks keluhan mahasiswa bebas dan mengeksekusi inferensi live head-to-head Baseline TF-IDF, IndoBERT 124M GPU, dan LLM Gemini beserta top-3 distribusi probabilitas.
+    * Unit test `backend/tests/test_benchmark_api.py` (3/3 passing 100%).
+  - **Sub-Step 37B: Wiring API Client Frontend & Realistic Mock Fallback (`frontend/src/lib/api.js` & `mockApi.js`)** ✅ [DONE]:
+    * Menambahkan method `getBenchmarkSummary()` dan `simulateBenchmark(text)` pada `api.js` dan fallback lengkap pada `mockApi.js` untuk testing terisolasi.
+    * Unit test `frontend/src/test/api.test.jsx` menguji fungsi benchmark API (9/9 passing).
+  - **Sub-Step 37C: Desain Bespoke Dashboard UI Riset NLP & Live Slang Playground (`frontend/src/pages/ModelEvaluation.jsx`, `AdminLayout.jsx`, `App.jsx`)** ✅ [DONE]:
+    * Desain tampilan eksekutif berstandar riset akademik tanpa template AI generic, selaras dengan estetika command center KARMA.
+    * Hero Radar Perangkat Keras: Telemetri aktif NVIDIA RTX 4060 GPU (CUDA 12.8 FP16), CPU Intel Core i7-12650H, total korpus 44.550 (11 biro × 4.050), dan validasi segel SHA-256 (N = 6.682 val).
+    * 4 Tab Interaktif Dinamis:
+      1. *Tab 1: Komparasi 3 Paradigma*: Kartu pahlawan 3 metode, Recharts Bar Chart 4 metrik, dan tabel komparasi ilmiah 9 dimensi (arsitektur, hardware, Macro-F1, akurasi, latensi, throughput, biaya 1k tiket, privasi PII, status produksi).
+      2. *Tab 2: Ketahanan 6 Gaya Bahasa*: Recharts Grouped Bar Chart membandingkan performa 3 metode pada 6 variasi penulisan otentik mahasiswa (campur_kode, curhat_panjang, formal_santun, sarkasme, slang_jakarta, typo_singkatan) beserta 6 kartu analisis mendalam & catatan ilmiah.
+      3. *Tab 3: Matriks Konfusi 11×11*: Heatmap visual 11 unit UMB dengan toggle selector (IndoBERT 100% vs LLM 2.564 galat) dan 4 kartu diagnosa pola galat (bias ULT, ambiguitas BPM vs BAP, tumpang tindih sarana BSP vs BTI, dan sensitivitas PPKS zero false negative).
+      4. *Tab 4: Laboratorium Live Slang*: Sandbox interaktif pengujian langsung untuk demo sidang. Dilengkapi 5 preset studi kasus otentik mahasiswa, input textarea responsif, dan kartu hasil komparatif tri-model dengan latency counter, confidence score bar, distribusi probabilitas Top-3 biro, dan konsensus disposisi.
+    * Integrasi navigasi: Ditambahkan tautan *"Evaluasi & Riset NLP"* dengan ikon riset di `AdminLayout.jsx` dan rute terlindungi `/admin/evaluasi` di `App.jsx`.
+  - **Sub-Step 37D: Otomasi Pengujian Vitest Frontend (`frontend/src/test/ModelEvaluation.test.jsx`)** ✅ [DONE]:
+    * Pengujian render header, kartu metrik, perpindahan 4 tab, toggle matriks konfusi, dan interaksi simulasi playground via preset. Seluruh 4/4 tes lulus (total 31/31 tes frontend Vitest lulus 100%).
+* **DoD**: Halaman `/admin/evaluasi` aktif, interaktif, responsif, kaya data ilmiah nyata, bebas dari template AI slop, dan siap memukau dosen penguji saat sesi demo sidang.
 * **Alur Git & Commit (Khusus Yoga)**: Selesai per sub-step -> langsung commit di branch `main`.
 
 ---
@@ -709,7 +732,7 @@ Fase ini mengimplementasikan konsol kendali misi (*Mission Control*) khusus **Ti
 | **Step 34** | Knowledge Base SOP UMB & Engine RAG untuk Balasan Biro (10 SOP) | **Done** ✅ | Lukman / Yoga |
 | **Step 35** | 3-Way Scientific Benchmark & Uji Ketahanan 6 Gaya Bahasa (11 Unit UMB) | **Done** ✅ | Haikal / Lukman |
 | **Step 36** | Integrasi UI RAG di Admin (SOPRecommendationCard & AdminReplyEditor) | **Done** ✅ | Yoga (Lead) |
-| **Step 37** | Halaman Visualisasi Riset NLP Admin (`/admin/evaluasi`) & Live Playground | **Next Up** ⏳ | Yoga (Lead) |
+| **Step 37** | Halaman Visualisasi Riset NLP Admin (`/admin/evaluasi`) & Live Playground | **Done** ✅ | Yoga (Lead) |
 
 
 

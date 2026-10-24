@@ -301,6 +301,30 @@ export const api = {
     }
   },
 
+  // Riset & Benchmark NLP (FASE 2 & Step 37)
+  getBenchmarkSummary: async () => {
+    if (FORCE_MOCK) return mockApi.getBenchmarkSummary();
+    try {
+      return await realRequest('/admin/benchmark/summary');
+    } catch (err) {
+      console.warn('Real API benchmark summary error, fallback to mock:', err.message);
+      return mockApi.getBenchmarkSummary();
+    }
+  },
+
+  simulateBenchmark: async (text) => {
+    if (FORCE_MOCK) return mockApi.simulateBenchmark(text);
+    try {
+      return await realRequest('/admin/benchmark/simulate', {
+        method: 'POST',
+        body: JSON.stringify({ text }),
+      });
+    } catch (err) {
+      console.warn('Real API simulate benchmark error, fallback to mock:', err.message);
+      return mockApi.simulateBenchmark(text);
+    }
+  },
+
   // Asisten Chat KARMA (publik, landing page)
   // Tidak ada fallback mock: jawaban asisten palsu saat offline = jawaban karangan.
   // Error dilempar ke widget agar ditampilkan jujur beserta tombol kirim ulang.

@@ -62,5 +62,24 @@ describe('Frontend API Bridge (lib/api.js)', () => {
   it('generateRAGReply strictly rejects sensitive KSJ complaint', async () => {
     await expect(api.generateRAGReply(105)).rejects.toThrow(/sensitif|KSJ/i);
   });
+
+  it('getBenchmarkSummary returns full metadata and 3 methods', async () => {
+    const res = await api.getBenchmarkSummary();
+    expect(res).toBeDefined();
+    expect(res.metadata).toBeDefined();
+    expect(res.metadata.classes_count).toBe(11);
+    expect(res.methods.method_a).toBeDefined();
+    expect(res.methods.method_b).toBeDefined();
+    expect(res.methods.method_c).toBeDefined();
+  });
+
+  it('simulateBenchmark predicts target bureau across 3 methods', async () => {
+    const res = await api.simulateBenchmark('min ac d402 mati gerah bgt tolong benerin');
+    expect(res).toBeDefined();
+    expect(res.method_a.target_biro).toBe('BSP');
+    expect(res.method_b.target_biro).toBe('BSP');
+    expect(res.method_c.target_biro).toBe('BSP');
+    expect(res.method_b.latency_ms).toBeGreaterThan(0);
+  });
 });
 

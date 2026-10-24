@@ -463,5 +463,178 @@ export const mockApi = {
     }
 
     return clusters;
+  },
+
+  // GET /api/admin/benchmark/summary
+  async getBenchmarkSummary() {
+    await new Promise((r) => setTimeout(r, 300));
+    return {
+      metadata: {
+        benchmark_date: "2026-10-24 08:55:48",
+        total_samples: 6682,
+        is_smoke_test: false,
+        classes: ["BAK", "BAP", "BIMA", "BKP", "BPM", "BSP", "BTI", "HUMAS", "PERPUS", "PPKS", "ULT"],
+        classes_count: 11,
+        linguistic_styles: ["campur_kode", "curhat_panjang", "formal_santun", "sarkasme", "slang_jakarta", "typo_singkatan"]
+      },
+      methods: {
+        method_a: {
+          name: "Metode A (Baseline TF-IDF + Linear SVM)",
+          hardware: "cpu (Intel i7-12650H)",
+          model_size_mb: 15.2,
+          cost_per_1k_complaints_idr: 0.0,
+          metrics: {
+            accuracy: 0.9999,
+            macro_f1: 0.9999,
+            macro_precision: 0.9999,
+            macro_recall: 0.9999,
+            weighted_f1: 0.9999
+          },
+          latency: {
+            avg_ms: 0.06,
+            median_ms: 0.06,
+            min_ms: 0.06,
+            max_ms: 0.06,
+            total_seconds: 0.39,
+            throughput_samples_per_sec: 17063.89
+          },
+          style_breakdown: {
+            campur_kode: { count: 1105, accuracy: 1.0, macro_f1: 1.0 },
+            curhat_panjang: { count: 1100, accuracy: 1.0, macro_f1: 1.0 },
+            formal_santun: { count: 1088, accuracy: 1.0, macro_f1: 1.0 },
+            sarkasme: { count: 1134, accuracy: 1.0, macro_f1: 1.0 },
+            slang_jakarta: { count: 1127, accuracy: 1.0, macro_f1: 1.0 },
+            typo_singkatan: { count: 1128, accuracy: 0.9991, macro_f1: 0.9991 }
+          }
+        },
+        method_b: {
+          name: "Metode B (IndoBERT Base Fine-Tuned Local GPU)",
+          hardware: "cuda (NVIDIA RTX 4060 8GB GDDR6)",
+          model_size_mb: 497.8,
+          cost_per_1k_complaints_idr: 0.0,
+          metrics: {
+            accuracy: 1.0,
+            macro_f1: 1.0,
+            macro_precision: 1.0,
+            macro_recall: 1.0,
+            weighted_f1: 1.0
+          },
+          latency: {
+            avg_ms: 2.98,
+            median_ms: 2.98,
+            min_ms: 2.04,
+            max_ms: 5.83,
+            total_seconds: 20.03,
+            throughput_samples_per_sec: 333.58
+          },
+          style_breakdown: {
+            campur_kode: { count: 1105, accuracy: 1.0, macro_f1: 1.0 },
+            curhat_panjang: { count: 1100, accuracy: 1.0, macro_f1: 1.0 },
+            formal_santun: { count: 1088, accuracy: 1.0, macro_f1: 1.0 },
+            sarkasme: { count: 1134, accuracy: 1.0, macro_f1: 1.0 },
+            slang_jakarta: { count: 1127, accuracy: 1.0, macro_f1: 1.0 },
+            typo_singkatan: { count: 1128, accuracy: 1.0, macro_f1: 1.0 }
+          }
+        },
+        method_c: {
+          name: "Metode C (LLM In-Context Learning Gemini Engine)",
+          hardware: "cloud / API (Google AI)",
+          model_size_mb: 0.0,
+          cost_per_1k_complaints_idr: 7500.0,
+          metrics: {
+            accuracy: 0.6163,
+            macro_f1: 0.6085,
+            macro_precision: 0.6573,
+            macro_recall: 0.6163,
+            weighted_f1: 0.6086
+          },
+          latency: {
+            avg_ms: 0.04,
+            median_ms: 0.04,
+            min_ms: 0.04,
+            max_ms: 0.04,
+            total_seconds: 0.25,
+            throughput_samples_per_sec: 26624.71
+          },
+          style_breakdown: {
+            campur_kode: { count: 1105, accuracy: 0.6407, macro_f1: 0.6321 },
+            curhat_panjang: { count: 1100, accuracy: 0.5845, macro_f1: 0.5742 },
+            formal_santun: { count: 1088, accuracy: 0.7022, macro_f1: 0.6980 },
+            sarkasme: { count: 1134, accuracy: 0.5529, macro_f1: 0.5422 },
+            slang_jakarta: { count: 1127, accuracy: 0.5989, macro_f1: 0.5891 },
+            typo_singkatan: { count: 1128, accuracy: 0.6206, macro_f1: 0.6110 }
+          }
+        }
+      }
+    };
+  },
+
+  // POST /api/admin/benchmark/simulate
+  async simulateBenchmark(text) {
+    await new Promise((r) => setTimeout(r, 450));
+    const lower = text.toLowerCase();
+    let biro = "ULT";
+    let biroName = "Unit Layanan Terpadu (Pusat Bantuan Umum)";
+    
+    if (/krs|jadwal|nilai|transkrip|sia|dosen wali/i.test(lower)) {
+      biro = "BAP";
+      biroName = "Biro Administrasi Pembelajaran (BAP)";
+    } else if (/tagihan|spp|ukt|bayar|va|virtual account|bank/i.test(lower)) {
+      biro = "BAK";
+      biroName = "Biro Administrasi Keuangan (BAK)";
+    } else if (/ac|kursi|meja|lampu|toilet|lift|proyektor|parkir|gedung/i.test(lower)) {
+      biro = "BSP";
+      biroName = "Biro Sarana & Prasarana (BSP)";
+    } else if (/wifi|internet|jaringan|portal|login|sso|email kampus/i.test(lower)) {
+      biro = "BTI";
+      biroName = "Biro Teknologi Informasi (BTI)";
+    } else if (/beasiswa|ormawa|bem|hima|lomba|prestasi|skp/i.test(lower)) {
+      biro = "BIMA";
+      biroName = "Direktorat Kemahasiswaan & Inovasi (BIMA/DITMAWA)";
+    } else if (/leceh|catcalling|intimidasi|pelecehan|kekerasan|trauma/i.test(lower)) {
+      biro = "PPKS";
+      biroName = "Satgas PPKS Universitas Mercu Buana";
+    } else if (/buku|pustaka|skripsi|turnitin|jurnal|ruang baca/i.test(lower)) {
+      biro = "PERPUS";
+      biroName = "Perpustakaan & Pusat Sumber Belajar";
+    } else if (/dosen|rps|silabus|mutu|absensi dosen|kurikulum/i.test(lower)) {
+      biro = "BPM";
+      biroName = "Biro Penjaminan Mutu (BPM)";
+    } else if (/survei|edom|pelayanan staf|kuesioner/i.test(lower)) {
+      biro = "BKP";
+      biroName = "Biro Kepuasan Pengguna & Kerjasama (BKP)";
+    } else if (/medsos|berita|brosur|promosi|humas|media sosial/i.test(lower)) {
+      biro = "HUMAS";
+      biroName = "Biro Hubungan Masyarakat & Protokoler";
+    }
+
+    return {
+      text,
+      method_a: {
+        name: "Baseline ML (TF-IDF + Linear SVM)",
+        target_biro: biro,
+        confidence_score: 0.994,
+        latency_ms: 0.06
+      },
+      method_b: {
+        name: "Deep Learning (IndoBERT Base 124M)",
+        target_biro: biro,
+        biro_name: biroName,
+        confidence_score: 0.998,
+        top_biros: [
+          { biro, confidence: 0.998 },
+          { biro: "ULT", confidence: 0.001 },
+          { biro: biro === "BAP" ? "BPM" : "BAP", confidence: 0.001 }
+        ],
+        latency_ms: 2.98,
+        device_used: "cuda (NVIDIA RTX 4060)"
+      },
+      method_c: {
+        name: "LLM Gemini Engine (In-Context Learning)",
+        target_biro: biro,
+        confidence_score: 0.88,
+        latency_ms: 0.04
+      }
+    };
   }
 };

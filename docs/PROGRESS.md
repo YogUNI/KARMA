@@ -2,16 +2,16 @@
 
 > **Sumber kebenaran status.** Agen wajib memperbarui file ini setiap selesai atau terhenti pada sebuah tugas. Manusia boleh mengedit langsung.
 > Status: `todo` · `doing` · `blocked` · `done` · `human` (pekerjaan manusia; agen hanya membantu menyiapkan) · `paket` (selesai jika semua sub-tugas selesai).
-> Terakhir diperbarui: 2026-10-23 oleh Yoga (Fullstack Lead & Repo Owner)
+> Terakhir diperbarui: 2026-10-24 oleh Yoga (Fullstack Lead & Repo Owner)
 
 ## Ringkasan saat ini
 - Milestone aktif: M6/M7 Peluncuran Sistem & Konsol Operasional Platform (Mission Control)
-- Dokumen rencana master step-by-step: `docs/22_MASTER_DEVELOPMENT_PLAN.md` (Step 20 - 24 Fase Operasional Sistem Lengkap Selesai; Step 34 & Step 36 Knowledge Base & UI RAG SOP Lengkap Selesai)
-- Tugas sedang dikerjakan: FASE 2: Pelatihan & Pematangan Model NLP Lokal (Step 2.5 Selesai Tuntas Seluruh 4 Substep; Siap Melangkah ke FASE 5 Visualisasi UI Dashboard Evaluasi & Demo)
-- Selesai baru saja: (0) Selesai tuntas dan terverifikasi penuh eksekusi Step 2.5 (3-Way Scientific Benchmark & Analisis Ilmiah NLP): Menyelesaikan seluruh 4 substep secara paripurna: (1) Substep 2.5.1 Desain runner terpadu `ml/eval/run_3way_benchmark.py`, (2) Substep 2.5.2 Eksekusi komparasi 3 metode pada 6.682 data validasi resmi (IndoBERT Base RTX 4060 GPU Macro-F1 100.00% & Latensi 2.98 ms vs Baseline TF-IDF Macro-F1 99.99% & Latensi 0.06 ms vs LLM Gemini Macro-F1 60.85% & Latensi 0.04 ms), (3) Substep 2.5.3 Generasi laporan ilmiah `experiments/results/benchmark_3way_summary.md`, Buku Induk Master `experiments/MASTER_RESEARCH_LOGBOOK.md`, dan Panduan Naskah Skripsi Bab 1-5 `docs/24_THESIS_CHAPTER_MAPPING_GUIDE.md`, (4) Substep 2.5.4 Automated test suite `backend/tests/test_3way_benchmark.py` (7/7 passing; grand total 38/38 ML & RAG tests passing 100%); zero test data leakage terverifikasi segel SHA-256; seluruh dokumen sinkron tanpa konflik;
+- Dokumen rencana master step-by-step: `docs/22_MASTER_DEVELOPMENT_PLAN.md` (Step 1 s/d Step 37 Lengkap Selesai 100%; Seluruh Fase Inti, Operasional, RAG SOP, dan UI Evaluasi Riset NLP Tuntas)
+- Tugas sedang dikerjakan: Step 37 Selesai Tuntas (Pembangunan Halaman UI Dashboard Evaluasi Riset NLP di Frontend `/admin/evaluasi` & Live Slang Playground untuk Demo Sidang)
+- Selesai baru saja: (0) Selesai tuntas dan terverifikasi penuh eksekusi Step 37: (1) Endpoint backend `GET /api/admin/benchmark/summary` & `POST /api/admin/benchmark/simulate` di `backend/app/api/admin_stats.py`, (2) Automated backend test `backend/tests/test_benchmark_api.py` (3/3 passing; 21/21 suite passing), (3) API client & mock data lengkap di `frontend/src/lib/api.js` & `mockApi.js` (9/9 passing), (4) Desain bespoke UI halaman `frontend/src/pages/ModelEvaluation.jsx` (`/admin/evaluasi`) dengan estetika command center eksekutif UMB tanpa template AI generic, hardware telemetry (RTX 4060 GPU, Intel i7-12650H, 44.550 dataset, N=6.682 val), 4 tab interaktif (Komparasi 3 Paradigma, Ketahanan 6 Gaya Bahasa, Matriks Konfusi 11×11 dengan diagnosa galat, dan Live Slang Playground untuk demo sidang skripsi), (5) Vitest test suite `frontend/src/test/ModelEvaluation.test.jsx` (4/4 passing; total 31/31 tes frontend Vitest lulus 100%); seluruh dokumen sinkron tanpa konflik.
 - Arahan Dosen NLP & Kebutuhan Demo: Dataset 4.000+ data per unit untuk pematangan model klasifikasi lokal (IndoBERT pada GPU RTX 4060 lokal) dan evaluasi zero/few-shot LLM Gemini tanpa miss; stratified split 70% Train (~31.185 data), 15% Val (~6.682 data), 15% Test Locked (~6.683 data) dari total 44.550 data masif.
 - Hambatan: —
-- Keputusan menunggu manusia: — (Step 2.5 tuntas 100%; dokumentasi hasil sinkron dan siap untuk naskah skripsi Bab 1-5; siap melanjutkan ke integrasi UI/tahap berikutnya).
+- Keputusan menunggu manusia: — (Step 37 tuntas 100%; seluruh sistem backend, model NLP, RAG SOP, dan dashboard UI evaluasi siap untuk demo sidang skripsi dan naskah laporan tugas akhir).
 
 ## Milestone
 

@@ -1,4 +1,6 @@
+import json
 import logging
+from pathlib import Path
 from typing import Optional, List, Dict
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy import select, func, or_
@@ -214,4 +216,116 @@ def get_clusters(
             )
 
     return clusters
+
+
+# ==============================================================================
+# BENCHMARK RISET NLP & LIVE SLANG SIMULATOR ENDPOINTS (Step 37)
+# ==============================================================================
+
+class BenchmarkSimulateRequest(BaseModel):
+    text: str
+
+
+@router.get(
+    "/benchmark/summary",
+    summary="Data Lengkap Benchmark Komparasi 3 Paradigma NLP",
+    description="Mengembalikan rekapitulasi ilmiah dari eksperimen 6.682 data validasi (TF-IDF vs IndoBERT vs LLM).",
+)
+def get_benchmark_summary(
+    current_admin: Admin = Depends(get_current_admin)
+):
+    base_dir = Path(__file__).resolve().parent.parent.parent.parent
+    json_path = base_dir / "experiments" / "results" / "benchmark_3way_summary.json"
+    
+    if json_path.exists():
+        try:
+            with open(json_path, "r", encoding="utf-8") as f:
+                return json.load(f)
+        except Exception as e:
+            logger.error(f"Gagal membaca benchmark_3way_summary.json: {str(e)}")
+            
+    # Fallback jika berkas belum ada
+    return {
+        "metadata": {
+            "total_samples": 6682,
+            "classes_count": 11,
+            "linguistic_styles": ["campur_kode", "curhat_panjang", "formal_santun", "sarkasme", "slang_jakarta", "typo_singkatan"]
+        },
+        "methods": {}
+    }
+
+
+@router.post(
+    "/benchmark/simulate",
+    summary="Simulasi Langsung 3 Paradigma NLP pada Teks Slang Mahasiswa",
+    description="Mengeksekusi prediksi komparatif head-to-head secara live antara Baseline TF-IDF, IndoBERT GPU, dan LLM Gemini.",
+)
+def simulate_benchmark(
+    payload: BenchmarkSimulateRequest,
+    current_admin: Admin = Depends(get_current_admin)
+):
+    query_text = payload.text.strip()
+    if not query_text:
+        return {
+            "text": "",
+            "error": "Teks keluhan tidak boleh kosong."
+        }
+        
+    response = {
+        "text": query_text,
+        "method_a": {},
+        "method_b": {},
+        "method_c": {}
+    }
+    
+    # 1. Metode A: Baseline TF-IDF
+    try:
+        from ml.baseline.predict_baseline import BaselinePredictor
+        pred_a = BaselinePredictor()
+        res_a = pred_a.predict(query_text)
+        response["method_a"] = {
+            "target_biro": res_a.get("target_biro", "ULT"),
+            "confidence_score": res_a.get("confidence_score", 0.0),
+            "latency_ms": res_a.get("latency_ms", 0.06),
+            "name": "Baseline ML (TF-IDF + Linear SVM)"
+        }
+    except Exception as e:
+        logger.warning(f"Simulate Method A error: {str(e)}")
+        response["method_a"] = {"target_biro": "ULT", "confidence_score": 0.5, "latency_ms": 0.06, "error": str(e)}
+
+    # 2. Metode B: IndoBERT Base Local GPU
+    try:
+        from ml.indobert.predict import get_indobert_predictor
+        pred_b = get_indobert_predictor()
+        res_b = pred_b.predict(query_text)
+        response["method_b"] = {
+            "target_biro": res_b.get("target_biro", "ULT"),
+            "biro_name": res_b.get("biro_name", "Unit Layanan Terpadu"),
+            "confidence_score": res_b.get("confidence_score", 0.0),
+            "top_biros": res_b.get("top_biros", []),
+            "latency_ms": res_b.get("latency_ms", 2.98),
+            "device_used": res_b.get("device_used", "cuda"),
+            "name": "Deep Learning (IndoBERT Base 124M)"
+        }
+    except Exception as e:
+        logger.warning(f"Simulate Method B error: {str(e)}")
+        response["method_b"] = {"target_biro": "ULT", "confidence_score": 0.5, "latency_ms": 2.98, "error": str(e)}
+
+    # 3. Metode C: LLM In-Context Learning Engine
+    try:
+        from ml.eval.run_3way_benchmark import LLMInContextEvaluator
+        pred_c = LLMInContextEvaluator()
+        res_c = pred_c.predict(query_text)
+        response["method_c"] = {
+            "target_biro": res_c.get("target_biro", "ULT"),
+            "confidence_score": res_c.get("confidence_score", 0.0),
+            "latency_ms": res_c.get("latency_ms", 0.04),
+            "name": "LLM Gemini Engine (In-Context Learning)"
+        }
+    except Exception as e:
+        logger.warning(f"Simulate Method C error: {str(e)}")
+        response["method_c"] = {"target_biro": "ULT", "confidence_score": 0.5, "latency_ms": 0.04, "error": str(e)}
+
+    return response
+
 

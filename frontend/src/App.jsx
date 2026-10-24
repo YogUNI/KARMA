@@ -14,6 +14,7 @@ import Detail from './pages/Detail';
 import Dashboard from './pages/Dashboard';
 import Clusters from './pages/Clusters';
 import Operations from './pages/Operations';
+import ModelEvaluation from './pages/ModelEvaluation';
 
 import Maintenance from './pages/Maintenance';
 import MaintenanceGuard from './components/MaintenanceGuard';
@@ -72,6 +73,14 @@ export default function App() {
           element={
             <ProtectedRoute>
               <Operations />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/evaluasi"
+          element={
+            <ProtectedRoute>
+              <ModelEvaluation />
             </ProtectedRoute>
           }
         />
