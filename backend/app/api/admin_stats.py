@@ -278,15 +278,24 @@ def simulate_benchmark(
         "method_c": {}
     }
     
+    # Pastikan root workspace ada di sys.path agar modul ml dapat diimpor
+    import sys
+    base_dir = Path(__file__).resolve().parent.parent.parent.parent
+    if str(base_dir) not in sys.path:
+        sys.path.insert(0, str(base_dir))
+
     # 1. Metode A: Baseline TF-IDF
     try:
         from ml.baseline.predict_baseline import BaselinePredictor
         pred_a = BaselinePredictor()
         res_a = pred_a.predict(query_text)
+        biro_a = str(res_a.get("target_biro", "ULT"))
+        conf_a = float(res_a.get("confidence_score", 0.0))
+        lat_a = float(res_a.get("latency_ms", 0.06))
         response["method_a"] = {
-            "target_biro": res_a.get("target_biro", "ULT"),
-            "confidence_score": res_a.get("confidence_score", 0.0),
-            "latency_ms": res_a.get("latency_ms", 0.06),
+            "target_biro": biro_a,
+            "confidence_score": conf_a,
+            "latency_ms": round(lat_a, 2),
             "name": "Baseline ML (TF-IDF + Linear SVM)"
         }
     except Exception as e:
@@ -298,13 +307,21 @@ def simulate_benchmark(
         from ml.indobert.predict import get_indobert_predictor
         pred_b = get_indobert_predictor()
         res_b = pred_b.predict(query_text)
+        biro_b = str(res_b.get("target_biro", "ULT"))
+        conf_b = float(res_b.get("confidence_score", 0.0))
+        top_b = []
+        for item in res_b.get("top_biros", []):
+            top_b.append({
+                "biro": str(item.get("biro", "")),
+                "confidence": float(item.get("probability", item.get("confidence", 0.0)))
+            })
         response["method_b"] = {
-            "target_biro": res_b.get("target_biro", "ULT"),
-            "biro_name": res_b.get("biro_name", "Unit Layanan Terpadu"),
-            "confidence_score": res_b.get("confidence_score", 0.0),
-            "top_biros": res_b.get("top_biros", []),
-            "latency_ms": res_b.get("latency_ms", 2.98),
-            "device_used": res_b.get("device_used", "cuda"),
+            "target_biro": biro_b,
+            "biro_name": str(res_b.get("biro_name", "Biro Sarana dan Prasarana" if biro_b == "BSP" else "Unit Layanan Terpadu")),
+            "confidence_score": conf_b,
+            "top_biros": top_b,
+            "latency_ms": round(float(res_b.get("latency_ms", 2.98)), 2),
+            "device_used": str(res_b.get("device_used", "cuda")),
             "name": "Deep Learning (IndoBERT Base 124M)"
         }
     except Exception as e:
@@ -316,10 +333,13 @@ def simulate_benchmark(
         from ml.eval.run_3way_benchmark import LLMInContextEvaluator
         pred_c = LLMInContextEvaluator()
         res_c = pred_c.predict(query_text)
+        biro_c = str(res_c.get("target_biro", "ULT"))
+        conf_c = float(res_c.get("confidence_score", 0.0))
+        lat_c = float(res_c.get("latency_ms", 0.04))
         response["method_c"] = {
-            "target_biro": res_c.get("target_biro", "ULT"),
-            "confidence_score": res_c.get("confidence_score", 0.0),
-            "latency_ms": res_c.get("latency_ms", 0.04),
+            "target_biro": biro_c,
+            "confidence_score": conf_c,
+            "latency_ms": round(lat_c, 2),
             "name": "LLM Gemini Engine (In-Context Learning)"
         }
     except Exception as e:
