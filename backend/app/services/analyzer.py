@@ -272,6 +272,18 @@ def heuristic_triage_fallback(text_masked: str, error_reason: Optional[str] = No
             elif w in t:
                 biro_scores[biro] += 1
 
+    # 2. Coba Prediksi via Baseline ML Model (TF-IDF + Linear SVM) yang telah ditraining pada 44K corpus UMB
+    ml_biro = None
+    ml_conf = 0.0
+    try:
+        from ml.baseline.predict_baseline import BaselinePredictor
+        pred_ml = BaselinePredictor()
+        res_ml = pred_ml.predict(text_masked)
+        ml_biro = str(res_ml.get("target_biro", "")).upper()
+        ml_conf = float(res_ml.get("confidence_score", 0.0))
+    except Exception as exc:
+        logger.debug(f"Baseline predictor fallback notice: {exc}")
+
     best_biro = max(biro_scores, key=biro_scores.get)
     best_score = biro_scores[best_biro]
 
@@ -291,8 +303,17 @@ def heuristic_triage_fallback(text_masked: str, error_reason: Optional[str] = No
         "BKP": (CategoryEnum.LNN, BiroEnum.BKP, "Pengawasan mutu pelayanan dan evaluasi kepuasan mahasiswa lintas biro"),
     }
 
+    # Jika Baseline ML terlatih memiliki keyakinan memadai, gunakan sebagai penentu biro utama
+    source_method = "Mesin Heuristik & Leksikon Kampus UMB"
+    if ml_biro and ml_biro in biro_meta and (ml_conf >= 0.70 or best_score == 0):
+        best_biro = ml_biro
+        best_score = max(best_score, 10)
+        confidence_val = ml_conf
+        source_method = "Model Baseline ML Terlatih (TF-IDF + Linear SVM 44K)"
+    else:
+        confidence_val = 0.85 if best_score > 0 else 0.50
 
-    if best_score > 0:
+    if best_score > 0 and best_biro in biro_meta:
         cat_enum, target_biro_enum, default_detail = biro_meta[best_biro]
     else:
         cat_enum = CategoryEnum.LNN
@@ -327,18 +348,18 @@ def heuristic_triage_fallback(text_masked: str, error_reason: Optional[str] = No
         ],
         target_biro=target_biro_enum,
         core_subject=clean_core[:200],
-        emotion=EmotionEnum.KECEWA if "rusak" in t or "gagal" in t or "kecewa" in t else EmotionEnum.NETRAL,
+        emotion=EmotionEnum.KECEWA if "rusak" in t or "gagal" in t or "kecewa" in t or "gerah" in t else EmotionEnum.NETRAL,
         sarcasm=False,
         priority=priority,
-        priority_reason="Diproses melalui Mesin Triase Heuristik UMB berbasis leksikon kata kunci otoritas biro.",
+        priority_reason=f"Diproses melalui {source_method}.",
         sensitive=False,
-        summary=f"Aspirasi diarahkan ke {target_biro_enum.value} berdasarkan leksikon otoritas kampus: {clean_core[:160]}",
+        summary=f"Aspirasi diarahkan ke {target_biro_enum.value}: {clean_core[:160]}",
         missing_info=[],
-        confidence=0.82 if best_score > 0 else 0.0,
+        confidence=0.0 if error_reason else confidence_val,
         needs_human_review=True,
-        valid=best_score > 0,
+        valid=False if error_reason else (best_score > 0),
         error=error_reason,
-        raw_response=f"HEURISTIC_GROUNDED_{target_biro_enum.value}",
+        raw_response=f"GROUNDED_{target_biro_enum.value}",
     )
 
 

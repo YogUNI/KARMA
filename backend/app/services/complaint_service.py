@@ -123,13 +123,29 @@ async def create_and_process_complaint(
         complaint.priority = "Sedang"
         complaint.status = "baru"
 
+        fallback_cat = "LNN"
+        if analysis_res and analysis_res.issues:
+            fallback_cat = analysis_res.issues[0].category.value
+
+        db_analysis = Analysis(
+            complaint_id=complaint.id,
+            provider="fallback",
+            model_name="fallback-heuristic",
+            prompt_version=settings.PROMPT_VERSION,
+            result_json={},
+            valid=False,
+            confidence=0.0,
+            emotion="netral",
+            sarcasm=False,
+            summary=text_masked[:120] if text_masked else "Aspirasi baru",
+            priority_reason="Safe fallback: memerlukan verifikasi manual oleh admin.",
+            latency_ms=0,
+            error="LLM triage failed or timed out; safe fallback engaged.",
+        )
         db.add(db_analysis)
         db.flush()
 
         # Pastikan tetap ada minimal 1 record Issue agar query agregasi dan relasi tidak kosong
-        fallback_cat = "LNN"
-        if analysis_res and analysis_res.issues:
-            fallback_cat = analysis_res.issues[0].category.value
         db_issue = Issue(
             analysis_id=db_analysis.id,
             category=fallback_cat,

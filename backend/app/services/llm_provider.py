@@ -232,6 +232,13 @@ class LLMProvider(abc.ABC):
 
             except (httpx.TimeoutException, httpx.RequestError) as exc:
                 last_error = f"Network/Timeout error: {str(exc)}"
+                if isinstance(exc, httpx.TimeoutException):
+                    logger.warning(
+                        f"Panggilan ke {self.provider_name} mengalami timeout ({self.timeout_seconds}s). "
+                        "Beralih langsung ke grounding engine tanpa perpanjangan retry."
+                    )
+                    break
+
                 if attempt < max_retries:
                     logger.warning(
                         f"Retry {attempt + 1}/{max_retries} for {self.provider_name} "
@@ -360,7 +367,7 @@ class GeminiProvider(LLMProvider):
 
         temp = temperature if temperature is not None else settings.LLM_TEMPERATURE
         max_tok = max_tokens if max_tokens is not None else settings.LLM_MAX_TOKENS
-        timeout = timeout_seconds if timeout_seconds is not None else settings.LLM_TIMEOUT_SECONDS
+        timeout = timeout_seconds if timeout_seconds is not None else min(settings.LLM_TIMEOUT_SECONDS, 5)
 
         super().__init__(
             model_name=model,
