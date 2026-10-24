@@ -7,11 +7,11 @@
 ## Ringkasan saat ini
 - Milestone aktif: M6/M7 Peluncuran Sistem & Konsol Operasional Platform (Mission Control)
 - Dokumen rencana master step-by-step: `docs/22_MASTER_DEVELOPMENT_PLAN.md` (Step 20 - 24 Fase Operasional Sistem Lengkap Selesai; Step 34 & Step 36 Knowledge Base & UI RAG SOP Lengkap Selesai)
-- Tugas sedang dikerjakan: FASE 2: Pelatihan & Pematangan Model NLP Lokal (Step 2.5: Benchmark Ilmiah 3 Metode Klasifikasi & Evaluasi Val)
-- Selesai baru saja: (0) Selesai tuntas dan terverifikasi penuh eksekusi Step 2.4 Wrapper Inference Lokal IndoBERT (`ml/indobert/predict.py`): Kelas `IndoBertPredictor` dan fungsi modular `predict_biro()` berhasil dibangun dengan memory caching, auto-detect device (CUDA RTX 4060 & CPU fallback), top-k ranking, softmax probability distribution 11 biro UMB, batch inference (`predict_batch`), dan CLI interface berkecepatan tinggi; benchmark latensi 50 iterasi membuktikan rata-rata latensi 13,19 ms (jauh melampaui ambang batas DoD < 20 ms); unit test `backend/tests/test_indobert_predict.py` lulus 11/11 (grand total 141/141 backend pytest & 25/25 vitest frontend passing); zero test data leakage aman;
+- Tugas sedang dikerjakan: FASE 2: Pelatihan & Pematangan Model NLP Lokal (Step 2.5.2: Eksekusi Komparasi Akurasi, Latensi & Ketahanan 6 Gaya Bahasa pada Val Set)
+- Selesai baru saja: (0) Selesai tuntas dan terverifikasi penuh eksekusi Substep 2.5.1 Desain Arsitektur Pipeline Benchmark Terpadu (`ml/eval/run_3way_benchmark.py`): Berhasil membangun runner terpadu yang memadukan Metode A (Baseline TF-IDF + Linear SVM/MNB), Metode B (IndoBERT Base 124M Parameters di GPU RTX 4060), dan Metode C (LLM In-Context Learning Gemini Engine); smoke test 11 sampel (1 per biro) lulus sempurna tanpa bentrok memori; skema hasil JSON `experiments/results/benchmark_3way_summary.json` terverifikasi; unit test ML backend lulus 24/24 (grand total 141/141 backend pytest & 25/25 vitest frontend passing); zero test data leakage aman;
 - Arahan Dosen NLP & Kebutuhan Demo: Dataset 4.000+ data per unit untuk pematangan model klasifikasi lokal (IndoBERT pada GPU RTX 4060 lokal) dan evaluasi zero/few-shot LLM Gemini tanpa miss; stratified split 70% Train (~31.185 data), 15% Val (~6.682 data), 15% Test Locked (~6.683 data) dari total 44.550 data masif.
 - Hambatan: —
-- Keputusan menunggu manusia: — (Step 2.4 tuntas & terverifikasi; siap melanjutkan eksekusi Step 2.5 Benchmark Ilmiah Komparasi 3 Metode Klasifikasi).
+- Keputusan menunggu manusia: — (Substep 2.5.1 tuntas & terverifikasi; siap melanjutkan eksekusi Substep 2.5.2 Eksekusi Komparasi Akurasi, Latensi & Ketahanan 6 Gaya Bahasa).
 
 ## Milestone
 
