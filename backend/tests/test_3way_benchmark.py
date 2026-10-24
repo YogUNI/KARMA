@@ -175,3 +175,29 @@ def test_zero_test_data_leakage():
     assert real_hash == stored_hash, (
         f"DATA UJI TERKUNCI RUSAK ATAU BERUBAH!\nHash dihitung: {real_hash}\nHash segel: {stored_hash}"
     )
+
+
+def test_thesis_mapping_guide_integrity():
+    """Memverifikasi bahwa Panduan Penulisan Naskah Skripsi Bab 1-5 ada dan lengkap."""
+    guide_path = BASE_DIR / "docs" / "24_THESIS_CHAPTER_MAPPING_GUIDE.md"
+    assert guide_path.exists(), f"Berkas {guide_path} wajib ada untuk panduan naskah skripsi tim."
+    
+    content = guide_path.read_text(encoding="utf-8")
+    assert "PANDUAN LENGKAP PENYUSUNAN LAPORAN TUGAS AKHIR" in content
+    assert "BAB I    PENDAHULUAN" in content
+    assert "BAB II   LANDASAN TEORI & TINJAUAN PUSTAKA" in content
+    assert "BAB III  METODOLOGI PENELITIAN & PERANCANGAN SISTEM" in content
+    assert "BAB IV   HASIL EKSPERIMEN, PENGUJIAN, & PEMBAHASAN" in content
+    assert "BAB V    KESIMPULAN, ANALISIS TRADE-OFF, & SARAN" in content
+
+
+def test_stratified_sample_size_loading():
+    """Memverifikasi bahwa sampling validasi berstratifikasi membagi rata sampel ke 11 biro."""
+    runner = ThreeWayBenchmarkRunner()
+    df_sample = runner.load_validation_data(sample_size=22)
+    assert len(df_sample) == 22
+    # 22 sampel dibagi rata 11 biro = persis 2 per biro
+    counts = df_sample["target_biro"].value_counts()
+    for biro in OFFICIAL_BIROS:
+        assert counts.get(biro, 0) == 2
+
