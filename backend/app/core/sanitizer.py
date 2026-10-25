@@ -6,10 +6,10 @@ from typing import Optional
 # Null byte (\x00) adalah ancaman kritis bagi runtime C / database driver.
 CONTROL_CHAR_REGEX = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 
-# Pola tag HTML berbahaya untuk eksekusi script atau frame hijacking
+# Pola tag HTML berbahaya untuk eksekusi script, SVG XSS, atau frame hijacking
 DANGEROUS_TAGS_REGEX = re.compile(
-    r"<\s*(?:script|iframe|object|embed|applet|meta|link|style)\b[^>]*>[\s\S]*?<\s*/\s*(?:script|iframe|object|embed|applet|meta|link|style)\s*>|"
-    r"<\s*(?:script|iframe|object|embed|applet|meta|link|style)\b[^>]*\/?>",
+    r"<\s*(?:script|iframe|object|embed|applet|meta|link|style|svg|form|input|button|body|head|html)\b[^>]*>[\s\S]*?<\s*/\s*(?:script|iframe|object|embed|applet|meta|link|style|svg|form|input|button|body|head|html)\s*>|"
+    r"<\s*(?:script|iframe|object|embed|applet|meta|link|style|svg|form|input|button|body|head|html)\b[^>]*\/?>",
     re.IGNORECASE,
 )
 
