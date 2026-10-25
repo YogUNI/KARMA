@@ -82,6 +82,7 @@ class ComplaintDetailResponse(BaseModel):
     sensitive: bool
     needs_human_review: bool
     is_anonymous: bool
+    contact: Optional[str] = None
     created_at: datetime
     analysis: Optional[AnalysisDetailResponse] = None
     reply: Optional[Dict[str, Any]] = None

@@ -24,7 +24,7 @@ Dokumen ini adalah **satu-satunya daftar teknologi resmi** KARMA. Dokumen lain (
 | JWT: PyJWT (kandidat) | Token admin | Kandidat → T-40 | Hindari pustaka yang tidak dirawat |
 | Hash kata sandi: `argon2-cffi` atau `bcrypt` | Kata sandi admin | Kandidat → T-40 | Pilih satu |
 | Rate limit: `slowapi` (kandidat) | Batas laju endpoint publik | Kandidat → T-43.1 | Bandingkan dengan solusi sederhana buatan sendiri bila cukup |
-| `cryptography` (Fernet) | Enkripsi kontak opsional | Kandidat → T-67 | |
+| `cryptography` (Fernet) | Enkripsi kontak opsional | Diputuskan | cryptography==50.0.2 (T-67) |
 | httpx | HTTP client (tes, panggilan penyedia bila perlu) | Diputuskan | |
 | pytest, pytest-cov | Tes | Diputuskan | |
 | black, ruff | Format dan lint | Diputuskan | |

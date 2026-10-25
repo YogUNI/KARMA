@@ -47,6 +47,9 @@ class Settings(BaseSettings):
     DUP_THRESHOLD_HIGH: float = 0.85
     DUP_THRESHOLD_LOW: float = 0.65
 
+    # Contact Privacy Encryption (docs/14 T-67 & docs/10 §2)
+    CONTACT_ENCRYPTION_KEY: str | None = "x3iJKnEM5QmhrBc7NUb7n3FthQGf8aDSYEH0lEWD5i4="
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",

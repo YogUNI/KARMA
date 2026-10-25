@@ -283,6 +283,12 @@ def get_complaint_detail(
     except Exception as exc:
         logger.warning(f"Gagal mengambil similar complaints untuk ID {id}: {exc}")
 
+    # Dekripsi kontak opsional jika mahasiswa tidak memilih anonim (T-67)
+    decrypted_contact = None
+    if not complaint.is_anonymous and complaint.contact_encrypted:
+        from app.core.encryption import decrypt_contact
+        decrypted_contact = decrypt_contact(complaint.contact_encrypted)
+
     return ComplaintDetailResponse(
         id=complaint.id,
         ticket_code=complaint.ticket_code,
@@ -292,6 +298,7 @@ def get_complaint_detail(
         sensitive=complaint.sensitive,
         needs_human_review=complaint.needs_human_review,
         is_anonymous=complaint.is_anonymous,
+        contact=decrypted_contact,
         created_at=complaint.created_at,
         analysis=analysis_resp,
         reply=reply_data,

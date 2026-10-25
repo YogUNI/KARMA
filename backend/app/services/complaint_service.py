@@ -12,6 +12,7 @@ from app.schemas.analysis import AnalysisResult
 from app.schemas.complaint import ComplaintCreateRequest
 from app.services.analyzer import analyze_complaint
 from app.services.masking import mask_complaint
+from app.core.encryption import encrypt_contact
 
 logger = logging.getLogger(__name__)
 
@@ -41,7 +42,7 @@ async def create_and_process_complaint(
     Pipeline lengkap pengiriman keluhan mahasiswa (Step 9):
     1. Masking PII (NIM, HP, Email, Dosen, Nama) via masking.py
     2. Pembuatan ticket_code unik (8-char)
-    3. Penyimpanan complaint record awal ke PostgreSQL
+    3. Penyimpanan complaint record awal ke PostgreSQL (kontak dienkripsi via T-67)
     4. Analisis AI Triase Otomatis (Gemini / Mock via analyzer.py)
     5. Penyimpanan record Analysis & Issues (multi-isu & evidence)
     6. Sinkronisasi status, priority, sensitive, dan needs_human_review pada complaint
@@ -54,12 +55,17 @@ async def create_and_process_complaint(
     # 2. Generate unique ticket
     ticket_code = generate_ticket_code(db)
 
-    # 3. Buat entitas Complaint
+    # 3. Enkripsi kontak opsional secara simetris (T-67)
+    encrypted_contact = None
+    if payload.contact:
+        encrypted_contact = encrypt_contact(payload.contact)
+
+    # 4. Buat entitas Complaint
     complaint = Complaint(
         ticket_code=ticket_code,
         text_masked=text_masked,
         is_anonymous=payload.is_anonymous,
-        contact_encrypted=payload.contact,  # Kontak disimpan jika diberikan
+        contact_encrypted=encrypted_contact,
         status="baru",
         needs_human_review=False,
         priority=None,
