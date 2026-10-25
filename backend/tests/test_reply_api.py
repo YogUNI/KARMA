@@ -8,9 +8,12 @@ from app.api.deps import get_current_admin
 from app.db.session import get_db
 from app.services.reply import (
     generate_reply_draft,
+    generate_rag_reply_draft,
+    synthesize_rag_reply_from_sop,
     check_forbidden_phrases,
     sanitize_reply_draft,
 )
+from app.services.rag_service import retrieve_relevant_sop
 from app.services.llm_provider import MockProvider
 
 client = TestClient(app)
@@ -264,4 +267,64 @@ def test_generate_rag_reply_endpoint_sensitive_rejected():
         assert err["code"] == "SENSITIVE_NO_AUTOREPLY"
     finally:
         app.dependency_overrides.clear()
+
+
+def test_synthesize_rag_reply_from_sop_direct():
+    """Memverifikasi generator offline SOP menghasilkan draf baku tanpa frasa terlarang."""
+    sample_chunk = [
+        {
+            "biro": "BSP",
+            "doc_title": "SOP Layanan Prasarana Kampus UMB",
+            "section_title": "Penanganan Kerusakan Fasilitas Kelas (AC & Lift)",
+            "content": "Pengawas teknisi piket BSP melakukan inspeksi visual maksimal 30 menit.",
+        }
+    ]
+    draft = synthesize_rag_reply_from_sop(
+        target_biro="BSP",
+        summary="AC ruang B-201 mati dan bocor",
+        issues_detail=["FAS: AC rusak di gedung B"],
+        retrieved_chunks=sample_chunk,
+    )
+    assert draft is not None
+    assert len(draft) > 50
+    assert "Biro Sarana dan Prasarana" in draft
+    assert "AC ruang B-201 mati dan bocor" in draft
+    assert len(check_forbidden_phrases(draft)) == 0
+
+
+@pytest.mark.asyncio
+async def test_generate_rag_reply_resilient_fallback_on_llm_failure():
+    """Memverifikasi failover otomatis ke SOP Synthesizer ketika LLM Provider timeout/gagal."""
+    failing_llm = MockProvider(should_fail=True)
+    draft, err, retrieved = await generate_rag_reply_draft(
+        complaint_text="AC di ruang D-302 panas banget dan bocor air tolong dibenerin",
+        target_biro="BSP",
+        summary="AC ruang D-302 panas dan bocor",
+        issues_detail=["FAS: AC rusak"],
+        is_sensitive=False,
+        provider=failing_llm,
+    )
+    # Harus tetap sukses (Zero-Downtime Guarantee)
+    assert err is None
+    assert draft is not None
+    assert len(draft) > 50
+    assert len(retrieved) >= 1
+    assert retrieved[0]["biro"] == "BSP"
+
+
+def test_hybrid_sop_retrieval_dense_sparse():
+    """Memverifikasi Hybrid Search (Dense Embedding + Sparse Lexical) berhasil menemukan pasal spesifik."""
+    results = retrieve_relevant_sop(
+        complaint_text="AC ruang D-302 panas dan bocor air kompresor mati",
+        target_biro="BSP",
+        top_k=2,
+    )
+    assert len(results) >= 1
+    top = results[0]
+    assert top["biro"] == "BSP"
+    assert "similarity" in top
+    assert "semantic_similarity" in top
+    assert "lexical_similarity" in top
+    assert top["similarity"] > 0.1
+
 

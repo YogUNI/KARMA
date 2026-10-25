@@ -367,7 +367,7 @@ class GeminiProvider(LLMProvider):
 
         temp = temperature if temperature is not None else settings.LLM_TEMPERATURE
         max_tok = max_tokens if max_tokens is not None else settings.LLM_MAX_TOKENS
-        timeout = timeout_seconds if timeout_seconds is not None else min(settings.LLM_TIMEOUT_SECONDS, 5)
+        timeout = timeout_seconds if timeout_seconds is not None else min(settings.LLM_TIMEOUT_SECONDS, 8)
 
         super().__init__(
             model_name=model,
@@ -418,11 +418,18 @@ class GeminiProvider(LLMProvider):
             }
         ]
 
+        # responseMimeType: "application/json" hanya jika prompt memang meminta format JSON
+        # Jika prompt meminta teks biasa (seperti draf balasan RAG), jangan batasi grammar ke JSON
+        is_json_requested = "json" in prompt.lower() or (
+            system_instruction and "json" in system_instruction.lower()
+        )
+
         generation_config: Dict[str, Any] = {
             "temperature": self.temperature,
             "maxOutputTokens": self.max_tokens,
-            "responseMimeType": "application/json",
         }
+        if is_json_requested:
+            generation_config["responseMimeType"] = "application/json"
 
         payload: Dict[str, Any] = {
             "contents": contents,

@@ -159,6 +159,44 @@ def load_all_sop_chunks(force_reload: bool = False) -> List[Dict[str, Any]]:
     return _CHUNKS_CACHE
 
 
+def compute_lexical_similarity(query_text: str, doc_text: str, title_text: str = "") -> float:
+    """
+    Menghitung skor leksikal (keyword overlap & term density) antara keluhan dan potongan SOP.
+    Memberikan bobot ekstra jika kata kunci muncul pada judul bab/seksi SOP.
+    """
+    if not query_text or not doc_text:
+        return 0.0
+
+    stopwords = {
+        "yang", "di", "ke", "dari", "dan", "ini", "itu", "untuk", "pada", "adalah",
+        "dengan", "oleh", "saya", "kami", "anda", "saudara", "bisa", "ada", "karena",
+        "sudah", "belum", "akan", "lagi", "tolong", "mohon", "halo", "min", "pak", "bu",
+        "siang", "pagi", "sore", "malam", "banget", "sangat", "nya", "dalam", "saat",
+        "kenapa", "gimana", "kok", "terus", "jadi", "udah", "aja", "buat", "biar"
+    }
+
+    q_tokens = [w for w in re.findall(r"\b[a-zA-Z0-9_-]{2,}\b", query_text.lower()) if w not in stopwords]
+    if not q_tokens:
+        return 0.0
+
+    doc_lower = doc_text.lower()
+    title_lower = title_text.lower() if title_text else ""
+
+    body_hits = 0
+    title_hits = 0
+
+    unique_tokens = set(q_tokens)
+    for token in unique_tokens:
+        if token in doc_lower:
+            body_hits += 1
+        if title_lower and token in title_lower:
+            title_hits += 1
+
+    denom = max(1, len(unique_tokens))
+    score = (body_hits * 1.0 + title_hits * 1.5) / (denom * 1.5)
+    return min(1.0, round(float(score), 4))
+
+
 def retrieve_relevant_sop(
     complaint_text: str,
     target_biro: Optional[str] = None,
@@ -166,13 +204,14 @@ def retrieve_relevant_sop(
     min_similarity: float = 0.05,
 ) -> List[Dict[str, Any]]:
     """
-    Mencari potongan regulasi SOP kampus yang paling relevan dengan teks keluhan mahasiswa.
+    Mencari potongan regulasi SOP kampus yang paling relevan dengan teks keluhan mahasiswa
+    menggunakan Hybrid Search (Dense Semantic Embedding + Sparse Lexical Keyword Matching).
     Parameter:
     - complaint_text: Teks keluhan mahasiswa (tersamar PII)
     - target_biro: Kode biro penanggung jawab (misal: 'BSP', 'BAP', 'ULT', 'DITMAWA')
                    Jika diisi, pencarian difilter hanya pada SOP biro tersebut.
     - top_k: Jumlah potongan SOP teratas yang dikembalikan (default: 2)
-    - min_similarity: Ambang batas minimal kemiripan Cosine Similarity
+    - min_similarity: Ambang batas minimal kemiripan gabungan (Hybrid Score)
     """
     if not complaint_text or not complaint_text.strip():
         return []
@@ -198,16 +237,26 @@ def retrieve_relevant_sop(
     # Hitung embedding keluhan
     query_vec = compute_text_embedding(complaint_text)
 
-    # Hitung Cosine Similarity untuk setiap kandidat chunk
+    # Hitung Hybrid Similarity untuk setiap kandidat chunk
     scored_chunks = []
     for chunk in candidate_chunks:
-        sim = cosine_similarity(query_vec, chunk["embedding"])
-        if sim >= min_similarity:
+        sim_sem = cosine_similarity(query_vec, chunk["embedding"])
+        sim_lex = compute_lexical_similarity(
+            query_text=complaint_text,
+            doc_text=chunk.get("content", ""),
+            title_text=chunk.get("section_title", ""),
+        )
+        # Hybrid Score: 60% Dense Semantic + 40% Sparse Lexical
+        hybrid_sim = round(0.60 * sim_sem + 0.40 * sim_lex, 4)
+
+        if hybrid_sim >= min_similarity or sim_sem >= min_similarity:
             chunk_copy = dict(chunk)
-            chunk_copy["similarity"] = round(float(sim), 4)
+            chunk_copy["similarity"] = hybrid_sim
+            chunk_copy["semantic_similarity"] = sim_sem
+            chunk_copy["lexical_similarity"] = sim_lex
             scored_chunks.append(chunk_copy)
 
-    # Urutkan berdasarkan similarity tertinggi
+    # Urutkan berdasarkan hybrid similarity tertinggi
     scored_chunks.sort(key=lambda x: x["similarity"], reverse=True)
 
     # Ambil top_k

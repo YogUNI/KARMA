@@ -79,7 +79,7 @@ export default function Detail() {
   // Handler penelusuran regulasi & pembuatan draf RAG SOP UMB (Step 36)
   const handleGenerateRAG = async () => {
     if (complaint?.sensitive) {
-      alert('Kasus sensitif (KSJ) tidak boleh dibuatkan balasan otomatis.');
+      showToast('Kasus sensitif (KSJ) tidak boleh dibuatkan balasan otomatis.');
       return;
     }
     setIsGeneratingRAG(true);
@@ -96,10 +96,10 @@ export default function Detail() {
             draft_text: res.draft_text,
           },
         }));
-        showToast('Draf balasan RAG berbasis regulasi SOP UMB berhasil digenerasi.');
+        showToast('Draf balasan RAG berbasis regulasi SOP UMB berhasil dirumuskan.');
       }
     } catch (err) {
-      alert(err.message || 'Gagal menghasilkan draf balasan RAG.');
+      showToast(err.message || 'Gagal menghasilkan draf balasan RAG.');
     } finally {
       setIsGeneratingRAG(false);
     }
