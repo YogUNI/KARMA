@@ -158,14 +158,20 @@ c2_source = [
 ]
 
 # ==============================================================================
-# CELL 4 EXECUTION: Preprocessing & PII Masking
+# CELL 4 EXECUTION: Preprocessing & PII Masking (11 Biro Resmi UMB)
 # ==============================================================================
 test_cases = [
-    ("AC Menara Tower (BSP)", "bro ac menara lt 4 mati neh gerah bgt wkwk nim 41521010099 no hp 08123456789 lapor kmn y"),
-    ("Turnitin Perpus (PERPUS)", "min mau nnya bts plagiasi turnitin skripsi d perpus brapa persen ya sm syarat bebas pustaka skbp gmn"),
-    ("Burnout Konseling (BKP)", "halo kak aku ngerasa burnout bgt sm skripsi pengen konseling sm psikolog kampus mercu buana ad ga ya"),
-    ("Legalisir ULT (ULT)", "selamat siang loket legalisir ijazah fisik d gedung d lantai dasar buka jam brp ya pak"),
-    ("Server SIA Down (BTI)", "woy server portal sia down error 500 mulu deadline krs tgl 2 jam lg tlg benerin min")
+    ("BSP: Sarana Prasarana", "bro ac menara lt 4 mati neh gerah bgt wkwk nim 41521010099 no hp 08123456789 lapor kmn y"),
+    ("BAP: Pembelajaran & KRS", "permisi pak kuota kelas mata kuliah kalkulus paralel penuh semua padahal mau wisuda semester ini gimana solusi krs nya"),
+    ("ULT: Layanan Terpadu", "selamat siang loket legalisir ijazah fisik d gedung d lantai dasar buka jam brp ya pak mau cap basah surat aktif kuliah"),
+    ("BTI: Sistem & Jaringan", "woy server portal sia down error 500 mulu deadline krs tgl 2 jam lg wifi kampus hotspot gak konek tolong min"),
+    ("BAK: Keuangan & SPP", "min tagihan ukt spp semester genap di virtual account bca blm update pdhl udh bayar tgl 10 bsa minta dispensasi cicilan gak"),
+    ("BPM: Penjaminan Mutu", "lapor min dosen pengampu metodologi penelitian ga pernah masuk 4 minggu berturut2 tdk ada kabar transparansi nilai edom gmn"),
+    ("DITMAWA: Kemahasiswaan", "halo kak pengajuan proposal dana kegiatan seminar nasional bem hima ke kemahasiswaan ditmawa gedung d prosesnya brp hari ya"),
+    ("PPKS: Satgas Ruang Aman", "halo min sy mau konsultasi mengenai tindakan pelecehan verbal catcalling berulang d koridor kampus mhn pendampingan ruang aman"),
+    ("HUMAS: Informasi Resmi", "selamat pagi biro humas mau tanya rilis jadwal resmi wisuda sarjana ke-42 universitas mercu buana d umumkan kmn ya"),
+    ("PERPUS: Perpustakaan Riset", "min mau nnya bts plagiasi turnitin skripsi d perpus brapa persen ya sm syarat bebas pustaka skbp gmn menara lt 5"),
+    ("BKP: Karir & Konseling", "halo kak aku ngerasa burnout bgt sm skripsi pengen konseling sm psikolog kampus bkp bursa kerja magang msib ad info ga ya")
 ]
 
 c4_outputs = []
@@ -175,22 +181,28 @@ for title, text in test_cases:
     c4_outputs.append(f"📌 KASUS: {title}\n  Input Mentah : {text}\n  Normalisasi  : {norm}\n  Masked (PII) : {masked}\n")
 
 c4_stdout = "======================================================================\n"
-c4_stdout += "🧪 PENGUJIAN PRA-PEMROSESAN & SENSOR PRIVASI (5 RAGAM KASUS KAMPUS UMB)\n"
+c4_stdout += "🧪 PENGUJIAN PRA-PEMROSESAN & SENSOR PRIVASI (11 KASUS BIRO RESMI UMB)\n"
 c4_stdout += "======================================================================\n\n"
 c4_stdout += "\n".join(c4_outputs)
 
 c4_source = [
-    "# Cell 4: Normalisasi Slang Mahasiswa & Sensor Privasi (PII Masking)",
+    "# Cell 4: Normalisasi Slang Mahasiswa & Sensor Privasi (PII Masking) 11 Biro",
     "test_cases = [",
-    "    ('AC Menara Tower (BSP)', 'bro ac menara lt 4 mati neh gerah bgt wkwk nim 41521010099 no hp 08123456789 lapor kmn y'),",
-    "    ('Turnitin Perpus (PERPUS)', 'min mau nnya bts plagiasi turnitin skripsi d perpus brapa persen ya sm syarat bebas pustaka skbp gmn'),",
-    "    ('Burnout Konseling (BKP)', 'halo kak aku ngerasa burnout bgt sm skripsi pengen konseling sm psikolog kampus mercu buana ad ga ya'),",
-    "    ('Legalisir ULT (ULT)', 'selamat siang loket legalisir ijazah fisik d gedung d lantai dasar buka jam brp ya pak'),",
-    "    ('Server SIA Down (BTI)', 'woy server portal sia down error 500 mulu deadline krs tgl 2 jam lg tlg benerin min')",
+    "    ('BSP: Sarana Prasarana', 'bro ac menara lt 4 mati neh gerah bgt wkwk nim 41521010099 no hp 08123456789 lapor kmn y'),",
+    "    ('BAP: Pembelajaran & KRS', 'permisi pak kuota kelas mata kuliah kalkulus paralel penuh semua padahal mau wisuda semester ini gimana solusi krs nya'),",
+    "    ('ULT: Layanan Terpadu', 'selamat siang loket legalisir ijazah fisik d gedung d lantai dasar buka jam brp ya pak mau cap basah surat aktif kuliah'),",
+    "    ('BTI: Sistem & Jaringan', 'woy server portal sia down error 500 mulu deadline krs tgl 2 jam lg wifi kampus hotspot gak konek tolong min'),",
+    "    ('BAK: Keuangan & SPP', 'min tagihan ukt spp semester genap di virtual account bca blm update pdhl udh bayar tgl 10 bsa minta dispensasi cicilan gak'),",
+    "    ('BPM: Penjaminan Mutu', 'lapor min dosen pengampu metodologi penelitian ga pernah masuk 4 minggu berturut2 tdk ada kabar transparansi nilai edom gmn'),",
+    "    ('DITMAWA: Kemahasiswaan', 'halo kak pengajuan proposal dana kegiatan seminar nasional bem hima ke kemahasiswaan ditmawa gedung d prosesnya brp hari ya'),",
+    "    ('PPKS: Satgas Ruang Aman', 'halo min sy mau konsultasi mengenai tindakan pelecehan verbal catcalling berulang d koridor kampus mhn pendampingan ruang aman'),",
+    "    ('HUMAS: Informasi Resmi', 'selamat pagi biro humas mau tanya rilis jadwal resmi wisuda sarjana ke-42 universitas mercu buana d umumkan kmn ya'),",
+    "    ('PERPUS: Perpustakaan Riset', 'min mau nnya bts plagiasi turnitin skripsi d perpus brapa persen ya sm syarat bebas pustaka skbp gmn menara lt 5'),",
+    "    ('BKP: Karir & Konseling', 'halo kak aku ngerasa burnout bgt sm skripsi pengen konseling sm psikolog kampus bkp bursa kerja magang msib ad info ga ya')",
     "]",
     "",
     "print('=' * 70)",
-    "print('🧪 PENGUJIAN PRA-PEMROSESAN & SENSOR PRIVASI (5 RAGAM KASUS KAMPUS UMB)')",
+    "print('🧪 PENGUJIAN PRA-PEMROSESAN & SENSOR PRIVASI (11 KASUS BIRO RESMI UMB)')",
     "print('=' * 70)",
     "for title, text in test_cases:",
     "    norm = normalize_query_text(text)",
@@ -296,7 +308,7 @@ q_mat = torch.tensor(np.array(q_vecs), device="cuda" if cuda_available else "cpu
 b_mat = torch.tensor(np.array(b_vecs), device="cuda" if cuda_available else "cpu", dtype=torch.float32)
 
 t_start = time.perf_counter()
-sim_matrix_gpu = torch.matmul(q_mat, b_mat.T) # [5, 11]
+sim_matrix_gpu = torch.matmul(q_mat, b_mat.T) # [11, 11]
 t_matmul_gpu = (time.perf_counter() - t_start) * 1000
 
 sim_matrix_np = sim_matrix_gpu.cpu().numpy()
@@ -304,9 +316,9 @@ sim_matrix_np = sim_matrix_gpu.cpu().numpy()
 c8_stdout = f"""======================================================================
 ⚡ KOMPUTASI BATCH MATRIKS COSINE SIMILARITY PADA GPU (RTX 4060)
 ======================================================================
-Bentuk Matriks Query Mahasiswa (Q) : {q_mat.shape} (5 Query x 128 Dimensi)
+Bentuk Matriks Query Mahasiswa (Q) : {q_mat.shape} (11 Query x 128 Dimensi)
 Bentuk Matriks Dokumen Biro (B)    : {b_mat.shape} (11 Biro x 128 Dimensi)
-Hasil Perkalian Matriks (Q x B^T)  : {sim_matrix_gpu.shape} (Matriks Kemiripan 5x11)
+Hasil Perkalian Matriks (Q x B^T)  : {sim_matrix_gpu.shape} (Matriks Kemiripan 11x11)
 Latensi Perkalian Matriks GPU      : {t_matmul_gpu:.4f} ms (< 0.5 ms!)
 
 📋 PREDIKSI DISPOSISI TERATAS PER KASUS:"""
@@ -317,8 +329,8 @@ for i, ql in enumerate(query_labels):
     best_score = sim_matrix_np[i][best_biro_idx]
     c8_stdout += f"\n -> Kasus: {ql:<26} => Disposisi: [{best_biro}] (Skor: {best_score:.4f})"
 
-# Generate Plot 2 (Heatmap)
-plt.figure(figsize=(11, 4.8))
+# Generate Plot 2 (Heatmap 11x11)
+plt.figure(figsize=(12, 8.5))
 sns.heatmap(
     sim_matrix_np,
     annot=True,
@@ -329,9 +341,9 @@ sns.heatmap(
     cbar_kws={'label': 'Cosine Similarity Score'},
     linewidths=0.5
 )
-plt.title("Heatmap Matriks Kemiripan Semantik (5 Query Mahasiswa vs 11 Biro UMB)", fontsize=12, fontweight='bold', pad=12)
-plt.xlabel("11 Unit Biro Resmi Universitas Mercu Buana", fontweight='bold')
-plt.ylabel("Pertanyaan Mahasiswa", fontweight='bold')
+plt.title("Heatmap Matriks Kemiripan Semantik (11 Query Mahasiswa vs 11 Biro Resmi UMB)", fontsize=13, fontweight='bold', pad=14)
+plt.xlabel("11 Unit Biro Resmi Universitas Mercu Buana", fontweight='bold', labelpad=10)
+plt.ylabel("11 Kasus Nyata Mahasiswa", fontweight='bold', labelpad=10)
 plt.tight_layout()
 
 buf2 = io.BytesIO()
@@ -370,24 +382,24 @@ c8_source = [
     "q_mat = torch.tensor(np.array(q_vecs), device=device, dtype=torch.float32)",
     "b_mat = torch.tensor(np.array(b_vecs), device=device, dtype=torch.float32)",
     "",
-    "# Perkalian Matriks Paralel Cepat",
+    "# Perkalian Matriks Paralel Cepat (11 Query x 11 Biro)",
     "t_start = time.perf_counter()",
     "sim_matrix_gpu = torch.matmul(q_mat, b_mat.T)",
     "t_matmul = (time.perf_counter() - t_start) * 1000",
     "sim_matrix_np = sim_matrix_gpu.cpu().numpy()",
     "",
-    "print(f'[INFO] Bentuk Matriks Kemiripan : {sim_matrix_gpu.shape}')",
+    "print(f'[INFO] Bentuk Matriks Kemiripan : {sim_matrix_gpu.shape} (11x11)')",
     "print(f'[INFO] Latensi Matmul GPU (CUDA): {t_matmul:.4f} ms\\n')",
     "for i, ql in enumerate(query_labels):",
     "    best_idx = int(np.argmax(sim_matrix_np[i]))",
     "    print(f' -> {ql:<25} => Disposisi Terbaik: [{biro_names[best_idx]}] (Skor: {sim_matrix_np[i][best_idx]:.4f})')",
     "",
-    "# Visualisasi Heatmap Kemiripan Semantik (Seaborn)",
-    "plt.figure(figsize=(11, 4.8))",
+    "# Visualisasi Heatmap Kemiripan Semantik 11x11 (Seaborn)",
+    "plt.figure(figsize=(12, 8.5))",
     "sns.heatmap(sim_matrix_np, annot=True, fmt='.2f', cmap='Blues', xticklabels=biro_names, yticklabels=query_labels, cbar_kws={'label': 'Cosine Similarity'})",
-    "plt.title('Heatmap Matriks Kemiripan Semantik (5 Query Mahasiswa vs 11 Biro UMB)', fontsize=12, fontweight='bold', pad=12)",
-    "plt.xlabel('11 Unit Biro Resmi UMB', fontweight='bold')",
-    "plt.ylabel('Kategori Keluhan', fontweight='bold')",
+    "plt.title('Heatmap Matriks Kemiripan Semantik (11 Query Mahasiswa vs 11 Biro UMB)', fontsize=13, fontweight='bold', pad=14)",
+    "plt.xlabel('11 Unit Biro Resmi UMB', fontweight='bold', labelpad=10)",
+    "plt.ylabel('Kategori Keluhan Mahasiswa', fontweight='bold', labelpad=10)",
     "plt.tight_layout()",
     "plt.show()"
 ]
@@ -397,7 +409,7 @@ c8_source = [
 # ==============================================================================
 print("[5/5] Menjalankan Live RAG Retrieval dari 11 Berkas SOP...")
 c10_outputs = []
-for title, text in test_cases[:3]:
+for title, text in test_cases:
     q_norm = mask_complaint(normalize_query_text(text)).text_masked
     chunks = retrieve_relevant_sop(q_norm, top_k=2)
     c10_outputs.append(f"🔍 QUERY: \"{q_norm}\" ({title})")
@@ -413,7 +425,7 @@ c10_stdout += "\n".join(c10_outputs)
 
 c10_source = [
     "# Cell 10: Live RAG Retrieval dari 11 Berkas SOP Resmi UMB",
-    "for title, text in test_cases[:3]:",
+    "for title, text in test_cases:",
     "    q_norm = mask_complaint(normalize_query_text(text)).text_masked",
     "    chunks = retrieve_relevant_sop(q_norm, top_k=2)",
     "    print(f'🔍 QUERY: \"{q_norm}\" ({title})')",
