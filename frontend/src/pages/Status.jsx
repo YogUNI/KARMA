@@ -402,16 +402,17 @@ export default function Status() {
                 ) : (
                   <div className="p-5 rounded-2xl bg-[#FAF8F5] border border-[#E5E1DE] text-xs text-slate-600 space-y-1.5 leading-relaxed">
                     <div className="flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
-                    <span className="font-heading font-bold text-slate-900 text-xs">
-                      Sedang Dalam Proses Penanganan
-                    </span>
+                      <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+                      <span className="font-heading font-bold text-slate-900 text-xs">
+                        Sedang Dalam Proses Penanganan
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-slate-600">
+                      Laporan Anda telah berhasil masuk ke antrean triase dan saat ini sedang ditindaklanjuti oleh staf unit kerja terkait. Tanggapan resmi institusi akan segera diterbitkan di lembar ini.
+                    </p>
                   </div>
-                  <p className="text-[11px] text-slate-600">
-                    Laporan Anda telah berhasil masuk ke antrean triase dan saat ini sedang ditindaklanjuti oleh staf unit kerja terkait. Tanggapan resmi institusi akan segera diterbitkan di lembar ini.
-                  </p>
-                </div>
-              )}
+                );
+              })()}
             </div>
 
             {/* Cap Stempel Air Basah Lembar Berkas */}
