@@ -1,3 +1,4 @@
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from typing import List
 
@@ -8,13 +9,32 @@ class Settings(BaseSettings):
     API_V1_STR: str = "/api"
     ENVIRONMENT: str = "development"
     
-    # CORS Origins (Bisa ditambah lewat env)
+    # CORS Origins (ALLOWED_ORIGINS) - Wildcard '*' dilarang keras (docs/10 §2 & docs/14 T-43.2)
+    ALLOWED_ORIGINS: List[str] = [
+        "http://localhost:4040",
+        "http://localhost:5173",
+        "http://127.0.0.1:4040",
+        "http://127.0.0.1:5173",
+    ]
+    # Alias kompatibilitas
     CORS_ORIGINS: List[str] = [
         "http://localhost:4040",
         "http://localhost:5173",
         "http://127.0.0.1:4040",
         "http://127.0.0.1:5173",
     ]
+
+    @field_validator("ALLOWED_ORIGINS", "CORS_ORIGINS", mode="after")
+    @classmethod
+    def validate_no_wildcard_cors(cls, v: List[str]) -> List[str]:
+        for origin in v:
+            if origin.strip() == "*":
+                raise ValueError("Wildcard '*' dilarang keras pada konfigurasi CORS demi keamanan kredensial dan privasi (docs/14 T-43.2).")
+        return v
+
+    # Security Headers & Body Limit Settings (docs/14 T-43.2)
+    MAX_REQUEST_BODY_BYTES: int = 1_048_576  # 1 MB batas payload anti-DoS
+    SECURITY_HEADERS_ENABLED: bool = True
     
     # Database URL
     DATABASE_URL: str = "postgresql+psycopg://karma_user:karma_pass@localhost:5432/karma"

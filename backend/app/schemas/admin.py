@@ -1,6 +1,7 @@
 from datetime import datetime
 from typing import List, Optional, Any, Dict
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr, Field, field_validator
+from app.core.sanitizer import sanitize_input_text
 
 
 # --- Auth Schemas ---
@@ -119,6 +120,13 @@ class RAGReplyResponse(BaseModel):
 
 class ReplyApprovalRequest(BaseModel):
     final_text: str = Field(..., min_length=10, description="Teks balasan final resmi yang disetujui admin manusia")
+
+    @field_validator("final_text", mode="before")
+    @classmethod
+    def sanitize_final_text(cls, v: str) -> str:
+        if isinstance(v, str):
+            v = sanitize_input_text(v)
+        return v
 
 
 class ReplyApprovalResponse(BaseModel):

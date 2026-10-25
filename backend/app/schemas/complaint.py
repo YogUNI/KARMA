@@ -1,16 +1,32 @@
 from datetime import datetime
 from typing import Optional
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
+from app.core.sanitizer import sanitize_input_text
 
 
 class ComplaintCreateRequest(BaseModel):
     """
     Request body untuk pengiriman keluhan mahasiswa (POST /api/complaints).
     Sesuai docs/05 §2: teks 10-3000 karakter, anonim default True, kontak opsional.
+    Dilengkapi pembersihan karakter kontrol & netralisasi XSS (docs/10 §2 & docs/14 T-43.2).
     """
     text: str = Field(..., min_length=10, max_length=3000, description="Teks aspirasi/keluhan mahasiswa")
     is_anonymous: bool = Field(default=True, description="Apakah identitas disamarkan/anonim")
     contact: Optional[str] = Field(default=None, max_length=255, description="Nomor WA/Email opsional")
+
+    @field_validator("text", mode="before")
+    @classmethod
+    def sanitize_text_field(cls, v: str) -> str:
+        if isinstance(v, str):
+            v = sanitize_input_text(v)
+        return v
+
+    @field_validator("contact", mode="before")
+    @classmethod
+    def sanitize_contact_field(cls, v: Optional[str]) -> Optional[str]:
+        if isinstance(v, str):
+            v = sanitize_input_text(v)
+        return v
 
 
 class ComplaintCreateResponse(BaseModel):

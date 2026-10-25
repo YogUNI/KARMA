@@ -82,12 +82,12 @@
 | **T-42** | **Statistik dan cluster (API)** | E2 | — | — | — | — | — | — | paket | selesai jika semua sub-tugas selesai |
 | T-42.1 | API ringkasan dan tren | E2 | Agen | Penting | M4 | 7 | Yoga 1j | T-41.1 | todo |  |
 | T-42.2 | API cluster | E2 | Agen | Penting | M4 | 7 | Yoga 0.75j | T-34.2, T-41.1 | todo |  |
-| **T-43** | **Hardening API** | E2 | — | — | — | — | — | — | paket | selesai jika semua sub-tugas selesai |
+| **T-43** | **Hardening API** | E2 | — | — | — | — | — | — | done | Hardening API tuntas (T-43.1 Rate Limit/Quota, T-43.2 Security Headers/CORS/Sanitasi, T-67 Enkripsi Kontak) |
 | T-43.1 | Rate limit dan batas harian LLM | E2 | Agen | Inti | M3 | 7 | Lukman / Yoga | T-39 | done | Rate limiter per IP (10 req kirim, 30 req status, 5 req login) + LLMBudgetTracker batas harian, 7/7 tes unit lulus |
 | T-67 | Enkripsi kontak opsional | E2 | Agen | Penting | M4 | 7 | Haikal / Yoga | T-39 | done | Enkripsi simetris Fernet (AES-128-CBC + HMAC-SHA256) via cryptography 50.0.2, zero public leak, 8/8 tes unit lulus |
 | T-38.2 | Pipeline lengkap (embedding, duplikat, balasan, fallback) | E2 | Agen | Inti | M4 | 7 | Lukman 2.5j | T-25.2, T-34.2, T-36.1, T-23.2 | todo |  |
 | T-66 | Ukur latensi ujung ke ujung dan putuskan sinkron/background | E2 | Campuran | Penting | M4 | 7-8 | Lukman 1j | T-38.2 | todo |  |
-| T-43.2 | CORS, header keamanan, validasi dan sanitasi input | E2 | Agen | Inti | M6 | 8 | Lukman 1.5j | T-43.1 | todo |  |
+| T-43.2 | CORS, header keamanan, validasi dan sanitasi input | E2 | Agen | Inti | M6 | 8 | Lukman / Yoga | T-43.1 | done | Strict CORS (tanpa wildcard), OWASP security headers, batas body 1MB, sanitasi karakter kontrol & XSS (11/11 tes lulus) |
 | T-68 | Retensi, penghapusan data, dan reset demo | E2 | Agen | Penting | M6 | 8 | Haikal 1.5j | T-17 | todo |  |
 | T-22 | `masking.py` | E3 | Agen | Inti | M2 | 2-3 | Lukman 2.5j | T-02 | done | 100% lulus 150 kasus uji dataset sintetis, multi-gelar dosen & tricky cases |
 | **T-23** | **Lapisan penyedia LLM** | E3 | — | — | — | — | — | — | paket | selesai jika semua sub-tugas selesai |

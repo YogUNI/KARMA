@@ -27,13 +27,29 @@ app = FastAPI(
     redoc_url="/redoc",
 )
 
-# Middleware CORS (Izinkan Frontend Localhost & Production)
+from app.core.security_headers import SecurityHeadersMiddleware, RequestBodyLimitMiddleware
+
+# 1. Middleware Batas Ukuran Body Request (Anti-DoS Payload Bombing - docs/14 T-43.2)
+app.add_middleware(RequestBodyLimitMiddleware, max_body_size=settings.MAX_REQUEST_BODY_BYTES)
+
+# 2. Middleware OWASP Security Headers (nosniff, DENY frame, XSS protection, HSTS, CSP - docs/10 §2)
+if settings.SECURITY_HEADERS_ENABLED:
+    app.add_middleware(SecurityHeadersMiddleware)
+
+# 3. Middleware CORS Ketat (Hanya ALLOWED_ORIGINS terverifikasi tanpa wildcard - docs/10 §2 & T-43.2)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=settings.CORS_ORIGINS,
+    allow_origins=settings.ALLOWED_ORIGINS,
     allow_credentials=True,
-    allow_methods=["*"],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allow_headers=["*"],
+    expose_headers=[
+        "X-RateLimit-Limit",
+        "X-RateLimit-Remaining",
+        "Retry-After",
+        "X-Content-Type-Options",
+        "X-Frame-Options",
+    ],
 )
 
 

@@ -1,7 +1,8 @@
 from datetime import datetime, timezone
 from enum import Enum
 from typing import Any, Dict, List, Optional
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
+from app.core.sanitizer import sanitize_input_text
 
 
 class ChatRole(str, Enum):
@@ -31,6 +32,13 @@ class ChatMessage(BaseModel):
     content: str = Field(..., min_length=1, max_length=4000, description="Isi pesan percakapan")
     timestamp: Optional[datetime] = Field(default_factory=lambda: datetime.now(timezone.utc), description="Waktu pengiriman pesan")
 
+    @field_validator("content", mode="before")
+    @classmethod
+    def sanitize_content(cls, v: str) -> str:
+        if isinstance(v, str):
+            v = sanitize_input_text(v)
+        return v
+
 
 class ChatQuickAction(BaseModel):
     """Aksi cepat yang ditawarkan asisten dalam bentuk tombol interaktif."""
@@ -46,6 +54,13 @@ class ChatRequest(BaseModel):
     session_id: str = Field(..., min_length=1, max_length=128, description="UUID atau ID sesi klien di browser")
     message: str = Field(..., min_length=1, max_length=1000, description="Pesan pertanyaan dari mahasiswa")
     history: List[ChatMessage] = Field(default_factory=list, description="Daftar percakapan sebelumnya untuk konteks multi-turn")
+
+    @field_validator("message", mode="before")
+    @classmethod
+    def sanitize_message(cls, v: str) -> str:
+        if isinstance(v, str):
+            v = sanitize_input_text(v)
+        return v
 
 
 class ChatResponse(BaseModel):
