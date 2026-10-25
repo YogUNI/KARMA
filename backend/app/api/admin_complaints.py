@@ -304,6 +304,7 @@ def get_complaint_detail(
         reply=reply_data,
         overrides=overrides_data,
         similar_complaints=similar_list,
+        similar=similar_list,
     )
 
 

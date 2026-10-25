@@ -352,11 +352,11 @@ export default function Detail() {
                 <span className="text-[10px] font-mono text-slate-400">RIWAYAT KAMPUS</span>
               </div>
 
-              {complaint.similar && complaint.similar.length > 0 ? (
+              {(complaint.similar || complaint.similar_complaints) && (complaint.similar || complaint.similar_complaints).length > 0 ? (
                 <div className="space-y-2">
-                  {complaint.similar.map((sim) => (
+                  {(complaint.similar || complaint.similar_complaints).map((sim) => (
                     <div
-                      key={sim.id}
+                      key={sim.complaint_id || sim.id}
                       className="p-3 bg-slate-50 border border-slate-200 rounded-xl flex justify-between items-center text-xs"
                     >
                       <div className="flex items-center gap-2">

@@ -42,10 +42,14 @@ def find_similar_complaints(
     db: Session,
     limit: int = 5,
     min_threshold: Optional[float] = None,
+    category: Optional[str] = None,
 ) -> List[Dict[str, Any]]:
     """
     Mencari keluhan lain yang terbuka/aktif dengan kemiripan kosinus tinggi (docs/06 §4).
     Mengembalikan daftar keluhan serupa beserta skor kemiripannya.
+    - Skor >= DUP_THRESHOLD_HIGH -> label 'duplikat'
+    - DUP_THRESHOLD_LOW <= Skor < DUP_THRESHOLD_HIGH -> label 'mirip'
+    - Skor < DUP_THRESHOLD_LOW -> diabaikan
     """
     threshold = min_threshold if min_threshold is not None else settings.DUP_THRESHOLD_LOW
 
@@ -61,6 +65,14 @@ def find_similar_complaints(
             Complaint.status != "selesai",
         )
     )
+
+    if category:
+        stmt = stmt.where(
+            Complaint.analyses.any(
+                Analysis.issues.any(Issue.category == category)
+            )
+        )
+
     candidates = db.execute(stmt).scalars().all()
 
     results: List[Dict[str, Any]] = []
@@ -74,13 +86,13 @@ def find_similar_complaints(
             results.append({
                 "complaint_id": cand.id,
                 "ticket_code": cand.ticket_code,
-                "similarity": sim,
+                "similarity": round(sim, 4),
                 "label": label,
                 "status": cand.status,
                 "summary": cand.analyses[-1].summary if cand.analyses else cand.text_masked[:100],
             })
 
-    # Urutkan berdasarkan similarity tertinggi
+    # Urutkan secara tegas berdasarkan similarity tertinggi (descending)
     results.sort(key=lambda x: x["similarity"], reverse=True)
     return results[:limit]
 
@@ -102,39 +114,59 @@ def assign_or_create_cluster(
     if not high_sim_items:
         return None
 
+    # Urutkan pastikan top_match adalah yang tertinggi
+    high_sim_items.sort(key=lambda x: x["similarity"], reverse=True)
     top_match = high_sim_items[0]
     target_id = top_match["complaint_id"]
     top_sim = top_match["similarity"]
 
-    # Cari apakah target_id sudah ada di dalam suatu klaster
-    stmt_member = select(ClusterMember).where(ClusterMember.complaint_id == target_id)
-    existing_membership = db.execute(stmt_member).scalar_one_or_none()
+    # 1. Cek apakah keluhan ini sendiri sudah punya keanggotaan klaster
+    stmt_self = select(ClusterMember).where(ClusterMember.complaint_id == complaint.id)
+    self_member = db.execute(stmt_self).scalar_one_or_none()
+    if self_member:
+        existing_cluster = db.execute(
+            select(Cluster).where(Cluster.id == self_member.cluster_id)
+        ).scalar_one_or_none()
+        return existing_cluster
 
+    # 2. Cari apakah target_id sudah ada di dalam suatu klaster
+    stmt_target = select(ClusterMember).where(ClusterMember.complaint_id == target_id)
+    target_member = db.execute(stmt_target).scalar_one_or_none()
+
+    # Ekstraksi metadata kategori dan pokok masalah
     category = None
-    if complaint.analyses and complaint.analyses[-1].issues:
-        category = complaint.analyses[-1].issues[0].category
+    target_biro = None
+    core_subject = None
+    if complaint.analyses:
+        latest = complaint.analyses[-1]
+        if latest.issues:
+            category = latest.issues[0].category
+        if latest.result_json and isinstance(latest.result_json, dict):
+            target_biro = latest.result_json.get("target_biro")
+            core_subject = latest.result_json.get("core_subject")
+        if not core_subject and latest.summary:
+            core_subject = latest.summary
 
-    if existing_membership:
+    if target_member:
         # Bergabung ke klaster yang sudah ada
-        cluster_id = existing_membership.cluster_id
-        # Cek apakah keluhan saat ini sudah tercatat
-        stmt_self = select(ClusterMember).where(
-            ClusterMember.cluster_id == cluster_id,
-            ClusterMember.complaint_id == complaint.id,
+        cluster_id = target_member.cluster_id
+        member = ClusterMember(
+            cluster_id=cluster_id,
+            complaint_id=complaint.id,
+            similarity=top_sim,
         )
-        if not db.execute(stmt_self).scalar_one_or_none():
-            member = ClusterMember(
-                cluster_id=cluster_id,
-                complaint_id=complaint.id,
-                similarity=top_sim,
-            )
-            db.add(member)
-        return existing_membership.cluster
+        db.add(member)
+        db.flush()
+        target_cluster = db.execute(
+            select(Cluster).where(Cluster.id == cluster_id)
+        ).scalar_one_or_none()
+        return target_cluster
 
-    # Jika target belum punya klaster, buat klaster baru
-    summary_hint = complaint.analyses[-1].summary if complaint.analyses else complaint.text_masked[:60]
+    # 3. Jika target belum punya klaster, buat klaster baru untuk keduanya
+    summary_hint = core_subject or (complaint.analyses[-1].summary if complaint.analyses else complaint.text_masked[:60])
+    prefix = f"Klaster {target_biro or category or 'UMB'}"
     new_cluster = Cluster(
-        label=f"Klaster Isu: {summary_hint[:80]}",
+        label=f"{prefix}: {summary_hint[:80]}",
         category=category or "GEN",
     )
     db.add(new_cluster)
