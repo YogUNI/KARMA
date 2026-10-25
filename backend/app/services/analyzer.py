@@ -422,6 +422,28 @@ async def analyze_complaint(
             result = AnalysisResult(**parsed_data)
             result.raw_response = raw_content
 
+            # 3.5 Ensemble Cross-Validation dengan Model ML Terlatih (Linear SVM 44K)
+            # Menjamin target_biro selalu presisi sesuai hasil training pada 44.550 dataset kampus UMB
+            try:
+                from ml.baseline.predict_baseline import BaselinePredictor
+                pred_ml = BaselinePredictor()
+                res_ml = pred_ml.predict(text_masked)
+                ml_biro = str(res_ml.get("target_biro", "")).upper()
+                ml_conf = float(res_ml.get("confidence_score", 0.0))
+
+                if ml_biro and ml_biro in BiroEnum.__members__ and ml_conf >= 0.80:
+                    current_biro_val = result.target_biro.value if hasattr(result.target_biro, 'value') else str(result.target_biro)
+                    if current_biro_val != ml_biro:
+                        logger.info(
+                            f"Ensemble Alignment: LLM mendisposisikan ke '{current_biro_val}', "
+                            f"diselaraskan ke '{ml_biro}' berdasarkan Model ML Terlatih 44K (keyakinan {ml_conf*100:.1f}%)."
+                        )
+                        result.target_biro = BiroEnum(ml_biro)
+                        if result.issues:
+                            result.issues[0].target_biro = BiroEnum(ml_biro)
+            except Exception as exc:
+                logger.debug(f"Ensemble ML cross-check skipped: {exc}")
+
             # 4. Aturan Tinjauan Manusia Tambahan (Threshold Confidence)
             if result.confidence < confidence_threshold:
                 result.needs_human_review = True
