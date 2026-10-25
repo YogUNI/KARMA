@@ -276,18 +276,38 @@ export default function Status() {
               </div>
             </div>
 
-            {/* Baris Meta Data Tiket & Tanggal */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs bg-[#F7F3EA] p-3.5 rounded-xl border border-[#E8DFCF]">
-              <div>
-                <span className="text-slate-500 font-mono block text-[9px] uppercase font-bold">KODE TIKET MAHASISWA:</span>
-                <span className="font-mono font-black text-base tracking-widest text-brand-950">
-                  #{result.ticket_code}
-                </span>
+            {/* Baris Meta Data Tiket, Biro & Inti Masalah */}
+            <div className="space-y-3 bg-[#F7F3EA] p-4 rounded-xl border border-[#E8DFCF] text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <span className="text-slate-500 font-mono block text-[9px] uppercase font-bold">KODE TIKET MAHASISWA:</span>
+                  <span className="font-mono font-black text-base tracking-widest text-brand-950">
+                    #{result.ticket_code}
+                  </span>
+                </div>
+                <div className="sm:text-right">
+                  <span className="text-slate-500 font-mono block text-[9px] uppercase font-bold">WAKTU REGISTER MASUK:</span>
+                  <span className="font-medium text-slate-800">{formatDate(result.created_at)}</span>
+                </div>
               </div>
-              <div className="sm:text-right">
-                <span className="text-slate-500 font-mono block text-[9px] uppercase font-bold">WAKTU REGISTER MASUK:</span>
-                <span className="font-medium text-slate-800">{formatDate(result.created_at)}</span>
-              </div>
+
+              {(result.assigned_biro || result.core_subject) && (
+                <div className="pt-2.5 border-t border-[#E5DCB8] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  {result.assigned_biro && (
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-slate-500 font-mono text-[9px] uppercase font-bold">UNIT PENANGGUNG JAWAB:</span>
+                      <span className="font-heading font-extrabold text-[11px] px-2 py-0.5 rounded bg-brand-950 text-amber-300">
+                        {result.assigned_biro}
+                      </span>
+                    </div>
+                  )}
+                  {result.core_subject && (
+                    <div className="text-[11px] text-slate-700 italic sm:text-right">
+                      "{result.core_subject}"
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
 
             {/* Alur Tahapan Penanganan (Stepping Progress) */}
@@ -350,34 +370,38 @@ export default function Status() {
                 Berita Acara / Tanggapan Resmi Unit Kerja UMB:
               </span>
 
-              {result.reply?.final_text ? (
-                <div className="p-5 sm:p-6 rounded-2xl bg-white border border-[#D5CFBE] space-y-3.5 shadow-2xs relative">
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
-                    <div className="flex items-center gap-2">
-                      <span className="w-2 h-2 rounded-full bg-emerald-600"></span>
-                      <span className="font-heading font-bold text-xs text-slate-900 uppercase tracking-wider">
-                        Tanggapan Resmi Telah Disahkan
+              {(() => {
+                const replyText = typeof result.reply === 'string' ? result.reply : (result.reply?.final_text || result.reply?.text);
+                const approvalDate = result.approved_at || result.reply?.approved_at || result.created_at;
+
+                return replyText ? (
+                  <div className="p-5 sm:p-6 rounded-2xl bg-white border border-[#D5CFBE] space-y-3.5 shadow-2xs relative">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+                      <div className="flex items-center gap-2">
+                        <span className="w-2 h-2 rounded-full bg-emerald-600"></span>
+                        <span className="font-heading font-bold text-xs text-slate-900 uppercase tracking-wider">
+                          Tanggapan Resmi Telah Disahkan
+                        </span>
+                      </div>
+                      <span className="font-mono text-[10px] text-slate-500 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
+                        Disetujui: {formatDate(approvalDate)}
                       </span>
                     </div>
-                    <span className="font-mono text-[10px] text-slate-500 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
-                      Disetujui: {formatDate(result.reply.approved_at)}
-                    </span>
-                  </div>
 
-                  <p className="text-xs sm:text-sm text-slate-800 whitespace-pre-line leading-relaxed font-sans">
-                    {result.reply.final_text}
-                  </p>
+                    <p className="text-xs sm:text-sm text-slate-800 whitespace-pre-line leading-relaxed font-sans">
+                      {replyText}
+                    </p>
 
-                  <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
-                    <span className="text-[10px] font-mono text-slate-400">Disposisi Terverifikasi Sistem KARMA</span>
-                    <div className="px-2 py-0.5 border-2 border-emerald-800 text-emerald-800 rounded font-heading font-extrabold text-[8px] uppercase tracking-wider rotate-[-2deg] opacity-85 select-none">
-                      RESMI DIVERIFIKASI
+                    <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
+                      <span className="text-[10px] font-mono text-slate-400">Disposisi Terverifikasi Sistem KARMA</span>
+                      <div className="px-2 py-0.5 border-2 border-emerald-800 text-emerald-800 rounded font-heading font-extrabold text-[8px] uppercase tracking-wider rotate-[-2deg] opacity-85 select-none">
+                        RESMI DIVERIFIKASI
+                      </div>
                     </div>
                   </div>
-                </div>
-              ) : (
-                <div className="p-5 rounded-2xl bg-[#FAF8F5] border border-[#E5E1DE] text-xs text-slate-600 space-y-1.5 leading-relaxed">
-                  <div className="flex items-center gap-2">
+                ) : (
+                  <div className="p-5 rounded-2xl bg-[#FAF8F5] border border-[#E5E1DE] text-xs text-slate-600 space-y-1.5 leading-relaxed">
+                    <div className="flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
                     <span className="font-heading font-bold text-slate-900 text-xs">
                       Sedang Dalam Proses Penanganan

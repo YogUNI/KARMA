@@ -28,3 +28,6 @@ class ComplaintStatusResponse(BaseModel):
     status: str
     created_at: datetime
     reply: Optional[str] = Field(default=None, description="Balasan resmi yang telah disetujui admin")
+    assigned_biro: Optional[str] = Field(default=None, description="Biro penanggung jawab penanganan")
+    core_subject: Optional[str] = Field(default=None, description="Inti pokok masalah hasil analisis AI")
+    approved_at: Optional[datetime] = Field(default=None, description="Waktu persetujuan tanggapan resmi")

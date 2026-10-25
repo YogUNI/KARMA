@@ -24,20 +24,24 @@ const CONTOH_ASPIRASI = [
     text: 'Sudah bayar UKT lewat Virtual Account Bank BCA 2 hari lalu tapi di status portal SIA belum terverifikasi lunas.',
   },
   {
-    kategori: 'BOP • Operasional Kelas',
-    label: 'Jadwal Kuliah Mendadak',
-    text: 'Penggantian jadwal kuliah tatap muka di Gedung D sering diberitahukan mendadak kurang dari 1 jam sebelum sesi perkuliahan dimulai.',
+    kategori: 'ULT • Layanan Loket',
+    label: 'Legalisir Berkas',
+    text: 'Permohonan surat pengantar riset dan legalisir ijazah di loket Gedung D belum selesai diproses padahal sudah lewat 3 hari kerja.',
   },
 ];
 
 const DAFTAR_BIRO = [
-  { kode: 'BSP', nama: 'Biro Sarana & Prasarana', desc: 'AC ruang kuliah, proyektor, lift Menara UMB, kelistrikan & toilet kampus Meruya/Menteng.' },
-  { kode: 'BAP', nama: 'Biro Administrasi Pembelajaran', desc: 'Registrasi KRS di SIA, kuota kelas, kurikulum, perbaikan KHS, dan transkrip nilai.' },
-  { kode: 'BPM', nama: 'Biro Penjaminan Mutu (LPM)', desc: 'Audit mutu dosen, kehadiran jam mengajar, transparansi nilai, dan silabus RPS.' },
-  { kode: 'BTI', nama: 'Biro Teknologi Informasi', desc: 'Server portal SIA down, koneksi WiFi kampus, akun SSO terkunci, dan email student.' },
-  { kode: 'BAK', nama: 'Biro Administrasi Keuangan', desc: 'Validasi lunas UKT/SPP, kendala nomor Virtual Account, dan dispensasi cicilan kuliah.' },
-  { kode: 'BIMA', nama: 'Direktorat Kemahasiswaan (DITMAWA)', desc: 'Organisasi kemahasiswaan (BEM/HIMA/UKM), beasiswa, SKP, dan dispensasi lomba.' },
-  { kode: 'PPKS', nama: 'Satgas PPKS UMB', desc: 'Ruang aman pelaporan kasus kekerasan, pelecehan, dan perundungan (whistleblower).' },
+  { kode: 'BSP', nama: 'Biro Sarana & Prasarana', desc: 'AC ruang kuliah, lift Menara UMB, kelistrikan, kursi/meja kelas & kebersihan toilet kampus Meruya/Menteng.' },
+  { kode: 'BAP', nama: 'Biro Administrasi Pembelajaran', desc: 'Registrasi KRS di portal SIA, pembagian kuota kelas, kurikulum, perbaikan KHS, dan transkrip kelulusan.' },
+  { kode: 'ULT', nama: 'Unit Layanan Terpadu', desc: 'Loket fisik Gedung D: legalisir cap basah, surat aktif kuliah, izin magang/riset, dan administrasi ruang.' },
+  { kode: 'BTI', nama: 'Biro Teknologi Informasi', desc: 'Server portal SIA down, koneksi WiFi kampus, akun SSO terkunci, LCD proyektor & PC lab komputasi.' },
+  { kode: 'BAK', nama: 'Biro Administrasi Keuangan', desc: 'Validasi pelunasan UKT/SPP, kendala Virtual Account perbankan, dispensasi cicilan, dan biaya sidang.' },
+  { kode: 'BPM', nama: 'Biro Penjaminan Mutu & Dekanat', desc: 'Audit mutu pengajaran dosen, kehadiran jam tatap muka, transparansi bobot nilai, dan silabus RPS.' },
+  { kode: 'DITMAWA', nama: 'Direktorat Kemahasiswaan', desc: 'Organisasi kemahasiswaan (BEM/HIMA/UKM), beasiswa KIP-K, sertifikasi SKP, dispensasi lomba & klinik.' },
+  { kode: 'PPKS', nama: 'Satgas PPKS UMB', desc: 'Ruang aman pelaporan kasus kekerasan, pelecehan, dan perundungan dengan proteksi kerahasiaan penuh.' },
+  { kode: 'HUMAS', nama: 'Biro Hubungan Masyarakat', desc: 'Informasi publik civitas akademika, kanal osTicket customer care, siaran pers, dan media sosial resmi kampus.' },
+  { kode: 'PERPUS', nama: 'Perpustakaan & Riset', desc: 'Layanan literasi Menara Tower Lt. 3, cek plagiarisme Turnitin, akses e-journal Scopus/ScienceDirect & bebas pustaka.' },
+  { kode: 'BKP', nama: 'Biro Kepuasan Pengguna / Rektorat', desc: 'Supervisi pengawasan mutu lintas biro, survei kepuasan civitas, dan pelaporan evaluasi pimpinan universitas.' },
 ];
 
 export default function Kirim() {

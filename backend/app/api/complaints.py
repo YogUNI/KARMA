@@ -55,7 +55,10 @@ def get_complaint_status(
     
     stmt = (
         select(Complaint)
-        .options(selectinload(Complaint.reply))
+        .options(
+            selectinload(Complaint.reply),
+            selectinload(Complaint.analyses),
+        )
         .where(Complaint.ticket_code == clean_code)
     )
     complaint = db.execute(stmt).scalar_one_or_none()
@@ -68,12 +71,26 @@ def get_complaint_status(
 
     # Hanya tampilkan teks balasan jika sudah disetujui (final_text) dan disetujui admin
     reply_text: Optional[str] = None
+    approved_at: Optional[datetime] = None
     if complaint.reply and complaint.reply.approved_at and complaint.reply.final_text:
         reply_text = complaint.reply.final_text
+        approved_at = complaint.reply.approved_at
+
+    # Ambil inti masalah dan biro terkait dari analisis terakhir
+    core_subj: Optional[str] = None
+    target_biro: Optional[str] = getattr(complaint, "assigned_biro", None)
+    if complaint.analyses:
+        latest = complaint.analyses[-1]
+        core_subj = latest.summary
+        if not target_biro and latest.result_json and isinstance(latest.result_json, dict):
+            target_biro = latest.result_json.get("target_biro")
 
     return ComplaintStatusResponse(
         ticket_code=complaint.ticket_code,
         status=complaint.status,
         created_at=complaint.created_at,
         reply=reply_text,
+        assigned_biro=target_biro,
+        core_subject=core_subj,
+        approved_at=approved_at,
     )
