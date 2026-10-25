@@ -8,7 +8,7 @@
     "team": ["Yoga (Fullstack Lead)", "Haikal (Data & ML)", "Lukman (NLP/LLM & Platform)"]
   },
   "privacy_and_security": {
-    "guarantee": "100% Identitas Mahasiswa Terlindungi Secara Anonim",
+    "guarantee": "100% Identitas Mahasiswa Terlindungi Secara Anonim (Zero Real PII)",
     "pii_masking": "Setiap nama lengkap, Nomor Induk Mahasiswa (NIM), nomor telepon, email, dan nama dosen otomatis disensor oleh modul regex dan masking engine sebelum keluhan disimpan ke database atau dibaca oleh pihak biro.",
     "whistleblower_protection": "Pelapor kasus sensitif mendapatkan perlindungan kerahasiaan identitas tingkat tinggi. Data mentah tidak disebarluaskan ke publik maupun biro umum.",
     "admin_access": "Hanya petugas biro resmi terverifikasi yang memiliki kredensial terenkripsi untuk membaca disposisi keluhan sesuai yurisdiksi kewenangannya."
@@ -23,7 +23,7 @@
     {
       "step": 2,
       "title": "Triase Cerdas AI Multi-Tahap",
-      "description": "Sistem KARMA melakukan sensor PII otomatis, ekstraksi inti masalah pokok (core subject), penentuan skala prioritas (Rendah/Sedang/Tinggi), dan mendisposisikannya ke biro penanggung jawab UMB.",
+      "description": "Sistem KARMA melakukan sensor PII otomatis, ekstraksi inti masalah pokok (core subject), penentuan skala prioritas (Rendah/Sedang/Tinggi), dan mendisposisikannya ke biro penanggung jawab dari 11 biro resmi UMB.",
       "route": null
     },
     {
@@ -46,8 +46,8 @@
     }
   ],
   "sla_resolution_time": {
-    "Tinggi": "Maksimal 1 x 24 jam (Fasilitas darurat berbahaya, sistem krusial down, atau kasus intimidasi/KSJ)",
-    "Sedang": "2 - 3 hari kerja (Kendala KRS, jadwal bentrok, AC ruang kelas, nilai akademik)",
+    "Tinggi": "Maksimal 1 x 24 jam (Fasilitas darurat berbahaya, lift macet, sistem krusial down, atau kasus intimidasi/KSJ)",
+    "Sedang": "2 - 3 hari kerja (Kendala KRS, jadwal bentrok, AC ruang kelas, nilai akademik, dispensasi UKT)",
     "Rendah": "3 - 5 hari kerja (Saran perbaikan fasilitas umum, masukan kurikulum, informasi umum)"
   },
   "operating_hours": {
@@ -80,6 +80,7 @@
   "bureau_directory": {
     "BSP": {
       "name": "Biro Sarana dan Prasarana",
+      "location": "Gedung C Lantai 1 (Ext. 2301)",
       "scope": [
         "Pendingin ruangan (AC) kelas, lab, aula, dan koridor mati/kurang dingin/bocor air",
         "Operasional lift macet atau antrean ekstrim (Gedung Menara Tower Lt 1-8, Gedung D)",
@@ -93,28 +94,41 @@
     },
     "BAP": {
       "name": "Biro Administrasi Pembelajaran",
+      "location": "Gedung B Lantai 2",
       "scope": [
         "Pengisian dan perubahan Kartu Rencana Studi (KRS) online",
         "Kuota kelas mata kuliah reguler/paralel habis di portal SIA",
         "Jadwal kuliah bentrok antar mata kuliah wajib/pilihan",
-        "Pengumuman nilai akhir semester, KHS, transkrip nilai akademik",
-        "Pengurusan surat keterangan mahasiswa aktif kuliah",
+        "Pengumuman nilai akhir semester, KHS, transkrip nilai akademik sementara",
         "Pendaftaran sidang proposal, sidang skripsi/tugas akhir, yudisium, dan wisuda",
         "Pengajuan cuti akademik dan konversi SKS transfer"
       ]
     },
+    "ULT": {
+      "name": "Unit Layanan Terpadu",
+      "location": "Gedung D Lantai Dasar",
+      "scope": [
+        "Permohonan surat keterangan aktif kuliah resmi ber-cap basah untuk BPJS/tunjangan gaji",
+        "Legalisir fisik ijazah dan transkrip nilai akademik alumni/mahasiswa",
+        "Surat pengantar izin riset tugas akhir atau magang ke instansi pemerintah/perusahaan luar",
+        "Peminjaman ruangan umum, aula serbaguna, dan fasilitas gedung perkuliahan",
+        "Layanan informasi tatap muka satu pintu universitas"
+      ]
+    },
     "BPM": {
       "name": "Biro Penjaminan Mutu & Dekanat Fakultas",
+      "location": "Gedung Rektorat Lantai 3",
       "scope": [
         "Kedisiplinan kehadiran dosen pengampu (dosen sering telat >30 menit, sering kosong/bolos tanpa kelas pengganti)",
         "Kesesuaian materi perkuliahan dengan silabus / Rencana Pembelajaran Semester (RPS)",
-        "Transparansi rubrik penilaian dosen (nilai tidak kunjung diinput padahal sudah batas akhir, nilai janggal)",
+        "Transparansi rubrik penilaian dosen (nilai tidak kunjung diinput padahal sudah batas akhir, nilai subjektif/janggal)",
         "Etika pengajaran dosen di kelas (perlakuan diskriminatif, tugas berlebihan tidak wajar)",
-        "Audit mutu kurikulum dan evaluasi kinerja pengajar"
+        "Evaluasi dosen oleh mahasiswa (EDOM) dan audit mutu kurikulum"
       ]
     },
     "BTI": {
       "name": "Biro Teknologi Informasi",
+      "location": "Gedung Rektorat Lantai 2",
       "scope": [
         "Server portal SIA down, error 500/502/504 Bad Gateway, crash saat war KRS",
         "Koneksi jaringan WiFi kampus (@UMB-Hotspot, Eduroam) lemot, can't connect, no internet",
@@ -126,6 +140,7 @@
     },
     "BAK": {
       "name": "Biro Administrasi Keuangan",
+      "location": "Gedung Rektorat Lantai 2",
       "scope": [
         "Tagihan UKT/SPP semesteran yang salah nominal atau muncul tagihan ganda",
         "Nomor Virtual Account (VA) Bank mitra (BCA, Mandiri, BNI, BRI) belum aktif atau kadaluarsa",
@@ -135,11 +150,12 @@
         "Prosedur pengembalian dana (refund) kelebihan bayar"
       ]
     },
-    "BIMA": {
-      "name": "Biro Kemahasiswaan",
+    "DITMAWA": {
+      "name": "Direktorat Kemahasiswaan",
+      "location": "Gedung D Lantai 1",
       "scope": [
         "Organisasi mahasiswa kampus: Badan Eksekutif Mahasiswa (BEM), Himpunan Mahasiswa (HIMA), Unit Kegiatan Mahasiswa (UKM)",
-        "Perizinan kegiatan kampus, peminjaman ruangan aula/lapangan untuk acara ormawa",
+        "Perizinan kegiatan kampus, peminjaman fasilitas untuk acara kemahasiswaan",
         "Pencairan dana proposal kegiatan kemahasiswaan yang tertunda",
         "Penerbitan surat dispensasi keikutsertaan lomba/kompetisi akademik & non-akademik",
         "Satuan Kredit Partisipasi (SKP) dan verifikasi sertifikat portofolio mahasiswa",
@@ -148,11 +164,43 @@
     },
     "PPKS": {
       "name": "Satgas Pencegahan & Penanganan Kekerasan Seksual",
+      "location": "Ruang Aman UMB & Hotline 24 Jam: 0811-9870-7757",
       "scope": [
         "Pelecehan seksual secara fisik, verbal, atau digital (catcalling, pesan asusila, sentuhan tanpa izin)",
         "Pemerasan seksual, eksploitasi, atau relasi kuasa yang menyalahgunakan wewenang (dosen-mahasiswa, senior-junior)",
         "Tindakan perundungan (bullying), intimidasi, pengancaman fisik di lingkungan kampus",
-        "Pendampingan psikologis, konseling trauma, dan advokasi hukum korban"
+        "Pendampingan psikologis, konseling trauma, dan advokasi hukum korban (100% anonim)"
+      ]
+    },
+    "HUMAS": {
+      "name": "Biro Hubungan Masyarakat & Promosi",
+      "location": "Gedung Rektorat Lantai 2, Ruang R 213",
+      "scope": [
+        "Layanan informasi resmi universitas, kalender akademik, dan pelaksanaan wisuda umum",
+        "Customer care osTicket kampus dan pelayanan pertanyaan publik",
+        "Brosur pendaftaran dan informasi Penerimaan Mahasiswa Baru (PMB)",
+        "Publikasi prestasi kampus dan pengelolaan media sosial resmi UMB"
+      ]
+    },
+    "PERPUS": {
+      "name": "Perpustakaan Universitas",
+      "location": "Menara Tower Lantai 5 & 6",
+      "scope": [
+        "Pengecekan similaritas plagiarisme Turnitin resmi (ambang batas kelulusan 20-25%)",
+        "Penerbitan Surat Keterangan Bebas Perpustakaan (SKBP) untuk syarat yudisium",
+        "Peminjaman dan pengembalian koleksi buku fisik",
+        "Akses e-journal internasional (ScienceDirect, IEEE, Scopus, SpringerLink)",
+        "Ruang baca hening, ruang diskusi kelompok, dan bilik riset mandiri"
+      ]
+    },
+    "BKP": {
+      "name": "Biro Konseling & Pengembangan Karir",
+      "location": "Gedung Doktoral Lantai 1",
+      "scope": [
+        "Layanan konseling psikologis gratis (stres perkuliahan, burnout, kecemasan, masalah pribadi)",
+        "Bimbingan karir, persiapan wawancara kerja, dan review CV/resume",
+        "Program magang bersertifikat MSIB / Kampus Merdeka",
+        "Tracer study alumni dan bursa kerja (job fair) kampus"
       ]
     }
   },
@@ -171,43 +219,51 @@
     },
     {
       "q": "Jika AC kelas atau proyektor rusak, lapor ke biro apa?",
-      "a": "Lapor ke BSP (Biro Sarana dan Prasarana). Cantumkan lokasi gedung dan nomor ruang agar teknisi dapat langsung menuju lokasi."
+      "a": "Lapor ke BSP (Biro Sarana dan Prasarana) di Gedung C Lantai 1. Cantumkan lokasi gedung dan nomor ruang agar teknisi dapat langsung menuju lokasi."
     },
     {
       "q": "Jika ada satpam atau petugas keamanan yang bersikap galak atau tidak sopan, lapor ke mana?",
       "a": "Lapor ke BSP (Biro Sarana dan Prasarana) via KARMA. BSP membawahi vendor dan operasional petugas keamanan pos gerbang UMB. Laporanmu 100% anonim sehingga aman tanpa takut diintimidasi."
     },
     {
-      "q": "Jika parkiran motor becek, helm hilang, atau parkir semrawut, lapor ke mana?",
-      "a": "Lapor ke BSP (Biro Sarana dan Prasarana) bagian tata kelola parkir dan ketertiban area kampus."
+      "q": "Jika kuota mata kuliah habis atau jadwal bentrok, lapor ke biro apa?",
+      "a": "Lapor ke BAP (Biro Administrasi Pembelajaran) di Gedung B Lantai 2. BAP berwenang membuka kuota kelas paralel tambahan dan menyesuaikan jadwal."
     },
     {
-      "q": "Jika kuota mata kuliah habis atau jadwal bentrok, lapor ke biro apa?",
-      "a": "Lapor ke BAP (Biro Administrasi Pembelajaran). BAP berwenang membuka kuota kelas paralel tambahan dan menyesuaikan jadwal."
+      "q": "Di mana tempat mengurus surat aktif kuliah cap basah dan legalisir ijazah fisik?",
+      "a": "Seluruh pelayanan surat aktif kuliah cap basah dan legalisir fisik dilayani terpadu satu pintu di Unit Layanan Terpadu (ULT) Gedung D Lantai Dasar."
+    },
+    {
+      "q": "Di mana cek Turnitin resmi skripsi dan urus Surat Bebas Perpustakaan (SKBP)?",
+      "a": "Layanan Turnitin resmi (toleransi similarity 20-25%) dan Surat Bebas Pustaka (SKBP) dilayani oleh Perpustakaan Universitas di Menara Tower Lantai 5 dan 6."
+    },
+    {
+      "q": "Apakah ada layanan konseling psikologis gratis untuk mahasiswa yang stres atau burnout?",
+      "a": "Ada. Biro Konseling & Pengembangan Karir (BKP) di Gedung Doktoral Lantai 1 menyediakan sesi konseling tatap muka maupun online secara gratis dan rahasia."
     },
     {
       "q": "Jika pembayaran UKT/SPP via Virtual Account bank belum lunas di SIA, lapor ke mana?",
-      "a": "Lapor ke BAK (Biro Administrasi Keuangan) dengan menyertakan bukti pembayaran dan bank mitra yang digunakan (BCA, Mandiri, BNI, BRI)."
+      "a": "Lapor ke BAK (Biro Administrasi Keuangan) di Gedung Rektorat Lantai 2 dengan menyertakan bukti pembayaran dan bank mitra yang digunakan (BCA, Mandiri, BNI, BRI)."
     },
     {
       "q": "Jika server portal SIA down atau WiFi kampus tidak bisa connect, lapor ke mana?",
-      "a": "Lapor ke BTI (Biro Teknologi Informasi) yang menangani infrastruktur server, jaringan WiFi kampus, dan reset akun SSO."
+      "a": "Lapor ke BTI (Biro Teknologi Informasi) di Gedung Rektorat Lantai 2 yang menangani infrastruktur server, jaringan WiFi kampus, dan reset akun SSO."
     },
     {
       "q": "Jika dosen pengampu sering tidak hadir tanpa kabar atau nilai janggal, lapor ke mana?",
-      "a": "Lapor ke BPM (Biro Penjaminan Mutu & Dekanat Fakultas). Laporan akan digunakan sebagai audit mutu pengajaran tanpa membahayakan nilai Anda."
+      "a": "Lapor ke BPM (Biro Penjaminan Mutu & Dekanat Fakultas) di Gedung Rektorat Lantai 3. Laporan akan digunakan sebagai audit mutu pengajaran tanpa membahayakan nilai Anda."
     },
     {
-      "q": "Jika proposal kegiatan ormawa atau SKP belum diverifikasi, lapor ke mana?",
-      "a": "Lapor ke BIMA (Biro Kemahasiswaan) yang membina BEM, HIMA, UKM, beasiswa prestasi, dan portofolio SKP mahasiswa."
+      "q": "Jika proposal kegiatan ormawa, dispensasi lomba, atau SKP belum diverifikasi, lapor ke mana?",
+      "a": "Lapor ke DITMAWA (Direktorat Kemahasiswaan) di Gedung D Lantai 1 yang membina BEM, HIMA, UKM, beasiswa prestasi, dan portofolio SKP mahasiswa."
     },
     {
       "q": "Bagaimana jika saya menjadi korban atau saksi pelecehan/kekerasan di kampus?",
       "a": "Segera hubungi Hotline Darurat Satgas PPKS UMB di nomor WA 0811-9870-7757 atau laporkan via KARMA kategori Kasus Sensitif (KSJ). Laporan ditangani langsung secara tertutup dengan pendampingan psikologis dan hukum."
     },
     {
-      "q": "Jika toilet kampus kotor, bau, atau air kran mati, lapor ke mana?",
-      "a": "Lapor ke BSP (Biro Sarana dan Prasarana) divisi fasilitas dan kebersihan gedung."
+      "q": "Ke mana menanyakan jadwal wisuda umum atau kalender akademik rektorat?",
+      "a": "Tanyakan ke HUMAS (Biro Hubungan Masyarakat & Promosi) di Gedung Rektorat Lantai 2 Ruang R 213 atau via tiket customer care."
     },
     {
       "q": "Apakah KARMA bisa menjawab pertanyaan di luar urusan kampus UMB seperti tugas sekolah atau resep masakan?",

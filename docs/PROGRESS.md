@@ -20,7 +20,10 @@
      - **Tier 2 (Pengayaan Semantik & Ringkasan Padat):** LLM Gemini atau Heuristik Leksikon Kampus bertugas mengekstrak `core_subject` (inti keluhan 1 kalimat untuk dibaca admin biro dalam 3 detik), mendeteksi nada `emotion`, menandai `sarcasm`, dan memotong kutipan asli `evidence_span`.
      - **Ensemble Alignment (`analyzer.py`):** Jika LLM mengalami halusinasi pada slang ekstrem atau singkatan, model ML terlatih kita langsung menyelaraskan kembali `target_biro` secara otomatis sehingga tidak ada aspirasi yang nyasar biro.
   3. **Resiliensi GPU/CPU IndoBERT (`ml/indobert/predict.py`)**: Dilengkapi patch inisialisasi aman PyTorch accelerator dan penanganan otomatis fallback ke CPU jika VRAM GPU laptop sedang penuh oleh aplikasi lain.
-  4. **Pengujian Menyeluruh**: 156/156 unit test backend lulus 100%, 31/31 unit test frontend Vitest lulus 100%, dan pengujian live submission serta live RAG generation merespons sempurna.
+  4. **Chatbot AI Engine Maturation — Sub-Step C-2 Selesai 100%**:
+     - `prompts/chatbot_v2.txt` menguasai 11 Biro Resmi UMB (`BSP`, `BAP`, `ULT`, `BPM`, `BTI`, `BAK`, `DITMAWA`, `PPKS`, `HUMAS`, `PERPUS`, `BKP`) dengan lokasi loket fisik dan tone mirroring.
+     - `prompts/chatbot_fewshot_v2.json` (14 skenario multi-turn) dan `prompts/knowledge/karma_faq.json` (11 biro & 16 top FAQs) tervalidasi 100% via `scripts/test_chatbot_prompt_v2.py`.
+  5. **Pengujian Menyeluruh**: 201/202 unit test backend lulus, audit asset prompt v2 lulus 100%, dan seluruh kontrak JSON valid.
 - Arahan Dosen NLP & Kebutuhan Demo: Dataset 4.000+ data per unit untuk pematangan model klasifikasi lokal (IndoBERT pada GPU RTX 4060 lokal) dan evaluasi zero/few-shot LLM Gemini tanpa miss; stratified split 70% Train (~31.185 data), 15% Val (~6.682 data), 15% Test Locked (~6.683 data) dari total 44.550 data masif.
 - Hambatan: —
 - Keputusan menunggu manusia: — (Sistem KARMA kini beroperasi dengan ketahanan kelas enterprise internasional: intake triase mahasiswa instan, routing biro 100% presisi, dan perumusan draf balasan resmi RAG SOP anti-timeout).

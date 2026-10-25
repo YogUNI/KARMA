@@ -21,49 +21,53 @@ Untuk menjamin eksekusi yang mendalam, teruji, dan tidak ada langkah yang terlew
 
 | Kode Sub-Step | Nama Tugas | Ruang Lingkup & Deliverable | Status |
 |---|---|---|---|
-| **C-1** | **Jupyter Notebook Eksplorasi AI & Matriks Vektor** | Membuat `notebooks/chatbot_engine_exploration.ipynb` untuk eksplorasi pra-pemrosesan slang, visualisasi vektor embedding 128 dimensi, heatmap kemiripan semantik, dan pengujian RAG interaktif. | Siap Eksekusi |
-| **C-2** | **Upgrade Pengetahuan & Persona Prompt v2** | Menyusun `prompts/chatbot_v2.txt` (menguasai 11 Biro UMB, panduan bahasa humanis mengalir) dan `prompts/chatbot_fewshot_v2.json` (12 contoh multi-turn realistis). | Siap Eksekusi |
-| **C-3** | **Integrasi Dynamic RAG Vector Grounding** | Menghubungkan `backend/app/services/chat_service.py` ke engine RAG (`retrieve_relevant_sop`) agar LLM otomatis disuntik fakta resmi SOP (lokasi gedung, jam layanan, syarat dokumen). | Siap Eksekusi |
-| **C-4** | **Maturasi Semantic Fallback Engine (Anti-Kaku)** | Mengganti if-else hardcoded pada `_smart_knowledge_grounding()` dengan pencarian vektor semantik lokal berbasis matriks Cosine Similarity untuk 11 biro. | Siap Eksekusi |
-| **C-5** | **Test Suite Komprehensif & Verifikasi End-to-End** | Mengembangkan `backend/tests/test_chatbot_v2.py` untuk menguji ketahanan bahasa slang, curhat, typo, akurasi disposisi 11 biro, dan kelancaran widget di frontend. | Siap Eksekusi |
+| **C-1** | **Jupyter Notebook Eksplorasi AI & Matriks Vektor** | Membuat `notebooks/chatbot_engine_exploration.ipynb` untuk eksplorasi pra-pemrosesan slang, visualisasi vektor embedding 128 dimensi, heatmap kemiripan semantik, dan benchmark GPU RTX 4060 vs CPU i7. Seluruh 16 sel telah dieksekusi 100% dan gambar heatmap telah tersemat. | **Selesai (Done)** ✅ |
+| **C-2** | **Upgrade Pengetahuan & Persona Prompt v2** | Menyusun `prompts/chatbot_v2.txt` (menguasai 11 Biro UMB resmi, panduan Dynamic Tone Mirroring ramah dan tidak kaku), `prompts/chatbot_fewshot_v2.json` (14 skenario multi-turn realistis 11 biro), dan `prompts/knowledge/karma_faq.json`. Lulus verifikasi `scripts/test_chatbot_prompt_v2.py` 100%. | **Selesai (Done)** ✅ |
+| **C-3** | **Integrasi Dynamic RAG Vector Grounding** | Menghubungkan `backend/app/services/chat_service.py` ke engine RAG (`retrieve_relevant_sop`) agar LLM otomatis disuntik fakta resmi SOP (lokasi gedung, lantai loket, jam layanan, syarat dokumen) dalam < 20ms. | **Siap Eksekusi (Next)** 🚀 |
+| **C-4** | **Maturasi Semantic Fallback Engine (Anti-Kaku)** | Mengganti if-else hardcoded pada `_smart_knowledge_grounding()` dengan pencarian vektor semantik lokal berbasis matriks Cosine Similarity untuk 11 biro agar respon offline tetap cerdas dan bersahabat. | **Siap Eksekusi** |
+| **C-5** | **Test Suite Komprehensif & Dokumentasi Logbook** | Mengembangkan `backend/tests/test_chatbot_v2.py` (uji 11 biro, slang, privasi) dan mencatatkan seluruh hasil evaluasi & benchmark ke `experiments/MASTER_RESEARCH_LOGBOOK.md` sebagai bahan resmi laporan skripsi/tugas akhir tim. | **Siap Eksekusi** |
 
 ---
 
 ## 3. Detail Teknis Tiap Sub-Step
 
-### Sub-Step C-1: Jupyter Notebook Eksplorasi (`notebooks/chatbot_engine_exploration.ipynb`)
-- **Tujuan**: Menyediakan media eksplorasi visual akademis untuk memahami representasi angka/matriks di balik pemrosesan bahasa alami (NLP) chatbot.
-- **Isi Notebook**:
-  1. *Text Pipeline*: Normalisasi slang mahasiswa, pembersihan karakter kontrol, dan PII masking.
-  2. *Vector Embeddings*: Mengubah teks keluhan menjadi vektor angka numerik 128 dimensi.
-  3. *Cosine Similarity Matrix*: Menghitung sudut kemiripan antara pertanyaan mahasiswa dan 11 dokumen SOP biro.
-  4. *Visual Heatmap*: Plot visualisasi matriks kemiripan menggunakan `matplotlib`/`seaborn`.
+### Sub-Step C-1: Jupyter Notebook Eksplorasi (`notebooks/chatbot_engine_exploration.ipynb`) — [STATUS: SELESAI] ✅
+- **Tujuan**: Menyediakan media eksplorasi visual akademis untuk memahami representasi angka/matriks di balik pemrosesan bahasa alami (NLP) chatbot sebagai bahan laporan tugas akhir.
+- **Hasil Eksekusi**:
+  1. *Hardware Diagnostic*: Terverifikasi PyTorch CUDA aktif pada GPU NVIDIA GeForce RTX 4060 Laptop GPU (8GB VRAM).
+  2. *Text Pipeline*: Normalisasi slang mahasiswa, pembersihan karakter kontrol, dan PII masking.
+  3. *Vector Embeddings*: Mengubah teks keluhan menjadi vektor angka numerik 128 dimensi.
+  4. *Cosine Similarity Matrix & Heatmap*: Visualisasi heatmap matriks kemiripan 11 biro UMB menggunakan `matplotlib`/`seaborn` (berhasil di-render sebagai image output di dalam notebook).
   5. *Live RAG Simulator*: Menguji berbagai variasi input mahasiswa (slang, typo, formal, sarkas) dan mengamati akurasi retrieval dokumen SOP.
+  6. *Benchmark Latensi*: Komputasi matriks GPU RTX 4060 tercatat sub-milidetik (jauh lebih cepat dibanding CPU Intel Core i7).
+- **Status Notebook**: Seluruh sel 1 s/d 16 telah dieksekusi 100%, seluruh grafik dan tabel telah tersimpan, siap dibuka dan di-screenshot untuk laporan.
 
-### Sub-Step C-2: Persona & In-Context Learning (`chatbot_v2.txt` & `fewshot_v2.json`)
+### Sub-Step C-2: Persona & In-Context Learning (`chatbot_v2.txt` & `fewshot_v2.json`) — [STATUS: SELESAI] ✅
 - **Katalog 11 Biro Resmi UMB**:
   - `BAP`: KRS, kuota kelas, nilai KHS, transkrip, wisuda (Gedung B Lt. 2)
-  - `ULT`: Surat aktif kuliah cap basah, legalisir ijazah fisik, peminjaman ruang (Gedung D Lt. Dasar)
+  - `ULT`: Surat aktif kuliah cap basah, legalisir ijazah fisik, pengantar riset/magang (Gedung D Lt. Dasar)
   - `BPM`: EDOM dosen, transparansi nilai, kepuasan mutu perkuliahan (Gedung Rektorat Lt. 3)
   - `BSP`: AC kelas, lift Menara Tower, meja kursi, toilet, parkir, satpam (Gedung C Lt. 1, Ext 2301)
-  - `BTI`: Server SIA, portal SSO, WiFi @UMB-Hotspot, reset password (Gedung Rektorat Lt. 2)
+  - `BTI`: Server SIA, portal SSO, WiFi @UMB-Hotspot, reset password, email student (Gedung Rektorat Lt. 2)
   - `BAK`: Pembayaran SPP/UKT, Virtual Account Bank, dispensasi cicilan (Gedung Rektorat Lt. 2)
-  - `DITMAWA`: Ormawa/BEM/UKM, dana kegiatan, dispensasi lomba, SKP (Gedung D Lt. 1)
+  - `DITMAWA`: Ormawa/BEM/UKM, dana kegiatan, dispensasi lomba, SKP, beasiswa KIP-K (Gedung D Lt. 1)
   - `PPKS`: Pencegahan & penanganan kekerasan seksual, catcalling, intimidasi (Ruang Aman UMB, Hotline 24 Jam)
-  - `HUMAS`: Informasi resmi kampus, jadwal wisuda, customer care (Gedung Rektorat Lt. 2, Ruang R 213)
-  - `PERPUS`: Uji Turnitin resmi (20-25%), Surat Bebas Pustaka SKBP, e-journal (Menara Tower Lt. 5-6)
+  - `HUMAS`: Informasi resmi kampus, customer care osTicket, jadwal wisuda (Gedung Rektorat Lt. 2, Ruang R 213)
+  - `PERPUS`: Uji Turnitin resmi (20-25%), Surat Bebas Pustaka SKBP, e-journal ScienceDirect (Menara Tower Lt. 5-6)
   - `BKP`: Bimbingan karir, magang MSIB, konseling stres/burnout (Gedung Doktoral Lt. 1)
+- **Tone Mirroring**: Menyesuaikan gaya bahasa: santai (kating/sobat kampus), panik/marah (empati dulu baru solusi), formal (sopan dan profesional).
 
 ### Sub-Step C-3: Dynamic RAG Vector Grounding
 - Menghubungkan `ChatService.process_chat()` dengan fungsi `retrieve_relevant_sop()`.
 - Menghitung embedding query mahasiswa dalam waktu < 20ms.
-- Mengambil 2 potongan regulasi paling relevan dan menyuntikkannya sebagai konteks fakta.
+- Mengambil 2 potongan regulasi paling relevan dan menyuntikkannya sebagai konteks fakta otentik ke prompt LLM.
 
-### Sub-Step C-4: Semantic Fallback Engine
+### Sub-Step C-4: Semantic Fallback Engine (Anti-Kaku)
 - Menyingkirkan kode if-else string manual.
 - Menggunakan pencarian vektor semantik berbasis Cosine Similarity untuk mencocokkan intensi mahasiswa dengan 11 biro UMB.
-- Merangkai jawaban secara dinamis dengan menyebutkan nama gedung, lantai, dan jam operasional nyata.
+- Merangkai jawaban secara dinamis dengan menyebutkan nama gedung, lantai, dan jam operasional nyata dari SOP.
 
-### Sub-Step C-5: Test Suite & Validasi
-- Pengujian unit otomatis dengan pytest.
+### Sub-Step C-5: Test Suite, Validasi & Sinkronisasi Logbook Laporan
+- Pengujian unit otomatis dengan pytest (`backend/tests/test_chatbot_v2.py`).
 - Target: 100% test lulus, latensi stabil, zero hallucination.
+- Pencatatan seluruh metrik pengujian, akurasi, dan latensi ke `experiments/MASTER_RESEARCH_LOGBOOK.md` sebagai single source of truth untuk penulisan Bab 4 Laporan Tugas Akhir / Skripsi Tim KARMA.
