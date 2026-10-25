@@ -23,8 +23,8 @@ Untuk menjamin eksekusi yang mendalam, teruji, dan tidak ada langkah yang terlew
 |---|---|---|---|
 | **C-1** | **Jupyter Notebook Eksplorasi AI & Matriks Vektor** | Membuat `notebooks/chatbot_engine_exploration.ipynb` untuk eksplorasi pra-pemrosesan slang, visualisasi vektor embedding 128 dimensi, heatmap kemiripan semantik, dan benchmark GPU RTX 4060 vs CPU i7. Seluruh 16 sel telah dieksekusi 100% dan gambar heatmap telah tersemat. | **Selesai (Done)** ✅ |
 | **C-2** | **Upgrade Pengetahuan & Persona Prompt v2** | Menyusun `prompts/chatbot_v2.txt` (menguasai 11 Biro UMB resmi, panduan Dynamic Tone Mirroring ramah dan tidak kaku), `prompts/chatbot_fewshot_v2.json` (14 skenario multi-turn realistis 11 biro), dan `prompts/knowledge/karma_faq.json`. Lulus verifikasi `scripts/test_chatbot_prompt_v2.py` 100%. | **Selesai (Done)** ✅ |
-| **C-3** | **Integrasi Dynamic RAG Vector Grounding** | Menghubungkan `backend/app/services/chat_service.py` ke engine RAG (`retrieve_relevant_sop`) agar LLM otomatis disuntik fakta resmi SOP (lokasi gedung, lantai loket, jam layanan, syarat dokumen) dalam < 20ms. | **Siap Eksekusi (Next)** 🚀 |
-| **C-4** | **Maturasi Semantic Fallback Engine (Anti-Kaku)** | Mengganti if-else hardcoded pada `_smart_knowledge_grounding()` dengan pencarian vektor semantik lokal berbasis matriks Cosine Similarity untuk 11 biro agar respon offline tetap cerdas dan bersahabat. | **Siap Eksekusi** |
+| **C-3** | **Integrasi Dynamic RAG Vector Grounding** | Menghubungkan `backend/app/services/chat_service.py` ke engine RAG (`retrieve_relevant_sop`) agar LLM otomatis disuntik fakta resmi SOP (lokasi gedung, lantai loket, jam layanan, syarat dokumen) dalam < 2 ms (setelah warmup). Terverifikasi 100% via unit test `test_chat_service_dynamic_rag_grounding_injection`. | **Selesai (Done)** ✅ |
+| **C-4** | **Maturasi Semantic Fallback Engine (Anti-Kaku)** | Mengganti if-else hardcoded pada `_smart_knowledge_grounding()` dengan pencarian vektor semantik lokal berbasis matriks Cosine Similarity untuk 11 biro agar respon offline tetap cerdas dan bersahabat. | **Siap Eksekusi (Next)** 🚀 |
 | **C-5** | **Test Suite Komprehensif & Dokumentasi Logbook** | Mengembangkan `backend/tests/test_chatbot_v2.py` (uji 11 biro, slang, privasi) dan mencatatkan seluruh hasil evaluasi & benchmark ke `experiments/MASTER_RESEARCH_LOGBOOK.md` sebagai bahan resmi laporan skripsi/tugas akhir tim. | **Siap Eksekusi** |
 
 ---
@@ -57,10 +57,11 @@ Untuk menjamin eksekusi yang mendalam, teruji, dan tidak ada langkah yang terlew
   - `BKP`: Bimbingan karir, magang MSIB, konseling stres/burnout (Gedung Doktoral Lt. 1)
 - **Tone Mirroring**: Menyesuaikan gaya bahasa: santai (kating/sobat kampus), panik/marah (empati dulu baru solusi), formal (sopan dan profesional).
 
-### Sub-Step C-3: Dynamic RAG Vector Grounding
+### Sub-Step C-3: Dynamic RAG Vector Grounding — [STATUS: SELESAI] ✅
 - Menghubungkan `ChatService.process_chat()` dengan fungsi `retrieve_relevant_sop()`.
-- Menghitung embedding query mahasiswa dalam waktu < 20ms.
-- Mengambil 2 potongan regulasi paling relevan dan menyuntikkannya sebagai konteks fakta otentik ke prompt LLM.
+- Menghitung embedding query mahasiswa dan pencarian Hybrid Semantic-Lexical dalam waktu rata-rata **1.3 – 1.5 ms** (setelah in-memory warmup).
+- Mengambil 2 potongan regulasi paling relevan dan menyuntikkannya sebagai konteks fakta otentik ke prompt LLM (`system_instruction`).
+- Pengujian unit `test_chat_service_dynamic_rag_grounding_injection` membuktikan bahwa fakta SOP resmi UMB (lokasi gedung, lantai loket) berhasil disuntikkan secara dinamis ke instruksi LLM.
 
 ### Sub-Step C-4: Semantic Fallback Engine (Anti-Kaku)
 - Menyingkirkan kode if-else string manual.

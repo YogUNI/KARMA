@@ -16,6 +16,7 @@ from app.schemas.chat import (
 )
 from app.services.llm_provider import LLMProvider, LLMResponse, get_llm_provider
 from app.services.masking import mask_complaint
+from app.services.rag_service import format_sop_context_for_prompt, retrieve_relevant_sop
 
 logger = logging.getLogger(__name__)
 
@@ -75,16 +76,19 @@ class ChatService:
         self._fewshot_examples: Optional[List[Dict[str, Any]]] = None
 
     def _load_prompt_template(self) -> str:
-        """Memuat instruksi sistem utama dari prompts/chatbot_v1.txt."""
+        """Memuat instruksi sistem utama dari prompts/chatbot_v2.txt (fallback: chatbot_v1.txt)."""
         if self._prompt_template is None:
-            prompt_path = PROMPTS_DIR / "chatbot_v1.txt"
+            prompt_path = PROMPTS_DIR / "chatbot_v2.txt"
+            if not prompt_path.exists():
+                prompt_path = PROMPTS_DIR / "chatbot_v1.txt"
+
             if prompt_path.exists():
                 self._prompt_template = prompt_path.read_text(encoding="utf-8")
             else:
-                logger.warning(f"File {prompt_path} tidak ditemukan, menggunakan instruksi default.")
+                logger.warning(f"File prompt tidak ditemukan di {PROMPTS_DIR}, menggunakan instruksi default.")
                 self._prompt_template = (
-                    "Kamu adalah KARMA AI Assistant resmi Universitas Mercu Buana. "
-                    "Bantu mahasiswa memahami sistem KARMA dan 7 biro UMB (BSP, BAP, BPM, BTI, BAK, BIMA, PPKS). "
+                    "Kamu adalah KARMA AI Assistant resmi Universitas Mercu Buana (Sobat Kampus UMB). "
+                    "Bantu mahasiswa memahami sistem KARMA dan 11 biro resmi UMB (BSP, BAP, ULT, BPM, BTI, BAK, DITMAWA, PPKS, HUMAS, PERPUS, BKP). "
                     "Jawab dalam format JSON sesuai skema yang ditentukan."
                 )
         return self._prompt_template
@@ -105,36 +109,52 @@ class ChatService:
         return self._faq_knowledge
 
     def _load_fewshots(self) -> List[Dict[str, Any]]:
-        """Memuat exemplar multi-turn few-shot dari chatbot_fewshot_v1.json."""
+        """Memuat exemplar multi-turn few-shot dari chatbot_fewshot_v2.json (fallback: chatbot_fewshot_v1.json)."""
         if self._fewshot_examples is None:
-            fewshot_path = PROMPTS_DIR / "chatbot_fewshot_v1.json"
+            fewshot_path = PROMPTS_DIR / "chatbot_fewshot_v2.json"
+            if not fewshot_path.exists():
+                fewshot_path = PROMPTS_DIR / "chatbot_fewshot_v1.json"
+
             if fewshot_path.exists():
                 try:
                     self._fewshot_examples = json.loads(fewshot_path.read_text(encoding="utf-8"))
                 except Exception as e:
-                    logger.error(f"Gagal mem-parsing chatbot_fewshot_v1.json: {e}")
+                    logger.error(f"Gagal mem-parsing {fewshot_path.name}: {e}")
                     self._fewshot_examples = []
             else:
                 self._fewshot_examples = []
         return self._fewshot_examples
 
-    def _build_system_instruction(self) -> str:
-        """Menggabungkan instruksi persona, aturan anti-template, dan few-shot exemplars yang ringkas dan cepat."""
+    def _build_system_instruction(self, rag_context: Optional[str] = None) -> str:
+        """
+        Menggabungkan instruksi persona 11 biro UMB, aturan anti-template,
+        fakta otentik dari Dynamic RAG SOP UMB, dan few-shot exemplars yang ringkas.
+        """
         base_prompt = self._load_prompt_template()
         fewshots = self._load_fewshots()
 
-        fewshots_str = ""
+        context_parts = [base_prompt]
+
+        if rag_context:
+            context_parts.append(
+                f"\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"
+                f"FAKTA RESMI SOP KAMPUS UMB (GROUND TRUTH RUJUKAN REAL-TIME):\n"
+                f"━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"
+                f"Prioritaskan fakta lokasi gedung, lantai loket, dan prosedur operasional berikut dalam jawabanmu:\n\n"
+                f"{rag_context}\n"
+            )
+
         if fewshots:
             # Ambil maksimal 4 contoh representatif agar respon LLM cepat & tidak bloat
             compact_fewshots = fewshots[:4]
-            fewshots_str = (
+            context_parts.append(
                 f"\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"
                 f"CONTOH PERCAKAPAN IDEAL (CONCISE & FRIENDLY FEW-SHOTS):\n"
                 f"━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"
                 f"{json.dumps(compact_fewshots, ensure_ascii=False, indent=2)}\n"
             )
 
-        return f"{base_prompt}{fewshots_str}"
+        return "".join(context_parts)
 
     def _format_conversation_context(
         self,
@@ -786,22 +806,32 @@ class ChatService:
         # 1. PII Masking: pastikan privasi mahasiswa terlindungi dari kebocoran
         mask_result = mask_complaint(request.message)
         masked_user_message = mask_result.text_masked
+        normalized_query = normalize_query_text(masked_user_message)
 
-        # 2. Susun System Instruction & Context
-        system_instruction = self._build_system_instruction()
+        # 2. Dynamic RAG SOP Grounding (Pencarian Vektor Semantik 11 Biro UMB < 20ms)
+        rag_context = None
+        try:
+            sop_chunks = retrieve_relevant_sop(normalized_query, top_k=2)
+            if sop_chunks:
+                rag_context = format_sop_context_for_prompt(sop_chunks)
+        except Exception as rag_err:
+            logger.warning(f"Gagal mengambil potongan RAG SOP: {rag_err}, melanjutkan tanpa grounding RAG.")
+
+        # 3. Susun System Instruction & Context dengan injeksi RAG
+        system_instruction = self._build_system_instruction(rag_context=rag_context)
         formatted_prompt = self._format_conversation_context(
             current_message=masked_user_message,
             history=request.history,
             max_history=6,
         )
 
-        # 3. Panggil LLM Provider
+        # 4. Panggil LLM Provider
         try:
             llm_response: LLMResponse = await self.provider.generate(
                 prompt=formatted_prompt,
                 system_instruction=system_instruction,
                 use_cache=False,  # Selalu hasilkan respon dinamis non-templated untuk percakapan interaktif
-                prompt_version="chatbot_v1",
+                prompt_version="chatbot_v2",
                 text_masked=masked_user_message,
             )
             raw_content = llm_response.content
