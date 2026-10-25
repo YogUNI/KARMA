@@ -9,6 +9,7 @@ from app.db.session import get_db
 from app.db.models import Admin
 from app.schemas.admin import LoginRequest, LoginResponse, AdminProfileResponse
 from app.api.deps import get_current_admin
+from app.core.rate_limiter import rate_limit_login
 
 router = APIRouter(prefix="/auth", tags=["Auth"])
 
@@ -16,6 +17,7 @@ router = APIRouter(prefix="/auth", tags=["Auth"])
 @router.post(
     "/login",
     response_model=LoginResponse,
+    dependencies=[Depends(rate_limit_login)],
     summary="Login Admin Biro / Super Admin Kampus UMB",
     description="Memvalidasi email dan kata sandi petugas biro, lalu menerbitkan JWT Bearer Token.",
 )

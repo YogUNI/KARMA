@@ -13,6 +13,8 @@ from app.schemas.complaint import (
 )
 from app.services.complaint_service import create_and_process_complaint
 
+from app.core.rate_limiter import rate_limit_complaints, rate_limit_status
+
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/complaints", tags=["Complaints"])
@@ -22,6 +24,7 @@ router = APIRouter(prefix="/complaints", tags=["Complaints"])
     "",
     response_model=ComplaintCreateResponse,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(rate_limit_complaints)],
     summary="Kirim aspirasi / keluhan mahasiswa baru",
     description="Menerima teks keluhan mentah, melakukan penyamaran identitas PII, menjalankan triase AI, dan mengembalikan tiket unik 8 karakter.",
 )
@@ -32,6 +35,8 @@ async def submit_complaint(
     try:
         complaint = await create_and_process_complaint(payload, db)
         return ComplaintCreateResponse(ticket_code=complaint.ticket_code)
+    except HTTPException:
+        raise
     except Exception as exc:
         logger.error(f"Error saat submit keluhan: {exc}")
         raise HTTPException(
@@ -44,6 +49,7 @@ async def submit_complaint(
     "/{ticket_code}/status",
     response_model=ComplaintStatusResponse,
     status_code=status.HTTP_200_OK,
+    dependencies=[Depends(rate_limit_status)],
     summary="Cek status tiket keluhan mahasiswa",
     description="Mengembalikan status penanganan keluhan dan draf balasan resmi (hanya yang telah disetujui admin).",
 )

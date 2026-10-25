@@ -184,7 +184,23 @@ class LLMProvider(abc.ABC):
             if cached_resp is not None:
                 return cached_resp
 
-        # 2. Panggilan API dengan Exponential Backoff untuk 429/5xx
+        # 2. Periksa Batas Harian Pemanggilan LLM (LLM_DAILY_LIMIT - T-43.1)
+        if self.provider_name != "mock":
+            from app.core.rate_limiter import llm_budget_tracker
+            if not llm_budget_tracker.can_call():
+                logger.warning(
+                    f"[LLM_DAILY_LIMIT] Batas kuota harian panggilan AI ({llm_budget_tracker.limit}) tercapai. "
+                    "Menghentikan panggilan eksternal untuk mencegah lonjakan biaya."
+                )
+                return LLMResponse(
+                    content="",
+                    provider=self.provider_name,
+                    model_name=self.model_name,
+                    latency_ms=0,
+                    error="LLM_DAILY_LIMIT_EXCEEDED: Batas harian panggilan AI telah tercapai.",
+                )
+
+        # 3. Panggilan API dengan Exponential Backoff untuk 429/5xx
         attempt = 0
         backoff_delay = 1.0  # detik
         last_error = None
@@ -195,6 +211,11 @@ class LLMProvider(abc.ABC):
                 response = await self._call_api(prompt, system_instruction)
                 latency_ms = int((time.perf_counter() - start_time) * 1000)
                 response.latency_ms = latency_ms
+
+                # Catat kuota harian bila sukses
+                if self.provider_name != "mock" and not response.error:
+                    from app.core.rate_limiter import llm_budget_tracker
+                    llm_budget_tracker.record_call()
 
                 # Simpan ke cache bila sukses
                 if use_cache and self.cache and not response.error:

@@ -83,7 +83,7 @@
 | T-42.1 | API ringkasan dan tren | E2 | Agen | Penting | M4 | 7 | Yoga 1j | T-41.1 | todo |  |
 | T-42.2 | API cluster | E2 | Agen | Penting | M4 | 7 | Yoga 0.75j | T-34.2, T-41.1 | todo |  |
 | **T-43** | **Hardening API** | E2 | — | — | — | — | — | — | paket | selesai jika semua sub-tugas selesai |
-| T-43.1 | Rate limit dan batas harian LLM | E2 | Agen | Inti | M3 | 7 | Lukman 1.5j | T-39 | todo |  |
+| T-43.1 | Rate limit dan batas harian LLM | E2 | Agen | Inti | M3 | 7 | Lukman / Yoga | T-39 | done | Rate limiter per IP (10 req kirim, 30 req status, 5 req login) + LLMBudgetTracker batas harian, 7/7 tes unit lulus |
 | T-67 | Enkripsi kontak opsional | E2 | Agen | Penting | M4 | 7 | Haikal 1.5j | T-39 | todo |  |
 | T-38.2 | Pipeline lengkap (embedding, duplikat, balasan, fallback) | E2 | Agen | Inti | M4 | 7 | Lukman 2.5j | T-25.2, T-34.2, T-36.1, T-23.2 | todo |  |
 | T-66 | Ukur latensi ujung ke ujung dan putuskan sinkron/background | E2 | Campuran | Penting | M4 | 7-8 | Lukman 1j | T-38.2 | todo |  |
