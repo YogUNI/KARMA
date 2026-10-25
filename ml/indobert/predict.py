@@ -17,6 +17,12 @@ from pathlib import Path
 from typing import Dict, Any, List, Optional, Union
 
 import torch
+if hasattr(torch, 'accelerator'):
+    try:
+        torch.accelerator.current_accelerator()
+    except Exception:
+        torch.accelerator.current_accelerator = lambda: None
+
 import torch.nn.functional as F
 import numpy as np
 from transformers import AutoTokenizer, AutoModelForSequenceClassification
@@ -122,7 +128,15 @@ class IndoBertPredictor:
             ignore_mismatched_sizes=True
         )
         
-        self.model.to(self.device)
+        try:
+            self.model.to(self.device)
+        except Exception as e:
+            if "out of memory" in str(e).lower() or "cuda" in str(e).lower():
+                logger.warning(f"CUDA device {self.device} tidak tersedia atau VRAM penuh ({e}). Beralih otomatis ke CPU.")
+                self.device = "cpu"
+                self.model.to("cpu")
+            else:
+                raise e
         self.model.eval()
 
     def predict(self, text: str, top_k: int = 3) -> Dict[str, Any]:
