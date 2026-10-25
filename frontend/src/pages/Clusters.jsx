@@ -6,17 +6,32 @@ import Button from '../components/Button';
 import { CategoryBadge } from '../components/Badges';
 import { LoadingState, ErrorState } from '../components/States';
 import { api } from '../lib/api';
+import { useAuth } from '../lib/auth';
+
+const BIRO_FILTER_OPTIONS = [
+  { code: 'ALL', label: 'Semua Biro' },
+  { code: 'BSP', label: 'BSP (Sarpras)' },
+  { code: 'BAP', label: 'BAP (Akademik)' },
+  { code: 'BPM', label: 'BPM (Mutu Dosen)' },
+  { code: 'BTI', label: 'BTI (Sistem SIA)' },
+  { code: 'BAK', label: 'BAK (Keuangan)' },
+  { code: 'DITMAWA', label: 'DITMAWA (Kemahasiswaan)' },
+  { code: 'PPKS', label: 'Satgas PPKS' },
+];
 
 export default function Clusters() {
+  const { adminUser } = useAuth();
+  const isBiroOfficer = adminUser?.role === 'biro_officer' || (adminUser?.biro && adminUser?.biro !== 'ALL');
+  const [selectedBiro, setSelectedBiro] = useState(isBiroOfficer ? adminUser.biro : 'ALL');
   const [clusters, setClusters] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
 
-  const loadClusters = async () => {
+  const loadClusters = async (biroTarget = selectedBiro) => {
     setIsLoading(true);
     setError('');
     try {
-      const data = await api.getClusters();
+      const data = await api.getClusters(biroTarget);
       setClusters(data);
     } catch (err) {
       setError(err.message || 'Gagal memuat data klaster keluhan.');
@@ -26,8 +41,14 @@ export default function Clusters() {
   };
 
   useEffect(() => {
-    loadClusters();
-  }, []);
+    if (isBiroOfficer && adminUser?.biro) {
+      setSelectedBiro(adminUser.biro);
+    }
+  }, [adminUser, isBiroOfficer]);
+
+  useEffect(() => {
+    loadClusters(selectedBiro);
+  }, [selectedBiro]);
 
   if (isLoading) {
     return (
@@ -81,6 +102,27 @@ export default function Clusters() {
             </Button>
           </Link>
         </div>
+
+        {/* Biro Filter Bar for Multi-Tenant Control */}
+        {!isBiroOfficer && (
+          <div className="flex flex-wrap items-center gap-2 bg-white p-3.5 rounded-2xl border border-slate-200 shadow-2xs">
+            <span className="text-xs font-mono font-bold text-slate-500 uppercase px-2">Filter Biro:</span>
+            {BIRO_FILTER_OPTIONS.map((opt) => (
+              <button
+                key={opt.code}
+                type="button"
+                onClick={() => setSelectedBiro(opt.code)}
+                className={`px-3 py-1.5 rounded-xl text-xs font-heading font-bold transition-all cursor-pointer ${
+                  selectedBiro === opt.code
+                    ? 'bg-indigo-600 text-white shadow-soft-xs font-extrabold scale-105'
+                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        )}
 
         {/* ============================================================== */}
         {/* DAFTAR KLASTER TOPIK DOCKET */}

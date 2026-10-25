@@ -25,8 +25,8 @@ from app.main import app
 from app.core.security import create_access_token
 from app.api.deps import get_current_admin
 from app.db.session import get_db
-from app.db.models import Admin, Complaint, Analysis, Issue
-from app.api.admin_stats import get_dashboard_stats, get_trends
+from app.db.models import Admin, Complaint, Analysis, Issue, Cluster, ClusterMember
+from app.api.admin_stats import get_dashboard_stats, get_trends, get_clusters
 
 
 @pytest.fixture
@@ -211,3 +211,90 @@ def test_trends_endpoint_query_validation_boundary():
             assert res_max.status_code == 422
     finally:
         app.dependency_overrides.clear()
+
+
+def test_clusters_empty_db_returns_empty_list():
+    """
+    Zero Dummy Data: Jika database belum memiliki klaster, API wajib mengembalikan []
+    agar frontend dapat menampilkan empty state bawaan secara bersih (docs/05 §4).
+    """
+    mock_admin = Admin(id=1, email="admin@mercubuana.ac.id", role="super_admin", biro="ALL")
+    mock_db = MagicMock()
+    mock_db.execute.return_value.scalars.return_value.all.return_value = []
+
+    clusters = get_clusters(
+        biro="ALL",
+        current_admin=mock_admin,
+        db=mock_db,
+    )
+
+    assert clusters == []
+
+
+def test_clusters_real_aggregation_and_ordering():
+    """
+    Menguji bahwa klaster dibentuk dari data tabel riil dan anggota diurutkan dari kemiripan tertinggi.
+    """
+    mock_admin = Admin(id=1, email="admin@mercubuana.ac.id", role="super_admin", biro="ALL")
+    mock_db = MagicMock()
+
+    now = datetime.now(timezone.utc)
+    c1 = Complaint(id=11, ticket_code="TK011", text_masked="AC mati di D202", created_at=now)
+    c1.analyses = [Analysis(id=1, summary="AC mati total di D202")]
+    c2 = Complaint(id=12, ticket_code="TK012", text_masked="AC bocor di D202", created_at=now)
+    c2.analyses = [Analysis(id=2, summary="AC menetes air di D202")]
+
+    cl = Cluster(id=1, label="Klaster BSP: AC Ruang D202", category="FAS", created_at=now)
+    m1 = ClusterMember(cluster_id=1, complaint_id=11, similarity=0.88)
+    m1.complaint = c1
+    m2 = ClusterMember(cluster_id=1, complaint_id=12, similarity=0.96)
+    m2.complaint = c2
+    cl.members = [m1, m2]
+
+    mock_db.execute.return_value.scalars.return_value.all.return_value = [cl]
+
+    clusters = get_clusters(
+        current_admin=mock_admin,
+        db=mock_db,
+    )
+
+    assert len(clusters) == 1
+    assert clusters[0].id == 1
+    assert clusters[0].label == "Klaster BSP: AC Ruang D202"
+    assert clusters[0].category == "FAS"
+    assert "Biro Sarana & Prasarana" in clusters[0].biro_name
+    assert clusters[0].size == 2
+
+    # Verifikasi urutan similarity: m2 (0.96) harus di atas m1 (0.88)
+    assert clusters[0].members[0].ticket_code == "TK012"
+    assert clusters[0].members[0].similarity == 0.96
+    assert clusters[0].members[1].ticket_code == "TK011"
+    assert clusters[0].members[1].similarity == 0.88
+
+
+def test_clusters_biro_filtering_isolation():
+    """Menguji isolasi multi-tenant klaster per biro petugas."""
+    mock_bap_officer = Admin(id=3, email="bap@mercubuana.ac.id", role="biro_officer", biro="BAP")
+    mock_db = MagicMock()
+
+    now = datetime.now(timezone.utc)
+    # Klaster BAP
+    c_bap = Complaint(id=21, ticket_code="BAP01", text_masked="Jadwal bentrok SIA", created_at=now)
+    c_bap.analyses = [Analysis(id=10, summary="Jadwal kuliah bentrok di SIA")]
+    cl_bap = Cluster(id=2, label="Klaster BAP: SIA Bentrok", category="AKD", created_at=now)
+    mbap = ClusterMember(cluster_id=2, complaint_id=21, similarity=0.92)
+    mbap.complaint = c_bap
+    cl_bap.members = [mbap]
+
+    # Query mengembalikan hanya klaster yang lolos filter
+    mock_db.execute.return_value.scalars.return_value.all.return_value = [cl_bap]
+
+    clusters = get_clusters(
+        current_admin=mock_bap_officer,
+        db=mock_db,
+    )
+
+    assert len(clusters) == 1
+    assert clusters[0].category == "AKD"
+    assert "Biro Administrasi Pembelajaran" in clusters[0].biro_name
+

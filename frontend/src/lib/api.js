@@ -268,10 +268,11 @@ export const api = {
     }
   },
 
-  getClusters: async () => {
+  getClusters: async (biro = null) => {
     if (FORCE_MOCK) return mockApi.getClusters();
     try {
-      return await realRequest('/admin/clusters', { timeout: 15000 });
+      const biroParam = biro && biro !== 'ALL' ? `?biro=${encodeURIComponent(biro)}` : '';
+      return await realRequest(`/admin/clusters${biroParam}`, { timeout: 15000 });
     } catch (err) {
       if (FORCE_MOCK || err.message?.includes('Failed to parse URL') || err.message?.includes('503')) {
         console.warn('Real API clusters error, fallback to mock:', err.message);

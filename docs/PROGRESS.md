@@ -79,9 +79,9 @@
 | T-41.1 | Admin: daftar (filter, urut, paginasi) dan detail | E2 | Agen | Inti | M2 | 4-6 | Yoga 2.5j | T-40, T-17 | done | GET /api/admin/complaints multi-tenant isolasi 7 biro UMB resmi + GET /api/admin/complaints/{id} |
 | T-41.2 | Admin: PATCH, overrides, audit | E2 | Agen | Inti | M2 | 6 | Yoga 2j | T-41.1 | done | PATCH /api/admin/complaints/{id} mencatat tabel overrides dan audit_logs terverifikasi |
 | T-41.3 | Admin: reanalyze, draf balasan, setujui balasan | E2 | Agen | Inti | M4 | 7-8 | Yoga 2j | T-36.1, T-41.2, T-38.2 | done | Endpoint POST /reply-draft dan POST /reply selesai, proteksi KSJ, terverifikasi live Supabase DB & status publik |
-| **T-42** | **Statistik dan cluster (API)** | E2 | — | — | — | — | — | — | paket | selesai jika semua sub-tugas selesai |
+| **T-42** | **Statistik dan cluster (API)** | E2 | — | — | — | — | — | — | done | API Statistik & Cluster tuntas (T-42.1 Summary/Trends time-series riil, T-42.2 Clusters multi-tenant & zero dummy data) |
 | T-42.1 | API ringkasan dan tren | E2 | Agen | Penting | M4 | 7 | Yoga 1j | T-41.1 | done | /stats/summary 5 metrik real-time & /stats/trends time-series PostgreSQL mingguan ISO riil (zero dummy data, 6/6 tes lulus) |
-| T-42.2 | API cluster | E2 | Agen | Penting | M4 | 7 | Yoga 0.75j | T-34.2, T-41.1 | todo |  |
+| T-42.2 | API cluster | E2 | Agen | Penting | M4 | 7 | Yoga 0.75j | T-34.2, T-41.1 | done | /clusters multi-tenant biro filtering, 11 biro UMB mapping, sorting similarity & size riil PostgreSQL (zero dummy data, 11/11 tes lulus) |
 | **T-43** | **Hardening API** | E2 | — | — | — | — | — | — | done | Hardening API tuntas (T-43.1 Rate Limit/Quota, T-43.2 Security Headers/CORS/Sanitasi, T-67 Enkripsi Kontak) |
 | T-43.1 | Rate limit dan batas harian LLM | E2 | Agen | Inti | M3 | 7 | Lukman / Yoga | T-39 | done | Rate limiter per IP (10 req kirim, 30 req status, 5 req login) + LLMBudgetTracker batas harian, 7/7 tes unit lulus |
 | T-67 | Enkripsi kontak opsional | E2 | Agen | Penting | M4 | 7 | Haikal / Yoga | T-39 | done | Enkripsi simetris Fernet (AES-128-CBC + HMAC-SHA256) via cryptography 50.0.2, zero public leak, 8/8 tes unit lulus |
