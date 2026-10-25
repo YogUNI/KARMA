@@ -1,4 +1,5 @@
 import json
+import httpx
 import pytest
 import shutil
 import tempfile
@@ -153,3 +154,51 @@ def test_gemini_provider_multi_key_parsing(temp_cache_dir):
     gemini = GeminiProvider(api_key="key1, key2 , key3", cache=cache)
     assert gemini.api_keys == ["key1", "key2", "key3"]
     assert gemini.api_key == "key1"
+
+
+def test_gemini_provider_multi_model_cascade_candidates(temp_cache_dir):
+    cache = DiskCache(cache_dir=temp_cache_dir)
+    gemini = GeminiProvider(api_key="fake-key", model_name="gemini-3.5-flash", cache=cache)
+    assert "gemini-3.5-flash" in gemini.candidate_models
+    assert "gemini-flash-lite-latest" in gemini.candidate_models
+
+
+@pytest.mark.asyncio
+async def test_gemini_provider_auto_failover_on_503(monkeypatch, temp_cache_dir):
+    from unittest.mock import MagicMock
+    cache = DiskCache(cache_dir=temp_cache_dir)
+    gemini = GeminiProvider(api_key="fake-key", model_name="gemini-3.5-flash", cache=cache)
+
+    calls = []
+
+    class MockResponse:
+        def __init__(self, status_code, json_data, text=""):
+            self.status_code = status_code
+            self._json_data = json_data
+            self.text = text
+            self.request = MagicMock()
+
+        def json(self):
+            return self._json_data
+
+        def raise_for_status(self):
+            if self.status_code >= 400:
+                raise httpx.HTTPStatusError("Error", request=self.request, response=self)
+
+    async def mock_post(client, url, *args, **kwargs):
+        calls.append(url)
+        if "gemini-3.5-flash" in str(url):
+            return MockResponse(503, {}, "This model is currently experiencing high demand")
+        else:
+            return MockResponse(200, {
+                "candidates": [{"content": {"parts": [{"text": "Hasil failover sukses"}]}}],
+                "usageMetadata": {"promptTokenCount": 10, "candidatesTokenCount": 15}
+            })
+
+    monkeypatch.setattr(httpx.AsyncClient, "post", mock_post)
+
+    resp = await gemini.generate(prompt="uji failover", text_masked="uji", use_cache=False)
+    assert resp.error is None
+    assert resp.content == "Hasil failover sukses"
+    assert resp.model_name == "gemini-flash-lite-latest"
+    assert len(calls) >= 2

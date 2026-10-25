@@ -374,17 +374,19 @@ class GeminiProvider(LLMProvider):
         timeout_seconds: Optional[int] = None,
         cache: Optional[DiskCache] = None,
     ):
-        raw_model = model_name or settings.LLM_MODEL or "gemini-3.8-flash"
-        # Normalisasi model lama/deprecated ke model aktif yang didukung Google API
+        raw_model = model_name or settings.LLM_MODEL or "gemini-3.5-flash"
+        # Normalisasi model lama/deprecated ke model aktif stabil
         deprecated_models = {
-            "gemini-1.5-flash": "gemini-3.8-flash",
-            "gemini-1.5-pro": "gemini-3.8-flash",
-            "gemini-2.0-flash": "gemini-3.8-flash",
-            "gemini-2.5-flash": "gemini-3.8-flash",
+            "gemini-1.5-flash": "gemini-3.5-flash",
+            "gemini-1.5-pro": "gemini-3.5-flash",
+            "gemini-2.0-flash": "gemini-3.5-flash",
+            "gemini-2.5-flash": "gemini-3.5-flash",
+            "gemini-3.7-flash": "gemini-3.5-flash",
+            "gemini-3.8-flash": "gemini-3.5-flash",
         }
         model = deprecated_models.get(raw_model, raw_model)
         if model != raw_model:
-            logger.info(f"Model '{raw_model}' dialihkan otomatis ke '{model}' (model aktif).")
+            logger.info(f"Model '{raw_model}' dialihkan otomatis ke '{model}' (model aktif dan stabil).")
 
         temp = temperature if temperature is not None else settings.LLM_TEMPERATURE
         max_tok = max_tokens if max_tokens is not None else settings.LLM_MAX_TOKENS
@@ -397,6 +399,16 @@ class GeminiProvider(LLMProvider):
             timeout_seconds=timeout,
             cache=cache,
         )
+
+        # Multi-Model Failover Cascade (Zero 503 Architecture):
+        # Model primer diprioritaskan, jika Google mengalami 503 / demand spike,
+        # sistem secara otomatis langsung mencoba model sekunder tanpa jeda waktu.
+        candidates = [model]
+        for backup_m in ["gemini-3.5-flash", "gemini-flash-lite-latest", "gemini-3.8-flash"]:
+            if backup_m not in candidates:
+                candidates.append(backup_m)
+        self.candidate_models = candidates
+
         # Inisialisasi pool API key (mendukung single key, comma-separated keys, dan GEMINI_API_KEY_2)
         raw_keys: list[str] = []
         if api_key is not None:
@@ -427,8 +439,6 @@ class GeminiProvider(LLMProvider):
             raise ValueError(
                 "GEMINI_API_KEY belum disetel. Isi GEMINI_API_KEY di file .env lokal Anda."
             )
-
-        url = f"{self.base_url}/models/{self.model_name}:generateContent"
 
         # Format request payload sesuai Google Gemini REST API v1beta
         contents = [
@@ -464,29 +474,70 @@ class GeminiProvider(LLMProvider):
 
         total_keys = len(self.api_keys)
         data = None
+        used_model = self.model_name
+        last_exception = None
 
-        for offset in range(total_keys):
-            current_idx = (self.active_key_index + offset) % total_keys
-            current_key = self.api_keys[current_idx]
-            params = {"key": current_key}
+        # Failover Cascade antar-model: jika model mengalami 503/demand spike atau timeout,
+        # sistem secara otomatis langsung mencoba model kandidat berikutnya.
+        for model_candidate in self.candidate_models:
+            url = f"{self.base_url}/models/{model_candidate}:generateContent"
+            model_succeeded = False
 
-            async with httpx.AsyncClient(timeout=self.timeout_seconds) as client:
-                response = await client.post(url, params=params, json=payload)
-                if response.status_code == 429 and ("RESOURCE_EXHAUSTED" in response.text or "exceeded your current quota" in response.text):
-                    if total_keys > 1 and offset < total_keys - 1:
-                        next_idx = (current_idx + 1) % total_keys
-                        logger.warning(
-                            f"Gemini API key #{current_idx + 1} kuota habis (429 RESOURCE_EXHAUSTED). "
-                            f"Otomatis beralih ke key #{next_idx + 1}..."
-                        )
-                        self.active_key_index = next_idx
-                        continue
-                    else:
+            for offset in range(total_keys):
+                current_idx = (self.active_key_index + offset) % total_keys
+                current_key = self.api_keys[current_idx]
+                params = {"key": current_key}
+
+                try:
+                    async with httpx.AsyncClient(timeout=self.timeout_seconds) as client:
+                        response = await client.post(url, params=params, json=payload)
+
+                        # Jika 429 kuota habis (RESOURCE_EXHAUSTED), coba rotasi key
+                        if response.status_code == 429 and ("RESOURCE_EXHAUSTED" in response.text or "exceeded your current quota" in response.text):
+                            if total_keys > 1 and offset < total_keys - 1:
+                                next_idx = (current_idx + 1) % total_keys
+                                logger.warning(
+                                    f"Gemini API key #{current_idx + 1} kuota habis (429). "
+                                    f"Beralih ke key #{next_idx + 1}..."
+                                )
+                                self.active_key_index = next_idx
+                                continue
+
+                        # Jika Google mengembalikan 503 (demand spike) atau 404 (deprecated) atau 500/502/504
+                        if response.status_code in (503, 502, 504, 404):
+                            logger.warning(
+                                f"Model '{model_candidate}' sedang sibuk di Google (HTTP {response.status_code}). "
+                                f"Melakukan auto-failover ke model kandidat berikutnya..."
+                            )
+                            last_exception = httpx.HTTPStatusError(
+                                f"HTTP {response.status_code}: {response.text}",
+                                request=response.request,
+                                response=response,
+                            )
+                            break  # Coba model berikutnya di candidate_models
+
                         response.raise_for_status()
-                response.raise_for_status()
-                data = response.json()
-                self.active_key_index = current_idx
+                        data = response.json()
+                        self.active_key_index = current_idx
+                        used_model = model_candidate
+                        model_succeeded = True
+                        break
+
+                except (httpx.TimeoutException, httpx.RequestError) as net_err:
+                    logger.warning(
+                        f"Panggilan ke model '{model_candidate}' timeout/network error: {net_err}. "
+                        "Mencoba model backup berikutnya..."
+                    )
+                    last_exception = net_err
+                    break
+
+            if model_succeeded:
                 break
+
+        if not data:
+            if last_exception:
+                raise last_exception
+            raise RuntimeError("Seluruh model dan API key dalam failover cascade gagal.")
 
         # Ekstraksi respons teks dari struktur candidates Gemini
         content_text = ""
@@ -511,7 +562,7 @@ class GeminiProvider(LLMProvider):
         return LLMResponse(
             content=content_text,
             provider=self.provider_name,
-            model_name=self.model_name,
+            model_name=used_model,
             latency_ms=0,
             tokens_in=tokens_in,
             tokens_out=tokens_out,
