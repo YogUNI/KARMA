@@ -342,6 +342,23 @@ plt.close()
 
 c8_source = [
     "# Cell 8: PyTorch CUDA Matrix Multiplication (torch.matmul) & Heatmap 11 Biro",
+    "device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')",
+    "",
+    "# Profil semantik canonical 11 biro resmi UMB",
+    "BIRO_PROFILES = {",
+    "    'BSP': 'Fasilitas fisik sarana dan prasarana kampus AC kelas mati lift menara tower proyektor lampu toilet meja kursi kebersihan parkir satpam pos gerbang gedung C',",
+    "    'BAP': 'Administrasi pembelajaran KRS kuota kelas paralel jadwal bentrok KHS transkrip ijazah wisuda cuti akademik registrasi semester gedung B',",
+    "    'ULT': 'Unit Layanan Terpadu loket legalisir ijazah fisik cetak surat aktif kuliah cap basah peminjaman ruang kelas seminar gedung D lantai dasar',",
+    "    'BTI': 'Teknologi informasi server portal SIA down error SSO wifi kampus hotspot email student reset password akun terkunci rektorat lantai dua',",
+    "    'BAK': 'Administrasi keuangan biaya kuliah tagihan SPP UKT virtual account bank dispensasi cicilan pembayaran denda rektorat lantai dua',",
+    "    'BPM': 'Penjaminan mutu kualitas dosen mengajar kedisiplinan dosen kosong tidak masuk transparansi penilaian ujian EDOM dekanat rektorat lantai tiga',",
+    "    'DITMAWA': 'Direktorat kemahasiswaan organisasi ormawa BEM HIMA UKM pencairan dana proposal kegiatan dispensasi izin lomba SKP beasiswa gedung D',",
+    "    'PPKS': 'Satgas pencegahan penanganan kekerasan seksual pelecehan catcalling perundungan bullying intimidasi relasi kuasa ruang aman kampus meruya',",
+    "    'HUMAS': 'Biro humas customer care informasi resmi kampus universitas jadwal wisuda siaran pers media sosial ruang R213 rektorat lantai dua',",
+    "    'PERPUS': 'Perpustakaan riset cek uji Turnitin batas toleransi 20 persen surat keterangan bebas pustaka SKBP peminjaman buku menara tower lantai lima enam',",
+    "    'BKP': 'Pusat karir bursa kerja magang MSIB konseling psikologi mahasiswa stres depresi burnout lab psikologi gedung doktoral lantai satu'",
+    "}",
+    "",
     "biro_names = list(BIRO_PROFILES.keys())",
     "query_labels = [tc[0] for tc in test_cases]",
     "",
@@ -360,7 +377,7 @@ c8_source = [
     "sim_matrix_np = sim_matrix_gpu.cpu().numpy()",
     "",
     "print(f'[INFO] Bentuk Matriks Kemiripan : {sim_matrix_gpu.shape}')",
-    "print(f'[INFO] Latensi Matmul GPU (CUDA): {t_matmul:.4f} ms')\\n",
+    "print(f'[INFO] Latensi Matmul GPU (CUDA): {t_matmul:.4f} ms\\n')",
     "for i, ql in enumerate(query_labels):",
     "    best_idx = int(np.argmax(sim_matrix_np[i]))",
     "    print(f' -> {ql:<25} => Disposisi Terbaik: [{biro_names[best_idx]}] (Skor: {sim_matrix_np[i][best_idx]:.4f})')",
@@ -605,7 +622,7 @@ notebook_content = {
             "## 3. Representasi Bahasa ke Angka: Vektor Embedding 128-Dimensi pada GPU",
             "Secara matematis, komputer membaca kalimat bukan sebagai teks, melainkan sebagai **titik koordinat dalam ruang vektor 128 dimensi**:",
             "$$\\mathbf{v} = [v_1, v_2, \\dots, v_{128}]^T \\in \\mathbb{R}^{128}$$",
-            "Vektor ini dinormalisasi ke satuan bola (*unit sphere*) sehingga $\| \\mathbf{v} \\|_2 = \\sqrt{\\sum_{i=1}^{128} v_i^2} = 1.0$."
+            r"Vektor ini dinormalisasi ke satuan bola (*unit sphere*) sehingga $\|\mathbf{v}\|_2 = \sqrt{\sum_{i=1}^{128} v_i^2} = 1.0$."
         ]),
         make_code_cell(4, c6_source, stdout_text=c6_stdout, images_b64=[img1_b64]),
         make_markdown_cell([
