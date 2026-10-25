@@ -254,10 +254,11 @@ export const api = {
     }
   },
 
-  getTrends: async (weeks) => {
+  getTrends: async (weeks = 8, biro = null) => {
     if (FORCE_MOCK) return mockApi.getTrends(weeks);
     try {
-      return await realRequest(`/admin/stats/trends?weeks=${weeks || 8}`, { timeout: 15000 });
+      const biroParam = biro && biro !== 'ALL' ? `&biro=${encodeURIComponent(biro)}` : '';
+      return await realRequest(`/admin/stats/trends?weeks=${weeks || 8}${biroParam}`, { timeout: 15000 });
     } catch (err) {
       if (FORCE_MOCK || err.message?.includes('Failed to parse URL') || err.message?.includes('503')) {
         console.warn('Real API trends error, fallback to mock:', err.message);

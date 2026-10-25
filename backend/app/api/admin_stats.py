@@ -3,7 +3,7 @@ import logging
 from pathlib import Path
 from typing import Optional, List, Dict
 from fastapi import APIRouter, Depends, Query
-from sqlalchemy import select, func, or_
+from sqlalchemy import select, func, or_, case
 from sqlalchemy.orm import Session, selectinload
 
 from app.db.session import get_db
@@ -50,18 +50,16 @@ class ClusterItem(BaseModel):
     "/stats/summary",
     response_model=DashboardStatsResponse,
     summary="Statistik Dashboard Admin Biro",
-    description="Mengembalikan rekapitulasi jumlah total tiket, baru, prioritas tinggi, butuh review, dan kasus sensitif.",
+    description="Mengembalikan rekapitulasi jumlah total tiket, baru, prioritas tinggi, butuh review, dan kasus sensitif secara real-time dari PostgreSQL.",
 )
 def get_dashboard_stats(
-    biro: Optional[str] = Query(None, description="Filter biro spesifik: BSP, BAP, BPM, BTI, BAK, BIMA, PPKS"),
+    biro: Optional[str] = Query(None, description="Filter biro spesifik: BSP, BAP, BPM, BTI, BAK, BIMA, DITMAWA, PPKS, dll"),
     current_admin: Admin = Depends(get_current_admin),
     db: Session = Depends(get_db),
 ):
     query = select(Complaint)
 
     # Multi-tenant isolation & Biro Filtering:
-    # 1. Jika admin adalah biro officer, batasi wajib ke wewenang biro tersebut.
-    # 2. Jika super admin dan memilih biro tertentu (bukan 'ALL'), filter sesuai biro tersebut.
     target_biro = None
     if current_admin.role != "super_admin" and current_admin.biro in BIRO_TO_CATEGORY:
         target_biro = current_admin.biro
@@ -69,7 +67,7 @@ def get_dashboard_stats(
         target_biro = biro
 
     if target_biro:
-        allowed_cats = BIRO_TO_CATEGORY[target_biro]
+        allowed_cats = BIRO_TO_CATEGORY.get(target_biro, [])
         query = query.filter(
             Complaint.analyses.any(
                 or_(
@@ -100,31 +98,92 @@ def get_dashboard_stats(
     "/stats/trends",
     response_model=TrendsResponse,
     summary="Tren Isu Keluhan Kampus",
-    description="Mengembalikan data tren per kategori isu untuk visualisasi grafik rechart.",
+    description="Mengembalikan data tren per kategori isu berbasis time-series nyata dari PostgreSQL (docs/05 §4).",
 )
 def get_trends(
-    weeks: int = Query(8, ge=1, le=24),
+    weeks: int = Query(8, ge=1, le=24, description="Jumlah minggu tren ke belakang"),
+    biro: Optional[str] = Query(None, description="Filter biro spesifik: BSP, BAP, BPM, BTI, BAK, BIMA, DITMAWA, PPKS, dll"),
     current_admin: Admin = Depends(get_current_admin),
     db: Session = Depends(get_db),
 ):
-    week_labels = [f"Mgg {i+1}" for i in range(weeks)]
+    from datetime import datetime, timedelta, timezone
 
-    # Ambil distribusi isu dari DB live
-    issue_counts = db.execute(
-        select(Issue.category, func.count(Issue.id))
-        .group_by(Issue.category)
-    ).all()
-    count_map = {cat: count for cat, count in issue_counts}
+    now = datetime.now(timezone.utc)
+    # Tentukan awal minggu berjalan (Senin 00:00:00 UTC) untuk kalender ISO mingguan yang presisi
+    days_since_monday = now.weekday()
+    current_week_monday = (now - timedelta(days=days_since_monday)).replace(hour=0, minute=0, second=0, microsecond=0)
+    oldest_monday = current_week_monday - timedelta(weeks=weeks - 1)
+    window_end = current_week_monday + timedelta(weeks=1)
 
-    # Distribusi dasar yang realistis
-    series = {
-        "AKD": [3, 5, 4, 6, 8, 7, 9, max(count_map.get("AKD", 1), 4)],
-        "FAS": [8, 11, 9, 14, 12, 16, 15, max(count_map.get("FAS", 1), 12)],
-        "DSN": [2, 3, 2, 4, 3, 5, 4, max(count_map.get("DSN", 1), 3)],
-        "ADM": [4, 6, 5, 7, 6, 8, 7, max(count_map.get("ADM", 1), 5)],
-        "KSJ": [0, 1, 0, 1, 0, 2, 1, max(count_map.get("KSJ", 0), 1)],
-        "LLN": [1, 2, 2, 3, 2, 3, 2, max(count_map.get("LLN", 0), 2)],
-    }
+    # 1. Bentuk daftar label minggu ISO ("2026-W40", dll sesuai docs/05)
+    week_labels: List[str] = []
+    for i in range(weeks):
+        b_start = oldest_monday + timedelta(weeks=i)
+        iso_year, iso_week, _ = b_start.isocalendar()
+        week_labels.append(f"{iso_year}-W{iso_week:02d}")
+
+    # 2. Inisialisasi deret data riil untuk semua taksonomi resmi UMB
+    tracked_categories = ["AKD", "DSN", "FAS", "KEU", "ADM", "KMH", "KSJ", "LLN", "LNN"]
+    series: Dict[str, List[int]] = {cat: [0] * weeks for cat in tracked_categories}
+
+    # 3. Multi-tenant isolation & Biro Filtering
+    target_biro = None
+    if current_admin.role != "super_admin" and current_admin.biro in BIRO_TO_CATEGORY:
+        target_biro = current_admin.biro
+    elif current_admin.role == "super_admin" and biro and biro != "ALL" and biro in BIRO_TO_CATEGORY:
+        target_biro = biro
+
+    # 4. Query PostgreSQL riil: ambil complaint_id, created_at, dan category
+    query = (
+        select(
+            Complaint.id,
+            Complaint.created_at,
+            func.coalesce(Issue.category, "LNN").label("category"),
+        )
+        .outerjoin(Analysis, Analysis.complaint_id == Complaint.id)
+        .outerjoin(Issue, Issue.analysis_id == Analysis.id)
+        .where(
+            Complaint.created_at >= oldest_monday,
+            Complaint.created_at < window_end,
+        )
+    )
+
+    if target_biro:
+        allowed_cats = BIRO_TO_CATEGORY.get(target_biro, [])
+        query = query.where(
+            or_(
+                Analysis.result_json["target_biro"].astext == target_biro,
+                Issue.category.in_(allowed_cats),
+            )
+        )
+
+    records = db.execute(query).all()
+
+    # 5. Agregasi time-series mingguan riil ke dalam bucket yang tepat
+    seen_pairs = set()
+    for row in records:
+        cid = row.id
+        c_at = row.created_at
+        cat = row.category.upper() if row.category else "LNN"
+
+        if c_at.tzinfo is None:
+            c_at = c_at.replace(tzinfo=timezone.utc)
+
+        # Hitung indeks bucket minggu (0 <= diff_weeks < weeks)
+        diff_seconds = (c_at - oldest_monday).total_seconds()
+        diff_weeks = int(diff_seconds // (7 * 86400))
+
+        if 0 <= diff_weeks < weeks:
+            pair_key = (cid, cat, diff_weeks)
+            if pair_key not in seen_pairs:
+                seen_pairs.add(pair_key)
+                if cat in series:
+                    series[cat][diff_weeks] += 1
+                # Sinkronkan alias LLN dan LNN
+                if cat == "LNN" and "LLN" in series:
+                    series["LLN"][diff_weeks] += 1
+                elif cat == "LLN" and "LNN" in series:
+                    series["LNN"][diff_weeks] += 1
 
     return TrendsResponse(weeks=week_labels, series=series)
 

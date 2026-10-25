@@ -55,7 +55,7 @@ export default function Dashboard() {
       const statsParams = biroCode && biroCode !== 'ALL' ? { biro: biroCode } : {};
       const [statsData, trendsData] = await Promise.all([
         api.getDashboardStats(statsParams),
-        api.getTrends(8),
+        api.getTrends(8, biroCode),
       ]);
       setStats(statsData);
       setTrends(trendsData);
