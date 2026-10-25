@@ -34,6 +34,7 @@ BIRO_SOP_FILE_MAP = {
     "PPKS": "sop_ppks_satgas.md",
     "HUMAS": "sop_humas_customer_care.md",
     "PERPUS": "sop_perpustakaan_riset.md",
+    "BKP": "sop_bkp_karir.md",
 }
 
 # Cache in-memory untuk dokumen chunk & vektor embedding (singleton)
