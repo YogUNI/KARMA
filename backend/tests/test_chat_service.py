@@ -8,7 +8,7 @@ from app.schemas.chat import (
     ChatResponse,
     ChatStartersResponse,
 )
-from app.services.chat_service import ChatService
+from app.services.chat_service import ChatService, BIRO_PROFILES
 from app.services.llm_provider import MockProvider, LLMResponse
 
 
@@ -206,4 +206,106 @@ async def test_chat_service_dynamic_rag_grounding_injection():
 
     # 3. Verifikasi prompt_version yang dikirim adalah chatbot_v2
     assert mock_provider.last_kwargs.get("prompt_version") == "chatbot_v2"
+
+
+class ErrorMockProvider(MockProvider):
+    """Mock Provider yang mensimulasikan kegagalan jaringan atau rate limit LLM API."""
+    async def generate(self, prompt: str, system_instruction: str = None, **kwargs) -> LLMResponse:
+        raise RuntimeError("Simulated LLM Provider Outage / 503 Service Unavailable")
+
+
+@pytest.mark.asyncio
+async def test_chat_service_semantic_fallback_all_bureaus():
+    """
+    Sub-Step C-4 Verification:
+    Menguji Semantic Fallback Engine (Cosine Similarity RAG) saat LLM provider offline.
+    Memastikan keluhan diarahkan dengan tepat ke 11 Biro Resmi UMB.
+    """
+    service = ChatService(provider=ErrorMockProvider())
+
+    test_cases = [
+        ("AC di gedung C lantai 2 mati dan lift menara macet", "BSP", "Gedung C Lantai 1"),
+        ("KRS bentrok di portal SIA kuota kelas penuh", "BAP", "Gedung B Lantai 2"),
+        ("butuh surat aktif kuliah cap basah untuk magang riset", "ULT", "Gedung D Lantai Dasar"),
+        ("dosen sering tidak masuk mengajar dan evaluasi EDOM", "BPM", "Gedung Rektorat Lantai 3"),
+        ("wifi kampus lemot dan lupa password akun portal SIA", "BTI", "Gedung Rektorat Lantai 2"),
+        ("dispensasi cicilan pembayaran tagihan SPP UKT kuliah", "BAK", "Gedung Rektorat Lantai 2"),
+        ("pengajuan proposal dana kegiatan UKM himpunan mahasiswa", "DITMAWA", "Gedung D Lantai 1"),
+        ("layanan customer care helpdesk osticket dan informasi publik universitas", "HUMAS", "Gedung Rektorat Lantai 2 Ruang 213"),
+        ("cek turnitin skripsi dan surat bebas perpustakaan skbp", "PERPUS", "Gedung Menara Tower Lantai 5 & 6"),
+        ("layanan bimbingan karir dan konseling psikologis stres kuliah", "BKP", "Gedung Doktoral Lantai 1"),
+    ]
+
+    for query, expected_biro, expected_loc in test_cases:
+        req = ChatRequest(session_id=f"fallback-test-{expected_biro.lower()}", message=query)
+        resp = await service.process_chat(req)
+
+        assert resp.detected_biro == expected_biro, f"Query '{query}' harus terdeteksi {expected_biro}, got {resp.detected_biro}"
+        assert BIRO_PROFILES[expected_biro]["location"] in resp.reply, f"Respon harus mencantumkan lokasi {BIRO_PROFILES[expected_biro]['location']}"
+        assert resp.quick_action is not None
+        assert f"biro={expected_biro}" in resp.quick_action.target_url or resp.quick_action.target_url == "/kirim"
+        assert len(resp.suggested_followups) >= 2
+
+
+@pytest.mark.asyncio
+async def test_chat_service_fallback_ppks_emergency():
+    """
+    Sub-Step C-4 Verification:
+    Menguji bahwa kasus pelecehan atau perundungan darurat langsung memicu respon PPKS
+    dengan nomor Hotline WA 24 Jam dan jaminan kerahasiaan whistleblower.
+    """
+    service = ChatService(provider=ErrorMockProvider())
+
+    req = ChatRequest(
+        session_id="fallback-test-ppks",
+        message="tolong min aku dilecehkan catcalling di dekat parkiran belakang",
+    )
+    resp = await service.process_chat(req)
+
+    assert resp.detected_biro == "PPKS"
+    assert resp.user_tone == "panik_marah"
+    assert "0811-9870-7757" in resp.reply
+    assert "Satgas PPKS" in resp.reply
+    assert resp.quick_action is not None
+    assert "wa.me/6281198707757" in resp.quick_action.target_url
+
+
+@pytest.mark.asyncio
+async def test_chat_service_fallback_tone_mirroring():
+    """
+    Sub-Step C-4 Verification:
+    Menguji Dynamic Tone Mirroring pada Semantic Fallback:
+    - panik_marah -> pembuka penuh empati dan menenangkan
+    - sarkas -> pembuka playful empati memahami kekecewaan
+    - formal -> pembuka sopan dan berstruktur
+    """
+    service = ChatService(provider=ErrorMockProvider())
+
+    # 1. Nada Panik / Marah
+    req_panik = ChatRequest(
+        session_id="tone-panik",
+        message="tolong woi parah banget ac mati panas gila mau pingsan di kelas",
+    )
+    resp_panik = await service.process_chat(req_panik)
+    assert resp_panik.user_tone == "panik_marah"
+    assert "Tenang dulu ya" in resp_panik.reply
+
+    # 2. Nada Sarkas
+    req_sarkas = ChatRequest(
+        session_id="tone-sarkas",
+        message="wah hebat sekali ya kampus bayar mahal ukt tapi lift menara mati mulu jalan kaki sehat kardio ya",
+    )
+    resp_sarkas = await service.process_chat(req_sarkas)
+    assert resp_sarkas.user_tone == "sarkas"
+    assert "Aduh, kebayang banget capek dan geregetannya" in resp_sarkas.reply
+
+    # 3. Nada Formal
+    req_formal = ChatRequest(
+        session_id="tone-formal",
+        message="Selamat siang bapak/ibu admin, mohon informasi mengenai ketentuan pengurusan surat aktif kuliah",
+    )
+    resp_formal = await service.process_chat(req_formal)
+    assert resp_formal.user_tone == "formal"
+    assert "Selamat datang" in resp_formal.reply or "Anda" in resp_formal.reply
+
 

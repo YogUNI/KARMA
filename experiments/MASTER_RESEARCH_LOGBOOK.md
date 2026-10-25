@@ -255,4 +255,37 @@ Berdasarkan bukti empiris di atas, KARMA mengimplementasikan **Arsitektur Hibrid
   **Kesimpulan:** Model IndoBERT mampu berjalan dengan latensi 2.98 ms di GPU laptop lokal, menghasilkan penghematan biaya operasional 100% (*zero API cost*), dan menjamin kedaulatan data privasi civitas akademika sesuai UU Perlindungan Data Pribadi.
 
 ---
+
+## 10. Chatbot AI Engine Maturation — RAG Grounding, Tone Mirroring & Semantic Fallback
+
+> **Dokumen Rencana:** `docs/25_CHATBOT_AI_ENGINE_MATURATION_PLAN.md`  
+> **Berkas Terkait:** `prompts/chatbot_v2.txt`, `prompts/chatbot_fewshot_v2.json`, `backend/app/services/chat_service.py`, `backend/app/services/rag_service.py`, `backend/tests/test_chat_service.py`
+
+### 10.1. Arsitektur Engine Chatbot "Sobat Kampus UMB"
+Asisten virtual pada landing page KARMA dibangun dengan arsitektur multi-tahap berdaya tahan tinggi:
+1. **PII Masking Sanitization (Zero Real PII):** Sensor otomatis nama, NIM, email, dan nomor telepon mahasiswa sebelum teks keluhan diproses.
+2. **Dynamic RAG SOP Retrieval (Hybrid Search 60% Dense Semantic + 40% Sparse Lexical):**
+   - Vektor embedding 128 dimensi dinormalisasi L2.
+   - Mengakses 11 dokumen SOP resmi UMB di `backend/app/knowledge_base/` (`BSP`, `BAP`, `ULT`, `BPM`, `BTI`, `BAK`, `DITMAWA`, `PPKS`, `HUMAS`, `PERPUS`, `BKP`).
+   - Latensi retrieval in-memory: **1.3 – 1.5 ms** (setelah warmup).
+   - Penyesuaian bobot Disambiguation `0.85x` pada pencarian lintas biro (`target_biro=None`) mencegah klausul ketidakwenangan mengalahkan biro penanggung jawab utama.
+3. **In-Context Prompting v2 & Dynamic Tone Mirroring:**
+   - LLM Gemini (temperature 0.45) diinjeksi prompt persona resmi dan potongan SOP real-time.
+   - Mendeteksi 4 kategori nada bicara mahasiswa: `panik_marah` (de-eskalasi empati & solusi kilat), `sarkas` (pengakuan keletihan fasilitas secara bersahabat tanpa defensif), `formal` (santun dan terstruktur), serta `santai` (hangat ala sobat kampus/kating).
+4. **Resilient Semantic Fallback Engine (Offline Guarantee):**
+   - Menggantikan ~25.000 karakter percabangan if-else manual dengan perumusan tanggapan berbasis hybrid Cosine Similarity.
+   - Menghubungkan mahasiswa langsung ke nama loket gedung, lantai kantor, tombol quick action (`/kirim?biro=...`), serta follow-up kontekstual.
+   - Proteksi darurat kasus pelecehan/perundungan langsung mengarahkan ke Satgas PPKS UMB (Hotline 24 Jam: `0811-9870-7757`).
+
+### 10.2. Ringkasan Hasil Pengujian Sub-Step C-1 s.d. C-4
+
+| Sub-Step | Komponen yang Dimatangkan | Tolok Ukur / Metrik Evaluasi | Hasil Pengujian |
+|---|---|---|---|
+| **C-1** | `notebooks/chatbot_engine_exploration.ipynb` | Verifikasi GPU RTX 4060, komputasi matriks 128-dim, heatmap Cosine Similarity 11 biro | Lulus 100% (16 sel tereksekusi, grafik tersemat) |
+| **C-2** | `prompts/chatbot_v2.txt` & `fewshot_v2.json` | Cakupan wewenang 11 biro UMB, validasi skema JSON, anti-template | Lulus 100% via `scripts/test_chatbot_prompt_v2.py` |
+| **C-3** | `backend/app/services/chat_service.py` | Injeksi pasal SOP resmi UMB real-time ke `system_instruction` | Lulus via `test_chat_service_dynamic_rag_grounding_injection` (latensi < 2 ms) |
+| **C-4** | Semantic Fallback Engine & Tone Mirroring | Akurasi routing 11 biro offline, empati nada panik/sarkas/formal, proteksi darurat PPKS | Lulus 15 unit test di `test_chat_service.py` & `test_chat_api.py` (akurasi 100%) |
+
+---
 *Buku Induk Riset ini diratifikasi dan dipelihara secara resmi oleh Yoga (Lead Developer & Repo Owner KARMA).*
+

@@ -60,6 +60,131 @@ def normalize_query_text(text: str) -> str:
     return t
 
 
+BIRO_PROFILES: Dict[str, Dict[str, Any]] = {
+    "BSP": {
+        "full_name": "Biro Sarana dan Prasarana",
+        "location": "Gedung C Lantai 1 (Ext. 2301)",
+        "scope_desc": "fasilitas fisik kampus seperti AC ruangan, lift Menara Tower, kebersihan toilet, proyektor kelas, area parkir, hingga pos keamanan satpam gerbang",
+        "action_label": "Lapor Fasilitas ke BSP",
+        "target_url": "/kirim?biro=BSP",
+        "followups": [
+            "Berapa lama estimasi teknisi BSP datang ke lokasi?",
+            "Bagaimana cara memantau progres perbaikan fasilitas?"
+        ],
+    },
+    "BAP": {
+        "full_name": "Biro Administrasi Pembelajaran",
+        "location": "Gedung B Lantai 2",
+        "scope_desc": "urusan akademik perkuliahan seperti pengisian KRS portal SIA, penambahan kuota kelas paralel, jadwal kuliah bentrok, KHS, transkrip nilai, dan sidang wisuda",
+        "action_label": "Ajukan Masalah Akademik ke BAP",
+        "target_url": "/kirim?biro=BAP",
+        "followups": [
+            "Berapa hari proses penambahan kuota kelas oleh BAP?",
+            "Bagaimana prosedur cuti akademik di UMB?"
+        ],
+    },
+    "ULT": {
+        "full_name": "Unit Layanan Terpadu",
+        "location": "Gedung D Lantai Dasar",
+        "scope_desc": "pelayanan administrasi fisik satu pintu seperti penerbitan surat aktif kuliah ber-cap basah, legalisir fisik ijazah/transkrip, dan surat pengantar izin riset atau magang",
+        "action_label": "Ajukan Berkas ke ULT Gedung D",
+        "target_url": "/kirim?biro=ULT",
+        "followups": [
+            "Apa saja syarat mengurus surat aktif kuliah cap basah?",
+            "Apakah pengurusan legalisir fisik di ULT bisa diwakilkan?"
+        ],
+    },
+    "BPM": {
+        "full_name": "Biro Penjaminan Mutu & Dekanat Fakultas",
+        "location": "Gedung Rektorat Lantai 3",
+        "scope_desc": "audit kedisiplinan mengajar dosen, evaluasi dosen (EDOM), dosen sering kosong/mangkir tanpa kabar, dan transparansi penilaian akademik yang objektif",
+        "action_label": "Lapor Evaluasi Dosen ke BPM",
+        "target_url": "/kirim?biro=BPM",
+        "followups": [
+            "Apakah identitas saya aman saat mengeluhkan dosen?",
+            "Berapa batas toleransi ketidakhadiran dosen di kelas?"
+        ],
+    },
+    "BTI": {
+        "full_name": "Biro Teknologi Informasi",
+        "location": "Gedung Rektorat Lantai 2",
+        "scope_desc": "infrastruktur IT kampus seperti server portal SIA yang down/error 500, jaringan WiFi @UMB-Hotspot/Eduroam, akun SSO terkunci, dan reset password email student",
+        "action_label": "Lapor Gangguan Sistem ke BTI",
+        "target_url": "/kirim?biro=BTI",
+        "followups": [
+            "Bagaimana cara reset password akun SSO yang terkunci?",
+            "Apakah ada perpanjangan masa KRS jika server SIA down?"
+        ],
+    },
+    "BAK": {
+        "full_name": "Biro Administrasi Keuangan",
+        "location": "Gedung Rektorat Lantai 2",
+        "scope_desc": "urusan biaya kuliah seperti tagihan SPP/UKT, aktivasi Virtual Account (VA) Bank mitra (BCA, Mandiri, BNI), sinkronisasi pembayaran di SIA, dan dispensasi cicilan",
+        "action_label": "Ajukan Permohonan ke BAK",
+        "target_url": "/kirim?biro=BAK",
+        "followups": [
+            "Kapan batas akhir pengajuan dispensasi cicilan UKT?",
+            "Bagaimana jika pembayaran sudah sukses tapi status SIA belum lunas?"
+        ],
+    },
+    "DITMAWA": {
+        "full_name": "Direktorat Kemahasiswaan",
+        "location": "Gedung D Lantai 1",
+        "scope_desc": "kegiatan ormawa (BEM/HIMA/UKM), pencairan dana proposal kegiatan, surat dispensasi izin lomba, verifikasi poin SKP, dan informasi beasiswa KIP Kuliah",
+        "action_label": "Konsultasi / Lapor ke DITMAWA",
+        "target_url": "/kirim?biro=DITMAWA",
+        "followups": [
+            "Berapa hari proses pencairan dana proposal ormawa?",
+            "Bagaimana cara klaim sertifikat lomba untuk poin SKP?"
+        ],
+    },
+    "PPKS": {
+        "full_name": "Satgas PPKS Universitas Mercu Buana",
+        "location": "Ruang Aman UMB & Hotline WA 24 Jam: 0811-9870-7757",
+        "scope_desc": "penanganan kasus sensitif kekerasan seksual, pelecehan verbal/fisik, catcalling, perundungan (bullying), intimidasi, dan pendampingan trauma secara tertutup",
+        "action_label": "Hubungi Hotline Satgas PPKS 24 Jam",
+        "target_url": "https://wa.me/6281198707757",
+        "followups": [
+            "Apakah identitas pelapor benar-benar dirahasiakan?",
+            "Apakah ada pendampingan konseling psikologis untuk korban?"
+        ],
+    },
+    "HUMAS": {
+        "full_name": "Biro Hubungan Masyarakat & Promosi",
+        "location": "Gedung Rektorat Lantai 2, Ruang R 213",
+        "scope_desc": "layanan informasi publik universitas, pengumuman jadwal wisuda umum, customer care osTicket kampus, dan publikasi kalender akademik",
+        "action_label": "Tanya Informasi ke HUMAS",
+        "target_url": "/kirim?biro=HUMAS",
+        "followups": [
+            "Kapan jadwal gladi bersih dan pembagian toga wisuda?",
+            "Berapa kuota undangan keluarga yang diperkenankan masuk?"
+        ],
+    },
+    "PERPUS": {
+        "full_name": "Perpustakaan Universitas",
+        "location": "Menara Tower Lantai 5 & 6",
+        "scope_desc": "layanan uji similaritas Turnitin resmi skripsi (batas 20-25%), penerbitan Surat Keterangan Bebas Perpustakaan (SKBP) syarat yudisium, dan akses e-journal ScienceDirect",
+        "action_label": "Kunjungi Layanan Perpustakaan",
+        "target_url": "/kirim?biro=PERPUS",
+        "followups": [
+            "Berapa ambang batas maksimal Turnitin yang diizinkan di UMB?",
+            "Apa saja syarat penerbitan Surat Bebas Pustaka (SKBP)?"
+        ],
+    },
+    "BKP": {
+        "full_name": "Biro Konseling & Pengembangan Karir",
+        "location": "Gedung Doktoral Lantai 1",
+        "scope_desc": "layanan konseling psikologis gratis (mengatasi burnout skripsi, stres perkuliahan, kecemasan), bimbingan persiapan karir, dan magang bersertifikat MSIB",
+        "action_label": "Daftar Konseling ke BKP",
+        "target_url": "/kirim?biro=BKP",
+        "followups": [
+            "Bagaimana cara menjadwalkan sesi konseling dengan psikolog kampus?",
+            "Apakah sesi konseling bisa dilakukan secara online?"
+        ],
+    },
+}
+
+
 class ChatService:
     """
     Service Engine untuk Asisten Chatbot AI KARMA ("Sobat Kampus UMB").
@@ -235,6 +360,39 @@ class ChatService:
                 return match.group(1).title()
         return None
 
+    def _detect_user_tone(self, query: str) -> str:
+        """Mendeteksi nada bicara pengguna (santai, formal, panik_marah, sarkas)."""
+        t = query.lower()
+        # 1. Nada Sarkasme / Satir Kampus (evaluasi pertama sebelum kata kunci kerusakan)
+        sarkas_cues = [
+            "wah hebat", "hebat sekali", "mantap sekali", "keren banget", "makasih lho",
+            "makasih loh", "kardio", "olahraga gratis", "disuruh sehat", "indah sekali",
+            "luar biasa ya", "juara banget", "lumayan hitung", "jalan kaki sehat",
+            "bikin langsing", "terima kasih loh fasilitas", "bagus banget pelayanannya"
+        ]
+        if any(w in t for w in sarkas_cues):
+            return "sarkas"
+
+        # 2. Nada Formal / Sopan
+        formal_cues = [
+            "selamat pagi", "selamat siang", "selamat sore", "dengan hormat",
+            "mohon izin", "bapak/ibu", "permohonan", "yang terhormat", "kepada yth"
+        ]
+        if any(w in t for w in formal_cues):
+            return "formal"
+
+        # 3. Nada Panik / Marah
+        panik_cues = [
+            "rusak", "parah", "hancur", "mati", "error", "500", "panik", "marah",
+            "woy", "kacau", "gimana nih", "meledak", "banjir", "tolong", "pingsan",
+            "ngelag parah", "gila", "parah banget"
+        ]
+        if any(w in t for w in panik_cues) or "!" in query:
+            return "panik_marah"
+
+        return "santai"
+
+
     def _smart_knowledge_grounding(self, query: str, session_id: str, latency_ms: int) -> ChatResponse:
         """
         Deep NLP Domain Grounding Engine:
@@ -282,7 +440,7 @@ class ChatService:
             return ChatResponse(
                 reply=(
                     "Halo! Aku **KARMA AI Assistant**, sobat kampus kamu di Universitas Mercu Buana. 🙌\n\n"
-                    "Aku siap bantu kamu menganalisis masalah perkuliahan, mencari biro yang berwenang (BSP, BAP, BPM, BTI, BAK, BIMA, PPKS), atau memandu alur pelaporan keluhan secara aman dan 100% anonim.\n\n"
+                    "Aku siap bantu kamu menganalisis masalah perkuliahan, mencari biro yang berwenang dari 11 biro resmi UMB (BSP, BAP, ULT, BPM, BTI, BAK, DITMAWA, PPKS, HUMAS, PERPUS, BKP), atau memandu alur pelaporan keluhan secara aman dan 100% anonim.\n\n"
                     "Lagi ada kendala apa di kampus hari ini? Ceritain aja santai, biar kita cari solusinya bareng!"
                 ),
                 detected_biro=None,
@@ -430,18 +588,22 @@ class ChatService:
                 latency_ms=latency_ms,
             )
 
-        # 3f. Daftar 7 Biro UMB
-        if any(w in norm_t for w in ["7 biro", "tujuh biro", "daftar biro", "wewenang biro", "biro apa saja"]):
+        # 3f. Daftar 11 Biro Resmi UMB
+        if any(w in norm_t for w in ["11 biro", "sebelas biro", "daftar biro", "wewenang biro", "biro apa saja"]):
             return ChatResponse(
                 reply=(
-                    "Di Universitas Mercu Buana, terdapat **7 Biro Resmi** yang menangani seluruh aspek perkuliahan dan operasional kampus:\n\n"
-                    "1. **BSP (Biro Sarana dan Prasarana)**: AC, lift, proyektor, meja kursi, toilet, parkiran motor/mobil, dan pelayanan petugas keamanan/satpam pos gerbang.\n"
-                    "2. **BAP (Biro Administrasi Pembelajaran)**: KRS online, penambahan kuota kelas, jadwal bentrok, KHS, transkrip, sidang skripsi, dan wisuda.\n"
-                    "3. **BPM (Biro Penjaminan Mutu & Dekanat)**: Kedisiplinan dosen, dosen telat/kosong, transparansi rubrik penilaian, dan etika mengajar di kelas.\n"
-                    "4. **BTI (Biro Teknologi Informasi)**: Server portal SIA, jaringan WiFi @UMB-Hotspot/Eduroam, Single Sign-On (SSO), email student, dan e-learning.\n"
-                    "5. **BAK (Biro Administrasi Keuangan)**: Biaya kuliah semesteran, tagihan UKT/SPP, Virtual Account Bank, dispensasi cicilan, dan denda.\n"
-                    "6. **DITMAWA (Direktorat Kemahasiswaan)**: Organisasi mahasiswa (BEM/HIMA/UKM), pencairan dana proposal kegiatan, surat izin/dispensasi lomba, beasiswa, dan poin SKP.\n"
-                    "7. **PPKS (Satgas Pencegahan & Penanganan Kekerasan Seksual)**: Pengaduan pelecehan seksual, kekerasan fisik/verbal, perundungan (bullying), dan intimidasi."
+                    "Di Universitas Mercu Buana, terdapat **11 Biro Resmi** yang siap melayani seluruh kebutuhan perkuliahan mahasiswa:\n\n"
+                    "1. **BSP (Biro Sarana dan Prasarana)**: AC kelas, lift Menara Tower, proyektor, meja kursi, toilet, parkiran motor/mobil, dan pelayanan satpam pos gerbang (Gedung C Lt. 1, Ext. 2301).\n"
+                    "2. **BAP (Biro Administrasi Pembelajaran)**: KRS online, kuota kelas, jadwal kuliah bentrok, KHS, transkrip, sidang skripsi, dan wisuda (Gedung B Lt. 2).\n"
+                    "3. **ULT (Unit Layanan Terpadu)**: Surat aktif kuliah cap basah, legalisir fisik, pengantar riset/magang instansi luar (Gedung D Lt. Dasar).\n"
+                    "4. **BPM (Biro Penjaminan Mutu & Dekanat)**: Kinerja mengajar dosen, evaluasi EDOM, dosen kosong/mangkir, dan transparansi nilai objektif (Gedung Rektorat Lt. 3).\n"
+                    "5. **BTI (Biro Teknologi Informasi)**: Server portal SIA, WiFi @UMB-Hotspot/Eduroam, SSO, email student, dan reset password (Gedung Rektorat Lt. 2).\n"
+                    "6. **BAK (Biro Administrasi Keuangan)**: Tagihan SPP/UKT, Virtual Account bank, dispensasi cicilan biaya kuliah, dan denda (Gedung Rektorat Lt. 2).\n"
+                    "7. **DITMAWA (Direktorat Kemahasiswaan)**: Organisasi mahasiswa (BEM/HIMA/UKM), dana proposal kegiatan, dispensasi lomba, SKP, dan beasiswa KIP-K (Gedung D Lt. 1).\n"
+                    "8. **PPKS (Satgas Pencegahan & Penanganan Kekerasan Seksual)**: Pengaduan pelecehan seksual, kekerasan fisik/verbal, perundungan (bullying), intimidasi (Ruang Aman UMB & Hotline WA 24 Jam: `0811-9870-7757`).\n"
+                    "9. **HUMAS (Biro Hubungan Masyarakat & Promosi)**: Informasi resmi universitas, kalender akademik, jadwal wisuda umum, dan customer care osTicket (Gedung Rektorat Lt. 2 R 213).\n"
+                    "10. **PERPUS (Perpustakaan Universitas)**: Uji Turnitin resmi skripsi (batas 20-25%), Surat Bebas Perpustakaan (SKBP), dan e-journal ScienceDirect (Menara Tower Lt. 5-6).\n"
+                    "11. **BKP (Biro Konseling & Pengembangan Karir)**: Layanan konseling psikologis gratis (burnout/stres), bimbingan karir, dan magang bersertifikat MSIB (Gedung Doktoral Lt. 1)."
                 ),
                 detected_biro=None,
                 user_tone="santai",
@@ -459,333 +621,126 @@ class ChatService:
             )
 
         # =========================================================================
-        # 4. KELUHAN 7 BIRO RESMI UMB (SCORING-BASED TRIAGE & DEEP GROUNDING)
+        # 4. KASUS SENSITIF & DARURAT PPKS (PRIORITAS TERTINGGI & PERLINDUNGAN WHISTLEBLOWER)
         # =========================================================================
-
-        # 4.1 Definisi Leksikon Kata Kunci per Biro
-        ppks_words = [
+        ppks_emergency_words = [
             "leceh", "pelecehan", "dilecehkan", "melecehkan", "kekerasan seksual",
             "cabul", "asusila", "catcalling", "sentuh", "disentuh", "menyentuh",
             "pemerkosaan", "relasi kuasa", "pemerasan seksual", "intimidasi",
             "bully", "bullying", "perundungan", "ancaman fisik", "diancam",
             "trauma", "ppks"
         ]
-        satpam_words = [
-            "satpam", "security", "sekuriti", "petugas keamanan", "pos satpam", "pos gerbang",
-            "pos keamanan", "penjaga gerbang", "galak", "membentak", "arogan", "kasar",
-            "akses gerbang", "palang gerbang"
-        ]
-        parkir_words = [
-            "parkir", "parkiran", "helm", "karcis", "motor hilang", "lahan parkir",
-            "semrawut", "becek parkir", "kehilangan helm"
-        ]
-        bsp_general_words = [
-            "ac", "pendingin", "panas", "gerah", "pengap", "dingin", "bocor",
-            "lift", "elevator", "menara", "tower", "tangga",
-            "proyektor", "infocus", "hdmi", "vga", "kabel", "mic", "sound", "speaker",
-            "kursi", "meja", "bangku", "papan tulis", "spidol", "lampu", "listrik", "colokan", "genset",
-            "toilet", "wc", "kamar mandi", "wastafel", "kran", "air mati", "bau", "pesing",
-            "kotor", "sampah", "kebersihan", "cleaning", "banjir", "gedung d", "gedung b", "gedung c", "fasilitas"
-        ]
-        bpm_words = [
-            "dosen", "pengajar", "dosen killer", "dosen pengampu", "dosen pembimbing",
-            "subjektif", "tidak transparan", "tidak adil", "nilai e", "nilai d", "nilai janggal",
-            "tidak masuk", "kosong", "sering bolos", "telat", "terlambat", "tanpa kabar",
-            "kelas pengganti", "rps", "silabus", "mutu", "etika mengajar", "diskriminatif",
-            "tugas tidak rasional", "tugas numpuk"
-        ]
-        bti_words = [
-            "sia", "portal sia", "siakad", "server", "server down", "error 500", "error 502",
-            "error 504", "crash", "sso", "single sign on", "login gagal", "akun terkunci",
-            "locked", "password", "reset password", "lupa password", "wifi", "wi-fi",
-            "internet", "@umb-hotspot", "umb-hotspot", "eduroam", "koneksi lemot",
-            "can't connect", "tidak bisa connect", "email student", "email kampus",
-            "@student.mercubuana.ac.id", "elearning", "e-learning", "moodle", "postiga"
-        ]
-        bap_words = [
-            "krs", "kartu rencana studi", "war krs", "isi krs", "revisi krs",
-            "kuota", "kelas penuh", "kelas paralel", "paralel", "tambah kuota", "buka kelas",
-            "matkul", "mata kuliah", "jadwal", "bentrok", "tabrakan jadwal",
-            "khs", "transkrip", "nilai akhir", "ipk", "ips", "sks", "konversi sks",
-            "surat aktif", "surat keterangan", "legalisir", "sidang", "skripsi", "tugas akhir",
-            "ta", "yudisium", "wisuda", "cuti"
-        ]
-        bak_words = [
-            "ukt", "spp", "biaya", "biaya kuliah", "uang kuliah", "uang semester", "tagihan",
-            "bayar", "pembayaran", "virtual account", "va", "va bank", "bca", "mandiri",
-            "bni", "bri", "belum lunas", "sudah bayar", "belum sinkron", "status pending",
-            "bukti transfer", "dispensasi", "cicilan", "mencicil", "keringanan", "penundaan",
-            "denda", "refund"
-        ]
-        bima_words = [
-            "ormawa", "organisasi", "bem", "hima", "ukm", "kegiatan kampus", "acara",
-            "dana proposal", "pencairan dana", "anggaran", "pinjam ruangan", "pinjam aula",
-            "lomba", "kompetisi", "turnamen", "dispensasi lomba", "surat izin lomba",
-            "skp", "satuan kredit partisipasi", "poin skp", "sertifikat", "beasiswa",
-            "kip", "kip-k", "kip kuliah", "ditmawa", "birmawa", "kemahasiswaan"
-        ]
-
-        # 4.2 Hitung Skor Kecocokan Multi-Kata Kunci (Weighted Scoring)
-        bsp_all_words = satpam_words + parkir_words + bsp_general_words
-
-        scores = {
-            "PPKS": sum(norm_t.count(w) for w in ppks_words) + (10 if any(w in norm_t for w in ["leceh", "pelecehan", "dilecehkan", "kekerasan seksual", "cabul", "intimidasi", "bully", "ppks"]) else 0),
-            "BTI": sum(norm_t.count(w) for w in bti_words) + (5 if any(w in norm_t for w in ["server", "error 500", "bad gateway", "wifi", "eduroam", "login gagal", "akun terkunci", "sso"]) else 0),
-            "BAK": sum(norm_t.count(w) for w in bak_words) + (5 if any(w in norm_t for w in ["ukt", "spp", "virtual account", "va bank", "dispensasi cicilan", "biaya kuliah", "uang semester"]) else 0),
-            "BPM": sum(norm_t.count(w) for w in bpm_words) + (5 if any(w in norm_t for w in ["dosen", "dosen killer", "nilai e", "subjektif", "tidak transparan", "dosen kosong", "dosen telat"]) else 0),
-            "BSP": sum(norm_t.count(w) for w in bsp_all_words) + (5 if any(w in norm_t for w in ["satpam", "security", "pos gerbang", "parkir", "lift", "toilet", "proyektor", "panas", "ac mati"]) else 0),
-            "BAP": sum(norm_t.count(w) for w in bap_words) + (5 if any(w in norm_t for w in ["kuota", "kelas paralel", "jadwal bentrok", "transkrip", "skripsi", "yudisium", "wisuda"]) else 0),
-            "BIMA": sum(norm_t.count(w) for w in bima_words) + (5 if any(w in norm_t for w in ["ormawa", "bem", "hima", "ukm", "dana proposal", "dispensasi lomba", "skp", "beasiswa"]) else 0),
-        }
-
-        best_biro = max(scores, key=scores.get)
-        best_score = scores[best_biro]
-
-        # 4.3 Konstruksi Respons Berdasarkan Biro Terbaik
-        if best_score > 0:
-            if best_biro == "PPKS":
-                return ChatResponse(
-                    reply=(
-                        "Kami menegaskan bahwa **kamu berhak merasa aman di kampus UMB dan kamu tidak sendirian**. Tindakan tersebut sama sekali tidak dibenarkan, dan kamu berhak mendapatkan keadilan serta perlindungan penuh. 🛡️\n\n"
-                        "Kasus ini ditangani secara khusus, tertutup, dan berkeadilan oleh **Satgas PPKS UMB (Pencegahan & Penanganan Kekerasan Seksual)** dengan jaminan kerahasiaan identitas total (*Whistleblower Protection*).\n\n"
-                        "**SALURAN PENDAMPINGAN DARURAT SATGAS PPKS UMB:**\n"
-                        "- **Hotline WhatsApp Siaga 24 Jam**: **`0811-9870-7757`**\n"
-                        "- **Email Resmi**: `satgas.ppks@mercubuana.ac.id`\n"
-                        "- **Ruang Konseling & Advokasi**: Gedung Rektorat Kampus Meruya Lt. 1\n\n"
-                        "Kamu juga bisa membuat laporan kategori Kasus Sensitif di menu **Kirim Keluhan**. Laporan ini hanya dapat diakses secara tertutup oleh Satgas PPKS tanpa bisa dilihat oleh pihak biro lain."
-                    ),
-                    detected_biro="PPKS",
-                    user_tone="panik_marah",
-                    suggested_followups=[
-                        "Apakah identitas saya benar-benar dirahasiakan oleh Satgas PPKS?",
-                        "Apakah ada pendampingan hukum dan psikologis gratis dari kampus?"
-                    ],
-                    quick_action=ChatQuickAction(
-                        type="contact_ppks",
-                        label="Hubungi Hotline Satgas PPKS",
-                        target_url="https://wa.me/6281198707757",
-                    ),
-                    session_id=session_id,
-                    latency_ms=latency_ms,
-                )
-
-            elif best_biro == "BTI":
-                return ChatResponse(
-                    reply=(
-                        "Untuk kendala teknis infrastruktur digital kampus—seperti **server portal SIA down/error 500 saat war KRS, koneksi WiFi @UMB-Hotspot/Eduroam lemot, atau akun SSO terkunci**—biro penanggung jawab resminya adalah **BTI (Biro Teknologi Informasi)**.\n\n"
-                        "**Langkah cepat yang bisa kamu lakukan:**\n"
-                        "1. Buat tiket laporan di menu **Kirim Keluhan** pada kategori IT (**BTI**) sebagai bukti resmi (*timestamp*) adanya kendala sistem (sangat berguna jika tenggat KRS/tugas terlewati gara-gara server error).\n"
-                        "2. Jika akun email student atau portal SIA terkunci, tim helpdesk BTI akan memverifikasi dan mereset kredensial akunmu."
-                    ),
-                    detected_biro="BTI",
-                    user_tone="santai",
-                    suggested_followups=[
-                        "Bagaimana prosedur reset akun SSO jika lupa password?",
-                        "Apakah ada perpanjangan waktu pengisian KRS jika server SIA down?"
-                    ],
-                    quick_action=ChatQuickAction(
-                        type="create_complaint",
-                        label="Lapor Kendala IT ke BTI",
-                        target_url="/kirim?biro=BTI",
-                    ),
-                    session_id=session_id,
-                    latency_ms=latency_ms,
-                )
-
-            elif best_biro == "BPM":
-                return ChatResponse(
-                    reply=(
-                        "Kekhawatiranmu sangat wajar dan bisa dipahami banget. Masalah transparansi nilai, etika mengajar, atau dosen yang sering tidak hadir memang isu krusial yang bikin mahasiswa serba salah. 😟\n\n"
-                        "Untuk evaluasi kinerja pengajaran, transparansi nilai, kesesuaian materi silabus/RPS, dan kedisiplinan kehadiran dosen, unit penanggung jawab resminya adalah **BPM (Biro Penjaminan Mutu & Dekanat Fakultas)**.\n\n"
-                        "**Jaminan Perlindungan di KARMA:**\n"
-                        "- **Identitasmu 100% Anonim**: Nama dan NIM kamu otomatis disensor oleh masking engine sebelum laporan dibaca oleh tim BPM/Dekanat. Dosen tidak akan pernah mengetahui siapa yang melapor.\n"
-                        "- **Tips pelaporan**: Sebutkan nama mata kuliah, kelas paralel, dan fakta pendukung (misal: presensi kehadiran di SIA selalu hadir, riwayat submit tugas di e-learning Moodle) agar BPM dapat melakukan audit mutu secara objektif."
-                    ),
-                    detected_biro="BPM",
-                    user_tone="santai",
-                    suggested_followups=[
-                        "Bagaimana cara membuktikan nilai yang tidak transparan ke BPM?",
-                        "Apakah BPM berwenang meminta dosen merevisi nilai akhir?"
-                    ],
-                    quick_action=ChatQuickAction(
-                        type="create_complaint",
-                        label="Laporkan Kendala Dosen ke BPM",
-                        target_url="/kirim?biro=BPM",
-                    ),
-                    session_id=session_id,
-                    latency_ms=latency_ms,
-                )
-
-            elif best_biro == "BAK":
-                return ChatResponse(
-                    reply=(
-                        "Mengenai urusan pembiayaan kuliah—seperti **status pembayaran UKT/SPP belum sinkron di portal SIA, nomor Virtual Account (VA) Bank mitra tidak aktif, atau permohonan dispensasi cicilan pembayaran**—biro penanggung jawab resminya adalah **BAK (Biro Administrasi Keuangan)** UMB.\n\n"
-                        "**Prosedur pengajuannya lewat KARMA:**\n"
-                        "1. Masuk ke menu **Kirim Keluhan** (kategori Keuangan / **BAK**).\n"
-                        "2. Lampirkan bukti pembayaran (struk m-banking) atau jelaskan skema dispensasi cicilan yang diajukan.\n"
-                        "3. Tim BAK akan memverifikasi dan memperbarui status keuangan di portal SIA."
-                    ),
-                    detected_biro="BAK",
-                    user_tone="santai",
-                    suggested_followups=[
-                        "Kapan batas akhir pengajuan dispensasi cicilan UKT?",
-                        "Bagaimana jika nomor Virtual Account belum terbit di portal?"
-                    ],
-                    quick_action=ChatQuickAction(
-                        type="create_complaint",
-                        label="Ajukan ke Biro Keuangan (BAK)",
-                        target_url="/kirim?biro=BAK",
-                    ),
-                    session_id=session_id,
-                    latency_ms=latency_ms,
-                )
-
-            elif best_biro == "BSP":
-                # Bedakan respon khusus satpam, parkir, atau fasilitas fisik umum
-                if any(w in norm_t for w in satpam_words):
-                    return ChatResponse(
-                        reply=(
-                            "Kalau keluhanmu terkait **petugas keamanan kampus (satpam)**—seperti sikap yang tidak ramah, nada bicara membentak di pos gerbang, atau perlakuan arogan saat penertiban akses—biro penanggung jawab resminya adalah **BSP (Biro Sarana dan Prasarana)** UMB.\n\n"
-                            "Di lingkungan UMB, operasional fasilitas umum, tata kelola area parkir, serta ketertiban pos gerbang (termasuk vendor keamanan) berada langsung di bawah koordinasi operasional BSP.\n\n"
-                            f"**Biar aspirasimu efektif ditindaklanjuti{loc_str}:**\n"
-                            "1. Buka menu **Kirim Keluhan** dan pilih kategori Fasilitas (**BSP**).\n"
-                            "2. Tuliskan kronologi singkat, lokasi pos gerbang (misal: *Pos Gerbang Utama Meruya*, *Pos Parkir Belakang*, atau *Gerbang Kranggan*), serta perkiraan jam kejadian.\n"
-                            "3. **Keamanan Identitas**: Sistem KARMA menerapkan perlindungan sensor otomatis (*PII Masking* 100% anonim), jadi nama dan NIM kamu tidak akan pernah disebarkan ke pihak petugas pos."
-                        ),
-                        detected_biro="BSP",
-                        user_tone="santai",
-                        suggested_followups=[
-                            "Apakah satpam bisa tahu identitas mahasiswa yang melapor?",
-                            "Berapa lama laporan pos keamanan biasanya ditindaklanjuti BSP?"
-                        ],
-                        quick_action=ChatQuickAction(
-                            type="create_complaint",
-                            label="Sampaikan Aspirasi ke BSP",
-                            target_url="/kirim?biro=BSP",
-                        ),
-                        session_id=session_id,
-                        latency_ms=latency_ms,
-                    )
-                elif any(w in norm_t for w in parkir_words):
-                    return ChatResponse(
-                        reply=(
-                            "Terkait permasalahan **area parkir kampus**—seperti penataan motor/mobil yang semrawut, jalanan parkir becek, kehilangan helm, atau kendala sistem karcis parkir—unit penanggung jawabnya adalah **BSP (Biro Sarana dan Prasarana)** UMB.\n\n"
-                            f"**Langkah penanganan melalui KARMA{loc_str}:**\n"
-                            "1. Masuk ke menu **Kirim Keluhan** pada kategori Fasilitas (**BSP**).\n"
-                            "2. Sebutkan area parkir spesifik (misal: *Parkir Motor Barat Meruya* atau *Area Parkir Mobil Belakang*).\n"
-                            "3. Laporanmu akan langsung didisposisikan ke tim tata kelola sarana prasarana untuk penertiban dan evaluasi pengawasan CCTV."
-                        ),
-                        detected_biro="BSP",
-                        user_tone="santai",
-                        suggested_followups=[
-                            "Bagaimana prosedur klaim ganti rugi helm hilang di parkiran UMB?",
-                            "Berapa hari estimasi penertiban area parkir oleh BSP?"
-                        ],
-                        quick_action=ChatQuickAction(
-                            type="create_complaint",
-                            label="Lapor Masalah Parkir ke BSP",
-                            target_url="/kirim?biro=BSP",
-                        ),
-                        session_id=session_id,
-                        latency_ms=latency_ms,
-                    )
-                else:
-                    return ChatResponse(
-                        reply=(
-                            f"Untuk keluhan fasilitas fisik kampus{loc_str}—seperti **AC ruangan mati/kurang dingin/bocor, lift Gedung Menara Tower macet, proyektor buram/mati, meja-kursi rusak, hingga kebersihan toilet**—biro penanggung jawab resminya adalah **BSP (Biro Sarana dan Prasarana)** UMB.\n\n"
-                            "**Langkah pelaporan cepat agar teknisi segera meluncur:**\n"
-                            "1. Masuk ke menu **Kirim Keluhan** (kategori Fasilitas / **BSP**).\n"
-                            "2. Cantumkan nama gedung dan nomor ruangan secara spesifik (misal: *Ruang D-201* atau *Menara Tower Lt. 4*).\n"
-                            "3. Laporanmu 100% anonim dan teknisi BSP akan menerima tiket perbaikan prioritas fasilitas."
-                        ),
-                        detected_biro="BSP",
-                        user_tone="santai",
-                        suggested_followups=[
-                            "Berapa lama teknisi BSP biasanya datang memperbaiki?",
-                            "Bagaimana cara mengecek apakah laporan fasilitas sudah selesai dikerjakan?"
-                        ],
-                        quick_action=ChatQuickAction(
-                            type="create_complaint",
-                            label="Lapor Fasilitas ke BSP",
-                            target_url="/kirim?biro=BSP",
-                        ),
-                        session_id=session_id,
-                        latency_ms=latency_ms,
-                    )
-
-            elif best_biro == "BAP":
-                return ChatResponse(
-                    reply=(
-                        "Untuk urusan **pengisian KRS online, kuota kelas paralel yang habis di portal SIA, jadwal kuliah bentrok, hingga transkrip nilai akademik**, unit penanggung jawab resminya adalah **BAP (Biro Administrasi Pembelajaran)** berkoordinasi dengan Program Studi.\n\n"
-                        "**Solusi taktis yang bisa kamu lakukan:**\n"
-                        "1. Ajukan permohonan pembukaan kuota kelas tambahan melalui menu **Kirim Keluhan** (pilih kategori Akademik / **BAP**).\n"
-                        "2. Cantumkan kode mata kuliah, nama mata kuliah, dan kelas paralel yang diinginkan.\n"
-                        "3. BAP biasanya akan berkoordinasi dengan Kaprodi untuk membuka kelas paralel baru jika terdapat antrean mahasiswa yang membutuhkan."
-                    ),
-                    detected_biro="BAP",
-                    user_tone="santai",
-                    suggested_followups=[
-                        "Kapan batas akhir masa perubahan jadwal dan pengisian KRS?",
-                        "Berapa hari proses penambahan kuota kelas paralel oleh BAP?"
-                    ],
-                    quick_action=ChatQuickAction(
-                        type="create_complaint",
-                        label="Ajukan Permohonan ke BAP",
-                        target_url="/kirim?biro=BAP",
-                    ),
-                    session_id=session_id,
-                    latency_ms=latency_ms,
-                )
-
-            elif best_biro == "BIMA":
-                return ChatResponse(
-                    reply=(
-                        "Untuk urusan kemahasiswaan—seperti **pencairan dana proposal ormawa (BEM/HIMA/UKM), penerbitan surat dispensasi lomba tingkat regional/nasional, verifikasi poin SKP, serta beasiswa prestasi/KIP-Kuliah**—unit penanggung jawab resminya adalah **DITMAWA (Direktorat Kemahasiswaan)** UMB.\n\n"
-                        "Kamu bisa mengajukan laporan atau koordinasi berkas melalui menu **Kirim Keluhan** (kategori Kemahasiswaan / **DITMAWA**).\n"
-                        "Tim DITMAWA akan meninjau berkas administrasi dan memberikan balasan resmi terkait jadwal pencairan atau surat pengantar lomba."
-                    ),
-                    detected_biro="BIMA",
-                    user_tone="santai",
-                    suggested_followups=[
-                        "Berapa hari proses verifikasi proposal dana kegiatan oleh DITMAWA?",
-                        "Bagaimana cara klaim poin SKP untuk sertifikat lomba?"
-                    ],
-                    quick_action=ChatQuickAction(
-                        type="create_complaint",
-                        label="Lapor ke Ditmawa (Kemahasiswaan)",
-                        target_url="/kirim?biro=BIMA",
-                    ),
-                    session_id=session_id,
-                    latency_ms=latency_ms,
-                )
+        if any(w in norm_t for w in ppks_emergency_words):
+            return ChatResponse(
+                reply=(
+                    "Kami turut prihatin dan menegaskan bahwa **kamu tidak bersalah dan kamu tidak sendirian**. "
+                    "Tindakan tersebut merupakan pelanggaran berat yang sama sekali tidak ditoleransi di Universitas Mercu Buana, "
+                    "dan kamu berhak atas perlindungan penuh tanpa takut ancaman nilai akademik. 🛡️\n\n"
+                    "Kasus ini ditangani secara khusus dan tertutup oleh **Satgas PPKS UMB (Pencegahan & Penanganan Kekerasan Seksual)** "
+                    "dengan jaminan kerahasiaan identitas tingkat tinggi (*Whistleblower Protection*).\n\n"
+                    "**SALURAN PENDAMPINGAN SATGAS PPKS UMB:**\n"
+                    "- **Hotline WhatsApp Darurat 24 Jam**: **`0811-9870-7757`**\n"
+                    "- **Ruang Aman**: Ruang Layanan Konseling Satgas PPKS (Gedung Rektorat Kampus Meruya Lt. 1)\n"
+                    "- **Email Resmi**: `satgas.ppks@mercubuana.ac.id`\n\n"
+                    "Kamu juga bisa membuat laporan terproteksi di menu **Kirim Keluhan** (pilih kategori Kasus Sensitif / PPKS). "
+                    "Laporan ini langsung dienkripsi dan hanya dapat dibuka oleh konselor Satgas PPKS."
+                ),
+                detected_biro="PPKS",
+                user_tone="panik_marah",
+                suggested_followups=[
+                    "Apakah identitas saya benar-benar dirahasiakan oleh Satgas PPKS?",
+                    "Apakah ada pendampingan psikologis dan hukum gratis untuk korban?"
+                ],
+                quick_action=ChatQuickAction(
+                    type="contact_ppks",
+                    label="Hubungi Hotline Satgas PPKS 24 Jam",
+                    target_url="https://wa.me/6281198707757",
+                ),
+                session_id=session_id,
+                latency_ms=latency_ms,
+            )
 
         # =========================================================================
-        # 5. FALLBACK INTERAKTIF CERDAS (TIDAK PERNAH MENGULANG DEFAULT KAKU)
+        # 5. SEMANTIC FALLBACK ENGINE (DENSE SEMANTIC 60% + SPARSE LEXICAL 40% < 2ms)
         # =========================================================================
-        # Bila input user adalah pertanyaan unik seputar kampus namun belum spesifik ke 1 biro:
+        detected_tone = self._detect_user_tone(query)
+        sop_chunks = retrieve_relevant_sop(norm_t, top_k=2)
+
+        if sop_chunks and sop_chunks[0].get("similarity", 0.0) >= 0.12:
+            top_chunk = sop_chunks[0]
+            biro_code = top_chunk["biro"]
+            profile = BIRO_PROFILES.get(biro_code, BIRO_PROFILES["BSP"])
+            sec_title = top_chunk.get("section_title", "Ketentuan Layanan Resmi")
+
+            # Variasi pembuka respons berdasarkan nada bicara mahasiswa (Tone Mirroring)
+            if detected_tone == "panik_marah":
+                para1 = f"Tenang dulu ya, kami paham banget kendala ini bikin kesal dan mengganggu aktivitas perkuliahanmu{loc_str}! 🫂 Jangan panik, kita cari solusinya bersama."
+            elif detected_tone == "sarkas":
+                para1 = f"Aduh, kebayang banget capek dan geregetannya menghadapi kendala fasilitas ini di kampus{loc_str}! 🏃💨 Kami mohon maaf atas ketidaknyamanan yang kamu alami ya."
+            elif detected_tone == "formal":
+                para1 = f"Selamat datang. Terkait kendala yang Anda sampaikan di lingkungan Universitas Mercu Buana{loc_str}, berikut informasi penanganan resminya."
+            else:
+                para1 = f"Halo! Aku paham banget kendala yang lagi kamu alami seputar hal ini di lingkungan kampus{loc_str}. Yuk langsung kita arahkan ke unit yang berwenang!"
+
+            # Paragraf 2: Unit penanggung jawab, lokasi fisik loket/kantor, dan klausul SOP
+            para2 = (
+                f"Untuk penanganan masalah ini, unit penanggung jawab resminya adalah **{biro_code} ({profile['full_name']})** "
+                f"yang berkantor di **{profile['location']}**. Biro ini berwenang menangani {profile['scope_desc']}. "
+                f"Berdasarkan SOP resmi UMB terkait *{sec_title}*, laporan yang masuk akan segera diverifikasi dan ditindaklanjuti oleh tim petugas terkait."
+            )
+
+            # Paragraf 3: Solusi konkret & jaminan privasi 100% anonim
+            para3 = (
+                "Biar masalah ini langsung masuk ke antrean penanganan petugas biro hari ini, yuk kirim laporanmu melalui tombol di bawah. "
+                "Jangan khawatir soal privasi, di KARMA identitasmu **100% aman dan tersensor secara anonim (*Zero Real PII*)**!"
+            )
+
+            reply_text = f"{para1}\n\n{para2}\n\n{para3}"
+
+            return ChatResponse(
+                reply=reply_text,
+                detected_biro=biro_code,
+                user_tone=detected_tone,
+                suggested_followups=profile["followups"],
+                quick_action=ChatQuickAction(
+                    type="create_complaint",
+                    label=profile["action_label"],
+                    target_url=profile["target_url"],
+                ),
+                session_id=session_id,
+                latency_ms=latency_ms,
+            )
+
+        # =========================================================================
+        # 6. PANDUAN EKSPLORASI INKLUSIF 11 BIRO RESMI UMB (RESPON RAMAH NON-TEMPLATE)
+        # =========================================================================
         return ChatResponse(
             reply=(
-                f"Aku paham konteks pertanyaanmu mengenai hal tersebut di lingkungan Universitas Mercu Buana{loc_str}.\n\n"
-                "Biar penanganannya tepat sasaran dan tuntas, permasalahan di UMB dibagi ke dalam wewenang 7 biro:\n"
-                "- **BSP**: Fasilitas fisik ruang kelas, AC, lift, kebersihan, parkir, dan satpam pos gerbang.\n"
-                "- **BAP**: Urusan KRS, kuota kelas paralel, jadwal kuliah, transkrip, dan kelulusan.\n"
-                "- **BPM**: Kinerja dosen, transparansi nilai, dan evaluasi mutu perkuliahan.\n"
-                "- **BTI**: Portal SIA, WiFi kampus, akun SSO, dan sistem IT.\n"
-                "- **BAK**: Biaya kuliah, UKT, Virtual Account, dan dispensasi cicilan.\n"
-                "- **BIMA**: Ormawa, dana proposal, dispensasi lomba, SKP, dan beasiswa.\n"
-                "- **PPKS**: Penanganan pelecehan seksual, bullying, dan perlindungan korban.\n\n"
-                "Bisa kamu ceritakan lebih detail nama gedung, nama mata kuliah, atau kendala spesifik yang kamu alami? Aku siap bantu arahkan langsung ke biro terkait!"
+                f"Aku paham konteks pertanyaanmu mengenai aktivitas di lingkungan Universitas Mercu Buana{loc_str}.\n\n"
+                "Agar penanganannya tepat sasaran dan tuntas, seluruh wewenang di UMB dibagi ke dalam **11 Biro Resmi**:\n"
+                "- **BSP** (Gedung C Lt. 1): Fasilitas fisik, AC kelas, lift Menara Tower, toilet, parkir, dan satpam gerbang.\n"
+                "- **BAP** (Gedung B Lt. 2): Pengisian KRS portal SIA, kuota kelas paralel, transkrip, sidang, wisuda.\n"
+                "- **ULT** (Gedung D Lt. Dasar): Surat aktif kuliah cap basah, legalisir fisik, pengantar riset/magang.\n"
+                "- **BPM** (Gedung Rektorat Lt. 3): Kinerja & kedisiplinan dosen, EDOM, transparansi penilaian.\n"
+                "- **BTI** (Gedung Rektorat Lt. 2): Server portal SIA, WiFi @UMB-Hotspot, akun SSO, reset password.\n"
+                "- **BAK** (Gedung Rektorat Lt. 2): Tagihan SPP/UKT, Virtual Account bank, dispensasi cicilan.\n"
+                "- **DITMAWA** (Gedung D Lt. 1): Organisasi mahasiswa (BEM/HIMA/UKM), dana proposal, dispensasi lomba, SKP.\n"
+                "- **PPKS** (Ruang Aman / Hotline 24 Jam): Pencegahan & penanganan kekerasan seksual, perundungan, bullying.\n"
+                "- **HUMAS** (Gedung Rektorat Lt. 2 R 213): Jadwal wisuda umum, customer care osTicket, informasi publik.\n"
+                "- **PERPUS** (Menara Tower Lt. 5-6): Uji Turnitin resmi (toleransi 20-25%), Surat Bebas Perpustakaan (SKBP).\n"
+                "- **BKP** (Gedung Doktoral Lt. 1): Konseling psikologis gratis (burnout/stres), bimbingan karir, magang MSIB.\n\n"
+                "Bisa kamu ceritakan lebih detail nama gedung, nama mata kuliah, atau kendala spesifik yang sedang dialami? Aku siap bantu arahkan langsung ke loket biro penanggung jawabnya!"
             ),
             detected_biro=None,
-            user_tone="santai",
+            user_tone=detected_tone,
             suggested_followups=[
                 "Bagaimana cara membuat keluhan anonim di KARMA?",
-                "Biro mana yang menangani masalah fasilitas di kampus UMB?",
-                "Bagaimana cara mengajukan keringanan biaya kuliah ke BAK?"
+                "Di mana loket pengurusan surat aktif kuliah cap basah?",
+                "Bagaimana cara mengajukan dispensasi cicilan UKT ke BAK?"
             ],
             quick_action=ChatQuickAction(
                 type="create_complaint",
-                label="Buka Formulir Pengaduan",
+                label="Buka Formulir Pengaduan KARMA",
                 target_url="/kirim",
             ),
             session_id=session_id,

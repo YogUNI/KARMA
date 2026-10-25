@@ -92,10 +92,29 @@ def chunk_markdown_document(filepath: Path, biro_code: str) -> List[Dict[str, An
 
             # Cek jika ada sub-heading (### ...)
             if para.startswith("###"):
-                sub_match = re.match(r"^###\s+(.+)$", para)
+                if current_chunk_words:
+                    chunk_text = " ".join(current_chunk_words).strip()
+                    chunks.append({
+                        "chunk_id": f"{biro_code}_{chunk_index:03d}",
+                        "biro": biro_code,
+                        "doc_title": doc_title,
+                        "section_title": current_subheading,
+                        "content": chunk_text,
+                        "source_file": filepath.name,
+                        "embedding": compute_text_embedding(f"{current_subheading}\n{chunk_text}"),
+                    })
+                    chunk_index += 1
+                    current_chunk_words = []
+
+                lines = para.split("\n", 1)
+                sub_header = lines[0].strip()
+                sub_match = re.match(r"^###\s+(.+)$", sub_header)
                 if sub_match:
                     current_subheading = f"{section_title} - {sub_match.group(1).strip()}"
-                continue
+                if len(lines) > 1 and lines[1].strip():
+                    para = lines[1].strip()
+                else:
+                    continue
 
             para_words = para.split()
 
@@ -249,6 +268,11 @@ def retrieve_relevant_sop(
         )
         # Hybrid Score: 60% Dense Semantic + 40% Sparse Lexical
         hybrid_sim = round(0.60 * sim_sem + 0.40 * sim_lex, 4)
+
+        # Jika pencarian lintas biro (target_biro None), beri penyesuaian bobot pada section Disambiguation
+        # agar potongan yang menerangkan ketidakwenangan biro tidak mengalahkan biro penanggung jawab utama
+        if not biro_clean and "disambiguation" in chunk.get("section_title", "").lower():
+            hybrid_sim = round(hybrid_sim * 0.85, 4)
 
         if hybrid_sim >= min_similarity or sim_sem >= min_similarity:
             chunk_copy = dict(chunk)

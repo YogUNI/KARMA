@@ -24,8 +24,8 @@ Untuk menjamin eksekusi yang mendalam, teruji, dan tidak ada langkah yang terlew
 | **C-1** | **Jupyter Notebook Eksplorasi AI & Matriks Vektor** | Membuat `notebooks/chatbot_engine_exploration.ipynb` untuk eksplorasi pra-pemrosesan slang, visualisasi vektor embedding 128 dimensi, heatmap kemiripan semantik, dan benchmark GPU RTX 4060 vs CPU i7. Seluruh 16 sel telah dieksekusi 100% dan gambar heatmap telah tersemat. | **Selesai (Done)** ✅ |
 | **C-2** | **Upgrade Pengetahuan & Persona Prompt v2** | Menyusun `prompts/chatbot_v2.txt` (menguasai 11 Biro UMB resmi, panduan Dynamic Tone Mirroring ramah dan tidak kaku), `prompts/chatbot_fewshot_v2.json` (14 skenario multi-turn realistis 11 biro), dan `prompts/knowledge/karma_faq.json`. Lulus verifikasi `scripts/test_chatbot_prompt_v2.py` 100%. | **Selesai (Done)** ✅ |
 | **C-3** | **Integrasi Dynamic RAG Vector Grounding** | Menghubungkan `backend/app/services/chat_service.py` ke engine RAG (`retrieve_relevant_sop`) agar LLM otomatis disuntik fakta resmi SOP (lokasi gedung, lantai loket, jam layanan, syarat dokumen) dalam < 2 ms (setelah warmup). Terverifikasi 100% via unit test `test_chat_service_dynamic_rag_grounding_injection`. | **Selesai (Done)** ✅ |
-| **C-4** | **Maturasi Semantic Fallback Engine (Anti-Kaku)** | Mengganti if-else hardcoded pada `_smart_knowledge_grounding()` dengan pencarian vektor semantik lokal berbasis matriks Cosine Similarity untuk 11 biro agar respon offline tetap cerdas dan bersahabat. | **Siap Eksekusi (Next)** 🚀 |
-| **C-5** | **Test Suite Komprehensif & Dokumentasi Logbook** | Mengembangkan `backend/tests/test_chatbot_v2.py` (uji 11 biro, slang, privasi) dan mencatatkan seluruh hasil evaluasi & benchmark ke `experiments/MASTER_RESEARCH_LOGBOOK.md` sebagai bahan resmi laporan skripsi/tugas akhir tim. | **Siap Eksekusi** |
+| **C-4** | **Maturasi Semantic Fallback Engine (Anti-Kaku)** | Mengganti ~25.000 karakter if-else hardcoded pada `_smart_knowledge_grounding()` dengan Hybrid RAG Cosine Similarity 11 biro, Dynamic Tone Mirroring (santai, formal, panik_marah, sarkas), dan perbaikan bug chunking markdown SOP. Lulus 15 unit test dengan akurasi 100%. | **Selesai (Done)** ✅ |
+| **C-5** | **Test Suite Komprehensif & Dokumentasi Logbook** | Mengembangkan `backend/tests/test_chatbot_v2.py` (uji 11 biro, slang, privasi) dan mencatatkan seluruh hasil evaluasi & benchmark ke `experiments/MASTER_RESEARCH_LOGBOOK.md` sebagai bahan resmi laporan skripsi/tugas akhir tim. | **Siap Eksekusi (Next)** 🚀 |
 
 ---
 
@@ -51,7 +51,7 @@ Untuk menjamin eksekusi yang mendalam, teruji, dan tidak ada langkah yang terlew
   - `BTI`: Server SIA, portal SSO, WiFi @UMB-Hotspot, reset password, email student (Gedung Rektorat Lt. 2)
   - `BAK`: Pembayaran SPP/UKT, Virtual Account Bank, dispensasi cicilan (Gedung Rektorat Lt. 2)
   - `DITMAWA`: Ormawa/BEM/UKM, dana kegiatan, dispensasi lomba, SKP, beasiswa KIP-K (Gedung D Lt. 1)
-  - `PPKS`: Pencegahan & penanganan kekerasan seksual, catcalling, intimidasi (Ruang Aman UMB, Hotline 24 Jam)
+  - `PPKS`: Pencegahan & penanganan kekerasan seksual, catcalling, intimidasi (Ruang Aman UMB, Hotline 24 Jam: `0811-9870-7757`)
   - `HUMAS`: Informasi resmi kampus, customer care osTicket, jadwal wisuda (Gedung Rektorat Lt. 2, Ruang R 213)
   - `PERPUS`: Uji Turnitin resmi (20-25%), Surat Bebas Pustaka SKBP, e-journal ScienceDirect (Menara Tower Lt. 5-6)
   - `BKP`: Bimbingan karir, magang MSIB, konseling stres/burnout (Gedung Doktoral Lt. 1)
@@ -63,12 +63,20 @@ Untuk menjamin eksekusi yang mendalam, teruji, dan tidak ada langkah yang terlew
 - Mengambil 2 potongan regulasi paling relevan dan menyuntikkannya sebagai konteks fakta otentik ke prompt LLM (`system_instruction`).
 - Pengujian unit `test_chat_service_dynamic_rag_grounding_injection` membuktikan bahwa fakta SOP resmi UMB (lokasi gedung, lantai loket) berhasil disuntikkan secara dinamis ke instruksi LLM.
 
-### Sub-Step C-4: Semantic Fallback Engine (Anti-Kaku)
-- Menyingkirkan kode if-else string manual.
-- Menggunakan pencarian vektor semantik berbasis Cosine Similarity untuk mencocokkan intensi mahasiswa dengan 11 biro UMB.
-- Merangkai jawaban secara dinamis dengan menyebutkan nama gedung, lantai, dan jam operasional nyata dari SOP.
+### Sub-Step C-4: Semantic Fallback Engine (Anti-Kaku & Offline Mode) — [STATUS: SELESAI] ✅
+- **Penghapusan Legacy If-Else**: Menyingkirkan ~25.000 karakter hardcoded string per biro yang rentan typo dan kaku.
+- **Katalog Profil Biro Otentik (`BIRO_PROFILES`)**: Mendefinisikan profil lengkap 11 biro UMB (nama resmi, lokasi gedung/lantai loket, wewenang spesifik, tombol quick action, follow-up cerdas).
+- **Dynamic Tone Mirroring Detection (`_detect_user_tone`)**: Mendeteksi 4 kategori nada mahasiswa:
+  1. *Panik / Marah*: Pembuka menenangkan, penuh empati ("Tenang dulu ya, kami paham banget..."), mitigasi stres.
+  2. *Sarkas*: Pembuka empati playful mengakui kejengkelan fasilitas kampus ("Aduh, kebayang banget capek dan geregetannya...").
+  3. *Formal*: Pembuka sopan, terstruktur, menghormati mahasiswa/dosen ("Selamat datang. Terkait kendala yang Anda sampaikan...").
+  4. *Santai*: Pembuka hangat bersahabat ala kakak tingkat / sobat kampus ("Halo! Aku paham banget...").
+- **Perbaikan Algoritma Chunking SOP (`rag_service.py`)**:
+  - Memperbaiki parsing sub-heading `###` tanpa baris kosong agar teks pasal tidak terbuang.
+  - Memastikan buffer teks chunk sebelumnya di-flush tuntas sebelum sub-heading baru dipasang.
+  - Menerapkan penyesuaian bobot `0.85x` pada section *Disambiguation* untuk pencarian lintas biro (`target_biro=None`), sehingga klausul "bukan wewenang biro ini" tidak mengalahkan biro pemilik wewenang sesungguhnya.
+- **Lulus Pengujian Otomatis**: 15 unit test pada `backend/tests/test_chat_service.py` dan `backend/tests/test_chat_api.py` lulus 100% tanpa regresi.
 
-### Sub-Step C-5: Test Suite, Validasi & Sinkronisasi Logbook Laporan
-- Pengujian unit otomatis dengan pytest (`backend/tests/test_chatbot_v2.py`).
-- Target: 100% test lulus, latensi stabil, zero hallucination.
-- Pencatatan seluruh metrik pengujian, akurasi, dan latensi ke `experiments/MASTER_RESEARCH_LOGBOOK.md` sebagai single source of truth untuk penulisan Bab 4 Laporan Tugas Akhir / Skripsi Tim KARMA.
+### Sub-Step C-5: Test Suite Komprehensif & Sinkronisasi Logbook Laporan
+- Pengujian unit otomatis komprehensif (`backend/tests/test_chatbot_v2.py`) mencakup: 11 biro UMB, slang ekstrem, hotline PPKS, rate limiting, and SLA latency.
+- Pencatatan seluruh metrik pengujian, akurasi, dan latensi ke `experiments/MASTER_RESEARCH_LOGBOOK.md` sebagai single source of truth untuk penulisan Bab 4 Laporan Tugas Akhir / Skripsi Tim KARMA (Yoga, Haikal, Lukman).
