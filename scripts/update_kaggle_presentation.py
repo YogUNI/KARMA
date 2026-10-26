@@ -2,17 +2,38 @@
 Script to update Kaggle dataset presentation, metadata, tags, subtitle,
 and rich scientific Data Card description for:
 Indonesian Campus Complaints & Aspirations (44K)
+
+Targets 10.0 / 10.0 Kaggle Usability Score and Gold-Standard Presentation.
 """
 
 import json
 import os
+import sys
+from pathlib import Path
 from kaggle.api.kaggle_api_extended import KaggleApi
+
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
 
 DATASET_SLUG = "yogagustirachmadi/indonesian-campus-complaints"
 EXPORT_DIR = os.path.abspath("data/public_export")
 
-DESCRIPTION_MD = """# 🎓 Indonesian Campus Complaints & Aspirations Corpus (44K)
-### *A Massive Multi-Style Benchmark for Informal Indonesian NLP, Intent Routing, and Affective Computing*
+SUBTITLE = "44.5K Multi-Style Indonesian NLP Corpus Across 11 Campus Bureaus"
+
+KEYWORDS = [
+    "nlp",
+    "linguistics",
+    "text classification",
+    "multiclass classification",
+    "text mining",
+    "education",
+    "computer science",
+    "bert",
+    "asia",
+]
+
+DESCRIPTION_MD = """# 🎓 Indonesian Campus Complaints & Aspirations Corpus (44.5K)
+### *A Massive Multi-Style Benchmark for Informal Indonesian NLP, Multi-Bureau Triage, and Affective Computing*
 
 [![License: CC BY 4.0](https://img.shields.io/badge/License-CC_BY_4.0-lightgrey.svg)](https://creativecommons.org/licenses/by/4.0/)
 [![Language: Indonesian](https://img.shields.io/badge/Language-Indonesian-blue.svg)](https://huggingface.co/languages/id)
@@ -22,12 +43,32 @@ DESCRIPTION_MD = """# 🎓 Indonesian Campus Complaints & Aspirations Corpus (44
 
 ---
 
+## 🚀 Quick Start in Python / Kaggle Notebooks
+
+```python
+import pandas as pd
+
+# 1. Load the complete 44.5K master benchmark
+df = pd.read_csv('/kaggle/input/indonesian-campus-complaints/indonesian_campus_complaints_44k.csv')
+print(f"Total records: {len(df):,} | Columns: {list(df.columns)}")
+
+# 2. Or load stratified train / validation splits
+train_df = pd.read_csv('/kaggle/input/indonesian-campus-complaints/train.csv')  # 35,640 records (80%)
+val_df = pd.read_csv('/kaggle/input/indonesian-campus-complaints/val.csv')      # 8,910 records (20%)
+
+# 3. Load the 10,372-entry informal Indonesian slang & typo normalization lexicon
+slang_dict = pd.read_csv('/kaggle/input/indonesian-campus-complaints/dictionaries/karma_kamus_singkatan_slang.csv')
+print(f"Slang mappings available: {len(slang_dict):,}")
+```
+
+---
+
 ## 📌 1. Scientific Context & Motivation
 
 Indonesia is home to over 275 million people, and its digital sphere is characterized by intense linguistic fluidity. In higher education, student communication occurs through high-velocity informal channels (WhatsApp groups, student portals, social media) dominated by:
 - **South Jakarta (*Jaksel*) Colloquialisms & Gen-Z Slang**: rapid borrowing and code-switching (*"literally"*, *"overthinking"*, *"validasi"*, *"anw"*).
 - **Vowel Omission & Text Messaging Acronyms**: aggressive shorthand (*"tlg bgt d bnerin"*, *"dr kmrn kls ga dingin"*).
-- **QWERTY Fat-Finger Typos**: mechanical errors common in mobile chat environments.
+- **QWERTY Fat-Finger Typos**: mechanical errors common in mobile chat environments (*"jadwqal"*, *"kmren"*, *"sistm"*).
 - **Dynamic Informal Affixation**: productive non-standard morphology (*"-in"*, *"nge-"*, *"ke-...-an"*).
 - **Academic Sarcasm & Affective Venting**: emotionally charged grievances requiring nuanced intent extraction.
 
@@ -57,7 +98,22 @@ Every sample in the corpus is structured with 11 ground truth columns designed f
 
 ---
 
-## 🏛️ 3. Institutional Bureau Coverage (11 Classes • 4,050 Samples Each)
+## 📁 3. File Inventory & Organization
+
+| File / Folder | Format | Records | Description |
+|:---|:---:|:---:|:---|
+| **`indonesian_campus_complaints_44k.csv`** | CSV | **44,550** | **Primary Master Benchmark**: Complete corpus covering all 11 bureaus (4,050 samples each) |
+| **`train.csv`** | CSV | **35,640** | **Training Split**: 80% stratified sample across all 11 bureaus (3,240 samples per bureau) |
+| **`val.csv`** | CSV | **8,910** | **Validation Split**: 20% stratified sample across all 11 bureaus (810 samples per bureau) |
+| **`data/dataset_*.csv`** | CSV (x11) | 4,050 each | Individual bureau-specific datasets for deep focus and domain isolation |
+| **`dictionaries/karma_kamus_singkatan_slang.csv`** | CSV | **10,372** | Exhaustive dictionary of informal Indonesian slang, SMS/WA abbreviations, and QWERTY typos |
+| **`dictionaries/karma_leksikon_sensitif.csv`** | CSV | **1,037** | Safety, mental health, and emergency escalation distress lexicon |
+| **`dictionaries/karma_pola_imbuhan_informal.csv`** | CSV | **498** | Non-standard morphological affixation mappings (*-in*, *nge-*, *ke-...-an*) |
+| **`dictionaries/karma_aturan_pola_normalisasi.csv`** | CSV | **62** | Regex phonological and orthographic transformation rules |
+
+---
+
+## 🏛️ 4. Institutional Bureau Coverage (11 Classes • 4,050 Samples Each)
 
 The corpus covers the complete operational jurisdiction of higher education administration:
 
@@ -69,7 +125,7 @@ The corpus covers the complete operational jurisdiction of higher education admi
 | **BSP** | Biro Sarana dan Prasarana | AC rusak, proyektor mati, lift mati, kebersihan toilet, parkiran | 4,050 |
 | **BTI** | Biro Teknologi Informasi | Portal SIA error, server down, WiFi lambat, akun SSO, reset password | 4,050 |
 | **BAK** | Biro Administrasi Keuangan | Tagihan VA bank, cicilan SPP/UKT, beasiswa, denda keterlambatan | 4,050 |
-| **DITMAWA** | Direktorat Kemahasiswaan | Ormawa, proposal kegiatan UKM, SKPI, kompetisi nasional, dana kegiatan | 4,050 |
+| **BIMA / DITMAWA** | Direktorat Kemahasiswaan | Ormawa, proposal kegiatan UKM, SKPI, kompetisi nasional, dana kegiatan | 4,050 |
 | **PPKS** | Satgas Pencegahan & Penanganan Kekerasan Seksual | Alur pelaporan aman, pendampingan psikologis, perlindungan saksi *(Sterilized)* | 4,050 |
 | **HUMAS** | Biro Hubungan Masyarakat | Media sosial kampus, kalender libur resmi, publikasi prestasi, flyer hoax | 4,050 |
 | **PERPUS** | Perpustakaan & Riset | Akses e-journal ScienceDirect/IEEE, peminjaman buku, ruang baca tesis | 4,050 |
@@ -78,7 +134,7 @@ The corpus covers the complete operational jurisdiction of higher education admi
 
 ---
 
-## 🗣️ 4. Six Authentic Linguistic Registers
+## 🗣️ 5. Six Authentic Linguistic Registers
 
 1. **Slang Jakarta / Jaksel (`slang_jakarta`)**: Heavy colloquial vocabulary (*"Gue/elo"*, *"spill"*, *"literally overthinking"*, *"gaspol"*).
 2. **Typo & Singkatan Chat (`typo_singkatan`)**: Heavy text messaging shorthand and QWERTY fat-finger errors (*"klo mnrt sy bgtu tlg ya min fastresp"*, *"ac kls d102 bocor"*).
@@ -89,7 +145,7 @@ The corpus covers the complete operational jurisdiction of higher education admi
 
 ---
 
-## 📚 5. Authentic Normalization Lexicons (10,372+ Entries)
+## 📚 6. Authentic Normalization Lexicons (10,372+ Entries)
 
 The dataset is bundled with authentic linguistic resource files in the `dictionaries/` folder:
 - **`karma_kamus_singkatan_slang.csv`** (10,372 entries): Mapping of informal slang, abbreviations, and chat typos to formal Indonesian equivalents.
@@ -99,7 +155,7 @@ The dataset is bundled with authentic linguistic resource files in the `dictiona
 
 ---
 
-## 🔬 6. Empirical Benchmark Baselines
+## 🔬 7. Empirical Benchmark Baselines
 
 Rigorous baseline evaluation was conducted on local developer hardware (**Intel Core i7-12650H & NVIDIA GeForce RTX 4060 Laptop GPU 8GB GDDR6**):
 
@@ -114,17 +170,38 @@ Rigorous baseline evaluation was conducted on local developer hardware (**Intel 
 
 ---
 
-## 💡 7. Research Tasks & Use Cases
+## 💡 8. Inspiration & Kaggle Community Notebook Challenges
 
-1. **Extreme Informal Indonesian Text Classification**: Benchmarking transformer models on heavily mutated colloquial texts.
-2. **Intent Classification & Automated Triage**: Multi-class routing for institutional and customer support tickets.
-3. **Core Subject Abstractive Summarization**: Distilling convoluted student vents into concise, actionable summaries.
-4. **Affective Computing & Urgency Scoring**: Detecting student distress, panic, and operational priority.
-5. **Named Entity Recognition (NER)**: Extracting room numbers, buildings, campus infrastructure, and course codes.
+Here are 6 exciting research and engineering challenges you can tackle with this dataset in your own Kaggle Notebooks:
+
+### 🎯 Challenge 1: The 11-Bureau Multi-Class Triage Challenge
+- **Goal**: Train a lightweight text classifier (e.g., IndoBERT, IndoRoBERTa, DeBERTa, or FastText) to predict `target_biro` across all 11 classes.
+- **Metric**: Macro F1-Score and per-bureau confusion matrix.
+- **Starter Idea**: Compare word-level TF-IDF vs. subword token embeddings on heavily abbreviated chat sentences.
+
+### 🧹 Challenge 2: The Extreme Slang & Typo Normalizer
+- **Goal**: Using `dictionaries/karma_kamus_singkatan_slang.csv` and morphological rules, build an automated preprocessing pipeline that translates informal student chat (*"tlg bgt d bnerin ac d102 mati"*) into formal Indonesian (*"Tolong sekali diperbaiki pendingin ruangan di D-102 mati"*).
+- **Metric**: BLEU score and character error rate (CER) reduction.
+
+### ⚡ Challenge 3: Affective Urgency & Priority Escalation
+- **Goal**: Investigate whether student emotional state (`emotion`: *panik_kesal*, *frustrasi*, *kecewa*) correlates with operational ticket urgency (`priority`: *Tinggi*, *Sedang*, *Rendah*).
+- **Metric**: Precision on `Tinggi` priority tickets. Can affective indicators catch emergencies before campus staff do?
+
+### 📝 Challenge 4: Abstractive Core Subject Extraction
+- **Goal**: Build a seq2seq or prompt-tuned small LLM (e.g., Gemma 2, Llama 3, Qwen 2.5) that ingests long, convoluted student rants (`text_raw`) and outputs a concise, factual 1-sentence summary (`core_subject`).
+- **Metric**: ROUGE-1, ROUGE-2, and ROUGE-L scores against the ground truth.
+
+### 🗺️ Challenge 5: Campus Topic Modeling & Grievance Clustering
+- **Goal**: Apply unsupervised topic modeling (BERTopic, LDA, or N-Gram LSA) on the 44.5K corpus to discover hidden grievance clusters (e.g., Wi-Fi login drops during exam week, parking queue bottlenecks).
+- **Metric**: Topic coherence score (C_V) and interactive 2D UMAP visualization.
+
+### 🛡️ Challenge 6: Zero Real PII & Masking Robustness Audit
+- **Goal**: Build an adversarial evaluator to verify that no real Student IDs (NIM), private phone numbers, or actual personal names leak through the masking layer.
+- **Metric**: Recall of PII token detection (`[NAMA]`, `[NIM]`, `[NO_HP]`).
 
 ---
 
-## 🔒 8. Ethics, Privacy & Sanitization Gateway
+## 🔒 9. Ethics, Privacy & Sanitization Gateway
 
 - **Zero Real PII**: No real student identities, National Student IDs (NIM), private phone numbers, or actual personal emails exist in this dataset. All personal details are either synthetically generated or deterministic anonymization tokens (`[NAMA]`, `[NIM]`, `[NO_HP]`).
 - **Sterilized Sensitive Cases (PPKS)**: Explicit trauma narratives are strictly prohibited. Sensitive cases are restricted to formal procedural inquiries, counseling access, witness protection, and policy questions.
@@ -132,42 +209,28 @@ Rigorous baseline evaluation was conducted on local developer hardware (**Intel 
 
 ---
 
-## ✍️ 9. Citation & Authors
+## ✍️ 10. Acknowledgements & Academic Citation
 
-If you utilize this benchmark dataset or lexicons in your scientific research, please cite:
+If you utilize this benchmark dataset or lexicons in your research or Kaggle projects, please cite:
 
 ```bibtex
 @dataset{rachmadi2026karma,
-  author    = {Yoga Gusti Rachmadi and Haikal and Lukman},
-  title     = {Indonesian Campus Complaints & Aspirations Corpus: A Massive Multi-Style Benchmark for Informal Indonesian NLP},
-  year      = {2026},
-  publisher = {Kaggle / Hugging Face},
-  institution = {Universitas Mercu Buana (UMB)},
-  doi       = {10.34740/KAGGLE/DS/12814376},
-  url       = {https://www.kaggle.com/datasets/yogagustirachmadi/indonesian-campus-complaints}
+  author       = {Yoga Gusti Rachmadi and Haikal and Lukman},
+  title        = {Indonesian Campus Complaints & Aspirations Corpus: A Massive Multi-Style Benchmark for Informal Indonesian NLP},
+  year         = {2026},
+  publisher    = {Kaggle / Hugging Face},
+  institution  = {Universitas Mercu Buana (UMB)},
+  doi          = {10.34740/KAGGLE/DS/12814376},
+  url          = {https://www.kaggle.com/datasets/yogagustirachmadi/indonesian-campus-complaints}
 }
 ```
 """
-
-SUBTITLE = "44.5K Multi-Style Indonesian NLP Corpus Across 11 Campus Bureaus"
-
-KEYWORDS = [
-    "nlp",
-    "linguistics",
-    "text classification",
-    "multiclass classification",
-    "text mining",
-    "education",
-    "computer science",
-    "bert",
-    "asia"
-]
 
 GROUND_TRUTH_FIELDS = [
     {"name": "id", "type": "string", "description": "Unique standardized complaint ticket ID (e.g., BSP-0001, BAP-0421)."},
     {"name": "text_raw", "type": "string", "description": "Authentic raw student complaint text in informal Indonesian with slang, typos, and abbreviations."},
     {"name": "text_masked", "type": "string", "description": "Privacy-preserved sanitized complaint text with deterministic tokens ([NAMA], [NIM], [NO_HP])."},
-    {"name": "target_biro", "type": "string", "description": "Responsible campus administrative bureau / operational unit (11 classes: BAP, ULT, BPM, BSP, BTI, BAK, DITMAWA, PPKS, HUMAS, PERPUS, BKP)."},
+    {"name": "target_biro", "type": "string", "description": "Responsible campus administrative bureau / operational unit (11 classes: BAP, ULT, BPM, BSP, BTI, BAK, BIMA, PPKS, HUMAS, PERPUS, BKP)."},
     {"name": "topic_category", "type": "string", "description": "Campus issue taxonomy category code (e.g., AKAD, FAS, KEU, IT, DOSEN, BEASISWA)."},
     {"name": "core_subject", "type": "string", "description": "Single-sentence concise declarative summary of the core issue."},
     {"name": "entities_json", "type": "string", "description": "Extracted campus entities, buildings, room numbers, and specific equipment in JSON format."},
@@ -177,92 +240,123 @@ GROUND_TRUTH_FIELDS = [
     {"name": "linguistic_style", "type": "string", "description": "Linguistic register: slang_jakarta, typo_singkatan, formal_santun, curhat_panjang, sarkasme, campur_kode."}
 ]
 
-RESOURCES = [
-    {
-        "path": "splits/train.csv",
-        "description": "Training split containing 35,640 multi-style informal Indonesian complaint records (80% stratified split across 11 bureaus).",
-        "schema": {
-            "fields": GROUND_TRUTH_FIELDS
+SLANG_DICT_FIELDS = [
+    {"name": "id", "type": "string", "description": "Lexicon entry unique identifier."},
+    {"name": "bentuk_tidak_baku", "type": "string", "description": "Informal slang term, abbreviation, or common typo."},
+    {"name": "bentuk_baku", "type": "string", "description": "Standardized formal Indonesian equivalent."},
+    {"name": "kategori", "type": "string", "description": "Linguistic category: slang_jaksel, singkatan_wa, typo_qwerty, istilah_kampus."},
+    {"name": "ambigu", "type": "boolean", "description": "Whether the term is context-dependent or ambiguous."},
+    {"name": "catatan", "type": "string", "description": "Usage notes and linguistic context."},
+    {"name": "sumber", "type": "string", "description": "Source lexicon corpus or corpus observation."},
+    {"name": "status", "type": "string", "description": "Verification status: verified."},
+    {"name": "frekuensi_korpus_karma", "type": "integer", "description": "Occurrence frequency in the KARMA campus corpus."}
+]
+
+NORM_RULES_FIELDS = [
+    {"name": "id", "type": "string", "description": "Rule identifier."},
+    {"name": "nama_aturan", "type": "string", "description": "Descriptive rule name."},
+    {"name": "pola_regex", "type": "string", "description": "Regular expression pattern for deformation detection."},
+    {"name": "aksi_pengganti", "type": "string", "description": "Replacement substitution pattern."},
+    {"name": "contoh", "type": "string", "description": "Sample input-output transformation."},
+    {"name": "catatan", "type": "string", "description": "Linguistic rationale."},
+    {"name": "status", "type": "string", "description": "Verification status."}
+]
+
+AFFIX_FIELDS = [
+    {"name": "id", "type": "string", "description": "Pattern identifier."},
+    {"name": "bentuk_informal", "type": "string", "description": "Informal affixed word."},
+    {"name": "bentuk_baku", "type": "string", "description": "Standard formal affixed word."},
+    {"name": "kata_dasar", "type": "string", "description": "Root lemma word."},
+    {"name": "pola_imbuhan", "type": "string", "description": "Affixation type: akhiran_in, awalan_nge, dll."},
+    {"name": "ambigu", "type": "boolean", "description": "Ambiguity flag."},
+    {"name": "catatan", "type": "string", "description": "Morphological explanation."},
+    {"name": "status", "type": "string", "description": "Verification status."}
+]
+
+SENSITIVE_FIELDS = [
+    {"name": "id", "type": "string", "description": "Lexicon entry ID."},
+    {"name": "bentuk_tidak_baku", "type": "string", "description": "Informal sensitive term."},
+    {"name": "bentuk_baku", "type": "string", "description": "Standard Indonesian equivalent."},
+    {"name": "kategori", "type": "string", "description": "Risk category: mental_health, safety, harassment."},
+    {"name": "ambigu", "type": "boolean", "description": "Ambiguity flag."},
+    {"name": "catatan", "type": "string", "description": "Sensitive triage protocol instructions."},
+    {"name": "sumber", "type": "string", "description": "Lexicon source."},
+    {"name": "status", "type": "string", "description": "Verification status."},
+    {"name": "frekuensi_korpus_karma", "type": "integer", "description": "Corpus frequency."}
+]
+
+BIRO_DESCRIPTIONS = {
+    "dataset_bak_keuangan.csv": "Biro Administrasi Keuangan (BAK) - 4,050 records covering tuition payment issues, bank virtual accounts, scholarships, and financial late fees.",
+    "dataset_bap_akademik.csv": "Biro Administrasi Pembelajaran (BAP) - 4,050 records covering course registration (KRS), class schedules, grade transcripts, graduation, and lecturer substitutes.",
+    "dataset_bima_kemahasiswaan.csv": "Direktorat Kemahasiswaan (BIMA/DITMAWA) - 4,050 records covering student organizations (Ormawa/UKM), activity proposals, national competitions, and SKPI.",
+    "dataset_bkp_evaluasi.csv": "Biro Konseling & Pengembangan Karir (BKP) - 4,050 records covering student psychological counseling, burnout, MSIB internships, and tracer study career guidance.",
+    "dataset_bpm_mutudosen.csv": "Biro Penjaminan Mutu (BPM) - 4,050 records covering lecturer teaching evaluations (EDOM), curriculum quality standards, and faculty accreditation reviews.",
+    "dataset_bsp_sarpras.csv": "Biro Sarana dan Prasarana (BSP) - 4,050 records covering air conditioning (AC), projectors, elevator maintenance, classroom cleanliness, and parking facilities.",
+    "dataset_bti_teknologi.csv": "Biro Teknologi Informasi (BTI) - 4,050 records covering student portal (SIA) errors, server downtime, campus Wi-Fi connectivity, and SSO account credentials.",
+    "dataset_humas_informasi.csv": "Biro Hubungan Masyarakat (HUMAS) - 4,050 records covering official campus social media, academic holiday schedules, press announcements, and hoax verifications.",
+    "dataset_perpustakaan_riset.csv": "Perpustakaan & Riset (PERPUS) - 4,050 records covering e-journal database access (ScienceDirect, IEEE), physical book lending, and thesis archives.",
+    "dataset_ppks_satgas.csv": "Satgas PPKS - 4,050 records covering confidential grievance reporting, psychological accompaniment, bystander protection, and safety policies (Sterilized).",
+    "dataset_ult_layanan.csv": "Unit Layanan Terpadu (ULT) - 4,050 records covering active student certificates, diploma legalization, and unified one-stop academic helpdesk services."
+}
+
+def build_resources():
+    resources = [
+        {
+            "path": "indonesian_campus_complaints_44k.csv",
+            "description": "Primary Master Benchmark: Complete stratified corpus of 44,550 informal Indonesian student complaint records across 11 campus bureaus (4,050 records per bureau).",
+            "schema": {"fields": GROUND_TRUTH_FIELDS}
+        },
+        {
+            "path": "train.csv",
+            "description": "Stratified Training Split: 35,640 multi-style informal Indonesian complaint records (80% stratified split across 11 bureaus, 3,240 records per bureau).",
+            "schema": {"fields": GROUND_TRUTH_FIELDS}
+        },
+        {
+            "path": "val.csv",
+            "description": "Stratified Validation Split: 8,910 multi-style informal Indonesian complaint records (20% stratified split across 11 bureaus, 810 records per bureau).",
+            "schema": {"fields": GROUND_TRUTH_FIELDS}
         }
-    },
-    {
-        "path": "splits/val.csv",
-        "description": "Validation split containing 8,910 multi-style informal Indonesian complaint records (20% stratified split across 11 bureaus).",
-        "schema": {
-            "fields": GROUND_TRUTH_FIELDS
-        }
-    },
-    {
+    ]
+
+    # Add 11 bureau-specific files
+    for filename, desc in sorted(BIRO_DESCRIPTIONS.items()):
+        resources.append({
+            "path": f"data/{filename}",
+            "description": desc,
+            "schema": {"fields": GROUND_TRUTH_FIELDS}
+        })
+
+    # Add 4 dictionaries
+    resources.append({
         "path": "dictionaries/karma_kamus_singkatan_slang.csv",
         "description": "Comprehensive slang and chat abbreviation dictionary containing 10,372 entries mapping informal Indonesian, Jakarta/Jaksel slang, and SMS/WA chat acronyms to standardized formal Indonesian.",
-        "schema": {
-            "fields": [
-                {"name": "id", "type": "string", "description": "Lexicon entry unique identifier."},
-                {"name": "bentuk_tidak_baku", "type": "string", "description": "Informal slang term, abbreviation, or common typo."},
-                {"name": "bentuk_baku", "type": "string", "description": "Standardized formal Indonesian equivalent."},
-                {"name": "kategori", "type": "string", "description": "Linguistic category: slang_jaksel, singkatan_wa, typo_qwerty, istilah_kampus."},
-                {"name": "ambigu", "type": "boolean", "description": "Whether the term is context-dependent or ambiguous."},
-                {"name": "catatan", "type": "string", "description": "Usage notes and linguistic context."},
-                {"name": "sumber", "type": "string", "description": "Source lexicon corpus or corpus observation."},
-                {"name": "status", "type": "string", "description": "Verification status: verified."},
-                {"name": "frekuensi_korpus_karma", "type": "integer", "description": "Occurrence frequency in the KARMA campus corpus."}
-            ]
-        }
-    },
-    {
+        "schema": {"fields": SLANG_DICT_FIELDS}
+    })
+    resources.append({
         "path": "dictionaries/karma_aturan_pola_normalisasi.csv",
         "description": "Phonological and orthographic normalization rules (62 regex transformation patterns) for Indonesian informal text deformation.",
-        "schema": {
-            "fields": [
-                {"name": "id", "type": "string", "description": "Rule identifier."},
-                {"name": "nama_aturan", "type": "string", "description": "Descriptive rule name."},
-                {"name": "pola_regex", "type": "string", "description": "Regular expression pattern for deformation detection."},
-                {"name": "aksi_pengganti", "type": "string", "description": "Replacement substitution pattern."},
-                {"name": "contoh", "type": "string", "description": "Sample input-output transformation."},
-                {"name": "catatan", "type": "string", "description": "Linguistic rationale."},
-                {"name": "status", "type": "string", "description": "Verification status."}
-            ]
-        }
-    },
-    {
+        "schema": {"fields": NORM_RULES_FIELDS}
+    })
+    resources.append({
         "path": "dictionaries/karma_pola_imbuhan_informal.csv",
         "description": "Non-standard morphological affixation mappings (498 patterns) converting informal prefixes/suffixes (-in, nge-, di-...-in) to formal Indonesian affixes.",
-        "schema": {
-            "fields": [
-                {"name": "id", "type": "string", "description": "Pattern identifier."},
-                {"name": "bentuk_informal", "type": "string", "description": "Informal affixed word."},
-                {"name": "bentuk_baku", "type": "string", "description": "Standard formal affixed word."},
-                {"name": "kata_dasar", "type": "string", "description": "Root lemma word."},
-                {"name": "pola_imbuhan", "type": "string", "description": "Affixation type: akhiran_in, awalan_nge, dll."},
-                {"name": "ambigu", "type": "boolean", "description": "Ambiguity flag."},
-                {"name": "catatan", "type": "string", "description": "Morphological explanation."},
-                {"name": "status", "type": "string", "description": "Verification status."}
-            ]
-        }
-    },
-    {
+        "schema": {"fields": AFFIX_FIELDS}
+    })
+    resources.append({
         "path": "dictionaries/karma_leksikon_sensitif.csv",
         "description": "Critical safety and psychological distress lexicon (1,037 entries) for escalation and triage protection.",
-        "schema": {
-            "fields": [
-                {"name": "id", "type": "string", "description": "Lexicon entry ID."},
-                {"name": "bentuk_tidak_baku", "type": "string", "description": "Informal sensitive term."},
-                {"name": "bentuk_baku", "type": "string", "description": "Standard Indonesian equivalent."},
-                {"name": "kategori", "type": "string", "description": "Risk category: mental_health, safety, harassment."},
-                {"name": "ambigu", "type": "boolean", "description": "Ambiguity flag."},
-                {"name": "catatan", "type": "string", "description": "Sensitive triage protocol instructions."},
-                {"name": "sumber", "type": "string", "description": "Lexicon source."},
-                {"name": "status", "type": "string", "description": "Verification status."},
-                {"name": "frekuensi_korpus_karma", "type": "integer", "description": "Corpus frequency."}
-            ]
-        }
-    }
-]
+        "schema": {"fields": SENSITIVE_FIELDS}
+    })
+
+    return resources
+
+RESOURCES = build_resources()
 
 def main():
     print("=" * 70)
     print("Updating Kaggle Dataset Presentation & Metadata")
     print(f"Target: {DATASET_SLUG}")
+    print(f"Resources count: {len(RESOURCES)} files with full column schemas")
     print("=" * 70)
 
     metadata = {
@@ -312,7 +406,7 @@ def main():
         meta_download = api.dataset_metadata(DATASET_SLUG, tmp)
         with open(meta_download, "r", encoding="utf-8") as f:
             updated_info = json.load(f).get("info", {})
-        
+
         rating = updated_info.get("usabilityRating", 0.0) * 10
         print(f"[STATUS] New Usability Rating: {rating:.2f} / 10.0")
         print(f"[STATUS] Title: {updated_info.get('title')}")
@@ -320,7 +414,7 @@ def main():
         print(f"[STATUS] Description Length: {len(updated_info.get('description', ''))} characters")
         print(f"[STATUS] Has Cover Image: {bool(updated_info.get('image'))}")
     except Exception as e:
-        print(f"[INFO] Could not fetch updated rating immediately (Kaggle background workers might be processing): {e}")
+        print(f"[INFO] Could not fetch updated rating immediately: {e}")
 
 if __name__ == "__main__":
     main()

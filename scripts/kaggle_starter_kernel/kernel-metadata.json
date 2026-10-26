@@ -1,0 +1,14 @@
+{
+  "id": "yogagustirachmadi/indonesian-campus-complaints-starter-eda",
+  "title": "Indonesian Campus Complaints (44K) - Starter EDA",
+  "code_file": "starter_eda.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": "false",
+  "enable_gpu": "false",
+  "enable_tpu": "false",
+  "enable_internet": "true",
+  "dataset_sources": [
+    "yogagustirachmadi/indonesian-campus-complaints"
+  ]
+}
