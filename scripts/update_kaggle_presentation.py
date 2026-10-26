@@ -39,7 +39,7 @@ DESCRIPTION_MD = """# 🎓 Indonesian Campus Complaints & Aspirations Corpus (44
 [![Language: Indonesian](https://img.shields.io/badge/Language-Indonesian-blue.svg)](https://huggingface.co/languages/id)
 [![Hugging Face](https://img.shields.io/badge/Hugging%20Face-Datasets-orange.svg)](https://huggingface.co/datasets/YogaSWD/indonesian-campus-complaints)
 [![GitHub](https://img.shields.io/badge/GitHub-Repository-black.svg)](https://github.com/YogUNI/indonesian-campus-complaints)
-[![Institution: Universitas Mercu Buana](https://img.shields.io/badge/Institution-Universitas%20Mercu%20Buana-navy.svg)](https://mercubuana.ac.id)
+[![Benchmark: Indonesian Higher Education](https://img.shields.io/badge/Benchmark-Indonesian%20Higher%20Education-navy.svg)](https://github.com/YogUNI/indonesian-campus-complaints)
 
 ---
 
@@ -74,7 +74,7 @@ Indonesia is home to over 275 million people, and its digital sphere is characte
 
 Traditional Indonesian NLP corpora (e.g., Indo4B, Kompas, Tempo) are overwhelmingly skewed toward formal journalistic prose. As a result, state-of-the-art multilingual LLMs (e.g., GPT-4, Gemini) frequently misinterpret colloquial complaints, failing to route critical student grievances to the correct institutional bureau.
 
-The **Indonesian Campus Complaints & Aspirations Corpus** bridges this critical gap. Originating from research on automated academic complaint triage at **Universitas Mercu Buana (UMB)**, this benchmark provides **44,550 meticulously curated, zero-PII records** across **11 campus bureaus**, enriched with **11 ground truth annotation columns** and **10,372+ authentic normalization lexicon entries**.
+The **Indonesian Campus Complaints & Aspirations Corpus** bridges this critical gap. Originating from research on automated higher-education grievance triage in Indonesia, this national benchmark provides **44,550 meticulously curated, zero-PII records** across **11 universal university bureaus**, enriched with **11 ground truth annotation columns** and **10,372+ authentic normalization lexicon entries**.
 
 ---
 
@@ -201,10 +201,12 @@ Here are 6 exciting research and engineering challenges you can tackle with this
 
 ---
 
-## 🔒 9. Ethics, Privacy & Sanitization Gateway
+## 🔒 9. Ethics, Privacy & Sanitization Gateway (ADR-015 Protocol)
 
-- **Zero Real PII**: No real student identities, National Student IDs (NIM), private phone numbers, or actual personal emails exist in this dataset. All personal details are either synthetically generated or deterministic anonymization tokens (`[NAMA]`, `[NIM]`, `[NO_HP]`).
-- **Sterilized Sensitive Cases (PPKS)**: Explicit trauma narratives are strictly prohibited. Sensitive cases are restricted to formal procedural inquiries, counseling access, witness protection, and policy questions.
+This public release strictly adheres to Indonesia's Personal Data Protection Law (UU PDP No. 27/2022) and international NLP privacy standards via automated gateway sanitization:
+- **100% Zero Real/Synthetic PII**: All student personal names, Student ID Numbers (NIM), and telephone digits are strictly stripped from complaint texts. Grievances flow naturally and informally straight into the issue.
+- **Generalized Campus Infrastructure**: Campus entities, administrative systems, and physical locations are generalized to standard higher-education terminology (`universitas`, `kampus`, `portal akademik kampus`, `sistem akademik kampus`).
+- **Sterilized Sensitive Cases (PPKS)**: Content regarding sexual violence is strictly sterilized to formal procedural reporting inquiries, bystander protection policies, and counseling access. No graphic trauma narratives exist.
 - **License**: Distributed under the **Creative Commons Attribution 4.0 International (CC-BY-4.0)** license.
 
 ---
@@ -219,7 +221,7 @@ If you utilize this benchmark dataset or lexicons in your research or Kaggle pro
   title        = {Indonesian Campus Complaints & Aspirations Corpus: A Massive Multi-Style Benchmark for Informal Indonesian NLP},
   year         = {2026},
   publisher    = {Kaggle / Hugging Face},
-  institution  = {Universitas Mercu Buana (UMB)},
+  institution  = {Indonesian Higher Education NLP Research Group / KARMA Project},
   doi          = {10.34740/KAGGLE/DS/12814376},
   url          = {https://www.kaggle.com/datasets/yogagustirachmadi/indonesian-campus-complaints}
 }
@@ -371,7 +373,7 @@ def main():
             }
         ],
         "expectedUpdateFrequency": "quarterly",
-        "userSpecifiedSources": "Universitas Mercu Buana (UMB) Academic NLP Research & Student Council Data",
+        "userSpecifiedSources": "Academic NLP Research & Higher Education Student Affairs Benchmark (Indonesia)",
         "resources": RESOURCES
     }
 

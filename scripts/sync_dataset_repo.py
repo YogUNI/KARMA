@@ -18,6 +18,8 @@ if hasattr(sys.stdout, "reconfigure"):
 # ==============================================================================
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
 HF_REPO_ID = "YogaSWD/indonesian-campus-complaints"
 GITHUB_REPO_URL = "https://github.com/YogUNI/indonesian-campus-complaints.git"
 PUBLIC_STAGING_DIR = PROJECT_ROOT / "data" / "public_export"
@@ -28,80 +30,25 @@ DICT_DIR = PROJECT_ROOT / "data" / "dictionaries"
 
 def run_sanitization_gateway():
     """
-    Memvalidasi dan menyaring data sebelum disalin ke staging ekspor publik.
-    Menjamin:
-    1. Zero Real PII (Nama & NIM riil telah digantikan token / data sintetis).
-    2. Sterilisasi Kasus Sensitif (Dilarang ada konten eksplisit/pornografi).
-    3. Zero Internal Secrets (Tidak ada token API, kredensial DB, .env).
+    Memanggil pipeline sanitasi penuh (ADR-015 Protocol):
+    1. Zero Real/Synthetic Names & Zero NIM Digits di text_raw dan text_masked.
+    2. Generalisasi entitas institusi UMB -> Universitas / Kampus Indonesia (Opsi B).
+    3. Pembangkitan master 44.5K CSV, 80/20 train/val splits, dan leksikon tersanitasi.
+    4. Audit kepatuhan privasi otomatis (assert raw_nim == 0, assert umb == 0).
     """
-    print("\n[GATEWAY 1/3] Menjalankan Sanitization & Privacy Audit Gateway...")
-
-    if not BIRO_DIR.exists():
-        raise RuntimeError(f"Direktori data biro tidak ditemukan: {BIRO_DIR}")
-
-    biro_files = sorted(list(BIRO_DIR.glob("dataset_*.csv")))
-    if not biro_files:
-        raise RuntimeError(f"Tidak ada file dataset biro di: {BIRO_DIR}")
-
-    total_public_rows = 0
-    for bf in biro_files:
-        with open(bf, mode="r", encoding="utf-8") as f:
-            reader = csv.DictReader(f)
-            rows = list(reader)
-            total_public_rows += len(rows)
-
-            for r in rows:
-                # Audit token PII
-                text_masked = r.get("text_masked", "")
-                assert text_masked, f"Baris kosong di {bf.name}"
-
-                # Audit kasus PPKS: dilarang ada kata vulgar / eksplisit
-                if r.get("target_biro") == "PPKS" or r.get("topic_category") == "KSJ":
-                    banned_words = ["pemerkosaan brutal", "telanjang paksa", "konten pornografi"]
-                    for bw in banned_words:
-                        assert bw not in r.get("text_raw", "").lower(), f"Pelanggaran sensor PPKS: '{bw}' di {r.get('id')}"
-
-    print(f" -> Audit Integritas Lolos: {len(biro_files)} file biro, total {total_public_rows:,} baris data siap publikasi.")
-    print(" -> Zero Real PII verified. Zero internal secrets verified.")
-    return biro_files
+    print("\n[GATEWAY 1/3] Menjalankan Sanitization & Privacy Audit Gateway (ADR-015)...")
+    from scripts.sanitize_public_dataset import run_full_sanitization_pipeline
+    success = run_full_sanitization_pipeline()
+    if not success:
+        raise RuntimeError("Sanitization gateway gagal memverifikasi integritas privasi dataset!")
+    print(" -> Gateway sanitasi tervalidasi 100% aman untuk rilis publik.")
 
 
-def prepare_staging_directory(biro_files):
-    """Menyiapkan folder staging data/public_export/ dengan struktur bersih."""
-    print("\n[GATEWAY 2/3] Menyiapkan Staging Directory untuk Publik (HF & GitHub)...")
+def prepare_staging_directory():
+    """Menyiapkan kelengkapan dokumentasi Dataset Card & JSONL di staging publik."""
+    print("\n[GATEWAY 2/3] Menyiapkan Dataset Card dan Metadata Publik (HF & GitHub)...")
 
-    PUBLIC_STAGING_DIR.mkdir(parents=True, exist_ok=True)
-    staging_data_dir = PUBLIC_STAGING_DIR / "data"
-    staging_data_dir.mkdir(parents=True, exist_ok=True)
-
-    staging_dict_dir = PUBLIC_STAGING_DIR / "dictionaries"
-    staging_dict_dir.mkdir(parents=True, exist_ok=True)
-
-    # 1. Salin dataset biro
-    for bf in biro_files:
-        dest = staging_data_dir / bf.name
-        shutil.copy2(bf, dest)
-        print(f" -> Copied dataset: {bf.name}")
-
-    # 2. Salin kamus leksikon Lukman
-    if DICT_DIR.exists():
-        dict_files = list(DICT_DIR.glob("*.csv"))
-        for df in dict_files:
-            dest = staging_dict_dir / df.name
-            shutil.copy2(df, dest)
-            print(f" -> Copied dictionary: {df.name}")
-
-    # 3. Salin Splits Publik (Train & Val saja; test_locked DILARANG KERAS disalin sesuai Aturan Wajib #1)
-    staging_splits_dir = PUBLIC_STAGING_DIR / "splits"
-    staging_splits_dir.mkdir(parents=True, exist_ok=True)
-    train_src = PROJECT_ROOT / "data" / "splits" / "train.csv"
-    val_src = PROJECT_ROOT / "data" / "splits" / "val.csv"
-    if train_src.exists():
-        shutil.copy2(train_src, staging_splits_dir / "train.csv")
-        shutil.copy2(val_src, staging_splits_dir / "val.csv")
-        print(" -> Copied public splits (train.csv [31.185] & val.csv [6.682]; test_locked strictly excluded)")
-
-    # 4. Salin JSONL SFT Tuning (gemini_train.jsonl & gemini_val.jsonl)
+    # 1. Salin JSONL SFT Tuning (gemini_train.jsonl & gemini_val.jsonl) jika ada
     staging_jsonl_dir = PUBLIC_STAGING_DIR / "jsonl"
     staging_jsonl_dir.mkdir(parents=True, exist_ok=True)
     jsonl_train_src = PROJECT_ROOT / "data" / "jsonl" / "gemini_train.jsonl"
@@ -111,16 +58,16 @@ def prepare_staging_directory(biro_files):
         shutil.copy2(jsonl_val_src, staging_jsonl_dir / "gemini_val.jsonl")
         print(" -> Copied SFT tuning JSONL datasets (gemini_train.jsonl & gemini_val.jsonl)")
 
-    # 5. Buat Dataset Card (README.md) berstandar internasional
-    dataset_card_content = generate_dataset_card(total_rows=len(list(staging_data_dir.glob("*.csv"))))
+    # 2. Buat Dataset Card (README.md) berstandar internasional dengan framing Opsi B (Benchmark Nasional)
+    dataset_card_content = generate_dataset_card()
     readme_path = PUBLIC_STAGING_DIR / "README.md"
     with open(readme_path, mode="w", encoding="utf-8") as f:
         f.write(dataset_card_content)
     print(" -> Generated world-class Hugging Face Dataset Card (README.md)")
 
 
-def generate_dataset_card(total_rows):
-    """Menghasilkan dokumentasi Dataset Card profesional dalam format YAML + Markdown."""
+def generate_dataset_card():
+    """Menghasilkan dokumentasi Dataset Card profesional dalam format YAML + Markdown (Opsi B - Benchmark Nasional Perguruan Tinggi Indonesia)."""
     return """---
 language:
 - id
@@ -136,27 +83,40 @@ tags:
 - campus-complaints
 - student-aspirations
 - informal-indonesian
+- higher-education
 - sentiment-analysis
 - named-entity-recognition
-- universitas-mercu-buana
 configs:
 - config_name: default
   data_files:
   - split: train
-    path: data/*.csv
+    path: train.csv
+  - split: validation
+    path: val.csv
 ---
 
-# 🎓 Indonesian Campus Complaints & Aspirations Corpus
+# 🎓 Indonesian Campus Complaints & Aspirations Corpus (44.5K)
 
 [![License: CC BY 4.0](https://img.shields.io/badge/License-CC_BY_4.0-lightgrey.svg)](https://creativecommons.org/licenses/by/4.0/)
 [![Language: Indonesian](https://img.shields.io/badge/Language-Indonesian-blue.svg)](https://huggingface.co/languages/id)
-[![Repository: Hugging Face](https://img.shields.io/badge/Hugging%20Face-Datasets-orange.svg)](https://huggingface.co/datasets/YogaSWD/indonesian-campus-complaints)
+[![Kaggle Benchmark](https://img.shields.io/badge/Kaggle-Dataset-blue.svg)](https://www.kaggle.com/datasets/yogagustirachmadi/indonesian-campus-complaints)
+[![GitHub Repository](https://img.shields.io/badge/GitHub-Dataset%20Repo-black.svg)](https://github.com/YogUNI/indonesian-campus-complaints)
 
 ## 📌 Dataset Summary
 
-**Indonesian Campus Complaints & Aspirations Corpus** is a massive, fine-grained, multi-label benchmark dataset capturing the full complexity of contemporary spoken and written informal Indonesian used by university students. 
+**Indonesian Campus Complaints & Aspirations Corpus** is a massive, fine-grained, 11-column multi-task benchmark capturing the full linguistic complexity of contemporary informal Indonesian in higher education. 
 
-Originating from research on automated academic complaint triage at **Universitas Mercu Buana (UMB)**, this corpus reflects real-world student interactions ranging from heavy South Jakarta slang (*slang Jaksel / Gen-Z*), SMS/WhatsApp chat abbreviations, QWERTY fat-finger typos, code-switching (*English-Indonesian*), polite formal administrative Indonesian, to academic sarcasm.
+Originating from research on automated higher-education grievance triage in Indonesia, this corpus provides **44,550 meticulously curated, zero-PII records** covering real-world student interactions across **11 universal university bureaus**: South Jakarta slang (*slang Jaksel / Gen-Z*), SMS/WhatsApp chat abbreviations, QWERTY fat-finger typos, code-switching (*English-Indonesian*), polite formal administrative Indonesian, and academic sarcasm.
+
+---
+
+## 🛡️ Privacy & Sanitization Gateway (ADR-015 Protocol)
+
+This public release adheres strictly to ethical NLP research standards and the Indonesian Personal Data Protection Law (UU PDP No. 27/2022):
+- **100% Zero Real/Synthetic PII**: All student names, Student ID Numbers (NIM), and telephone digits are strictly stripped. Complaints flow naturally and informally straight into the issue.
+- **Generalized Campus Infrastructure**: Campus entities and digital services are generalized to standard Indonesian university infrastructure (`universitas`, `kampus`, `portal akademik kampus`, `sistem akademik kampus`).
+- **Sterilized Sensitive Cases (PPKS)**: Content regarding sexual violence is strictly sterilized to formal procedural reporting inquiries, bystander protection policies, and counseling access. No graphic trauma narratives exist.
+
 
 ---
 
@@ -242,7 +202,8 @@ def upload_to_huggingface():
         folder_path=str(PUBLIC_STAGING_DIR),
         repo_id=HF_REPO_ID,
         repo_type="dataset",
-        commit_message="feat(dataset): sync latest sanitized campus complaints dataset"
+        commit_message="feat(dataset): publish 100% sanitized higher-education benchmark (ADR-015 zero PII & generalized campus)",
+        ignore_patterns=[".git", ".git/**", ".git*"]
     )
     print(f" -> [OK] Berhasil disinkronkan ke Hugging Face: https://huggingface.co/datasets/{HF_REPO_ID}")
 
@@ -270,8 +231,8 @@ def upload_to_github():
 
 def main():
     try:
-        biro_files = run_sanitization_gateway()
-        prepare_staging_directory(biro_files)
+        run_sanitization_gateway()
+        prepare_staging_directory()
         upload_to_huggingface()
         upload_to_github()
 

@@ -84,3 +84,12 @@ Pertahanan berlapis:
 ## 7. Yang tidak boleh dilakukan agen
 
 Menulis atau mencetak kunci; membuka `.env`; mengirim teks mentah ke LLM; menulis teks keluhan ke log; menonaktifkan rate limit/validasi demi "kemudahan"; menyimpan teks asli; membuat endpoint admin tanpa autentikasi; membuka data uji.
+
+## 8. Protokol Sanitasi Dataset Publik (Kaggle, Hugging Face, GitHub)
+
+Sesuai aturan wajib ADR-015, publikasi dataset terbuka pada platform global menerapkan kebijakan sanitasi ketat:
+1. **Zero Human Names & Zero NIM Digits**: Kolom dataset publik (`text_raw`, `text_masked`) dilarang memuat nama manusia (baik nama asli maupun nama sintetis) dan nomor NIM berformat digit riil. Seluruh pembuka sintetis (`Saya [Nama] NIM [NIM]`) dibersihkan total sehingga teks langsung mengalir natural ke inti komplain.
+2. **Generalisasi Entitas Kampus (National Higher-Ed Benchmark)**: Seluruh penyebutan spesifik kampus lokal ("Universitas Mercu Buana", "UMB") pada korpus publik dinetralkan menjadi istilah umum ("universitas", "kampus", "portal akademik kampus", "sistem kampus").
+3. **Pemisahan Tier Internal vs Publik**: 
+   - *Tier Internal* (`data/biro/*.csv`): Domain knowledge spesifik UMB dipertahankan khusus untuk kebutuhan sistem chatbot dan aplikasi web demo lokal KARMA.
+   - *Tier Publik* (`data/public_export/`): Dipublikasikan sebagai benchmark ilmiah netral tingkat nasional dengan 11 biro fungsional universal perguruan tinggi Indonesia.

@@ -169,14 +169,27 @@ Dalam membangun dataset 4.000+ data per biro, **script generator WAJIB membaca l
 `id`, `text_raw`, `text_masked`, `biro`, `category_code`, `core_subject`, `entities`, `evidence_span`, `urgency`, `sentiment`, `style_tag`.
 Semua file disimpan di `data/biro/` dengan format UTF-8 dan zero missing values.
 
-### 12.5 Kebijakan Distribusi Publik & Sinkronisasi Dua Repositori (Dual-Repo Sync - ADR-015):
-Proyek KARMA memisahkan repositori internal sistem aplikasi (`YogUNI/KARMA`, private) dengan repositori dataset publik untuk komunitas NLP (Hugging Face Hub / GitHub Open Dataset).
+### 12.5 Kebijakan Distribusi Publik & Sinkronisasi Tiga Platform (Tri-Platform Open Data Sync - ADR-015):
+Proyek KARMA memisahkan sistem internal aplikasi (`YogUNI/KARMA`, private) dengan rilis dataset terbuka untuk komunitas sains data internasional di 3 platform global:
+1. **Kaggle**: `yogagustirachmadi/indonesian-campus-complaints` (Gold-Standard Usability 10.0)
+2. **Hugging Face Hub**: `YogaSWD/indonesian-campus-complaints`
+3. **GitHub Open Dataset**: `YogUNI/indonesian-campus-complaints`
+
 - **Aturan Pemisahan Konten**:
-  * **Update Dataset**: Pembuatan atau pembaruan dataset biro (`data/biro/*.csv`) dan kamus Lukman (`data/dictionaries/*.csv`) **WAJIB di-push ke 2 repositori** (Repo Dataset Hugging Face dan Repo Utama KARMA).
-  * **Update Non-Dataset**: Pembaruan kode frontend, backend, skema DB, bugfix, dan service internal **HANYA di-push ke repo utama KARMA**, dan **DILARANG KERAS** masuk ke repo dataset Hugging Face.
-- **Gerbang Penyaringan & Sanitasi Publik (Sanitization Gateway)**:
-  Dataset publik **BUKAN salinan mentah** dari sistem internal KARMA, melainkan melalui pipeline sanitasi otomatis (`scripts/sync_dataset_repo.py`):
-  1. *Zero Real PII*: Semua nama, NIM, kontak telepon, dan email mahasiswa riil disterilkan atau disamarkan dengan token standar (`[NAMA]`, `[NIM]`, `[NO_HP]`, `[EMAIL]`).
-  2. *Sterilisasi Konten PPKS*: Kasus pelecehan seksual/kekerasan di repo publik disaring ketat; narasi vulgar atau trauma grafis dilarang masuk. Versi publik difokuskan pada aduan prosedural/kebijakan formal (mekanisme pelaporan, kerahasiaan saksi, catcalling ringan, konseling psikologis).
-  3. *Hugging Face Gated Dataset*: Repositori publik diberi label Gated Dataset dan Lisensi Riset Terbuka (CC-BY-4.0).
-  4. *Zero System Secrets*: File `.env`, JWT secrets, kredensial PostgreSQL, dan log tiket mahasiswa dilarang keras bocor ke repo publik.
+  * **Pembaruan Dataset**: Pembaruan korpus keluhan (`data/biro/*.csv`) dan kamus leksikon (`data/dictionaries/*.csv`) **WAJIB melalui Sanitization Gateway (`scripts/sanitize_public_dataset.py`)** sebelum disinkronkan ke KETIGA platform publik via `python scripts/sync_kaggle.py` dan `python scripts/sync_dataset_repo.py`.
+  * **Pembaruan Non-Dataset**: Pembaruan kode frontend, backend, skema DB, bugfix, dan service internal **HANYA di-push ke repo utama KARMA**, dan **DILARANG KERAS** masuk ke repo dataset publik.
+
+### 12.6 Arsitektur Data Dua Lapis (Two-Tier Data Architecture & Opsi B Generalisasi Kampus):
+Untuk menyeimbangkan antara akurasi operasional sistem live KARMA dan etika privasi/keamanan hukum publik, KARMA menerapkan arsitektur dua lapis:
+
+| Lapis (Tier) | Lingkup Penggunaan | Entitas Institusi | PII & NIM | Akses Publik |
+|---|---|---|---|---|
+| **Tier 1: Internal UMB Engine** | Web App KARMA, DB PostgreSQL, Model Lokal IndoBERT & Gemini RAG SOP internal | Mengandung nama spesifik gedung, portal SIA, loket fisik, dan biro internal UMB | Penyamaran dinamis saat runtime (`services/masking.py`) | Privat (`YogUNI/KARMA`) |
+| **Tier 2: Public Open Data Benchmark** | Kaggle, Hugging Face, GitHub Dataset Repo | **Dinetralkan ke Perguruan Tinggi Indonesia (Opsi B)**: disubstitusi menjadi `universitas`, `kampus`, `portal akademik kampus`, `sistem akademik kampus` | **100% Zero Real/Synthetic PII**: Intro nama orang dan digit NIM dipangkas total; keluhan langsung mengalir natural ke inti masalah | Publik Global (CC-BY-4.0) |
+
+- **Jaminan Keamanan Gateway Publik**:
+  1. **Zero Human Names & Zero NIM Digits**: Seluruh format intro buatan (`Nama saya...`, `NIM...`) dan digit angka (7-14 digit) dihilangkan total dari kolom `text_raw` maupun `text_masked`.
+  2. **Generalisasi Kampus Nasional**: Menghapus seluruh nama institusi spesifik dan mengubahnya menjadi tolok ukur universal 11 biro perguruan tinggi di Indonesia.
+  3. **Sterilisasi Kasus Sensitif PPKS**: Menjamin tidak ada narasi kekerasan/trauma vulgar di korpus publik; difokuskan pada aduan kebijakan dan pelaporan formal.
+  4. **Audit Otomatis Terintegrasi**: Skrip sinkronisasi (`sync_kaggle.py` dan `sync_dataset_repo.py`) wajib menjalankan fungsi validasi kepatuhan privasi otomatis (assert 0 NIM digit, assert 0 penyebutan nama institusi spesifik). Jika gagal, proses unggah otomatis digugurkan.
+

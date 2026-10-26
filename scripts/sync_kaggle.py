@@ -26,41 +26,13 @@ META_PATH = PUBLIC_STAGING_DIR / "dataset-metadata.json"
 
 
 def ensure_root_tabular_files():
-    """Memastikan file tabular utama di root public_export sudah tersedia."""
-    print("\n[PREP 1/3] Menyiapkan file master tabular di root staging...")
-    master_csv = PUBLIC_STAGING_DIR / "indonesian_campus_complaints_44k.csv"
-    train_csv = PUBLIC_STAGING_DIR / "train.csv"
-    val_csv = PUBLIC_STAGING_DIR / "val.csv"
-
-    if not master_csv.exists() or not train_csv.exists() or not val_csv.exists():
-        import pandas as pd
-        from sklearn.model_selection import train_test_split
-
-        biro_files = sorted((PROJECT_ROOT / "data" / "biro").glob("dataset_*.csv"))
-        if not biro_files:
-            raise RuntimeError("File biro tidak ditemukan di data/biro!")
-
-        dfs = [pd.read_csv(bf) for bf in biro_files]
-        master_df = pd.concat(dfs, ignore_index=True)
-        master_df.to_csv(master_csv, index=False, encoding="utf-8")
-
-        train_df, val_df = train_test_split(
-            master_df,
-            test_size=0.20,
-            random_state=42,
-            stratify=master_df["target_biro"]
-        )
-        train_df.to_csv(train_csv, index=False, encoding="utf-8")
-        val_df.to_csv(val_csv, index=False, encoding="utf-8")
-
-        # Sinkronkan juga ke splits/
-        splits_dir = PUBLIC_STAGING_DIR / "splits"
-        splits_dir.mkdir(exist_ok=True)
-        train_df.to_csv(splits_dir / "train.csv", index=False, encoding="utf-8")
-        val_df.to_csv(splits_dir / "val.csv", index=False, encoding="utf-8")
-        print(f" -> File master ({len(master_df):,} baris), train ({len(train_df):,} baris), val ({len(val_df):,} baris) siap di root.")
-    else:
-        print(" -> File master tabular di root sudah terverifikasi lengkap.")
+    """Memastikan file tabular utama di root public_export sudah disanitasi dan lolos audit privasi."""
+    print("\n[PREP 1/3] Menjalankan Sanitization & Privacy Audit Gateway (ADR-015)...")
+    from scripts.sanitize_public_dataset import run_full_sanitization_pipeline
+    success = run_full_sanitization_pipeline()
+    if not success:
+        raise RuntimeError("Sanitization gateway gagal memverifikasi integritas privasi dataset!")
+    print(" -> File master tabular, splits, dan leksikon di root staging lolos audit 100% bersih.")
 
 
 def ensure_rich_metadata(dataset_id: str):
@@ -81,7 +53,7 @@ def ensure_rich_metadata(dataset_id: str):
         "keywords": KEYWORDS,
         "licenses": [{"name": "Attribution 4.0 International (CC BY 4.0)"}],
         "expectedUpdateFrequency": "quarterly",
-        "userSpecifiedSources": "Universitas Mercu Buana (UMB) Academic NLP Research & Student Council Data",
+        "userSpecifiedSources": "Academic NLP Research & Higher Education Student Affairs Benchmark (Indonesia)",
         "resources": RESOURCES,
     }
 
@@ -146,7 +118,7 @@ def sync_to_kaggle():
 
     if dataset_exists:
         print("\n[UPLOAD] Mengunggah versi pembaruan baru ke Kaggle (dir_mode='zip')...")
-        version_notes = "Version 3: Interactive Tabular Explorer, Master 44.5K Corpus at Root, 18-File Column Schemas, and Community Research Challenges"
+        version_notes = "Version 4: 100% Zero PII, National Higher-Ed Benchmark, Stripped Name/NIM Intros, and Automated Privacy Gateway (ADR-015)"
         res = api.dataset_create_version(
             folder=str(PUBLIC_STAGING_DIR),
             version_notes=version_notes,
