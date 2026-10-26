@@ -252,17 +252,10 @@ class LLMProvider(abc.ABC):
 
             except (httpx.TimeoutException, httpx.RequestError) as exc:
                 last_error = f"Network/Timeout error: {str(exc)}"
-                if isinstance(exc, httpx.TimeoutException):
-                    logger.warning(
-                        f"Panggilan ke {self.provider_name} mengalami timeout ({self.timeout_seconds}s). "
-                        "Beralih langsung ke grounding engine tanpa perpanjangan retry."
-                    )
-                    break
-
                 if attempt < max_retries:
                     logger.warning(
                         f"Retry {attempt + 1}/{max_retries} for {self.provider_name} "
-                        f"after network exception. Waiting {backoff_delay}s."
+                        f"after network/timeout exception ({str(exc)[:100]}). Waiting {backoff_delay}s."
                     )
                     await asyncio.sleep(backoff_delay)
                     backoff_delay *= 2.0
@@ -373,15 +366,15 @@ class GeminiProvider(LLMProvider):
         timeout_seconds: Optional[int] = None,
         cache: Optional[DiskCache] = None,
     ):
-        raw_model = model_name or settings.LLM_MODEL or "gemini-3.5-flash"
-        # Normalisasi model lama/deprecated ke model aktif stabil
+        raw_model = model_name or settings.LLM_MODEL or "gemini-3.1-flash-lite"
+        # Normalisasi model lama/deprecated ke model aktif yang stabil & responsif
         deprecated_models = {
-            "gemini-1.5-flash": "gemini-3.5-flash",
-            "gemini-1.5-pro": "gemini-3.5-flash",
-            "gemini-2.0-flash": "gemini-3.5-flash",
-            "gemini-2.5-flash": "gemini-3.5-flash",
-            "gemini-3.7-flash": "gemini-3.5-flash",
-            "gemini-3.8-flash": "gemini-3.5-flash",
+            "gemini-1.5-flash": "gemini-3.1-flash-lite",
+            "gemini-1.5-pro": "gemini-3.1-flash-lite",
+            "gemini-2.0-flash": "gemini-3.1-flash-lite",
+            "gemini-2.5-flash": "gemini-3.1-flash-lite",
+            "gemini-3.7-flash": "gemini-3.1-flash-lite",
+            "gemini-3.8-flash": "gemini-3.1-flash-lite",
         }
         model = deprecated_models.get(raw_model, raw_model)
         if model != raw_model:
@@ -389,7 +382,7 @@ class GeminiProvider(LLMProvider):
 
         temp = temperature if temperature is not None else settings.LLM_TEMPERATURE
         max_tok = max_tokens if max_tokens is not None else settings.LLM_MAX_TOKENS
-        timeout = timeout_seconds if timeout_seconds is not None else min(settings.LLM_TIMEOUT_SECONDS, 8)
+        timeout = timeout_seconds if timeout_seconds is not None else settings.LLM_TIMEOUT_SECONDS
 
         super().__init__(
             model_name=model,
@@ -399,11 +392,17 @@ class GeminiProvider(LLMProvider):
             cache=cache,
         )
 
-        # Multi-Model Failover Cascade (Zero 503 Architecture):
-        # Model primer diprioritaskan, jika Google mengalami 503 / demand spike,
-        # sistem secara otomatis langsung mencoba model sekunder tanpa jeda waktu.
+        # Multi-Model Failover Cascade (Zero 503 & Zero Timeout Architecture):
+        # Model primer diprioritaskan. Jika terjadi demand spike, 503, 429 quota exhaustion,
+        # atau network timeout, sistem secara otomatis mencoba model sekunder tanpa jeda waktu.
         candidates = [model]
-        for backup_m in ["gemini-3.5-flash", "gemini-flash-lite-latest", "gemini-3.8-flash"]:
+        for backup_m in [
+            "gemini-flash-lite-latest",
+            "gemini-3.1-flash-lite",
+            "gemini-3.5-flash-lite",
+            "gemini-3.5-flash",
+            "gemini-3.8-flash",
+        ]:
             if backup_m not in candidates:
                 candidates.append(backup_m)
         self.candidate_models = candidates
@@ -491,7 +490,7 @@ class GeminiProvider(LLMProvider):
                     async with httpx.AsyncClient(timeout=self.timeout_seconds) as client:
                         response = await client.post(url, params=params, json=payload)
 
-                        # Jika 429 kuota habis (RESOURCE_EXHAUSTED), coba rotasi key
+                        # Jika 429 kuota habis (RESOURCE_EXHAUSTED), coba rotasi key atau failover model
                         if response.status_code == 429 and ("RESOURCE_EXHAUSTED" in response.text or "exceeded your current quota" in response.text):
                             if total_keys > 1 and offset < total_keys - 1:
                                 next_idx = (current_idx + 1) % total_keys
@@ -501,11 +500,23 @@ class GeminiProvider(LLMProvider):
                                 )
                                 self.active_key_index = next_idx
                                 continue
+                            else:
+                                # Kuota model ini habis di seluruh key, failover ke model berikutnya di candidate_models!
+                                logger.warning(
+                                    f"Model '{model_candidate}' mencapai batas kuota (HTTP 429). "
+                                    "Melakukan auto-failover ke model kandidat berikutnya..."
+                                )
+                                last_exception = httpx.HTTPStatusError(
+                                    f"HTTP 429 Quota Exhausted: {response.text}",
+                                    request=response.request,
+                                    response=response,
+                                )
+                                break  # Coba model berikutnya di candidate_models
 
                         # Jika Google mengembalikan 503 (demand spike) atau 404 (deprecated) atau 500/502/504
                         if response.status_code in (503, 502, 504, 404):
                             logger.warning(
-                                f"Model '{model_candidate}' sedang sibuk di Google (HTTP {response.status_code}). "
+                                f"Model '{model_candidate}' mengalami HTTP {response.status_code} di Google. "
                                 f"Melakukan auto-failover ke model kandidat berikutnya..."
                             )
                             last_exception = httpx.HTTPStatusError(
