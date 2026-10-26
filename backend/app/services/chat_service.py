@@ -17,6 +17,11 @@ from app.schemas.chat import (
 from app.services.llm_provider import LLMProvider, LLMResponse, get_llm_provider
 from app.services.masking import mask_complaint
 from app.services.rag_service import format_sop_context_for_prompt, retrieve_relevant_sop
+from app.services.security_guard import (
+    detect_prompt_injection,
+    get_defensive_chatbot_response,
+    sanitize_llm_output_against_leak,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -328,12 +333,15 @@ class ChatService:
                         target_url=qa["target_url"],
                     )
 
+            raw_reply = data.get("reply", "Halo! Ada yang bisa aku bantu seputar kampus UMB?")
+            safe_reply = sanitize_llm_output_against_leak(raw_reply)
+
             return ChatResponse(
-                reply=data.get("reply", "Halo! Ada yang bisa aku bantu seputar kampus UMB?"),
+                reply=safe_reply,
                 detected_biro=data.get("detected_biro"),
                 user_tone=data.get("user_tone", "santai"),
                 suggested_followups=data.get("suggested_followups", [
-                    "Apa saja wewenang 7 biro di UMB?",
+                    "Apa saja wewenang 11 biro di UMB?",
                     "Bagaimana cara membuat keluhan di KARMA?"
                 ]),
                 quick_action=quick_action_obj,
@@ -757,6 +765,31 @@ class ChatService:
         5. Ekstraksi respon terstruktur atau jalankan Deep NLP Grounding Engine jika API terganggu.
         """
         start_time = time.perf_counter()
+
+        # 0. Intersepsi Keamanan: Deteksi Serangan Prompt Injection / Jailbreak (T-69 Protocol)
+        is_injected, attack_type = detect_prompt_injection(request.message)
+        if is_injected:
+            latency_ms = int((time.perf_counter() - start_time) * 1000)
+            logger.warning(
+                f"[SECURITY ALERT] Chatbot mengintersepsi serangan prompt injection: '{attack_type}'"
+            )
+            return ChatResponse(
+                reply=get_defensive_chatbot_response(),
+                detected_biro=None,
+                user_tone="santai",
+                suggested_followups=[
+                    "Apa saja wewenang 11 biro resmi di UMB?",
+                    "Bagaimana cara membuat keluhan di KARMA?",
+                    "Apakah identitas saya aman saat melapor?"
+                ],
+                quick_action=ChatQuickAction(
+                    type="create_complaint",
+                    label="Tulis Keluhan Resmi",
+                    target_url="/kirim",
+                ),
+                session_id=request.session_id,
+                latency_ms=latency_ms,
+            )
 
         # 1. PII Masking: pastikan privasi mahasiswa terlindungi dari kebocoran
         mask_result = mask_complaint(request.message)

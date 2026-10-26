@@ -17,6 +17,11 @@ from app.schemas.analysis import (
     BiroEnum,
 )
 from app.services.llm_provider import LLMProvider, get_llm_provider
+from app.services.security_guard import (
+    detect_prompt_injection,
+    escape_complaint_delimiters,
+    sanitize_llm_output_against_leak,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -128,13 +133,16 @@ def build_analysis_prompt(
     fewshot_text = load_fewshot_examples(prompt_version) if fewshot else ""
     biro_knowledge, campus_entities = load_umb_knowledge()
 
+    # Bersihkan tag-tag pembungkus XML/Markdown untuk mencegah delimiter hijacking
+    safe_text_masked = escape_complaint_delimiters(text_masked)
+
     # Ganti variabel template
     prompt = template.replace("{{KATALOG_BIRO_UMB}}", biro_knowledge)
     prompt = prompt.replace("{{ENTITAS_KAMPUS}}", campus_entities)
     prompt = prompt.replace("{{KATEGORI}}", TAXONOMY_DESCRIPTIONS)
     prompt = prompt.replace("{{RUBRIK_PRIORITAS}}", PRIORITY_RUBRIC)
     prompt = prompt.replace("{{CONTOH_FEWSHOT}}", fewshot_text)
-    prompt = prompt.replace("{{TEKS_KELUHAN}}", text_masked)
+    prompt = prompt.replace("{{TEKS_KELUHAN}}", safe_text_masked)
     return prompt
 
 
@@ -384,6 +392,13 @@ async def analyze_complaint(
     version = prompt_version or settings.PROMPT_VERSION
     llm = provider or get_llm_provider()
 
+    # Deteksi potensi serangan prompt injection / adversarial manipulation
+    is_injected, injection_attack = detect_prompt_injection(text_masked)
+    if is_injected:
+        logger.warning(
+            f"[SECURITY ALERT] Complaint analyzer mendeteksi potensi serangan injection: {injection_attack}"
+        )
+
     base_prompt = build_analysis_prompt(text_masked, version, fewshot)
     current_prompt = base_prompt
 
@@ -444,9 +459,21 @@ async def analyze_complaint(
             except Exception as exc:
                 logger.debug(f"Ensemble ML cross-check skipped: {exc}")
 
-            # 4. Aturan Tinjauan Manusia Tambahan (Threshold Confidence)
-            if result.confidence < confidence_threshold:
+            # 4. Aturan Tinjauan Manusia Tambahan (Threshold Confidence & Security Injection Guard)
+            if result.confidence < confidence_threshold or is_injected:
                 result.needs_human_review = True
+                if is_injected:
+                    logger.info("[SECURITY] Menetapkan needs_human_review=True akibat deteksi prompt injection.")
+
+            # 5. Sanitasi Output LLM Terhadap Kebocoran Token / Potongan Prompt Sistem
+            result.core_subject = sanitize_llm_output_against_leak(result.core_subject)
+            result.summary = sanitize_llm_output_against_leak(result.summary)
+            if result.issues:
+                for issue in result.issues:
+                    issue.core_subject = sanitize_llm_output_against_leak(issue.core_subject)
+                    issue.detail = sanitize_llm_output_against_leak(issue.detail)
+            if result.raw_response:
+                result.raw_response = sanitize_llm_output_against_leak(result.raw_response)
 
             return result
 

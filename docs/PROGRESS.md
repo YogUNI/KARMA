@@ -108,7 +108,7 @@
 | **T-25** | **Analyzer** | E3 | — | — | — | — | — | — | done | selesai penuh via analyzer.py |
 | T-25.1 | Analyzer dasar | E3 | Agen | Inti | M2 | 4 | Lukman 2.5j | T-23.1, T-24, T-22 | done | analyzer.py selesai integrasi prompt analyze_v1.txt, DiskCache, Pydantic parsing |
 | T-25.2 | Analyzer lengkap (retry validasi, evidence, keyakinan, metadata) | E3 | Agen | Inti | M3 | 5 | Lukman 2j | T-25.1 | done | Retry loop validasi, toleran whitespace evidence_span, needs_human_review threshold, live test sukses |
-| T-69 | Red-team prompt injection | E3 | Campuran | Inti | M3 | 6 | Lukman 1.5j | T-25.2 | todo |  |
+| T-69 | Red-team prompt injection | E3 | Campuran | Inti | M3 | 6 | Lukman / Yoga | T-25.2 | done | security_guard.py pertahanan berlapis (delimiter escaping, secret redaction, chatbot interception) + 22 red-team attack vectors suite, zero false positive, 8/8 tes unit lulus |
 | T-27 | Pemilihan contoh few-shot | E3 | Campuran | Inti | M3 | 6 | Haikal 1.5j | T-13 | todo |  |
 | T-26 | Iterasi prompt pada val | E3 | Campuran | Inti | M3 | 6-7 | Lukman 2.5j, Haikal 2.5j | T-25.2, T-13, T-28 | todo | Memakai kuota API: MERAH sampai disetujui manusia. |
 | T-70 | Tuning ambang keyakinan | E3 | Campuran | Inti | M3 | 7 | Lukman 1.5j | T-26 | todo |  |
@@ -246,6 +246,7 @@
 | 2026-10-25 | Yoga / Agen | T-43.2 (Hardening API & Sanitasi) | Implementasi OWASP security headers (nosniff, DENY frame, XSS block, HSTS, CSP, Permissions-Policy), strict CORS tanpa wildcard, batas payload 1MB (HTTP 413), sanitasi karakter kontrol (\x00) & anti-XSS HTML pada skema keluhan, chat, dan tanggapan admin, 15/15 tes lulus, commit `64d8837` | main |
 | 2026-10-25 | Yoga / Agen | Audit Sanitasi Tiga Platform | Audit menyeluruh data/public_export (44.550 baris 11 biro, 11.969 entri kamus Lukman, 37.867 baris JSONL SFT Gemini) zero PII, zero internal secrets, isolasi test_locked 100%, pembuatan `scripts/audit_public_dataset.py`, commit `27eb02a` | main |
 | 2026-10-25 | Yoga / Agen | Fase C: Pematangan AI Chatbot UMB | Perancangan blueprint `docs/25_CHATBOT_AI_ENGINE_MATURATION_PLAN.md`: mematangkan chatbot dari 7 biro kaku menjadi representasi matriks vektor semantik (128-dim) + RAG 11 SOP Biro UMB + persona 'Sobat Kampus UMB' luwes setara ChatGPT/Claude (Sub-step C-1 s.d. C-5) | main |
+| 2026-10-26 | Yoga / Agen | T-69 (Prompt Injection Defense) | Modul Keamanan ADR-010 / T-69 (`security_guard.py`): perlindungan berlapis anti-prompt injection, netralisasi tag delimiter XML/Markdown (`</keluhan>`), redaksi kebocoran kredensial (API key, JWT secret, DB password), dan intersepsi instan chatbot dengan respon defensif resmi. Test suite komprehensif `tests/test_prompt_injection.py` (22 vektor serangan adversarial + zero false positives keluhan mahasiswa wajar), 8/8 tes lulus, integrasi tuntas pada analyzer & chatbot. | main |
 
 
 
