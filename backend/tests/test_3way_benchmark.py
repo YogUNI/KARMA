@@ -57,6 +57,10 @@ def test_llm_in_context_evaluator():
     assert batch_res[1]["target_biro"] == "BAP"
 
 
+WEIGHTS_DIR = BASE_DIR / "ml" / "indobert" / "weights" / "best_model"
+
+
+@pytest.mark.skipif(not WEIGHTS_DIR.exists(), reason="IndoBERT weights not generated in clean checkout")
 def test_3way_benchmark_runner_init():
     """Memverifikasi inisialisasi runner benchmark 3 metode."""
     runner = ThreeWayBenchmarkRunner()
@@ -65,6 +69,7 @@ def test_3way_benchmark_runner_init():
     assert runner.method_c is not None
 
 
+@pytest.mark.skipif(not WEIGHTS_DIR.exists(), reason="IndoBERT weights not generated in clean checkout")
 def test_3way_benchmark_smoke_test():
     """Memverifikasi bahwa runner benchmark dapat mengeksekusi smoke-test pada 11 sampel tanpa error."""
     runner = ThreeWayBenchmarkRunner()

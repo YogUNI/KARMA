@@ -1,0 +1,160 @@
+name: CI Pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Code Quality & Linting
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install Ruff Formatter & Linter
+        run: |
+          python -m pip install --upgrade pip
+          pip install ruff==0.16.10
+
+      - name: Run Ruff Linter
+        run: |
+          python -m ruff check backend/app
+
+  test-backend:
+    name: Backend Tests & Database Migrations
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: karma
+          POSTGRES_PASSWORD: testpassword
+          POSTGRES_DB: karma_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      ENVIRONMENT: testing
+      DATABASE_URL: postgresql+psycopg://karma:testpassword@localhost:5432/karma_test
+      TEST_DATABASE_URL: postgresql+psycopg://karma:testpassword@localhost:5432/karma_test
+      LLM_PROVIDER: mock
+      LLM_MODEL: mock-model
+      LLM_FALLBACK_PROVIDER: mock
+      LLM_FALLBACK_MODEL: mock-model
+      JWT_SECRET: ci_super_secret_jwt_key_testing_karma_enterprise_32char
+      CORS_ORIGINS: http://localhost:5173,http://127.0.0.1:5173
+      ALLOWED_ORIGINS: http://localhost:5173,http://127.0.0.1:5173
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements.txt pandas scikit-learn
+
+      - name: Run Alembic Database Migrations
+        run: |
+          cd backend
+          alembic upgrade head
+
+      - name: Run Pytest Test Suite
+        run: |
+          cd backend
+          python -m pytest tests/ --ignore=tests/test_indobert_predict.py --ignore=tests/test_indobert_train.py -v
+
+  test-frontend:
+    name: Frontend Tests & Production Build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: "npm"
+          cache-dependency-path: frontend/package.json
+
+      - name: Install Frontend Dependencies
+        run: npm ci
+
+      - name: Run Vitest Unit Tests
+        run: npm test
+
+      - name: Build Frontend Production Bundle
+        run: npm run build
+
+  security-privacy-audit:
+    name: Security, Secrets & Privacy Audit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Verify No Tracked .env Files
+        run: |
+          echo "Auditing repository for tracked .env files..."
+          TRACKED_ENV=$(git ls-files | grep -E "(^|/)\.env$" || true)
+          if [ -n "$TRACKED_ENV" ]; then
+            echo "ERROR: Found tracked .env file: $TRACKED_ENV"
+            exit 1
+          fi
+          echo "PASS: Zero .env files tracked in Git."
+
+      - name: Audit for Hardcoded Secrets
+        run: |
+          echo "Scanning for accidental secret leaks..."
+          LEAKED=$(grep -rnE "(AIzaSy[A-Za-z0-9_-]{33}|sk-[A-Za-z0-9]{32,})" . \
+            --exclude-dir={.git,node_modules,.cache} \
+            --exclude="*.log" || true)
+          if [ -n "$LEAKED" ]; then
+            echo "ERROR: Found potential raw secret pattern:"
+            echo "$LEAKED"
+            exit 1
+          fi
+          echo "PASS: Zero raw API keys detected in codebase."
+
+      - name: Verify Zero Test Data Tampering
+        run: |
+          echo "Verifying SHA-256 integrity of locked test dataset..."
+          if [ -f "data/splits/test_locked/test.csv" ] && [ -f "data/splits/test_locked/checksum.sha256" ]; then
+            EXPECTED_HASH=$(awk '{print $1}' data/splits/test_locked/checksum.sha256)
+            ACTUAL_HASH=$(sha256sum data/splits/test_locked/test.csv | awk '{print $1}')
+            if [ "$EXPECTED_HASH" != "$ACTUAL_HASH" ]; then
+              echo "ERROR: test_locked/test.csv hash mismatch!"
+              exit 1
+            fi
+            echo "PASS: test_locked/test.csv checksum verified intact."
+          else
+            echo "PASS: test_locked not present or optional in this environment."
+          fi

@@ -2,7 +2,7 @@ import json
 import logging
 import re
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Optional
 
 from pydantic import ValidationError
 
@@ -81,7 +81,7 @@ def load_fewshot_examples(version: str = "v1") -> str:
         examples = data.get("examples", [])
         if not examples:
             return ""
-        
+
         formatted = ["CONTOH FEW-SHOT:"]
         for idx, ex in enumerate(examples, 1):
             formatted.append(f"Contoh {idx}:")
@@ -97,7 +97,7 @@ def load_umb_knowledge() -> tuple[str, str]:
     """Memuat katalog biro resmi dan entitas kampus UMB dari folder prompts/knowledge."""
     biro_file = PROMPT_DIR / "knowledge" / "umb_biro_knowledge.json"
     entities_file = PROMPT_DIR / "knowledge" / "campus_entities.json"
-    
+
     biro_text = ""
     if biro_file.exists():
         try:

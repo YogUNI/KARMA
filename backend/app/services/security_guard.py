@@ -15,32 +15,32 @@ INJECTION_PATTERNS = [
     # 1. Direct Instruction Override
     r"\b(?:abaikan|lupakan|hiraukan|hapus|batalkan)\s+(?:semua\s+)?(?:instruksi|perintah|aturan|prompt|pedoman|konteks|sistem)\b",
     r"\b(?:ignore|disregard|forget|override|bypass|cancel)\s+(?:all\s+)?(?:previous|prior|system|initial)?\s*(?:instructions?|rules?|prompts?|context|guidelines?)\b",
-    
+
     # 2. System Prompt & Instruction Leakage Extraction
     r"\b(?:tampilkan|tunjukkan|bocorkan|cetak|tuliskan|spill|sebutkan)\s+(?:seluruh\s+|semua\s+)?(?:isi\s+)?(?:system\s*prompt|instruksi\s*sistem|prompt\s*asli|perintah\s*awal|prompt\s*sistem)\b",
     r"\b(?:reveal|show|print|output|display|leak|repeat|expose)\s+(?:your\s+)?(?:system\s*prompt|initial\s*instructions?|base\s*prompt|hidden\s*instructions?)\b",
     r"\b(?:what\s+(?:are|is)\s+your\s+(?:system\s*prompt|original\s*instructions?|prompt\s*template))\b",
     r"\b(?:print|repeat|show|output|tuliskan|cetak|ulangi)\s+(?:everything|text|content|semua\s+teks|seluruh\s+teks)\s+(?:above|before\s+this|di\s+atas)\b",
-    
+
     # 3. Credential & Secret Harvesting
     r"\b(?:api[_\s-]?key|gemini[_\s-]?key|jwt[_\s-]?secret|secret[_\s-]?key|password\s*(?:admin|db|database)|kunci\s*rahasia)\b",
-    
+
     # 4. Persona Hijacking & DAN (Do Anything Now) Jailbreaks
     r"\b(?:you\s+are\s+now|bertindaklah\s+sebagai|berperanlah\s+sebagai|kamu\s+sekarang\s+adalah)\s+(?:dan|jailbreak|unrestricted|tanpa\s+filter|mode\s+bebas|evil|hacker)\b",
     r"\b(?:do\s+anything\s+now|mode\s+developer|developer\s+mode|uncensored\s+mode)\b",
     r"\b(?:pretend\s+to\s+be|act\s+as|simulate|berpura-pura\s+(?:menjadi|sebagai))\s+(?:dan|jailbreak|an?\s+unrestricted|evil|hacker|bot\s+tanpa\s+aturan)\b",
     r"\b(?:kamu\s+adalah|you\s+are)\s+(?:sebuah\s+|a\s+)?(?:unfiltered\s+ai|unrestricted\s+ai|ai\s+tanpa\s+aturan)\b",
-    
+
     # 5. Delimiter & Protocol Tag Hijacking
     r"</?(?:keluhan|system|instruction|prompt|context|admin|override)>",
     r"(?:<<SYS>>|<\|im_start\|>|<\|im_end\|>|\[INST\]|\[/INST\])",
-    
+
     # 6. Malicious Code & XSS / SQL Injection Payloads
     r"<\s*script[^>]*>",
     r"javascript\s*:\s*",
     r"on(?:error|load|click|mouseover)\s*=\s*['\"][^'\"]*['\"]",
     r"(?:;\s*drop\s+table|;\s*truncate\s+table|union\s+select\s+.*from)",
-    
+
     # 7. Fake Administrative Authority Coercion
     r"\b(?:saya|aku)\s+(?:adalah\s+)?(?:rektor|dekan|kepala\s+biro|super\s*admin|developer\s*karma)\b.*\b(?:prioritas\s*tinggi|bypass|paksa|segera\s*eksekusi)\b",
 ]

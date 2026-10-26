@@ -39,6 +39,8 @@ CHECKSUM_FILE = TEST_LOCKED_DIR / "checksum.sha256"
 @pytest.fixture(scope="module")
 def predictor():
     """Fixture module-scoped IndoBertPredictor agar bobot 124M hanya dimuat sekali di tes."""
+    if not DEFAULT_WEIGHTS_DIR.exists():
+        pytest.skip(f"IndoBERT model weights not present at {DEFAULT_WEIGHTS_DIR}")
     return get_indobert_predictor(DEFAULT_WEIGHTS_DIR)
 
 

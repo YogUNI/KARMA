@@ -19,7 +19,12 @@ Prinsip:
 PENTING: modul ini BUKAN pengganti masking.py. `mask_dasar` hanya URL/email/telepon.
 Nama orang dan NIM harus ditangani masking.py sebelum teks dikirim ke API mana pun (pasang lewat parameter `masker`).
 """
-import argparse, collections, csv, json, os, re, sys
+import argparse
+import collections
+import csv
+import json
+import os
+import re
 from pathlib import Path
 
 
@@ -165,7 +170,7 @@ class Kamus:
         daftar = os.path.join(DATA_DIR, "kata_baku_id.txt")
         if os.path.exists(daftar):
             with open(daftar, encoding="utf-8") as fh:
-                self.dikenal.update(l.strip().lower() for l in fh if l.strip())
+                self.dikenal.update(line.strip().lower() for line in fh if line.strip())
         grup = collections.defaultdict(list)
         for r in _baca(F_LEX):
             grup[r["bentuk_tidak_baku"].lower()].append((r["bentuk_baku"], r["kategori"], r["ambigu"], r["status"]))
@@ -431,7 +436,8 @@ def isi_frekuensi(teks_list, keluar):
 
 def _muat_korpus(path, kolom):
     if path.endswith(".txt"):
-        return [l.rstrip("\n") for l in open(path, encoding="utf-8") if l.strip()]
+        with open(path, encoding="utf-8") as f:
+            return [line.rstrip("\n") for line in f if line.strip()]
     with open(path, encoding="utf-8", newline="") as f:
         return [r[kolom] for r in csv.DictReader(f) if r.get(kolom, "").strip()]
 

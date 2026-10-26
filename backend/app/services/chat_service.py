@@ -3,9 +3,8 @@ import logging
 import re
 import time
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional
 
-from app.core.config import settings
 from app.schemas.chat import (
     ChatMessage,
     ChatQuickAction,

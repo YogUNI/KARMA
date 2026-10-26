@@ -9,7 +9,6 @@ Bertanggung jawab atas:
 """
 
 import logging
-import os
 import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -249,7 +248,7 @@ def retrieve_relevant_sop(
     candidate_chunks = []
     if biro_clean and biro_clean not in ("ALL", "BKP", "LNN"):
         candidate_chunks = [c for c in all_chunks if c["biro"] == biro_clean]
-    
+
     # Jika biro tidak ditemukan di SOP atau biro_clean in ('ALL', 'BKP', 'LNN'), cari ke seluruh chunks
     if not candidate_chunks:
         candidate_chunks = all_chunks

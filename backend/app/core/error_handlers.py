@@ -7,7 +7,7 @@ Modul Penanganan Error Global Seragam KARMA (ADR-010 / T-64 / docs/05 §5):
 """
 
 import logging
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
 
 from fastapi import FastAPI, Request, status
 from fastapi.exceptions import RequestValidationError

@@ -8,7 +8,7 @@ class Settings(BaseSettings):
     VERSION: str = "1.0.0"
     API_V1_STR: str = "/api"
     ENVIRONMENT: str = "development"
-    
+
     # CORS Origins (ALLOWED_ORIGINS) - Wildcard '*' dilarang keras (docs/10 §2 & docs/14 T-43.2)
     ALLOWED_ORIGINS: List[str] = [
         "http://localhost:4040",
@@ -35,15 +35,15 @@ class Settings(BaseSettings):
     # Security Headers & Body Limit Settings (docs/14 T-43.2)
     MAX_REQUEST_BODY_BYTES: int = 1_048_576  # 1 MB batas payload anti-DoS
     SECURITY_HEADERS_ENABLED: bool = True
-    
+
     # Database URL
     DATABASE_URL: str = "postgresql+psycopg://karma_user:karma_pass@localhost:5432/karma"
-    
+
     # JWT Settings
     JWT_SECRET: str = "supersecret_karma_key_for_development_only_change_in_production"
     JWT_ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
-    
+
     # LLM Settings
     LLM_PROVIDER: str = "gemini"
     LLM_MODEL: str = "gemini-3.5-flash"

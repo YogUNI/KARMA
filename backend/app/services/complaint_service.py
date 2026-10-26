@@ -1,13 +1,12 @@
 import logging
 import secrets
-import string
 from typing import Any, Optional
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
-from app.db.models import Analysis, Complaint, Issue, Reply
+from app.db.models import Analysis, Complaint, Issue
 from app.schemas.analysis import AnalysisResult
 from app.schemas.complaint import ComplaintCreateRequest
 from app.services.analyzer import analyze_complaint

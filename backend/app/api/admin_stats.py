@@ -3,7 +3,7 @@ import logging
 from pathlib import Path
 from typing import Optional, List, Dict
 from fastapi import APIRouter, Depends, Query
-from sqlalchemy import select, func, or_, case
+from sqlalchemy import select, func, or_
 from sqlalchemy.orm import Session, selectinload
 
 from app.db.session import get_db
@@ -317,14 +317,14 @@ def get_benchmark_summary(
 ):
     base_dir = Path(__file__).resolve().parent.parent.parent.parent
     json_path = base_dir / "experiments" / "results" / "benchmark_3way_summary.json"
-    
+
     if json_path.exists():
         try:
             with open(json_path, "r", encoding="utf-8") as f:
                 return json.load(f)
         except Exception as e:
             logger.error(f"Gagal membaca benchmark_3way_summary.json: {str(e)}")
-            
+
     # Fallback jika berkas belum ada
     return {
         "metadata": {
@@ -351,14 +351,14 @@ def simulate_benchmark(
             "text": "",
             "error": "Teks keluhan tidak boleh kosong."
         }
-        
+
     response = {
         "text": query_text,
         "method_a": {},
         "method_b": {},
         "method_c": {}
     }
-    
+
     # Pastikan root workspace ada di sys.path agar modul ml dapat diimpor
     import sys
     base_dir = Path(__file__).resolve().parent.parent.parent.parent

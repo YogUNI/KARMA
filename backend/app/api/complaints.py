@@ -1,11 +1,12 @@
 import logging
+from datetime import datetime
 from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
 from app.db.session import get_db
-from app.db.models import Complaint, Reply
+from app.db.models import Complaint
 from app.schemas.complaint import (
     ComplaintCreateRequest,
     ComplaintCreateResponse,
@@ -58,7 +59,7 @@ def get_complaint_status(
     db: Session = Depends(get_db),
 ):
     clean_code = ticket_code.strip().upper()
-    
+
     stmt = (
         select(Complaint)
         .options(

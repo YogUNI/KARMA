@@ -1,6 +1,6 @@
 import re
 from dataclasses import dataclass, field
-from typing import Dict, Any
+from typing import Dict
 
 
 @dataclass
@@ -28,7 +28,7 @@ def mask_complaint(text: str) -> MaskResult:
     """
     Fungsi deterministik murni untuk menyamarkan PII (NIM, Telepon, Email, URL, Dosen, Nama Mhs).
     Sesuai spesifikasi docs/06 §1 dan ADR-005.
-    
+
     Mengembalikan:
       - text_masked: string teks hasil sensor
       - mapping: kamus nilai asli -> sensor (hanya disimpan di memori sementara)
@@ -89,7 +89,7 @@ def mask_complaint(text: str) -> MaskResult:
 
     # Gabungan regex title (bisa beruntun, misal "Dr. Ir." atau "Prof. Dr.")
     titles_regex = r"(?:" + "|".join(LECTURER_TITLES) + r")"
-    
+
     # Tangkap satu atau lebih gelar berurutan, diikuti 1 hingga 3 kata berkapital
     dosen_pattern = re.compile(
         rf"\b((?:{titles_regex}\s*)+)\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+){{0,2}})\b"

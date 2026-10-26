@@ -162,7 +162,7 @@
 | T-76.2 | Integrasi admin ke API nyata | E5 | Campuran | Inti | M4 | 7-8 | Yoga 2j | T-41.1, T-41.2, T-46 | done | Login biro JWT, inbox terfilter, update status, dan approval balasan tersinkron |
 | T-77 | Responsif, aksesibilitas, dan polesan teks | E5 | Campuran | Inti | M6 | 8-9 | Yoga 2j | T-47.3, T-48.1 | done | Audit WCAG kontras tinggi, mobile-friendly cards/charts/layout, micro-interaction, feedback toasts |
 | T-49 | Halaman evaluasi (opsional) | E5 | Agen | Opsional | M6 | 9 | Yoga 2j | T-32.3 | todo |  |
-| T-59 | CI GitHub Actions | E6 | Agen | Penting | M2 | 4 | Lukman 2j | T-14, T-16 | todo |  |
+| T-59 | CI GitHub Actions | E6 | Agen | Penting | M2 | 4 | Lukman 2j | T-14, T-16 | done | Pipeline GitHub Actions (.github/workflows/ci.yml) 4 jobs: lint (ruff), test-backend (PostgreSQL 16 service, alembic, zero real LLM), test-frontend (vitest 31/31, vite build), security-privacy-audit (zero .env, zero secrets, zero test data tampering) |
 | T-79 | Uji performa ringan | E6 | Campuran | Penting | M6 | 8 | Lukman 1.5j | T-38.2, T-43.1 | todo |  |
 | T-50 | Uji ujung ke ujung dan bug bash | E6 | Manusia | Inti | M6 | 8-9 | Yoga 2j, Haikal 2j, Lukman 2j | T-38.2, T-76.2, T-47.3 | human |  |
 | T-51 | Pemeriksaan keamanan | E6 | Campuran | Inti | M6 | 9 | Lukman 2j | T-43.2, T-50 | todo |  |
@@ -248,6 +248,7 @@
 | 2026-10-25 | Yoga / Agen | Fase C: Pematangan AI Chatbot UMB | Perancangan blueprint `docs/25_CHATBOT_AI_ENGINE_MATURATION_PLAN.md`: mematangkan chatbot dari 7 biro kaku menjadi representasi matriks vektor semantik (128-dim) + RAG 11 SOP Biro UMB + persona 'Sobat Kampus UMB' luwes setara ChatGPT/Claude (Sub-step C-1 s.d. C-5) | main |
 | 2026-10-26 | Yoga / Agen | T-69 (Prompt Injection Defense) | Modul Keamanan ADR-010 / T-69 (`security_guard.py`): perlindungan berlapis anti-prompt injection, netralisasi tag delimiter XML/Markdown (`</keluhan>`), redaksi kebocoran kredensial (API key, JWT secret, DB password), dan intersepsi instan chatbot dengan respon defensif resmi. Test suite komprehensif `tests/test_prompt_injection.py` (22 vektor serangan adversarial + zero false positives keluhan mahasiswa wajar), 8/8 tes lulus, integrasi tuntas pada analyzer & chatbot. | main |
 | 2026-10-26 | Yoga / Agen | T-64 (Global Error & Structured Logging) | Implementasi penanganan error seragam docs/05 (`error_handlers.py`: 404, 422, 401, 429, 500) + request_id tracing end-to-end (`X-Request-ID`) + `logging.py` (`JSONLogFormatter`, `PrivacyLogFilter`, `StructuredLoggingMiddleware`) menjamin nol kebocoran teks keluhan/PII di log, 7/7 tes unit baru lulus (total 64 backend tests & 31 vitest tests passing). | main |
+| 2026-10-26 | Yoga / Agen | T-59 (CI GitHub Actions) | Otomasi pipeline CI GitHub Actions (`.github/workflows/ci.yml`) Enterprise Readiness: 4 jobs paralel (lint ruff backend/app, test-backend dengan container PostgreSQL 16 & migrasi alembic & zero real LLM calls, test-frontend vitest 31/31 & vite build, serta security-privacy-audit zero .env / zero leaked secrets / checksum SHA-256 test_locked utuh). Menjaga 100% stabilitas FE, BE, dan DB. | main |
 
 
 

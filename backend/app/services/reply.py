@@ -3,7 +3,6 @@ import re
 from pathlib import Path
 from typing import List, Optional, Tuple
 
-from app.core.config import settings
 from app.services.llm_provider import LLMProvider, get_llm_provider
 
 logger = logging.getLogger(__name__)
@@ -49,7 +48,7 @@ def check_forbidden_phrases(text: str) -> List[str]:
 def sanitize_reply_draft(draft: str) -> str:
     """Membersihkan formatting berlebih atau format JSON dari respons LLM."""
     cleaned = draft.strip()
-    
+
     # Jika LLM mengembalikan JSON seperti {"draf_balasan": "..."}
     if cleaned.startswith("{") and cleaned.endswith("}"):
         try:

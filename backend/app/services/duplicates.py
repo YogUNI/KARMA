@@ -1,5 +1,5 @@
 import logging
-from typing import List, Optional, Tuple, Dict, Any
+from typing import List, Optional, Dict, Any
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 

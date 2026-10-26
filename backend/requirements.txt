@@ -12,3 +12,4 @@ psycopg[binary]==3.2.3
 PyJWT==2.15.1
 bcrypt==5.0.0
 cryptography==50.0.2
+ruff==0.16.10
