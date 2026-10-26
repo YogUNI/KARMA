@@ -101,6 +101,12 @@ class InMemoryRateLimiter:
         response.headers["X-RateLimit-Limit"] = str(self.max_requests)
         response.headers["X-RateLimit-Remaining"] = str(remaining)
 
+        # Simpan ke request.state agar diteruskan oleh error handlers jika endpoint melempar HTTPException
+        if not hasattr(request.state, "rate_limit_headers"):
+            request.state.rate_limit_headers = {}
+        request.state.rate_limit_headers["X-RateLimit-Limit"] = str(self.max_requests)
+        request.state.rate_limit_headers["X-RateLimit-Remaining"] = str(remaining)
+
         if not allowed:
             logger.warning(
                 f"[RateLimit: {self.name}] IP {client_ip} melampaui kuota ({self.max_requests} req/{self.window_seconds}s). "

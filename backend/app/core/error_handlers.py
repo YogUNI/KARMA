@@ -68,6 +68,11 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
     }
 
     headers = {"X-Request-ID": req_id}
+    if hasattr(request.state, "rate_limit_headers") and isinstance(request.state.rate_limit_headers, dict):
+        for k, v in request.state.rate_limit_headers.items():
+            if k not in headers:
+                headers[k] = v
+
     return JSONResponse(
         status_code=422,
         content=response_content,
@@ -104,6 +109,10 @@ async def http_exception_handler(request: Request, exc: StarletteHTTPException) 
 
     # Teruskan header kustom (misal: Retry-After pada rate limiting atau WWW-Authenticate)
     headers = dict(exc.headers) if exc.headers else {}
+    if hasattr(request.state, "rate_limit_headers") and isinstance(request.state.rate_limit_headers, dict):
+        for k, v in request.state.rate_limit_headers.items():
+            if k not in headers:
+                headers[k] = v
     headers["X-Request-ID"] = req_id
 
     return JSONResponse(
