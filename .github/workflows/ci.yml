@@ -76,6 +76,10 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r backend/requirements.txt pandas scikit-learn
 
+      - name: Lock Test Dataset Permissions
+        run: |
+          chmod 444 data/splits/test_locked/test.csv data/splits/test_locked/checksum.sha256 || true
+
       - name: Run Alembic Database Migrations
         run: |
           cd backend

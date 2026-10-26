@@ -1,0 +1,2 @@
+# Preserve binary and line-ending integrity for data files
+data/splits/test_locked/* text eol=crlf
