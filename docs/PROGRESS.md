@@ -80,7 +80,7 @@
 | T-63 | Audit kualitas dataset | E1 | Manusia | Inti | M1 | 5 | Haikal 1j, Yoga 1j, Lukman 0.5j | T-13 | human |  |
 | T-14 | Scaffold backend | E2 | Agen | Inti | M2 | 2 | Lukman 1.5j | T-02, T-57 | done | FastAPI scaffold, CORS, health endpoint, Pydantic settings, dan pytest lulus |
 | T-15 | Model DB dan migrasi | E2 | Agen | Inti | M2 | 2-3 | Lukman 2.5j | T-14, T-06, T-57 | done | Model SQLAlchemy 2.x bertipe Mapped, inisialisasi Alembic & revisi 001_initial_schema tervalidasi |
-| T-64 | Penanganan error global dan logging terstruktur | E2 | Agen | Inti | M2 | 2-3 | Yoga 1.5j | T-14 | todo |  |
+| T-64 | Penanganan error global dan logging terstruktur | E2 | Agen | Inti | M2 | 2-3 | Yoga 1.5j | T-14 | done | Error handler seragam docs/05 (404, 422, 401, 429, 500) + request_id tracing (X-Request-ID) + JSONLogFormatter & PrivacyLogFilter (zero PII/complaint leak), 7/7 tes unit lulus |
 | T-17 | Skrip admin dan seed demo | E2 | Agen | Inti | M2 | 3 | Haikal 1j | T-15 | done | scripts/create_admin.py idempoten untuk akun super_admin & pejabat biro |
 | T-40 | Autentikasi admin | E2 | Agen | Inti | M2 | 3-4 | Yoga 2j | T-15, T-64 | done | POST /api/auth/login verifikasi bcrypt & JWT token, get_current_admin dependency aktif |
 | T-39 | Endpoint publik | E2 | Agen | Inti | M2 | 4-5 | Yoga 2.5j | T-38.1, T-64 | done | POST /api/complaints & GET /api/complaints/{ticket}/status selesai terhubung ke DB dan pipeline AI |
@@ -247,6 +247,7 @@
 | 2026-10-25 | Yoga / Agen | Audit Sanitasi Tiga Platform | Audit menyeluruh data/public_export (44.550 baris 11 biro, 11.969 entri kamus Lukman, 37.867 baris JSONL SFT Gemini) zero PII, zero internal secrets, isolasi test_locked 100%, pembuatan `scripts/audit_public_dataset.py`, commit `27eb02a` | main |
 | 2026-10-25 | Yoga / Agen | Fase C: Pematangan AI Chatbot UMB | Perancangan blueprint `docs/25_CHATBOT_AI_ENGINE_MATURATION_PLAN.md`: mematangkan chatbot dari 7 biro kaku menjadi representasi matriks vektor semantik (128-dim) + RAG 11 SOP Biro UMB + persona 'Sobat Kampus UMB' luwes setara ChatGPT/Claude (Sub-step C-1 s.d. C-5) | main |
 | 2026-10-26 | Yoga / Agen | T-69 (Prompt Injection Defense) | Modul Keamanan ADR-010 / T-69 (`security_guard.py`): perlindungan berlapis anti-prompt injection, netralisasi tag delimiter XML/Markdown (`</keluhan>`), redaksi kebocoran kredensial (API key, JWT secret, DB password), dan intersepsi instan chatbot dengan respon defensif resmi. Test suite komprehensif `tests/test_prompt_injection.py` (22 vektor serangan adversarial + zero false positives keluhan mahasiswa wajar), 8/8 tes lulus, integrasi tuntas pada analyzer & chatbot. | main |
+| 2026-10-26 | Yoga / Agen | T-64 (Global Error & Structured Logging) | Implementasi penanganan error seragam docs/05 (`error_handlers.py`: 404, 422, 401, 429, 500) + request_id tracing end-to-end (`X-Request-ID`) + `logging.py` (`JSONLogFormatter`, `PrivacyLogFilter`, `StructuredLoggingMiddleware`) menjamin nol kebocoran teks keluhan/PII di log, 7/7 tes unit baru lulus (total 64 backend tests & 31 vitest tests passing). | main |
 
 
 
