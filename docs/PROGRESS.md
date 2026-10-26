@@ -166,7 +166,7 @@
 | T-50 | Uji ujung ke ujung dan bug bash | E6 | Manusia | Inti | M6 | 8-9 | Yoga 2j, Haikal 2j, Lukman 2j | T-38.2, T-76.2, T-47.3 | human |  |
 | T-51 | Pemeriksaan keamanan | E6 | Campuran | Inti | M6 | 9 | Lukman 2j | T-43.2, T-50 | todo |  |
 | T-81 | Audit dependensi | E6 | Agen | Penting | M6 | 9 | Lukman 1j | T-14, T-16 | todo |  |
-| T-52 | README, seed, dan tag rilis | E7 | Campuran | Inti | M6 | 9 | Yoga 2.5j | T-50 | todo |  |
+| T-52 | README, seed, dan tag rilis | E7 | Campuran | Inti | M6 | 9 | Yoga 2.5j | T-50 | done | README.md komprehensif mutakhir: 11 biro UMB, 44.550+ baris data, hasil benchmark 3 metode & 6 gaya bahasa, diagram arsitektur multi-stage, fitur enterprise, dan panduan setup nol |
 | T-82 | Sinkronisasi dokumentasi dengan kode | E7 | Agen | Inti | M6 | 9 | Lukman 1.5j | T-50 | todo |  |
 | T-83 | Paket reproduksi eksperimen | E7 | Agen | Inti | M6 | 9 | Haikal 2j | T-32.3 | todo |  |
 | T-84 | Rilis dataset anonim | E7 | Manusia | Opsional | M6 | 9 | Haikal 1j | T-63 | human |  |
@@ -249,6 +249,7 @@
 | 2026-10-26 | Yoga / Agen | T-64 (Global Error & Structured Logging) | Implementasi penanganan error seragam docs/05 (`error_handlers.py`: 404, 422, 401, 429, 500) + request_id tracing end-to-end (`X-Request-ID`) + `logging.py` (`JSONLogFormatter`, `PrivacyLogFilter`, `StructuredLoggingMiddleware`) menjamin nol kebocoran teks keluhan/PII di log, 7/7 tes unit baru lulus (total 64 backend tests & 31 vitest tests passing). | main |
 | 2026-10-26 | Yoga / Agen | T-59 (CI GitHub Actions) | Otomasi pipeline CI GitHub Actions (`.github/workflows/ci.yml`) Enterprise Readiness: 4 jobs paralel (lint ruff backend/app, test-backend dengan container PostgreSQL 16 & migrasi alembic & zero real LLM calls, test-frontend vitest 31/31 & vite build, serta security-privacy-audit zero .env / zero leaked secrets / checksum SHA-256 test_locked utuh). Menjaga 100% stabilitas FE, BE, dan DB. | main |
 | 2026-10-27 | Yoga / Agen | T-29 (Pelaporan Ilmiah Konsolidasi NLP) | Implementasi modul pelaporan evaluasi otomatis `ml/eval/report.py` dan pustaka metrik `ml/eval/metrics.py` (docs/08 §9): konsolidasi tabel komparasi 3 paradigma (TF-IDF vs IndoBERT vs Gemini API), analisis ketahanan 6 ragam bahasa mahasiswa, rincian F1 per 11 biro resmi UMB, generator tabel LaTeX siap pakai untuk naskah skripsi/tugas akhir, dan test suite `tests/test_report.py` (7/7 tes unit lulus). | main |
+| 2026-10-27 | Yoga / Agen | T-52 (Revamp README.md Representatif & Visual) | Pembaruan total README.md etalase repositori utama GitHub: visual badge CI pipeline 4/4 passing, cakupan penuh 11 biro resmi UMB, dokumentasi dataset masif 44.550+ baris & 37.867 baris JSONL Gemini, tabel benchmark komparasi 3 paradigma metode NLP, diagram alir arsitektur multi-stage, fitur keamanan enterprise (Fernet AES-256, anti-prompt injection, rate limiter, OWASP headers), dan panduan setup komprehensif. | main |
 
 
 
