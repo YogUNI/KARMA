@@ -20,6 +20,9 @@ BASE_DIR = Path(__file__).resolve().parent.parent.parent
 if str(BASE_DIR) not in sys.path:
     sys.path.insert(0, str(BASE_DIR))
 
+pytest.importorskip("torch", reason="torch is required for 3-way benchmark tests")
+pytest.importorskip("transformers", reason="transformers is required for 3-way benchmark tests")
+
 from ml.eval.run_3way_benchmark import (
     ThreeWayBenchmarkRunner,
     OFFICIAL_BIROS,

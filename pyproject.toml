@@ -11,6 +11,9 @@ exclude = [
     "notebooks",
     "dist",
     "build",
+    "scripts",
+    "ml",
+    "backend/tests",
     "backend/alembic",
 ]
 

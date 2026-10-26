@@ -22,6 +22,9 @@ BASE_DIR = Path(__file__).resolve().parent.parent.parent
 if str(BASE_DIR) not in sys.path:
     sys.path.insert(0, str(BASE_DIR))
 
+pytest.importorskip("torch", reason="torch is required for IndoBERT predict tests")
+pytest.importorskip("transformers", reason="transformers is required for IndoBERT predict tests")
+
 from ml.indobert.predict import (
     IndoBertPredictor,
     get_indobert_predictor,

@@ -1,11 +1,8 @@
-import csv
-import json
-import os
 import shutil
 import subprocess
 import sys
 from pathlib import Path
-from huggingface_hub import HfApi, login
+from huggingface_hub import HfApi
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
@@ -224,9 +221,9 @@ def upload_to_github():
     if diff_check.stdout.strip():
         subprocess.run(["git", "commit", "-m", "feat(dataset): sync latest sanitized campus complaints dataset"], cwd=PUBLIC_STAGING_DIR, check=True)
         subprocess.run(["git", "push", "origin", "main"], cwd=PUBLIC_STAGING_DIR, check=True)
-        print(f" -> [OK] Berhasil disinkronkan ke GitHub: https://github.com/YogUNI/indonesian-campus-complaints")
+        print(" -> [OK] Berhasil disinkronkan ke GitHub: https://github.com/YogUNI/indonesian-campus-complaints")
     else:
-        print(f" -> [OK] GitHub repository sudah up to date.")
+        print(" -> [OK] GitHub repository sudah up to date.")
 
 
 def main():
@@ -239,7 +236,7 @@ def main():
         print("\n" + "=" * 70)
         print("🚀 [SUKSES TOTAL] Dataset berhasil disinkronkan ke 2 Repositori Publik!")
         print(f"1. Hugging Face: https://huggingface.co/datasets/{HF_REPO_ID}")
-        print(f"2. GitHub Repo : https://github.com/YogUNI/indonesian-campus-complaints")
+        print("2. GitHub Repo : https://github.com/YogUNI/indonesian-campus-complaints")
         print("=" * 70 + "\n")
     except Exception as e:
         print(f"\n[ERROR] Gagal melakukan sinkronisasi dataset: {e}", file=sys.stderr)

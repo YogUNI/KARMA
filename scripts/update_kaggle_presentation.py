@@ -9,7 +9,6 @@ Targets 10.0 / 10.0 Kaggle Usability Score and Gold-Standard Presentation.
 import json
 import os
 import sys
-from pathlib import Path
 from kaggle.api.kaggle_api_extended import KaggleApi
 
 if hasattr(sys.stdout, "reconfigure"):

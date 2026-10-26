@@ -31,6 +31,9 @@ TEST_CSV = TEST_LOCKED_DIR / "test.csv"
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
+pytest.importorskip("torch", reason="torch is required for IndoBERT training tests")
+pytest.importorskip("transformers", reason="transformers is required for IndoBERT training tests")
+
 from ml.indobert.train import (
     OFFICIAL_BIROS,
     BIRO_FULL_NAMES,

@@ -165,9 +165,9 @@ def run_stratified_split():
     print(f" -> Overlap Teks Masked Train & Test : {masked_overlap_tr_test}")
     print(f" -> Overlap Teks Masked Val & Test   : {masked_overlap_val_test}")
 
-    assert masked_overlap_tr_val == 0, f"Leakage terdeteksi! Teks masked Train & Val tumpang tindih"
-    assert masked_overlap_tr_test == 0, f"Leakage terdeteksi! Teks masked Train & Test tumpang tindih"
-    assert masked_overlap_val_test == 0, f"Leakage terdeteksi! Teks masked Val & Test tumpang tindih"
+    assert masked_overlap_tr_val == 0, "Leakage terdeteksi! Teks masked Train & Val tumpang tindih"
+    assert masked_overlap_tr_test == 0, "Leakage terdeteksi! Teks masked Train & Test tumpang tindih"
+    assert masked_overlap_val_test == 0, "Leakage terdeteksi! Teks masked Val & Test tumpang tindih"
 
     print(" -> [OK] 100% ZERO-LEAKAGE VERIFIED! Seluruh set saling asing (pairwise disjoint).")
 
