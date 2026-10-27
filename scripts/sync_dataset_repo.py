@@ -55,12 +55,15 @@ def prepare_staging_directory():
         shutil.copy2(jsonl_val_src, staging_jsonl_dir / "gemini_val.jsonl")
         print(" -> Copied SFT tuning JSONL datasets (gemini_train.jsonl & gemini_val.jsonl)")
 
-    # 2. Buat Dataset Card (README.md) berstandar internasional dengan framing Opsi B (Benchmark Nasional)
-    dataset_card_content = generate_dataset_card()
+    # 2. Buat Dataset Card (README.md) berstandar internasional jika belum ada
     readme_path = PUBLIC_STAGING_DIR / "README.md"
-    with open(readme_path, mode="w", encoding="utf-8") as f:
-        f.write(dataset_card_content)
-    print(" -> Generated world-class Hugging Face Dataset Card (README.md)")
+    if not readme_path.exists() or readme_path.stat().st_size < 1000:
+        dataset_card_content = generate_dataset_card()
+        with open(readme_path, mode="w", encoding="utf-8") as f:
+            f.write(dataset_card_content)
+        print(" -> Generated world-class Hugging Face Dataset Card (README.md)")
+    else:
+        print(" -> Preserved existing publication-grade Dataset Card (README.md)")
 
 
 def generate_dataset_card():
