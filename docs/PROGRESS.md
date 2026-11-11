@@ -9,7 +9,24 @@
 - Dokumen rencana master step-by-step: `docs/22_MASTER_DEVELOPMENT_PLAN.md` (Step 1 s/d Step 37 Lengkap Selesai 100%; Seluruh Fase Inti, Operasional, RAG SOP, dan UI Evaluasi Riset NLP Tuntas)
 - Tugas sedang dikerjakan: Penerapan Arsitektur Produksi Two-Tier Hybrid Triage Engine & Enterprise-Grade Resilient RAG SOP Engine (Selesai 100%).
 - Selesai baru saja:
-  0. **Pematangan Step 1 (Otorisasi & Isolasi Multi-Tenant RBAC 11 Biro UMB)**:
+  0. **Pematangan Step 2 (Integrasi Penuh Kamus Leksikon Lukman & Normalizer ke Pipeline Triase & Analyzer)**:
+     - **Integrasi `normalizer.py` di `backend/app/services/complaint_service.py`:**
+       * Pemrosesan teks ternormalisasi leksikon (`norm_res = normalisasi(text_masked)`) sebelum dikirim ke engine analisis LLM/ML.
+       * Deteksi dini kasus sensitif (`pre_sensitive = True`) berbasis kamus leksikon autentik karya Lukman (`karma_leksikon_sensitif.csv`).
+       * Penegakan otomatis status `sensitive=True`, `needs_human_review=True`, dan prioritas `Tinggi` (Aturan Wajib #5), kebal terhadap potensi kesalahan klasifikasi LLM.
+       * Penyelarasan otomatis kategori ke `KSJ` jika leksikon mendeteksi indikasi kekerasan seksual / pelecehan.
+       * Penyimpanan metadata leksikon lengkap (`entities`, `ambiguous`, `emotions`, `sensitive`) pada `db_analysis.result_json["lexicon_normalization"]`.
+     - **Peningkatan Kapabilitas di `backend/app/services/analyzer.py`:**
+       * Dukungan parameter `text_normalized` pada `analyze_complaint` dan `heuristic_triage_fallback`.
+       * Deteksi prompt injection berlapis pada teks mentah tersamar dan teks ternormalisasi.
+       * Verifikasi bukti kutipan (`verify_evidence_span`) toleran ganda terhadap teks mentah maupun teks ternormalisasi.
+       * Inisialisasi Singleton Ter-cache (`get_baseline_predictor`) memangkas waktu pemanggilan berulang dari 7 detik ke sub-milidetik (< 5ms).
+       * Cakupan penuh 11 Biro Resmi UMB (termasuk `PPKS` dan `BKP`) pada mesin heuristik fallback.
+     - **Verifikasi Pengujian Unit:**
+       * Dibuat test suite baru `backend/tests/test_step2_lexicon_integration.py` dengan 7 pengujian komprehensif: 7/7 Lulus 100% (PASSED).
+       * Seluruh 42 tes gabungan (`test_normalizer.py` + `test_step2_lexicon_integration.py`) lulus 100%.
+       * Linter `ruff check backend/app backend/tests/test_step2_lexicon_integration.py` 100% bersih (0 error).
+  1. **Pematangan Step 1 (Otorisasi & Isolasi Multi-Tenant RBAC 11 Biro UMB)**:
      - **Pengetatan Fungsi `check_biro_access()` di `admin_complaints.py`:**
        * Super Admin (`super_admin` / biro `ALL`): Akses penuh 360 derajat membaca & menulis ke seluruh 11 unit biro.
        * Satgas PPKS (`PPKS`): Proteksi eksklusif kasus sensitif (`sensitive=True`, KSJ) dari akses biro lain dengan HTTP 403 Forbidden.

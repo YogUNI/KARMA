@@ -155,15 +155,35 @@ def clean_json_markdown(raw_content: str) -> str:
     return cleaned.strip()
 
 
-def heuristic_triage_fallback(text_masked: str, error_reason: Optional[str] = None) -> AnalysisResult:
+_baseline_predictor_instance = None
+
+
+def get_baseline_predictor():
+    """Mengembalikan singleton instance BaselinePredictor ter-cache (docs/08)."""
+    global _baseline_predictor_instance
+    if _baseline_predictor_instance is None:
+        try:
+            from ml.baseline.predict_baseline import BaselinePredictor
+            _baseline_predictor_instance = BaselinePredictor()
+        except Exception as exc:
+            logger.debug(f"Baseline predictor load skipped/unavailable: {exc}")
+            return None
+    return _baseline_predictor_instance
+
+
+def heuristic_triage_fallback(
+    text_masked: str,
+    error_reason: Optional[str] = None,
+    text_normalized: Optional[str] = None,
+) -> AnalysisResult:
     """
     Mesin Triase Heuristik & Knowledge Grounding Kampus UMB.
     Dijalankan ketika penyedia LLM eksternal (Gemini) terkena limit kuota harian (HTTP 429),
     koneksi terputus, atau keluaran JSON rusak.
-    Mengklasifikasikan keluhan ke salah satu dari 7 biro resmi UMB dengan valid=True dan
+    Mengklasifikasikan keluhan ke salah satu dari 11 biro resmi UMB dengan valid=True dan
     needs_human_review=True agar tiket tersimpan di PostgreSQL dan terdisposisi ke biro.
     """
-    t = text_masked.lower()
+    t = (text_normalized or text_masked).lower()
 
     # 1. Deteksi Prioritas Kasus Sensitif / PPKS (Paling Kritis)
     ppks_keywords = [
@@ -200,7 +220,7 @@ def heuristic_triage_fallback(text_masked: str, error_reason: Optional[str] = No
             raw_response="HEURISTIC_GROUNDED_PPKS",
         )
 
-    # 2. Skor Kata Kunci untuk Seluruh Biro Kampus UMB
+    # 2. Skor Kata Kunci untuk Seluruh Biro Kampus UMB (11 Unit Lengkap)
     biro_scores = {
         "BAP": 0,      # AKD
         "BSP": 0,      # FAS
@@ -210,8 +230,10 @@ def heuristic_triage_fallback(text_masked: str, error_reason: Optional[str] = No
         "BPM": 0,      # DSN
         "DITMAWA": 0,  # KMH
         "BIMA": 0,     # KMH (alias)
+        "PPKS": 0,     # KSJ
         "HUMAS": 0,    # LNN
         "PERPUS": 0,   # ADM (Perpustakaan)
+        "BKP": 0,      # LNN
     }
 
     lexicon = {
@@ -263,6 +285,11 @@ def heuristic_triage_fallback(text_masked: str, error_reason: Optional[str] = No
             "beasiswa", "kip", "kip-k", "ormawa", "bem", "hima", "ukm", "lomba",
             "dispensasi lomba", "prestasi", "dana kegiatan", "proposal kegiatan", "kemahasiswaan"
         ],
+        "PPKS": [
+            "leceh", "pelecehan", "kekerasan seksual", "cabul", "asusila", "catcalling",
+            "pemerkosaan", "relasi kuasa", "pemerasan seksual", "intimidasi", "bully",
+            "bullying", "perundungan", "ancaman fisik", "trauma", "ppks", "diancam"
+        ],
         "HUMAS": [
             "humas", "customer care", "osticket", "informasi publik", "siaran pers", "medsos umb",
             "biro humas", "keluhan umum"
@@ -270,6 +297,9 @@ def heuristic_triage_fallback(text_masked: str, error_reason: Optional[str] = No
         "PERPUS": [
             "perpustakaan", "perpus", "turnitin", "plagiasi", "plagiarisme", "e-journal", "scopus",
             "sciencedirect", "ieee", "bebas pustaka", "pinjam buku", "perpanjang buku", "menara tower lt 3"
+        ],
+        "BKP": [
+            "bkp", "kepuasan", "mutu pelayanan", "evaluasi layanan", "survei kepuasan", "layanan biro", "keluhan pelayanan"
         ],
     }
 
@@ -284,11 +314,11 @@ def heuristic_triage_fallback(text_masked: str, error_reason: Optional[str] = No
     ml_biro = None
     ml_conf = 0.0
     try:
-        from ml.baseline.predict_baseline import BaselinePredictor
-        pred_ml = BaselinePredictor()
-        res_ml = pred_ml.predict(text_masked)
-        ml_biro = str(res_ml.get("target_biro", "")).upper()
-        ml_conf = float(res_ml.get("confidence_score", 0.0))
+        pred_ml = get_baseline_predictor()
+        if pred_ml:
+            res_ml = pred_ml.predict(text_normalized or text_masked)
+            ml_biro = str(res_ml.get("target_biro", "")).upper()
+            ml_conf = float(res_ml.get("confidence_score", 0.0))
     except Exception as exc:
         logger.debug(f"Baseline predictor fallback notice: {exc}")
 
@@ -379,6 +409,7 @@ async def analyze_complaint(
     use_cache: bool = True,
     confidence_threshold: float = 0.6,
     max_retries: int = 2,
+    text_normalized: Optional[str] = None,
 ) -> AnalysisResult:
     """
     Fungsi inti NLP Triase Otomatis KARMA:
@@ -394,12 +425,15 @@ async def analyze_complaint(
 
     # Deteksi potensi serangan prompt injection / adversarial manipulation
     is_injected, injection_attack = detect_prompt_injection(text_masked)
+    if not is_injected and text_normalized:
+        is_injected, injection_attack = detect_prompt_injection(text_normalized)
     if is_injected:
         logger.warning(
             f"[SECURITY ALERT] Complaint analyzer mendeteksi potensi serangan injection: {injection_attack}"
         )
 
-    base_prompt = build_analysis_prompt(text_masked, version, fewshot)
+    text_for_prompt = text_normalized if text_normalized else text_masked
+    base_prompt = build_analysis_prompt(text_for_prompt, version, fewshot)
     current_prompt = base_prompt
 
     last_error: Optional[str] = None
@@ -426,11 +460,13 @@ async def analyze_complaint(
             # 1. Parse JSON
             parsed_data = json.loads(cleaned_json)
 
-            # 2. Verifikasi evidence_span untuk tiap issue sebelum diparse Pydantic
+            # 2. Verifikasi evidence_span untuk tiap issue sebelum diparse Pydantic (toleran pada raw & normalized)
             raw_issues = parsed_data.get("issues", [])
             for item in raw_issues:
                 span = item.get("evidence_span", "")
-                is_ok = verify_evidence_span(span, text_masked)
+                is_ok = verify_evidence_span(span, text_masked) or (
+                    bool(text_normalized) and verify_evidence_span(span, text_normalized)
+                )
                 item["evidence_ok"] = is_ok
 
             # 3. Validasi Skema Pydantic v2
@@ -440,22 +476,22 @@ async def analyze_complaint(
             # 3.5 Ensemble Cross-Validation dengan Model ML Terlatih (Linear SVM 44K)
             # Menjamin target_biro selalu presisi sesuai hasil training pada 44.550 dataset kampus UMB
             try:
-                from ml.baseline.predict_baseline import BaselinePredictor
-                pred_ml = BaselinePredictor()
-                res_ml = pred_ml.predict(text_masked)
-                ml_biro = str(res_ml.get("target_biro", "")).upper()
-                ml_conf = float(res_ml.get("confidence_score", 0.0))
+                pred_ml = get_baseline_predictor()
+                if pred_ml:
+                    res_ml = pred_ml.predict(text_normalized or text_masked)
+                    ml_biro = str(res_ml.get("target_biro", "")).upper()
+                    ml_conf = float(res_ml.get("confidence_score", 0.0))
 
-                if ml_biro and ml_biro in BiroEnum.__members__ and ml_conf >= 0.80:
-                    current_biro_val = result.target_biro.value if hasattr(result.target_biro, 'value') else str(result.target_biro)
-                    if current_biro_val != ml_biro:
-                        logger.info(
-                            f"Ensemble Alignment: LLM mendisposisikan ke '{current_biro_val}', "
-                            f"diselaraskan ke '{ml_biro}' berdasarkan Model ML Terlatih 44K (keyakinan {ml_conf*100:.1f}%)."
-                        )
-                        result.target_biro = BiroEnum(ml_biro)
-                        if result.issues:
-                            result.issues[0].target_biro = BiroEnum(ml_biro)
+                    if ml_biro and ml_biro in BiroEnum.__members__ and ml_conf >= 0.80:
+                        current_biro_val = result.target_biro.value if hasattr(result.target_biro, 'value') else str(result.target_biro)
+                        if current_biro_val != ml_biro:
+                            logger.info(
+                                f"Ensemble Alignment: LLM mendisposisikan ke '{current_biro_val}', "
+                                f"diselaraskan ke '{ml_biro}' berdasarkan Model ML Terlatih 44K (keyakinan {ml_conf*100:.1f}%)."
+                            )
+                            result.target_biro = BiroEnum(ml_biro)
+                            if result.issues:
+                                result.issues[0].target_biro = BiroEnum(ml_biro)
             except Exception as exc:
                 logger.debug(f"Ensemble ML cross-check skipped: {exc}")
 
@@ -492,4 +528,4 @@ async def analyze_complaint(
     # Bila seluruh percobaan retry validasi gagal atau LLM provider error (misal HTTP 429 quota):
     # Jalankan Mesin Triase Heuristik Kampus UMB dengan valid=True dan needs_human_review=True!
     logger.warning(f"Menjalankan Heuristic Triage Fallback untuk keluhan karena: {last_error}")
-    return heuristic_triage_fallback(text_masked, error_reason=last_error)
+    return heuristic_triage_fallback(text_masked, error_reason=last_error, text_normalized=text_normalized)

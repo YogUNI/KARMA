@@ -11,6 +11,7 @@ from app.schemas.analysis import AnalysisResult
 from app.schemas.complaint import ComplaintCreateRequest
 from app.services.analyzer import analyze_complaint
 from app.services.masking import mask_complaint
+from app.services.normalizer import normalisasi
 from app.core.encryption import encrypt_contact
 
 logger = logging.getLogger(__name__)
@@ -51,44 +52,77 @@ async def create_and_process_complaint(
     mask_res = mask_complaint(payload.text)
     text_masked = mask_res.text_masked
 
-    # 2. Generate unique ticket
+    # 2. Normalisasi Slang & Deteksi Sensitif Awal via Kamus Leksikon Lukman (Step 2)
+    norm_res = normalisasi(text_masked)
+    text_normalized = norm_res.get("normal") or text_masked
+    pre_sensitive = bool(norm_res.get("perlu_review_manusia")) or bool(
+        norm_res.get("sensitif", {}).get("hit")
+    )
+    sensitive_level = norm_res.get("sensitif", {}).get("tingkat")
+
+    # 3. Generate unique ticket
     ticket_code = generate_ticket_code(db)
 
-    # 3. Enkripsi kontak opsional secara simetris (T-67)
+    # 4. Enkripsi kontak opsional secara simetris (T-67)
     encrypted_contact = None
     if payload.contact:
         encrypted_contact = encrypt_contact(payload.contact)
 
-    # 4. Buat entitas Complaint
+    # 5. Buat entitas Complaint
+    initial_priority = None
+    if pre_sensitive:
+        initial_priority = "Tinggi" if sensitive_level in ("tinggi", "sangat tinggi") else "Sedang"
+
     complaint = Complaint(
         ticket_code=ticket_code,
         text_masked=text_masked,
         is_anonymous=payload.is_anonymous,
         contact_encrypted=encrypted_contact,
         status="baru",
-        needs_human_review=False,
-        priority=None,
-        sensitive=False,
+        needs_human_review=pre_sensitive,
+        priority=initial_priority,
+        sensitive=pre_sensitive,
     )
     db.add(complaint)
     db.flush()  # Dapatkan complaint.id
 
-    # 4. Analisis AI Triase Otomatis
+    # 6. Analisis AI Triase Otomatis (menggunakan teks ternormalisasi leksikon)
     analysis_res: Optional[AnalysisResult] = None
     try:
         analysis_res = await analyze_complaint(
             text_masked=text_masked,
             provider=provider_override,
             use_cache=True,
+            text_normalized=text_normalized,
         )
     except Exception as exc:
         logger.error(f"Gagal saat proses analisis LLM untuk tiket {ticket_code}: {exc}")
 
-    # 5. Persistensi Hasil Analisis & Isu
+    # 7. Persistensi Hasil Analisis & Isu
     if analysis_res and analysis_res.valid:
         complaint.priority = analysis_res.priority.value
-        complaint.sensitive = analysis_res.sensitive
-        complaint.needs_human_review = analysis_res.needs_human_review
+        # Proteksi kasus sensitif: tidak boleh dioverride menjadi False jika leksikon mendeteksi sensitif
+        if pre_sensitive:
+            complaint.sensitive = True
+            complaint.needs_human_review = True
+            if not complaint.priority or complaint.priority == "Rendah":
+                complaint.priority = "Tinggi" if sensitive_level in ("tinggi", "sangat tinggi") else "Sedang"
+            analysis_res.sensitive = True
+            analysis_res.needs_human_review = True
+        else:
+            complaint.sensitive = analysis_res.sensitive
+            complaint.needs_human_review = analysis_res.needs_human_review
+
+        # Simpan payload hasil normalisasi leksikon Lukman ke result_json
+        result_payload = analysis_res.model_dump()
+        result_payload["lexicon_normalization"] = {
+            "text_normalized": text_normalized,
+            "entities": norm_res.get("entitas", []),
+            "ambiguous": norm_res.get("ambigu", []),
+            "emotions": norm_res.get("fitur", {}),
+            "sensitive": norm_res.get("sensitif", {}),
+            "pre_sensitive": pre_sensitive,
+        }
 
         # Simpan record Analysis
         db_analysis = Analysis(
@@ -96,7 +130,7 @@ async def create_and_process_complaint(
             provider=settings.LLM_PROVIDER,
             model_name=settings.LLM_MODEL,
             prompt_version=settings.PROMPT_VERSION,
-            result_json=analysis_res.model_dump(),
+            result_json=result_payload,
             valid=True,
             confidence=analysis_res.confidence,
             emotion=analysis_res.emotion.value,
@@ -111,9 +145,13 @@ async def create_and_process_complaint(
 
         # Simpan record Issues (multi-label)
         for issue_item in analysis_res.issues:
+            issue_cat = issue_item.category.value
+            # Selaraskan ke KSJ jika terindikasi kekerasan seksual/pelecehan dari leksikon
+            if pre_sensitive and any("kekerasan_seksual" in str(h.get("kategori", "")) for h in norm_res.get("sensitif", {}).get("hit", [])):
+                issue_cat = "KSJ"
             db_issue = Issue(
                 analysis_id=db_analysis.id,
-                category=issue_item.category.value,
+                category=issue_cat,
                 detail=issue_item.detail,
                 entities_json=issue_item.entities.model_dump(),
                 evidence_span=issue_item.evidence_span,
@@ -125,24 +163,36 @@ async def create_and_process_complaint(
         # Safe Fallback (FR-28 / Aturan Wajib #5):
         # Kegagalan LLM TIDAK membatalkan pengiriman tiket keluhan mahasiswa!
         complaint.needs_human_review = True
-        complaint.priority = "Sedang"
+        complaint.sensitive = pre_sensitive or complaint.sensitive
+        complaint.priority = "Tinggi" if (complaint.sensitive or sensitive_level in ("tinggi", "sangat tinggi")) else "Sedang"
         complaint.status = "baru"
 
-        fallback_cat = "LNN"
+        fallback_cat = "KSJ" if complaint.sensitive else "LNN"
         if analysis_res and analysis_res.issues:
             fallback_cat = analysis_res.issues[0].category.value
+
+        fallback_result = {
+            "lexicon_normalization": {
+                "text_normalized": text_normalized,
+                "entities": norm_res.get("entitas", []),
+                "ambiguous": norm_res.get("ambigu", []),
+                "emotions": norm_res.get("fitur", {}),
+                "sensitive": norm_res.get("sensitif", {}),
+                "pre_sensitive": pre_sensitive,
+            }
+        }
 
         db_analysis = Analysis(
             complaint_id=complaint.id,
             provider="fallback",
             model_name="fallback-heuristic",
             prompt_version=settings.PROMPT_VERSION,
-            result_json={},
+            result_json=fallback_result,
             valid=False,
             confidence=0.0,
             emotion="netral",
             sarcasm=False,
-            summary=text_masked[:120] if text_masked else "Aspirasi baru",
+            summary=text_normalized[:120] if text_normalized else "Aspirasi baru",
             priority_reason="Safe fallback: memerlukan verifikasi manual oleh admin.",
             latency_ms=0,
             error="LLM triage failed or timed out; safe fallback engaged.",
