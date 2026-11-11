@@ -21,7 +21,8 @@ class Base(DeclarativeBase):
 engine = create_engine(
     settings.DATABASE_URL,
     pool_pre_ping=True,
-    echo=(settings.ENVIRONMENT == "development")
+    echo=(settings.ENVIRONMENT == "development"),
+    connect_args={"connect_timeout": 5},
 )
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)

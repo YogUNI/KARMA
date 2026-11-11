@@ -9,8 +9,10 @@ Memvalidasi:
 """
 
 import pytest
+from fastapi import HTTPException
 from app.schemas.analysis import BiroEnum, CategoryEnum, AnalysisResult, IssueItem
-from app.api.admin_complaints import BIRO_TO_CATEGORY
+from app.api.admin_complaints import BIRO_TO_CATEGORY, check_biro_access
+from app.db.models import Admin, Complaint, Analysis, Issue
 from app.services.analyzer import heuristic_triage_fallback
 from scripts.create_admin import UMB_ADMIN_ACCOUNTS
 
@@ -94,3 +96,91 @@ def test_seed_admin_accounts_integrity():
     assert "PERPUS" in biros
     assert "DITMAWA" in biros
     assert "ALL" in biros  # Super Admin
+
+
+# ==============================================================
+# RBAC MULTI-TENANT ISOLATION TESTS (STEP 1)
+# ==============================================================
+
+def test_check_biro_access_super_admin_full_access():
+    """Super Admin (role=super_admin atau biro=ALL) selalu lolos akses membaca dan menulis."""
+    super_admin = Admin(id=1, email="admin@karma.ac.id", role="super_admin", biro="ALL")
+    complaint_bsp = Complaint(id=10, ticket_code="BSP001", sensitive=False, text_masked="AC panas")
+    complaint_sensitive = Complaint(id=11, ticket_code="KSJ001", sensitive=True, text_masked="Kasus sensitif")
+
+    # Tidak melempar HTTPException
+    check_biro_access(super_admin, complaint_bsp, require_write=True)
+    check_biro_access(super_admin, complaint_sensitive, require_write=True)
+
+
+def test_check_biro_access_sensitive_protection():
+    """Kasus sensitif PPKS hanya boleh diakses oleh Satgas PPKS, biro lain ditolak 403."""
+    ppks_admin = Admin(id=2, email="satgas.ppks@mercubuana.ac.id", role="biro_officer", biro="PPKS")
+    bsp_admin = Admin(id=3, email="biro.sarana@mercubuana.ac.id", role="biro_officer", biro="BSP")
+    complaint_sensitive = Complaint(id=12, ticket_code="KSJ002", sensitive=True, text_masked="Kasus pelecehan")
+
+    # PPKS Admin boleh akses
+    check_biro_access(ppks_admin, complaint_sensitive, require_write=False)
+    check_biro_access(ppks_admin, complaint_sensitive, require_write=True)
+
+    # BSP Admin DITOLAK dengan status 403
+    with pytest.raises(HTTPException) as exc_info:
+        check_biro_access(bsp_admin, complaint_sensitive, require_write=False)
+    assert exc_info.value.status_code == 403
+    assert "sensitif (PPKS)" in exc_info.value.detail
+
+
+def test_check_biro_access_same_biro_authorized():
+    """Petugas biro diizinkan mengakses keluhan yang dialokasikan ke bironya."""
+    bsp_admin = Admin(id=3, email="biro.sarana@mercubuana.ac.id", role="biro_officer", biro="BSP")
+    complaint = Complaint(id=13, ticket_code="BSP002", sensitive=False, text_masked="Lampu ruang kelas mati")
+    
+    # Pasang analisis yang mengarah ke BSP
+    analysis = Analysis(
+        id=1,
+        complaint_id=13,
+        provider="gemini",
+        model_name="gemini-2.5-flash",
+        result_json={"target_biro": "BSP", "issues": [{"category": "FAS", "detail": "Lampu mati"}]},
+        valid=True,
+    )
+    issue = Issue(id=1, analysis_id=1, category="FAS", detail="Lampu mati", evidence_span="Lampu mati")
+    analysis.issues = [issue]
+    complaint.analyses = [analysis]
+
+    # Akses membaca dan menulis harus lolos tanpa exception
+    check_biro_access(bsp_admin, complaint, require_write=False)
+    check_biro_access(bsp_admin, complaint, require_write=True)
+
+
+def test_check_biro_access_cross_biro_forbidden():
+    """Petugas biro (misal BSP) DITOLAK 403 saat mencoba mengakses/mengedit keluhan biro lain (misal BAP)."""
+    bsp_admin = Admin(id=3, email="biro.sarana@mercubuana.ac.id", role="biro_officer", biro="BSP")
+    complaint_bap = Complaint(id=14, ticket_code="BAP001", sensitive=False, text_masked="Jadwal bentrok KRS")
+    
+    analysis_bap = Analysis(
+        id=2,
+        complaint_id=14,
+        provider="gemini",
+        model_name="gemini-2.5-flash",
+        result_json={"target_biro": "BAP", "issues": [{"category": "AKD", "detail": "KRS error"}]},
+        valid=True,
+    )
+    issue_bap = Issue(id=2, analysis_id=2, category="AKD", detail="KRS error", evidence_span="KRS error")
+    analysis_bap.issues = [issue_bap]
+    complaint_bap.analyses = [analysis_bap]
+
+    # Akses membaca DITOLAK 403
+    with pytest.raises(HTTPException) as exc_read:
+        check_biro_access(bsp_admin, complaint_bap, require_write=False)
+    assert exc_read.value.status_code == 403
+    assert "petugas unit BSP" in exc_read.value.detail
+    assert "mengakses" in exc_read.value.detail
+
+    # Akses menulis/membalas DITOLAK 403
+    with pytest.raises(HTTPException) as exc_write:
+        check_biro_access(bsp_admin, complaint_bap, require_write=True)
+    assert exc_write.value.status_code == 403
+    assert "petugas unit BSP" in exc_write.value.detail
+    assert "memproses, menyunting, atau membalas" in exc_write.value.detail
+

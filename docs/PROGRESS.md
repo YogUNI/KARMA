@@ -9,6 +9,14 @@
 - Dokumen rencana master step-by-step: `docs/22_MASTER_DEVELOPMENT_PLAN.md` (Step 1 s/d Step 37 Lengkap Selesai 100%; Seluruh Fase Inti, Operasional, RAG SOP, dan UI Evaluasi Riset NLP Tuntas)
 - Tugas sedang dikerjakan: Penerapan Arsitektur Produksi Two-Tier Hybrid Triage Engine & Enterprise-Grade Resilient RAG SOP Engine (Selesai 100%).
 - Selesai baru saja:
+  0. **Pematangan Step 1 (Otorisasi & Isolasi Multi-Tenant RBAC 11 Biro UMB)**:
+     - **Pengetatan Fungsi `check_biro_access()` di `admin_complaints.py`:**
+       * Super Admin (`super_admin` / biro `ALL`): Akses penuh 360 derajat membaca & menulis ke seluruh 11 unit biro.
+       * Satgas PPKS (`PPKS`): Proteksi eksklusif kasus sensitif (`sensitive=True`, KSJ) dari akses biro lain dengan HTTP 403 Forbidden.
+       * Isolasi Multi-Tenant Biro Non-Sensitif: Petugas biro non-Super Admin dilarang membaca atau mengedit tiket yang dialokasikan untuk biro lain (*cross-tenant tampering blocked*).
+       * Integrasi unit `"BKP": ["LNN"]` ke dalam `BIRO_TO_CATEGORY` melengkapi 11 unit resmi UMB.
+       * Filter otomatis `Complaint.sensitive == False` pada inbox petugas non-PPKS (`list_complaints`).
+       * Verifikasi pengujian unit: `backend/tests/test_multitenant_11_biro.py` 9/9 tes Lulus 100% (PASSED).
   1. **Enterprise-Grade Resilient RAG SOP Engine (Zero-Timeout & Zero-Downtime Guarantee)**:
      - **Hybrid Retrieval (Dense Semantic 60% + Sparse Lexical 40%):** Memadukan vektor embedding semantik dengan pencocokan kata kunci domain kampus (AC, KRS, UKT, lift, wifi, jadwal) dan bobot judul bab SOP UMB (`rag_service.py`).
      - **Deterministic SOP-Grounded Synthesizer (`synthesize_rag_reply_from_sop`):** Generator lokal cerdas yang secara otomatis merumuskan tanggapan resmi berstandar universitas langsung dari klausul SOP resmi, SLA, lokasi fisik loket, dan narasi keluhan mahasiswa tanpa ketergantungan koneksi internet/LLM eksternal (`reply.py`).

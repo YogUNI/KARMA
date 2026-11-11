@@ -37,7 +37,71 @@ BIRO_TO_CATEGORY = {
     "ULT": ["ADM"],   # Unit Layanan Terpadu Gedung D
     "PERPUS": ["ADM"],# Perpustakaan UMB Menara Tower
     "HUMAS": ["LNN"], # Humas & Customer Care
+    "BKP": ["LNN"],   # Biro Kepuasan Pengguna / Rektorat
 }
+
+
+def check_biro_access(
+    current_admin: Admin,
+    complaint: Complaint,
+    require_write: bool = False,
+) -> None:
+    """
+    Memvalidasi hak akses RBAC multi-tenant petugas biro UMB:
+    1. Super Admin (role == 'super_admin' atau biro == 'ALL'): Memiliki akses penuh (read & write) ke seluruh 11 biro.
+    2. Kasus Sensitif (sensitive == True atau kategori KSJ):
+       HANYA boleh diakses oleh Satgas PPKS (biro == 'PPKS') atau Super Admin Kampus.
+       Petugas biro lain ditolak dengan HTTP 403 Forbidden.
+    3. Multi-Tenant Biro Non-Sensitif:
+       Jika current_admin adalah petugas biro (misal: BSP, BAP, BTI, dll):
+       - Jika berkas memiliki analisis terdaftar, target_biro atau kategori isu HARUS
+         sesuai dengan kewenangan biro petugas (atau jika salah satu isu dinaungi oleh bironya).
+       - Jika berkas telah dialokasikan ke biro lain secara definitif, tolak dengan HTTP 403 Forbidden.
+    """
+    # 1. Super Admin selalu memiliki akses penuh ke seluruh biro
+    if getattr(current_admin, "role", None) == "super_admin" or getattr(current_admin, "biro", None) == "ALL":
+        return
+
+    # 2. Proteksi Privasi Kasus Sensitif PPKS (Aturan Wajib #5 & docs/10)
+    if complaint.sensitive:
+        if getattr(current_admin, "biro", None) != "PPKS":
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Akses ditolak: Berkas ini berkategori sensitif (PPKS) dan hanya dapat diakses oleh Satgas PPKS atau Super Admin Kampus.",
+            )
+        return
+
+    admin_biro = getattr(current_admin, "biro", None)
+    if not admin_biro:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Akses ditolak: Akun Anda tidak memiliki unit biro yang sah.",
+        )
+
+    # 3. Ekstraksi biro dan kategori yang terafiliasi dengan keluhan
+    complaint_biros = set()
+    complaint_cats = set()
+    if complaint.analyses:
+        latest = complaint.analyses[-1]
+        if latest.result_json and isinstance(latest.result_json, dict):
+            tb = latest.result_json.get("target_biro")
+            if tb:
+                complaint_biros.add(tb)
+        for issue in latest.issues:
+            complaint_cats.add(issue.category)
+
+    # Jika keluhan memiliki metadata disposisi (sudah dianalisis):
+    if complaint_biros or complaint_cats:
+        allowed_cats = set(BIRO_TO_CATEGORY.get(admin_biro, []))
+        # Sah jika biro petugas cocok dengan target_biro ATAU memiliki irisan kategori izin
+        is_matched = (admin_biro in complaint_biros) or bool(allowed_cats.intersection(complaint_cats))
+        if not is_matched:
+            action_desc = "memproses, menyunting, atau membalas" if require_write else "mengakses"
+            dest_biro = ", ".join(sorted(complaint_biros)) if complaint_biros else "unit lain"
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail=f"Akses ditolak: Anda terdaftar sebagai petugas unit {admin_biro} dan tidak berwenang {action_desc} berkas pengaduan yang dialokasikan untuk {dest_biro}.",
+            )
 
 
 
@@ -103,6 +167,11 @@ def list_complaints(
         query = query.filter(Complaint.sensitive == sensitive)
     if needs_review is not None:
         query = query.filter(Complaint.needs_human_review == needs_review)
+
+    # Proteksi Kasus Sensitif pada List (Aturan Wajib #5):
+    # Petugas non-PPKS dan non-Super Admin dilarang melihat berkas sensitif pada inbox keluhan
+    if current_admin.role != "super_admin" and current_admin.biro != "PPKS":
+        query = query.filter(Complaint.sensitive == False)
 
     # 4. Pencarian Teks Tersamar (ILIKE)
     if q:
@@ -201,6 +270,9 @@ def get_complaint_detail(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Keluhan dengan ID {id} tidak ditemukan.",
         )
+
+    # Validasi Otorisasi Multi-Tenant RBAC & Proteksi Kasus Sensitif (docs/10 & Step 1)
+    check_biro_access(current_admin, complaint, require_write=False)
 
     # Format analisis detail
     analysis_resp: Optional[AnalysisDetailResponse] = None
@@ -337,6 +409,9 @@ def update_complaint(
             detail=f"Keluhan dengan ID {id} tidak ditemukan.",
         )
 
+    # Validasi Otorisasi Multi-Tenant RBAC & Proteksi Kasus Sensitif (docs/10 & Step 1)
+    check_biro_access(current_admin, complaint, require_write=True)
+
     # Catat audit log & overrides jika ada perubahan
     if payload.status and payload.status != complaint.status:
         complaint.status = payload.status
@@ -406,6 +481,9 @@ async def generate_complaint_reply_draft(
                 "message": "Keluhan berkategori sensitif (KSJ) tidak boleh dibuatkan balasan otomatis. Harus ditangani manual secara etis oleh Satgas PPKS.",
             },
         )
+
+    # Validasi Otorisasi Multi-Tenant RBAC (docs/10 & Step 1)
+    check_biro_access(current_admin, complaint, require_write=True)
 
     # Ekstraksi konteks analisis terkini
     summary = ""
@@ -491,6 +569,9 @@ async def generate_rag_reply_endpoint(
             },
         )
 
+    # Validasi Otorisasi Multi-Tenant RBAC (docs/10 & Step 1)
+    check_biro_access(current_admin, complaint, require_write=True)
+
     # Ekstraksi konteks analisis terkini
     summary = ""
     issues_detail = []
@@ -566,6 +647,9 @@ def approve_and_send_reply(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Keluhan dengan ID {id} tidak ditemukan.",
         )
+
+    # Validasi Otorisasi Multi-Tenant RBAC & Proteksi Kasus Sensitif (docs/10 & Step 1)
+    check_biro_access(current_admin, complaint, require_write=True)
 
     from app.db.models import utc_now
 
