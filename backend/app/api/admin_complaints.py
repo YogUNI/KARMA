@@ -171,7 +171,7 @@ def list_complaints(
     # Proteksi Kasus Sensitif pada List (Aturan Wajib #5):
     # Petugas non-PPKS dan non-Super Admin dilarang melihat berkas sensitif pada inbox keluhan
     if current_admin.role != "super_admin" and current_admin.biro != "PPKS":
-        query = query.filter(Complaint.sensitive == False)
+        query = query.filter(Complaint.sensitive.is_(False))
 
     # 4. Pencarian Teks Tersamar (ILIKE)
     if q:
