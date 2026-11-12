@@ -30,20 +30,19 @@ class PriorityEnum(str, Enum):
 
 
 class BiroEnum(str, Enum):
-    BSP = "BSP"          # Biro Sarana dan Prasarana
-    BAP = "BAP"          # Biro Administrasi Pembelajaran
-    ULT = "ULT"          # Unit Layanan Terpadu (Loket Gd. D Meruya)
-    BTI = "BTI"          # Biro Teknologi Informasi
-    BAK = "BAK"          # Biro Administrasi Keuangan
-    BPM = "BPM"          # Biro Penjaminan Mutu & Dekanat
+    BSP = "BSP"  # Biro Sarana dan Prasarana
+    BAP = "BAP"  # Biro Administrasi Pembelajaran
+    ULT = "ULT"  # Unit Layanan Terpadu (Loket Gd. D Meruya)
+    BTI = "BTI"  # Biro Teknologi Informasi
+    BAK = "BAK"  # Biro Administrasi Keuangan
+    BPM = "BPM"  # Biro Penjaminan Mutu & Dekanat
     DITMAWA = "DITMAWA"  # Direktorat Kemahasiswaan
-    PPKS = "PPKS"        # Satgas PPKS (Kasus Sensitif)
-    HUMAS = "HUMAS"      # Biro Humas & Customer Care
-    PERPUS = "PERPUS"    # Perpustakaan UMB & Literasi Riset
-    BKP = "BKP"          # Biro Kepuasan Pengguna / Rektorat
-    BIMA = "BIMA"        # Alias backward-compatibility untuk Kemahasiswaan
-    LNN = "LNN"          # Layanan Umum Lainnya
-
+    PPKS = "PPKS"  # Satgas PPKS (Kasus Sensitif)
+    HUMAS = "HUMAS"  # Biro Humas & Customer Care
+    PERPUS = "PERPUS"  # Perpustakaan UMB & Literasi Riset
+    BKP = "BKP"  # Biro Kepuasan Pengguna / Rektorat
+    BIMA = "BIMA"  # Alias backward-compatibility untuk Kemahasiswaan
+    LNN = "LNN"  # Layanan Umum Lainnya
 
 
 class EntitiesSchema(BaseModel):
@@ -82,6 +81,7 @@ class AnalysisResult(BaseModel):
     Skema kontrak analisis LLM KARMA (Pydantic v2).
     Sesuai docs/06_NLP_PIPELINE.md §2.1 & §2.2
     """
+
     issues: List[IssueItem] = Field(..., min_length=1, max_length=6)
     target_biro: Optional[BiroEnum] = None
     core_subject: Optional[str] = None
@@ -99,6 +99,9 @@ class AnalysisResult(BaseModel):
     valid: bool = Field(default=True)
     error: Optional[str] = None
     raw_response: Optional[str] = Field(default=None, repr=False)
+    ml_predictions: Optional[dict] = Field(
+        default=None, description="Metadata prediksi model lokal (IndoBERT & Baseline)"
+    )
 
     @model_validator(mode="after")
     def enforce_safety_and_business_rules(self) -> "AnalysisResult":
@@ -167,5 +170,3 @@ class AnalysisResult(BaseModel):
             self.core_subject = self.issues[0].core_subject or self.issues[0].detail
 
         return self
-
-

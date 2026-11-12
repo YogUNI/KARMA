@@ -106,7 +106,9 @@ def load_umb_knowledge() -> tuple[str, str]:
             lines = []
             for code, b in bureaus.items():
                 resps = ", ".join(b.get("responsibilities", [])[:4])
-                lines.append(f"- {code} ({b.get('official_name')}): {b.get('domain')}. Lingkup: {resps}")
+                lines.append(
+                    f"- {code} ({b.get('official_name')}): {b.get('domain')}. Lingkup: {resps}"
+                )
             biro_text = "\n".join(lines)
         except Exception as e:
             logger.warning(f"Gagal memuat profil biro UMB: {e}")
@@ -156,19 +158,125 @@ def clean_json_markdown(raw_content: str) -> str:
 
 
 _baseline_predictor_instance = None
+_baseline_load_attempted = False
+_indobert_predictor_instance = None
+_indobert_load_attempted = False
 
 
 def get_baseline_predictor():
     """Mengembalikan singleton instance BaselinePredictor ter-cache (docs/08)."""
-    global _baseline_predictor_instance
-    if _baseline_predictor_instance is None:
+    global _baseline_predictor_instance, _baseline_load_attempted
+    if _baseline_predictor_instance is not None:
+        return _baseline_predictor_instance
+    if _baseline_load_attempted:
+        return None
+    try:
+        from ml.baseline.predict_baseline import BaselinePredictor
+
+        _baseline_predictor_instance = BaselinePredictor()
+        return _baseline_predictor_instance
+    except Exception as exc:
+        logger.debug(f"Baseline predictor load skipped/unavailable: {exc}")
+        _baseline_load_attempted = True
+        return None
+
+
+def set_baseline_predictor(predictor, disable_auto_load: bool = True):
+    """Menyetel singleton instance BaselinePredictor (memudahkan mocking dalam testing)."""
+    global _baseline_predictor_instance, _baseline_load_attempted
+    _baseline_predictor_instance = predictor
+    _baseline_load_attempted = disable_auto_load and (predictor is None)
+
+
+def get_indobert_predictor():
+    """Mengembalikan singleton instance IndoBertPredictor ter-cache (docs/08, docs/23)."""
+    global _indobert_predictor_instance, _indobert_load_attempted
+    if _indobert_predictor_instance is not None:
+        return _indobert_predictor_instance
+    if _indobert_load_attempted:
+        return None
+    try:
+        from ml.indobert.predict import get_indobert_predictor as _get_indobert
+
+        _indobert_predictor_instance = _get_indobert()
+        return _indobert_predictor_instance
+    except Exception as exc:
+        logger.debug(f"IndoBERT predictor load skipped/unavailable: {exc}")
+        _indobert_load_attempted = True
+        return None
+
+
+def set_indobert_predictor(predictor, disable_auto_load: bool = True):
+    """Menyetel singleton instance IndoBertPredictor (memudahkan mocking dalam testing)."""
+    global _indobert_predictor_instance, _indobert_load_attempted
+    _indobert_predictor_instance = predictor
+    _indobert_load_attempted = disable_auto_load and (predictor is None)
+
+
+def predict_local_models(text: str) -> dict:
+    """
+    Menjalankan inferensi gabungan model lokal:
+    1. IndoBERT Base Fine-Tuned (124M params, GPU/CPU)
+    2. Baseline TF-IDF + LinearSVC (44K corpus)
+    Mengembalikan metadata prediksi terstruktur untuk auditabilitas dan routing konsensus.
+    """
+    output = {
+        "indobert": None,
+        "baseline": None,
+        "best_local_biro": None,
+        "best_local_conf": 0.0,
+        "consensus": False,
+        "source_method": None,
+    }
+
+    # 1. IndoBERT Base Fine-Tuned
+    bert_pred = get_indobert_predictor()
+    if bert_pred:
         try:
-            from ml.baseline.predict_baseline import BaselinePredictor
-            _baseline_predictor_instance = BaselinePredictor()
+            res_bert = bert_pred.predict(text)
+            b_biro = str(res_bert.get("target_biro", "")).upper()
+            if b_biro == "BIMA":
+                b_biro = "DITMAWA"
+            b_conf = float(res_bert.get("confidence_score", 0.0))
+            output["indobert"] = {
+                "target_biro": b_biro,
+                "confidence": b_conf,
+                "top_biros": res_bert.get("top_biros", []),
+                "latency_ms": res_bert.get("latency_ms", 0.0),
+                "device_used": res_bert.get("device_used", "cpu"),
+            }
+            output["best_local_biro"] = b_biro
+            output["best_local_conf"] = b_conf
+            output["source_method"] = "Model Deep Learning IndoBERT Terlatih (124M params 44K)"
         except Exception as exc:
-            logger.debug(f"Baseline predictor load skipped/unavailable: {exc}")
-            return None
-    return _baseline_predictor_instance
+            logger.debug(f"IndoBERT inference notice: {exc}")
+
+    # 2. Baseline Model (TF-IDF + Linear SVM)
+    base_pred = get_baseline_predictor()
+    if base_pred:
+        try:
+            res_base = base_pred.predict(text)
+            m_biro = str(res_base.get("target_biro", "")).upper()
+            if m_biro == "BIMA":
+                m_biro = "DITMAWA"
+            m_conf = float(res_base.get("confidence_score", 0.0))
+            output["baseline"] = {
+                "target_biro": m_biro,
+                "confidence": m_conf,
+            }
+            if output["indobert"] and output["indobert"]["target_biro"] == m_biro:
+                output["consensus"] = True
+                output["best_local_biro"] = m_biro
+                output["best_local_conf"] = max(output["best_local_conf"], m_conf)
+                output["source_method"] = "Konsensus Ensemble IndoBERT + Baseline SVM (44K)"
+            elif not output["indobert"]:
+                output["best_local_biro"] = m_biro
+                output["best_local_conf"] = m_conf
+                output["source_method"] = "Model Baseline ML Terlatih (TF-IDF + Linear SVM 44K)"
+        except Exception as exc:
+            logger.debug(f"Baseline inference notice: {exc}")
+
+    return output
 
 
 def heuristic_triage_fallback(
@@ -187,9 +295,23 @@ def heuristic_triage_fallback(
 
     # 1. Deteksi Prioritas Kasus Sensitif / PPKS (Paling Kritis)
     ppks_keywords = [
-        "leceh", "pelecehan", "kekerasan seksual", "cabul", "asusila", "catcalling",
-        "pemerkosaan", "relasi kuasa", "pemerasan seksual", "intimidasi", "bully",
-        "bullying", "perundungan", "ancaman fisik", "trauma", "ppks", "diancam"
+        "leceh",
+        "pelecehan",
+        "kekerasan seksual",
+        "cabul",
+        "asusila",
+        "catcalling",
+        "pemerkosaan",
+        "relasi kuasa",
+        "pemerasan seksual",
+        "intimidasi",
+        "bully",
+        "bullying",
+        "perundungan",
+        "ancaman fisik",
+        "trauma",
+        "ppks",
+        "diancam",
     ]
     if any(k in t for k in ppks_keywords):
         return AnalysisResult(
@@ -222,84 +344,286 @@ def heuristic_triage_fallback(
 
     # 2. Skor Kata Kunci untuk Seluruh Biro Kampus UMB (11 Unit Lengkap)
     biro_scores = {
-        "BAP": 0,      # AKD
-        "BSP": 0,      # FAS
-        "ULT": 0,      # ADM (Loket Gd. D)
-        "BTI": 0,      # ADM (TI)
-        "BAK": 0,      # KEU
-        "BPM": 0,      # DSN
+        "BAP": 0,  # AKD
+        "BSP": 0,  # FAS
+        "ULT": 0,  # ADM (Loket Gd. D)
+        "BTI": 0,  # ADM (TI)
+        "BAK": 0,  # KEU
+        "BPM": 0,  # DSN
         "DITMAWA": 0,  # KMH
-        "BIMA": 0,     # KMH (alias)
-        "PPKS": 0,     # KSJ
-        "HUMAS": 0,    # LNN
-        "PERPUS": 0,   # ADM (Perpustakaan)
-        "BKP": 0,      # LNN
+        "BIMA": 0,  # KMH (alias)
+        "PPKS": 0,  # KSJ
+        "HUMAS": 0,  # LNN
+        "PERPUS": 0,  # ADM (Perpustakaan)
+        "BKP": 0,  # LNN
     }
 
     lexicon = {
         "BAP": [
-            "krs", "kartu rencana studi", "war krs", "isi krs", "revisi krs", "kuota",
-            "kelas penuh", "paralel", "tambah kuota", "buka kelas", "matkul", "mata kuliah",
-            "jadwal", "bentrok", "tabrakan jadwal", "khs", "transkrip", "ipk", "ips", "sks",
-            "konversi", "yudisium", "wisuda", "cuti"
+            "krs",
+            "kartu rencana studi",
+            "war krs",
+            "isi krs",
+            "revisi krs",
+            "kuota",
+            "kelas penuh",
+            "paralel",
+            "tambah kuota",
+            "buka kelas",
+            "matkul",
+            "mata kuliah",
+            "jadwal",
+            "bentrok",
+            "tabrakan jadwal",
+            "khs",
+            "transkrip",
+            "ipk",
+            "ips",
+            "sks",
+            "konversi",
+            "yudisium",
+            "wisuda",
+            "cuti",
         ],
         "BSP": [
-            "ac", "pendingin", "panas", "gerah", "pengap", "dingin", "bocor", "lift", "elevator",
-            "mic", "sound", "speaker", "kursi", "meja", "bangku", "papan tulis", "spidol",
-            "lampu", "listrik", "colokan", "genset", "toilet", "wc", "kamar mandi", "wastafel",
-            "kran", "air mati", "bau", "kotor", "sampah", "kebersihan", "cleaning", "banjir",
-            "gedung t", "gedung d", "gedung b", "gedung c", "fasilitas", "parkir", "parkiran",
-            "tangga", "lantai", "sarpras"
+            "ac",
+            "pendingin",
+            "panas",
+            "gerah",
+            "pengap",
+            "dingin",
+            "bocor",
+            "lift",
+            "elevator",
+            "mic",
+            "sound",
+            "speaker",
+            "kursi",
+            "meja",
+            "bangku",
+            "papan tulis",
+            "spidol",
+            "lampu",
+            "listrik",
+            "colokan",
+            "genset",
+            "toilet",
+            "wc",
+            "kamar mandi",
+            "wastafel",
+            "kran",
+            "air mati",
+            "bau",
+            "kotor",
+            "sampah",
+            "kebersihan",
+            "cleaning",
+            "banjir",
+            "gedung t",
+            "gedung d",
+            "gedung b",
+            "gedung c",
+            "fasilitas",
+            "parkir",
+            "parkiran",
+            "tangga",
+            "lantai",
+            "sarpras",
         ],
         "ULT": [
-            "ult", "unit layanan terpadu", "loket gedung d", "gedung d lantai dasar", "surat aktif",
-            "surat aktif kuliah", "surat pengantar magang", "surat riset", "legalisir", "legalisir ijazah",
-            "legalisir transkrip", "cap basah", "pinjam ruang ujian", "layanan tatap muka", "loket ult"
+            "ult",
+            "unit layanan terpadu",
+            "loket gedung d",
+            "gedung d lantai dasar",
+            "surat aktif",
+            "surat aktif kuliah",
+            "surat pengantar magang",
+            "surat riset",
+            "legalisir",
+            "legalisir ijazah",
+            "legalisir transkrip",
+            "cap basah",
+            "pinjam ruang ujian",
+            "layanan tatap muka",
+            "loket ult",
         ],
         "BTI": [
-            "sia", "portal sia", "siakad", "server", "server down", "error 500", "error 502",
-            "error 504", "crash", "sso", "single sign on", "login gagal", "akun terkunci",
-            "password", "reset password", "lupa password", "wifi", "wi-fi", "internet",
-            "@umb-hotspot", "umb-hotspot", "eduroam", "koneksi lemot", "email student",
-            "email kampus", "elearning", "e-learning", "moodle", "postiga", "proyektor", "infocus",
-            "thin client", "pc lab"
+            "sia",
+            "portal sia",
+            "siakad",
+            "server",
+            "server down",
+            "error 500",
+            "error 502",
+            "error 504",
+            "crash",
+            "sso",
+            "single sign on",
+            "login gagal",
+            "akun terkunci",
+            "password",
+            "reset password",
+            "lupa password",
+            "wifi",
+            "wi-fi",
+            "internet",
+            "@umb-hotspot",
+            "umb-hotspot",
+            "eduroam",
+            "koneksi lemot",
+            "email student",
+            "email kampus",
+            "elearning",
+            "e-learning",
+            "moodle",
+            "postiga",
+            "proyektor",
+            "infocus",
+            "thin client",
+            "pc lab",
         ],
         "BAK": [
-            "ukt", "spp", "biaya", "biaya kuliah", "uang kuliah", "uang semester", "tagihan",
-            "bayar", "pembayaran", "virtual account", "va", "va bank", "bca", "mandiri",
-            "bni", "bri", "belum lunas", "sudah bayar", "belum sinkron", "status pending",
-            "bukti transfer", "dispensasi", "cicilan", "mencicil", "keringanan", "denda", "refund"
+            "ukt",
+            "spp",
+            "biaya",
+            "biaya kuliah",
+            "uang kuliah",
+            "uang semester",
+            "tagihan",
+            "bayar",
+            "pembayaran",
+            "virtual account",
+            "va",
+            "va bank",
+            "bca",
+            "mandiri",
+            "bni",
+            "bri",
+            "belum lunas",
+            "sudah bayar",
+            "belum sinkron",
+            "status pending",
+            "bukti transfer",
+            "dispensasi",
+            "cicilan",
+            "mencicil",
+            "keringanan",
+            "denda",
+            "refund",
         ],
         "BPM": [
-            "dosen", "pengajar", "dosen killer", "dosen pengampu", "dosen pembimbing",
-            "subjektif", "tidak transparan", "tidak adil", "nilai e", "nilai d", "nilai janggal",
-            "tidak masuk", "kosong", "sering bolos", "telat", "terlambat", "tanpa kabar",
-            "kelas pengganti", "rps", "silabus", "mutu", "etika mengajar", "diskriminatif"
+            "dosen",
+            "pengajar",
+            "dosen killer",
+            "dosen pengampu",
+            "dosen pembimbing",
+            "subjektif",
+            "tidak transparan",
+            "tidak adil",
+            "nilai e",
+            "nilai d",
+            "nilai janggal",
+            "tidak masuk",
+            "kosong",
+            "sering bolos",
+            "telat",
+            "terlambat",
+            "tanpa kabar",
+            "kelas pengganti",
+            "rps",
+            "silabus",
+            "mutu",
+            "etika mengajar",
+            "diskriminatif",
         ],
         "DITMAWA": [
-            "beasiswa", "kip", "kip-k", "ormawa", "bem", "hima", "ukm", "lomba",
-            "dispensasi lomba", "prestasi", "dana kegiatan", "proposal kegiatan", "kemahasiswaan",
-            "skp", "satuan kredit prestasi", "jas almamater", "almamater", "klinik kampus", "ditmawa"
+            "beasiswa",
+            "kip",
+            "kip-k",
+            "ormawa",
+            "bem",
+            "hima",
+            "ukm",
+            "lomba",
+            "dispensasi lomba",
+            "prestasi",
+            "dana kegiatan",
+            "proposal kegiatan",
+            "kemahasiswaan",
+            "skp",
+            "satuan kredit prestasi",
+            "jas almamater",
+            "almamater",
+            "klinik kampus",
+            "ditmawa",
         ],
         "BIMA": [
-            "beasiswa", "kip", "kip-k", "ormawa", "bem", "hima", "ukm", "lomba",
-            "dispensasi lomba", "prestasi", "dana kegiatan", "proposal kegiatan", "kemahasiswaan"
+            "beasiswa",
+            "kip",
+            "kip-k",
+            "ormawa",
+            "bem",
+            "hima",
+            "ukm",
+            "lomba",
+            "dispensasi lomba",
+            "prestasi",
+            "dana kegiatan",
+            "proposal kegiatan",
+            "kemahasiswaan",
         ],
         "PPKS": [
-            "leceh", "pelecehan", "kekerasan seksual", "cabul", "asusila", "catcalling",
-            "pemerkosaan", "relasi kuasa", "pemerasan seksual", "intimidasi", "bully",
-            "bullying", "perundungan", "ancaman fisik", "trauma", "ppks", "diancam"
+            "leceh",
+            "pelecehan",
+            "kekerasan seksual",
+            "cabul",
+            "asusila",
+            "catcalling",
+            "pemerkosaan",
+            "relasi kuasa",
+            "pemerasan seksual",
+            "intimidasi",
+            "bully",
+            "bullying",
+            "perundungan",
+            "ancaman fisik",
+            "trauma",
+            "ppks",
+            "diancam",
         ],
         "HUMAS": [
-            "humas", "customer care", "osticket", "informasi publik", "siaran pers", "medsos umb",
-            "biro humas", "keluhan umum"
+            "humas",
+            "customer care",
+            "osticket",
+            "informasi publik",
+            "siaran pers",
+            "medsos umb",
+            "biro humas",
+            "keluhan umum",
         ],
         "PERPUS": [
-            "perpustakaan", "perpus", "turnitin", "plagiasi", "plagiarisme", "e-journal", "scopus",
-            "sciencedirect", "ieee", "bebas pustaka", "pinjam buku", "perpanjang buku", "menara tower lt 3"
+            "perpustakaan",
+            "perpus",
+            "turnitin",
+            "plagiasi",
+            "plagiarisme",
+            "e-journal",
+            "scopus",
+            "sciencedirect",
+            "ieee",
+            "bebas pustaka",
+            "pinjam buku",
+            "perpanjang buku",
+            "menara tower lt 3",
         ],
         "BKP": [
-            "bkp", "kepuasan", "mutu pelayanan", "evaluasi layanan", "survei kepuasan", "layanan biro", "keluhan pelayanan"
+            "bkp",
+            "kepuasan",
+            "mutu pelayanan",
+            "evaluasi layanan",
+            "survei kepuasan",
+            "layanan biro",
+            "keluhan pelayanan",
         ],
     }
 
@@ -310,44 +634,85 @@ def heuristic_triage_fallback(
             elif w in t:
                 biro_scores[biro] += 1
 
-    # 2. Coba Prediksi via Baseline ML Model (TF-IDF + Linear SVM) yang telah ditraining pada 44K corpus UMB
-    ml_biro = None
-    ml_conf = 0.0
-    try:
-        pred_ml = get_baseline_predictor()
-        if pred_ml:
-            res_ml = pred_ml.predict(text_normalized or text_masked)
-            ml_biro = str(res_ml.get("target_biro", "")).upper()
-            ml_conf = float(res_ml.get("confidence_score", 0.0))
-    except Exception as exc:
-        logger.debug(f"Baseline predictor fallback notice: {exc}")
+    # 2. Coba Prediksi via Model Lokal (IndoBERT Base 124M & Baseline Linear SVM 44K)
+    local_eval = predict_local_models(text_normalized or text_masked)
+    local_biro = local_eval.get("best_local_biro")
+    local_conf = local_eval.get("best_local_conf", 0.0)
 
     best_biro = max(biro_scores, key=biro_scores.get)
     best_score = biro_scores[best_biro]
 
     # Pemetaan Biro ke Kategori & Detail
     biro_meta = {
-        "BAP": (CategoryEnum.AKD, BiroEnum.BAP, "Kendala akademik perkuliahan atau registrasi kartu rencana studi (KRS)"),
-        "BSP": (CategoryEnum.FAS, BiroEnum.BSP, "Kendala fasilitas, sarana prasarana, atau kenyamanan ruang perkuliahan"),
-        "ULT": (CategoryEnum.ADM, BiroEnum.ULT, "Kendala administrasi fisik loket, legalisir ijazah, atau surat pengantar tatap muka"),
-        "BTI": (CategoryEnum.ADM, BiroEnum.BTI, "Kendala infrastruktur teknologi informasi, portal digital, atau jaringan WiFi kampus"),
-        "BAK": (CategoryEnum.KEU, BiroEnum.BAK, "Kendala administrasi keuangan, tagihan UKT/SPP, atau sistem perbankan"),
-        "BPM": (CategoryEnum.DSN, BiroEnum.BPM, "Kendala pelaksanaan perkuliahan, transparansi penilaian, atau kehadiran dosen"),
-        "DITMAWA": (CategoryEnum.KMH, BiroEnum.DITMAWA, "Kendala kegiatan ormawa, beasiswa kemahasiswaan, SKP, atau dispensasi prestasi"),
-        "BIMA": (CategoryEnum.KMH, BiroEnum.DITMAWA, "Kendala kegiatan ormawa, beasiswa kemahasiswaan, SKP, atau dispensasi prestasi"),
-        "PPKS": (CategoryEnum.KSJ, BiroEnum.PPKS, "Pengaduan keamanan, pencegahan kekerasan seksual, atau perundungan"),
-        "HUMAS": (CategoryEnum.LNN, BiroEnum.HUMAS, "Pertanyaan umum layanan civitas, siaran informasi kampus, atau customer care"),
-        "PERPUS": (CategoryEnum.ADM, BiroEnum.PERPUS, "Kendala layanan perpustakaan, cek plagiarisme Turnitin, akses e-journal, atau bebas pustaka"),
-        "BKP": (CategoryEnum.LNN, BiroEnum.BKP, "Pengawasan mutu pelayanan dan evaluasi kepuasan mahasiswa lintas biro"),
+        "BAP": (
+            CategoryEnum.AKD,
+            BiroEnum.BAP,
+            "Kendala akademik perkuliahan atau registrasi kartu rencana studi (KRS)",
+        ),
+        "BSP": (
+            CategoryEnum.FAS,
+            BiroEnum.BSP,
+            "Kendala fasilitas, sarana prasarana, atau kenyamanan ruang perkuliahan",
+        ),
+        "ULT": (
+            CategoryEnum.ADM,
+            BiroEnum.ULT,
+            "Kendala administrasi fisik loket, legalisir ijazah, atau surat pengantar tatap muka",
+        ),
+        "BTI": (
+            CategoryEnum.ADM,
+            BiroEnum.BTI,
+            "Kendala infrastruktur teknologi informasi, portal digital, atau jaringan WiFi kampus",
+        ),
+        "BAK": (
+            CategoryEnum.KEU,
+            BiroEnum.BAK,
+            "Kendala administrasi keuangan, tagihan UKT/SPP, atau sistem perbankan",
+        ),
+        "BPM": (
+            CategoryEnum.DSN,
+            BiroEnum.BPM,
+            "Kendala pelaksanaan perkuliahan, transparansi penilaian, atau kehadiran dosen",
+        ),
+        "DITMAWA": (
+            CategoryEnum.KMH,
+            BiroEnum.DITMAWA,
+            "Kendala kegiatan ormawa, beasiswa kemahasiswaan, SKP, atau dispensasi prestasi",
+        ),
+        "BIMA": (
+            CategoryEnum.KMH,
+            BiroEnum.DITMAWA,
+            "Kendala kegiatan ormawa, beasiswa kemahasiswaan, SKP, atau dispensasi prestasi",
+        ),
+        "PPKS": (
+            CategoryEnum.KSJ,
+            BiroEnum.PPKS,
+            "Pengaduan keamanan, pencegahan kekerasan seksual, atau perundungan",
+        ),
+        "HUMAS": (
+            CategoryEnum.LNN,
+            BiroEnum.HUMAS,
+            "Pertanyaan umum layanan civitas, siaran informasi kampus, atau customer care",
+        ),
+        "PERPUS": (
+            CategoryEnum.ADM,
+            BiroEnum.PERPUS,
+            "Kendala layanan perpustakaan, cek plagiarisme Turnitin, akses e-journal, atau bebas pustaka",
+        ),
+        "BKP": (
+            CategoryEnum.LNN,
+            BiroEnum.BKP,
+            "Pengawasan mutu pelayanan dan evaluasi kepuasan mahasiswa lintas biro",
+        ),
     }
 
-    # Jika Baseline ML terlatih memiliki keyakinan memadai, gunakan sebagai penentu biro utama
+    # Jika Model Lokal (IndoBERT / Baseline) memiliki keyakinan memadai, prioritaskan penentu biro
     source_method = "Mesin Heuristik & Leksikon Kampus UMB"
-    if ml_biro and ml_biro in biro_meta and (ml_conf >= 0.70 or best_score == 0):
-        best_biro = ml_biro
+    if local_biro and local_biro in biro_meta and (local_conf >= 0.65 or best_score == 0):
+        best_biro = local_biro
         best_score = max(best_score, 10)
-        confidence_val = ml_conf
-        source_method = "Model Baseline ML Terlatih (TF-IDF + Linear SVM 44K)"
+        confidence_val = local_conf
+        source_method = local_eval.get("source_method") or "Model Lokal Kampus UMB Terlatih"
     else:
         confidence_val = 0.85 if best_score > 0 else 0.50
 
@@ -359,14 +724,28 @@ def heuristic_triage_fallback(
         default_detail = "Aspirasi umum memerlukan review manual oleh tim triase kampus"
 
     # Penentuan Urgensi & Prioritas
-    urgency_words = ["segera", "besok", "darurat", "mati total", "hangus", "ancam", "bentrok", "rusak parah"]
+    urgency_words = [
+        "segera",
+        "besok",
+        "darurat",
+        "mati total",
+        "hangus",
+        "ancam",
+        "bentrok",
+        "rusak parah",
+    ]
     is_urgent = any(uw in t for uw in urgency_words)
     priority = PriorityEnum.TINGGI if is_urgent else PriorityEnum.SEDANG
 
     # Ekstraksi Core Subject 1 Kalimat Ringkas
     first_sentence = re.split(r"[.!?\n]", text_masked)[0].strip()
     # Bersihkan salam pembuka
-    clean_core = re.sub(r"^(?:halo|selamat siang|selamat pagi|selamat sore|permisi|min|admin)[,\s]+", "", first_sentence, flags=re.IGNORECASE).strip()
+    clean_core = re.sub(
+        r"^(?:halo|selamat siang|selamat pagi|selamat sore|permisi|min|admin)[,\s]+",
+        "",
+        first_sentence,
+        flags=re.IGNORECASE,
+    ).strip()
     if len(clean_core) < 10:
         clean_core = text_masked[:120].strip()
 
@@ -386,7 +765,9 @@ def heuristic_triage_fallback(
         ],
         target_biro=target_biro_enum,
         core_subject=clean_core[:200],
-        emotion=EmotionEnum.KECEWA if "rusak" in t or "gagal" in t or "kecewa" in t or "gerah" in t else EmotionEnum.NETRAL,
+        emotion=EmotionEnum.KECEWA
+        if "rusak" in t or "gagal" in t or "kecewa" in t or "gerah" in t
+        else EmotionEnum.NETRAL,
         sarcasm=False,
         priority=priority,
         priority_reason=f"Diproses melalui {source_method}.",
@@ -398,6 +779,9 @@ def heuristic_triage_fallback(
         valid=False if error_reason else (best_score > 0),
         error=error_reason,
         raw_response=f"GROUNDED_{target_biro_enum.value}",
+        ml_predictions=local_eval
+        if bool(local_eval.get("indobert") or local_eval.get("baseline"))
+        else None,
     )
 
 
@@ -473,33 +857,47 @@ async def analyze_complaint(
             result = AnalysisResult(**parsed_data)
             result.raw_response = raw_content
 
-            # 3.5 Ensemble Cross-Validation dengan Model ML Terlatih (Linear SVM 44K)
+            # 3.5 Ensemble Cross-Validation dengan Model Deep Learning IndoBERT & Baseline ML Terlatih
             # Menjamin target_biro selalu presisi sesuai hasil training pada 44.550 dataset kampus UMB
             try:
-                pred_ml = get_baseline_predictor()
-                if pred_ml:
-                    res_ml = pred_ml.predict(text_normalized or text_masked)
-                    ml_biro = str(res_ml.get("target_biro", "")).upper()
-                    ml_conf = float(res_ml.get("confidence_score", 0.0))
+                local_eval = predict_local_models(text_normalized or text_masked)
+                has_local = bool(local_eval.get("indobert") or local_eval.get("baseline"))
+                if has_local:
+                    result.ml_predictions = local_eval
 
-                    if ml_biro and ml_biro in BiroEnum.__members__ and ml_conf >= 0.80:
-                        current_biro_val = result.target_biro.value if hasattr(result.target_biro, 'value') else str(result.target_biro)
-                        if current_biro_val != ml_biro:
+                local_biro = local_eval.get("best_local_biro")
+                local_conf = local_eval.get("best_local_conf", 0.0)
+                is_consensus = local_eval.get("consensus", False)
+
+                # Kasus sensitif (KSJ/PPKS) dilindungi khusus; tidak di-override oleh model lokal non-sensitif
+                if not result.sensitive and local_biro and local_biro in BiroEnum.__members__:
+                    # Ambang penyelarasan: consensus >= 0.75 atau single model >= 0.85
+                    should_align = (is_consensus and local_conf >= 0.75) or (local_conf >= 0.85)
+                    if should_align:
+                        current_biro_val = (
+                            result.target_biro.value
+                            if hasattr(result.target_biro, "value")
+                            else str(result.target_biro)
+                        )
+                        if current_biro_val != local_biro:
                             logger.info(
-                                f"Ensemble Alignment: LLM mendisposisikan ke '{current_biro_val}', "
-                                f"diselaraskan ke '{ml_biro}' berdasarkan Model ML Terlatih 44K (keyakinan {ml_conf*100:.1f}%)."
+                                f"Ensemble Alignment ({local_eval.get('source_method')}): "
+                                f"LLM mendisposisikan ke '{current_biro_val}', "
+                                f"diselaraskan ke '{local_biro}' (keyakinan {local_conf * 100:.1f}%)."
                             )
-                            result.target_biro = BiroEnum(ml_biro)
+                            result.target_biro = BiroEnum(local_biro)
                             if result.issues:
-                                result.issues[0].target_biro = BiroEnum(ml_biro)
+                                result.issues[0].target_biro = BiroEnum(local_biro)
             except Exception as exc:
-                logger.debug(f"Ensemble ML cross-check skipped: {exc}")
+                logger.debug(f"Ensemble local ML cross-check skipped: {exc}")
 
             # 4. Aturan Tinjauan Manusia Tambahan (Threshold Confidence & Security Injection Guard)
             if result.confidence < confidence_threshold or is_injected:
                 result.needs_human_review = True
                 if is_injected:
-                    logger.info("[SECURITY] Menetapkan needs_human_review=True akibat deteksi prompt injection.")
+                    logger.info(
+                        "[SECURITY] Menetapkan needs_human_review=True akibat deteksi prompt injection."
+                    )
 
             # 5. Sanitasi Output LLM Terhadap Kebocoran Token / Potongan Prompt Sistem
             result.core_subject = sanitize_llm_output_against_leak(result.core_subject)
@@ -528,4 +926,6 @@ async def analyze_complaint(
     # Bila seluruh percobaan retry validasi gagal atau LLM provider error (misal HTTP 429 quota):
     # Jalankan Mesin Triase Heuristik Kampus UMB dengan valid=True dan needs_human_review=True!
     logger.warning(f"Menjalankan Heuristic Triage Fallback untuk keluhan karena: {last_error}")
-    return heuristic_triage_fallback(text_masked, error_reason=last_error, text_normalized=text_normalized)
+    return heuristic_triage_fallback(
+        text_masked, error_reason=last_error, text_normalized=text_normalized
+    )

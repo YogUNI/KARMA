@@ -27,7 +27,9 @@ def generate_ticket_code(db: Session, length: int = 8) -> str:
     """
     for _ in range(10):
         code = "".join(secrets.choice(TICKET_ALPHABET) for _ in range(length))
-        existing = db.execute(select(Complaint.id).where(Complaint.ticket_code == code)).scalar_one_or_none()
+        existing = db.execute(
+            select(Complaint.id).where(Complaint.ticket_code == code)
+        ).scalar_one_or_none()
         if not existing:
             return code
     raise RuntimeError("Gagal menghasilkan tiket unik setelah 10 percobaan")
@@ -106,7 +108,9 @@ async def create_and_process_complaint(
             complaint.sensitive = True
             complaint.needs_human_review = True
             if not complaint.priority or complaint.priority == "Rendah":
-                complaint.priority = "Tinggi" if sensitive_level in ("tinggi", "sangat tinggi") else "Sedang"
+                complaint.priority = (
+                    "Tinggi" if sensitive_level in ("tinggi", "sangat tinggi") else "Sedang"
+                )
             analysis_res.sensitive = True
             analysis_res.needs_human_review = True
         else:
@@ -147,7 +151,10 @@ async def create_and_process_complaint(
         for issue_item in analysis_res.issues:
             issue_cat = issue_item.category.value
             # Selaraskan ke KSJ jika terindikasi kekerasan seksual/pelecehan dari leksikon
-            if pre_sensitive and any("kekerasan_seksual" in str(h.get("kategori", "")) for h in norm_res.get("sensitif", {}).get("hit", [])):
+            if pre_sensitive and any(
+                "kekerasan_seksual" in str(h.get("kategori", ""))
+                for h in norm_res.get("sensitif", {}).get("hit", [])
+            ):
                 issue_cat = "KSJ"
             db_issue = Issue(
                 analysis_id=db_analysis.id,
@@ -164,7 +171,11 @@ async def create_and_process_complaint(
         # Kegagalan LLM TIDAK membatalkan pengiriman tiket keluhan mahasiswa!
         complaint.needs_human_review = True
         complaint.sensitive = pre_sensitive or complaint.sensitive
-        complaint.priority = "Tinggi" if (complaint.sensitive or sensitive_level in ("tinggi", "sangat tinggi")) else "Sedang"
+        complaint.priority = (
+            "Tinggi"
+            if (complaint.sensitive or sensitive_level in ("tinggi", "sangat tinggi"))
+            else "Sedang"
+        )
         complaint.status = "baru"
 
         fallback_cat = "KSJ" if complaint.sensitive else "LNN"
@@ -179,7 +190,8 @@ async def create_and_process_complaint(
                 "emotions": norm_res.get("fitur", {}),
                 "sensitive": norm_res.get("sensitif", {}),
                 "pre_sensitive": pre_sensitive,
-            }
+            },
+            "ml_predictions": analysis_res.ml_predictions if analysis_res else None,
         }
 
         db_analysis = Analysis(
@@ -214,15 +226,21 @@ async def create_and_process_complaint(
     # 6. Tahap Deteksi Keluhan Mirip & Klaster Semantik (Step 13 - docs/06 §6)
     # Gagal embedding/clustering tidak boleh membatalkan pipeline pengiriman tiket
     try:
-        from app.services.duplicates import get_or_create_complaint_embedding, find_similar_complaints, assign_or_create_cluster
+        from app.services.duplicates import (
+            get_or_create_complaint_embedding,
+            find_similar_complaints,
+            assign_or_create_cluster,
+        )
+
         emb = get_or_create_complaint_embedding(complaint.id, text_masked, db)
         similar_items = find_similar_complaints(complaint.id, emb.vector, db)
         if similar_items:
             assign_or_create_cluster(complaint, emb.vector, similar_items, db)
     except Exception as exc:
-        logger.warning(f"Gagal saat proses ekstraksi embedding/cluster untuk tiket {ticket_code}: {exc}")
+        logger.warning(
+            f"Gagal saat proses ekstraksi embedding/cluster untuk tiket {ticket_code}: {exc}"
+        )
 
     db.commit()
     db.refresh(complaint)
     return complaint
-

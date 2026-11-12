@@ -9,7 +9,26 @@
 - Dokumen rencana master step-by-step: `docs/22_MASTER_DEVELOPMENT_PLAN.md` (Step 1 s/d Step 37 Lengkap Selesai 100%; Seluruh Fase Inti, Operasional, RAG SOP, dan UI Evaluasi Riset NLP Tuntas)
 - Tugas sedang dikerjakan: Penerapan Arsitektur Produksi Two-Tier Hybrid Triage Engine & Enterprise-Grade Resilient RAG SOP Engine (Selesai 100%).
 - Selesai baru saja:
-  0. **Pematangan Step 2 (Integrasi Penuh Kamus Leksikon Lukman & Normalizer ke Pipeline Triase & Analyzer)**:
+  0. **Pematangan Step 3 (Integrasi Model Lokal Fine-Tuned IndoBERT Base 124M & Dual-Model Consensus ke Analyzer & Fallback)**:
+     - **Integrasi IndoBERT Predictor di `backend/app/services/analyzer.py`:**
+       * Engine inferensi berkecepatan tinggi berbasis model lokal fine-tuned IndoBERT Base (`ml/indobert/weights/best_model` 497MB safetensors) yang berjalan langsung pada hardware lokal (NVIDIA GeForce RTX 4060 GPU / CPU).
+       * Caching Singleton Memori (`get_indobert_predictor`, `set_indobert_predictor`) dengan `disable_auto_load=True` untuk pengujian kilat tanpa overhead loading bobot berulang.
+       * Fungsi evaluasi multi-model `predict_local_models(text)` yang menggabungkan model Deep Learning IndoBERT dan Baseline Linear SVM (44K corpus).
+       * Deteksi otomatis konsensus ensemble lintas-arsitektur (`consensus=True`) antara IndoBERT dan Baseline Classifier.
+       * Pemetaan otomatis backward-compatibility alias `BIMA` -> `DITMAWA`.
+     - **Heuristic Fallback Prioritization & Resiliensi Offline:**
+       * Jika kuota LLM eksternal habis (HTTP 429) atau koneksi terputus, `heuristic_triage_fallback` memprioritaskan prediksi lokal IndoBERT saat skor leksikon bernilai 0, menjamin tiket mahasiswa terdisposisi ke biro yang tepat secara deterministik.
+       * Serialisasi metadata prediksi lokal yang auditable (`target_biro`, `confidence`, `latency_ms`, `device_used`, `top_biros`, `consensus`) ke dalam `AnalysisResult.ml_predictions` dan tersimpan di `db_analysis.result_json`.
+     - **Ensemble Alignment & Proteksi Kasus Sensitif:**
+       * Hasil LLM yang salah sasaran (divergen) diselaraskan secara otomatis ke biro konsensus model lokal berkeyakinan tinggi (`should_align` threshold >= 0.75 konsensus / >= 0.85 single model).
+       * Proteksi mutlak kasus sensitif (Aturan Wajib #5): jika keluhan ditandai `sensitive=True` (kasus kekerasan/pelecehan KSJ/PPKS), disposisi PPKS TIDAK BOLEH di-override oleh model lokal non-sensitif.
+     - **Optimasi Offline & Eliminasi Network Probe:**
+       * Ditambahkan `local_files_only=True`, `HF_HUB_OFFLINE=1`, dan `TRANSFORMERS_OFFLINE=1` pada `ml/indobert/predict.py` guna mengeliminasi network timeout probe ke HuggingFace Hub di lingkungan offline/sandbox.
+     - **Verifikasi Pengujian Unit:**
+       * Dibuat test suite baru `backend/tests/test_step3_indobert_integration.py` dengan 8 pengujian komprehensif: 8/8 Lulus 100% (PASSED).
+       * Seluruh 50 tes gabungan (`test_normalizer.py` + `test_step2_lexicon_integration.py` + `test_step3_indobert_integration.py`) lulus 100% dalam 6.04 detik.
+       * Linter `ruff check` dan `ruff format` 100% bersih (0 error).
+  1. **Pematangan Step 2 (Integrasi Penuh Kamus Leksikon Lukman & Normalizer ke Pipeline Triase & Analyzer)**:
      - **Integrasi `normalizer.py` di `backend/app/services/complaint_service.py`:**
        * Pemrosesan teks ternormalisasi leksikon (`norm_res = normalisasi(text_masked)`) sebelum dikirim ke engine analisis LLM/ML.
        * Deteksi dini kasus sensitif (`pre_sensitive = True`) berbasis kamus leksikon autentik karya Lukman (`karma_leksikon_sensitif.csv`).
