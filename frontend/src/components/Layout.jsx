@@ -568,6 +568,72 @@ export function Footer() {
   );
 }
 
+export function MobileBottomDock() {
+  const location = useLocation();
+  if (
+    location.pathname.startsWith('/admin') ||
+    location.pathname.startsWith('/portal-biro') ||
+    location.pathname === '/maintenance'
+  ) {
+    return null;
+  }
+
+  const isKirim = location.pathname === '/kirim';
+  const isStatus = location.pathname === '/status';
+  const isHome = location.pathname === '/';
+
+  return (
+    <div className="sm:hidden fixed bottom-3 left-3 right-3 z-40 animate-fade-in-up">
+      <div className="bg-white/92 backdrop-blur-xl border border-slate-200/90 shadow-[0_12px_36px_rgba(15,23,42,0.16)] rounded-2xl p-1.5 px-3 flex items-center justify-around ring-1 ring-black/5">
+        {/* Tab 1: Beranda */}
+        <Link
+          to="/"
+          className={`flex flex-col items-center gap-1 py-1 px-3 rounded-xl transition-all duration-200 min-w-[64px] active:scale-95 ${
+            isHome
+              ? 'text-brand-950 font-bold'
+              : 'text-slate-500 hover:text-slate-800'
+          }`}
+        >
+          <svg className={`w-5 h-5 ${isHome ? 'text-amber-500 stroke-[2.5]' : 'text-slate-400 stroke-2'}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+          </svg>
+          <span className="text-[10px] font-heading leading-none">Beranda</span>
+        </Link>
+
+        {/* Center Primary Action: Tulis Aspirasi */}
+        <Link
+          to="/kirim"
+          className="flex flex-col items-center -mt-5 group"
+        >
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-brand-950 via-brand-900 to-slate-900 border-2 border-white shadow-[0_6px_20px_rgba(15,23,42,0.35)] flex items-center justify-center text-amber-300 group-active:scale-95 transition-transform">
+            <svg className="w-6 h-6 stroke-[2.5]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+          </div>
+          <span className={`text-[10px] font-heading font-extrabold mt-1 leading-none ${isKirim ? 'text-brand-950' : 'text-slate-700'}`}>
+            Lapor
+          </span>
+        </Link>
+
+        {/* Tab 3: Cek Status Tiket */}
+        <Link
+          to="/status"
+          className={`flex flex-col items-center gap-1 py-1 px-3 rounded-xl transition-all duration-200 min-w-[64px] active:scale-95 ${
+            isStatus
+              ? 'text-brand-950 font-bold'
+              : 'text-slate-500 hover:text-slate-800'
+          }`}
+        >
+          <svg className={`w-5 h-5 ${isStatus ? 'text-amber-500 stroke-[2.5]' : 'text-slate-400 stroke-2'}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          <span className="text-[10px] font-heading leading-none">Cek Tiket</span>
+        </Link>
+      </div>
+    </div>
+  );
+}
+
 export function Layout({ children }) {
   const location = useLocation();
   const maintenance = getMaintenanceState();
@@ -589,10 +655,11 @@ export function Layout({ children }) {
   return (
     <div className="min-h-screen flex flex-col bg-slate-50/50 text-slate-900 font-sans w-full overflow-x-hidden">
       <Navbar />
-      <main className="flex-1 w-full overflow-x-hidden">
+      <main className="flex-1 w-full overflow-x-hidden pb-24 sm:pb-0">
         {children}
       </main>
       <Footer />
+      <MobileBottomDock />
     </div>
   );
 }

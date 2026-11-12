@@ -147,15 +147,19 @@ export default function Kirim() {
                 <span className="text-xs font-heading font-bold text-slate-700">
                   Gunakan Contoh Keluhan Umum (Klik untuk Memuat):
                 </span>
-                <span className="text-[11px] text-slate-400 font-mono">Bisa disunting kembali</span>
+                <span className="text-[11px] text-slate-400 font-mono hidden sm:inline">Bisa disunting kembali</span>
+                <span className="text-[10px] text-slate-400 font-mono sm:hidden flex items-center gap-1">
+                  <span>Geser</span>
+                  <span>→</span>
+                </span>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div className="flex sm:grid sm:grid-cols-2 gap-2 overflow-x-auto sm:overflow-visible no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 py-1 scroll-smooth">
                 {CONTOH_ASPIRASI.map((item, idx) => (
                   <button
                     key={idx}
                     type="button"
                     onClick={() => handleTemplateClick(item.text)}
-                    className="text-left p-2.5 rounded-xl border border-slate-200/80 bg-white hover:bg-amber-50/70 hover:border-amber-300 transition-all text-xs group shadow-2xs"
+                    className="shrink-0 w-[240px] sm:w-auto text-left p-3 rounded-xl border border-slate-200/80 bg-white hover:bg-amber-50/70 hover:border-amber-300 active:scale-[0.98] transition-all text-xs group shadow-2xs"
                   >
                     <div className="font-heading font-bold text-slate-800 group-hover:text-amber-950 flex items-center justify-between">
                       <span>{item.label}</span>
@@ -163,7 +167,7 @@ export default function Kirim() {
                         {item.kategori.split('•')[0]}
                       </span>
                     </div>
-                    <p className="text-[11px] text-slate-500 line-clamp-1 mt-0.5 font-normal">
+                    <p className="text-[11px] text-slate-500 line-clamp-2 sm:line-clamp-1 mt-1 font-normal leading-relaxed">
                       {item.text}
                     </p>
                   </button>
@@ -262,7 +266,7 @@ export default function Kirim() {
                     size="lg"
                     isLoading={isLoading}
                     disabled={isSubmitDisabled}
-                    className="w-full text-sm font-heading font-bold"
+                    className="w-full text-sm font-heading font-bold min-h-[48px] active:scale-[0.98] shadow-soft-sm"
                   >
                     {isLoading ? 'Sedang Memvalidasi & Menyamarkan Identitas...' : 'Kirim Aspirasi Mahasiswa UMB'}
                   </Button>
@@ -273,23 +277,31 @@ export default function Kirim() {
 
           {/* KOLOM KANAN (5 Kolom): Direktori Biro UMB & Panduan Alur Penanganan */}
           <div className="lg:col-span-5 space-y-6">
-            {/* Box Direktori Singkatan Biro UMB */}
-            <div className="p-5 rounded-2xl bg-white border border-slate-200/90 shadow-soft-xs space-y-4">
-              <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+            {/* Box Direktori Singkatan Biro UMB: Collapsible on Mobile, Expanded on Desktop */}
+            <details className="group sm:open p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-soft-xs space-y-3 open:space-y-3.5">
+              <summary className="flex items-center justify-between cursor-pointer list-none select-none pb-2 sm:pb-3 border-b border-slate-100">
                 <div className="space-y-0.5">
                   <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400">
                     DIREKTORI BIRO TUJUAN
                   </span>
-                  <h3 className="font-heading font-bold text-base text-brand-950">
-                    Biro &amp; Unit Resmi UMB
+                  <h3 className="font-heading font-bold text-base text-brand-950 flex items-center gap-2">
+                    <span>Biro &amp; Unit Resmi UMB</span>
+                    <span className="sm:hidden text-xs text-slate-400 font-normal">
+                      (Ketuk Buka)
+                    </span>
                   </h3>
                 </div>
-                <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-brand-50 text-brand-900 border border-brand-200">
-                  11 Unit Biro UMB
-                </span>
-              </div>
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-brand-50 text-brand-900 border border-brand-200">
+                    11 Unit
+                  </span>
+                  <svg className="w-4 h-4 text-slate-400 sm:hidden transition-transform group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </div>
+              </summary>
 
-              <div className="space-y-2.5">
+              <div className="space-y-2.5 pt-1">
                 {DAFTAR_BIRO.map((biro) => (
                   <div
                     key={biro.kode}
@@ -309,7 +321,7 @@ export default function Kirim() {
                   </div>
                 ))}
               </div>
-            </div>
+            </details>
 
             {/* Kartu Jaminan Masking & Satgas PPKS */}
             <div className="p-5 rounded-2xl bg-amber-50/60 border border-amber-200/80 space-y-3">

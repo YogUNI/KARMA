@@ -323,11 +323,11 @@ function HeroVisual() {
 }
 
 const ROTATING_HERO_PHRASES = [
-  'kalau kamu bersuara.',
+  'mulai dari suaramu.',
   'kalau kita peduli.',
-  'mulai dari ceritamu.',
-  'tanpa takut dihakimi.',
-  'lewat aksi nyata kita.',
+  'lewat ceritamu.',
+  'tanpa rasa takut.',
+  'dengan aksi nyata.',
 ];
 
 export default function Home() {
@@ -470,33 +470,38 @@ export default function Home() {
             </div>
 
             {/* Headline Utama dengan Typewriter Animasi Dinamis (Zero Layout Shift) */}
-            <h1 className="font-heading text-2xl xs:text-3xl sm:text-5xl lg:text-[3.5rem] font-extrabold tracking-tight text-brand-950 leading-[1.18] flex flex-col items-start gap-1 sm:gap-1.5">
+            <h1 className="font-heading text-xl xs:text-2xl sm:text-4xl md:text-5xl lg:text-[3.5rem] font-extrabold tracking-tight text-brand-950 leading-[1.2] flex flex-col items-start gap-1 sm:gap-1.5">
               <span>Mercu Buana bisa lebih baik,</span>
-              <span className="relative inline-flex items-center ml-0 sm:-ml-3 min-h-[1.25em] max-w-full">
+              <span className="relative inline-flex items-center ml-0 sm:-ml-2 min-h-[1.3em] max-w-full">
                 {/* Background Pod Kuning Stabil */}
                 <span className="absolute inset-0 bg-amber-300 rounded-xl sm:rounded-2xl -z-0 shadow-xs"></span>
                 <span className="relative z-10 px-2.5 sm:px-4 py-0.5 text-brand-950 inline-flex items-center max-w-full leading-none select-none">
                   {/* Teks Terketik dengan Tipografi Editorial Serif Miring yang Berwibawa */}
-                  <span className="font-editorial-italic tracking-tight font-bold text-[0.88em] sm:text-[0.93em] drop-shadow-[0_1px_1px_rgba(255,255,255,0.4)] whitespace-nowrap overflow-hidden text-ellipsis">
+                  <span className="font-editorial-italic tracking-tight font-bold text-[0.82em] sm:text-[0.93em] drop-shadow-[0_1px_1px_rgba(255,255,255,0.4)] whitespace-nowrap overflow-hidden text-ellipsis">
                     {displayedText}
                   </span>
                   <span className="invisible w-0 overflow-hidden font-editorial-italic" aria-hidden="true">&#8203;M</span>
                   {/* Kursor Berkedip (Blinking Caret) */}
-                  <span className="inline-block w-[2.5px] sm:w-[3px] h-[0.82em] bg-brand-950 ml-1 sm:ml-1.5 rounded-full typewriter-caret align-middle shrink-0" />
+                  <span className="inline-block w-[2px] sm:w-[3px] h-[0.82em] bg-brand-950 ml-1 sm:ml-1.5 rounded-full typewriter-caret align-middle shrink-0" />
                 </span>
               </span>
             </h1>
 
             {/* Paragraf Pengantar Kontekstual UMB */}
-            <p className="text-sm sm:text-lg text-slate-700 leading-relaxed max-w-xl font-normal">
-              AC kelas Meruya mati, kendala KRS di portal SIA BAP, jadwal bentrok di BOP, atau validasi UKT BAK belum beres? Sampaikan langsung dengan bahasa santaimu. KARMA merapikan keluhan, menyamarkan identitasmu, dan mendisposisikannya ke biro UMB terkait.
+            <p className="text-xs sm:text-base text-slate-700 leading-relaxed max-w-xl font-normal">
+              <span className="hidden sm:inline">
+                AC kelas Meruya mati, kendala KRS di portal SIA BAP, jadwal bentrok di BOP, atau validasi UKT BAK belum beres? Sampaikan langsung dengan bahasa santaimu. KARMA merapikan keluhan, menyamarkan identitasmu, dan mendisposisikannya ke biro UMB terkait.
+              </span>
+              <span className="sm:hidden">
+                Sampaikan kendala fasilitas, KRS, atau administrasi kampus dengan bahasa santaimu. KARMA otomatis merapikan pesan, menyamarkan identitas, dan mendisposisikannya ke 11 biro resmi UMB.
+              </span>
             </p>
 
             {/* Tombol CTA Berpasangan */}
             <div className="flex flex-col sm:flex-row gap-2.5 sm:gap-3.5 pt-1 w-full sm:w-auto">
               <Link
                 to="/kirim"
-                className="inline-flex justify-center items-center gap-2.5 px-6 py-3 sm:py-3.5 rounded-xl bg-brand-900 hover:bg-brand-950 text-white font-heading font-bold text-xs sm:text-sm transition-all duration-200 shadow-soft-md hover:shadow-soft-lg hover:-translate-y-0.5 group min-h-[44px]"
+                className="inline-flex justify-center items-center gap-2.5 px-6 py-3.5 rounded-xl bg-gradient-to-r from-brand-950 via-brand-900 to-slate-900 hover:from-black hover:to-brand-950 text-white font-heading font-extrabold text-xs sm:text-sm transition-all duration-200 shadow-[0_4px_16px_rgba(15,23,42,0.2)] hover:shadow-[0_6px_22px_rgba(15,23,42,0.3)] active:scale-[0.98] group min-h-[46px]"
               >
                 <span>Tulis Aspirasi Mahasiswa</span>
                 <svg
@@ -511,35 +516,69 @@ export default function Home() {
               </Link>
               <Link
                 to="/status"
-                className="inline-flex justify-center items-center px-6 py-3 sm:py-3.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 font-heading font-bold text-xs sm:text-sm transition-all duration-200 border border-slate-300/90 shadow-2xs hover:shadow-xs min-h-[44px]"
+                className="inline-flex justify-center items-center gap-2 px-6 py-3.5 rounded-xl bg-white/95 hover:bg-slate-50 text-slate-800 font-heading font-bold text-xs sm:text-sm transition-all duration-200 border border-slate-300/90 shadow-2xs hover:shadow-xs active:scale-[0.98] min-h-[46px]"
               >
-                Cek Kode Tiket UMB
+                <svg className="w-3.5 h-3.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+                <span>Cek Kode Tiket UMB</span>
               </Link>
             </div>
 
-            {/* Baris Chip Contoh Cepat (Opsi B: Human-Crafted Horizontal Pills Berbasis Masalah Nyata UMB) */}
-            <div className="pt-1.5 sm:pt-2">
-              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                <span className="text-[10px] sm:text-[11px] font-heading font-extrabold uppercase tracking-wider text-slate-400 shrink-0">
-                  Aspirasi Umum:
+            {/* Mobile Visual Live Pod (First-Fold Visual Hook Khusus HP) */}
+            <div className="sm:hidden p-3 rounded-2xl bg-white/95 border border-slate-200/90 shadow-soft-xs flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-8 h-8 rounded-xl bg-amber-100 border border-amber-300/60 flex items-center justify-center text-amber-700 font-black text-sm shrink-0 shadow-2xs">
+                  ⚡
+                </div>
+                <div className="min-w-0">
+                  <p className="font-heading font-extrabold text-xs text-slate-900 leading-tight truncate">
+                    Triase Kampus Real-Time
+                  </p>
+                  <p className="text-[10px] text-slate-500 font-mono mt-0.5 truncate">
+                    11 Biro • SLA &lt; 1 Jam • Anonim
+                  </p>
+                </div>
+              </div>
+              <span className="shrink-0 font-mono text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 flex items-center gap-1">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                Online
+              </span>
+            </div>
+
+            {/* Baris Chip Contoh Cepat: Swipeable Horizontal Rail di Mobile */}
+            <div className="pt-1 sm:pt-2 space-y-1.5">
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] sm:text-[11px] font-heading font-extrabold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                  Contoh Aspirasi Mahasiswa:
                 </span>
+                <span className="text-[9.5px] text-slate-400 font-mono sm:hidden flex items-center gap-1">
+                  <span>Geser</span>
+                  <span>→</span>
+                </span>
+              </div>
+
+              {/* Horizontal Scroll Rail */}
+              <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 -mx-4 px-4 sm:mx-0 sm:px-0 scroll-smooth">
                 {[
-                  { text: 'AC ruang D-202 Meruya mati pas perkuliahan', tag: 'BSP (Sarpras)', bg: 'bg-amber-50 hover:bg-amber-100 text-amber-900 border-amber-200/90' },
-                  { text: 'KRS error di portal SIA UMB jadwal bentrok', tag: 'BAP (Akademik)', bg: 'bg-sky-50 hover:bg-sky-100 text-sky-900 border-sky-200/90' },
-                  { text: 'Validasi bayar UKT virtual account BAK belum update', tag: 'BAK (Keuangan)', bg: 'bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border-emerald-200/90' },
+                  { text: 'AC ruang D-202 Meruya mati pas perkuliahan', tag: 'BSP (Sarpras)', icon: '❄️', bg: 'bg-amber-50/90 hover:bg-amber-100 text-amber-950 border-amber-200/90' },
+                  { text: 'KRS error di portal SIA UMB jadwal bentrok', tag: 'BAP (Akademik)', icon: '📚', bg: 'bg-sky-50/90 hover:bg-sky-100 text-sky-950 border-sky-200/90' },
+                  { text: 'Validasi bayar UKT virtual account BAK belum update', tag: 'BAK (Keuangan)', icon: '💳', bg: 'bg-emerald-50/90 hover:bg-emerald-100 text-emerald-950 border-emerald-200/90' },
+                  { text: 'WiFi kampus Gedung Menara Tower tidak connect', tag: 'BTI (Jaringan)', icon: '📶', bg: 'bg-cyan-50/90 hover:bg-cyan-100 text-cyan-950 border-cyan-200/90' },
                 ].map((item, idx) => (
                   <Link
                     key={idx}
                     to="/kirim"
                     state={{ prefillText: item.text }}
-                    className={`inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-full border text-xs font-medium transition-all duration-200 shadow-2xs hover:shadow-xs hover:-translate-y-0.5 group max-w-full ${item.bg}`}
+                    className={`shrink-0 inline-flex items-center gap-1.5 sm:gap-2 px-3 py-2 rounded-xl border text-xs font-medium transition-all duration-200 shadow-2xs hover:shadow-xs active:scale-[0.97] group ${item.bg}`}
                     title="Klik untuk langsung coba menulis aspirasi ini di formulir"
                   >
-                    <span className="w-1.5 h-1.5 rounded-full bg-current opacity-70 group-hover:scale-125 transition-transform shrink-0" />
-                    <span className="font-editorial-italic font-bold text-slate-900 text-[11px] sm:text-xs tracking-tight truncate max-w-[190px] xs:max-w-[240px] sm:max-w-none">
+                    <span className="text-xs">{item.icon}</span>
+                    <span className="font-editorial-italic font-bold text-slate-900 text-[11px] sm:text-xs tracking-tight whitespace-nowrap">
                       "{item.text}"
                     </span>
-                    <span className="text-[9px] sm:text-[10px] font-mono px-1.5 py-0.2 rounded-md bg-white/80 border border-black/5 opacity-80 shrink-0">
+                    <span className="text-[9px] sm:text-[10px] font-mono px-1.5 py-0.5 rounded-md bg-white/90 border border-black/5 font-semibold shrink-0">
                       {item.tag}
                     </span>
                   </Link>

@@ -447,7 +447,7 @@ export default function ChatBotWidget() {
       <button
         type="button"
         onClick={toggleOpen}
-        className="fixed bottom-3 right-3 sm:bottom-4 sm:right-4 z-50 p-0 bg-transparent border-0 outline-none hover:scale-105 active:scale-95 transition-all duration-300 cursor-pointer group focus:outline-none select-none"
+        className="fixed bottom-20 right-3 sm:bottom-4 sm:right-4 z-50 p-0 bg-transparent border-0 outline-none hover:scale-105 active:scale-95 transition-all duration-300 cursor-pointer group focus:outline-none select-none"
         aria-label={isOpen ? 'Tutup percakapan' : 'Buka asisten KARMA'}
         title={isOpen ? 'Tutup percakapan' : 'Tanya asisten KARMA'}
       >

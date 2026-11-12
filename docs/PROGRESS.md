@@ -9,7 +9,26 @@
 - Dokumen rencana master step-by-step: `docs/22_MASTER_DEVELOPMENT_PLAN.md` (Step 1 s/d Step 37 Lengkap Selesai 100%; Seluruh Fase Inti, Operasional, RAG SOP, dan UI Evaluasi Riset NLP Tuntas)
 - Tugas sedang dikerjakan: Penerapan Arsitektur Produksi Two-Tier Hybrid Triage Engine & Enterprise-Grade Resilient RAG SOP Engine (Selesai 100%).
 - Selesai baru saja:
-  0. **Pematangan Responsivitas Seluler Menyeluruh (Comprehensive Mobile-First UX/UI Overhaul Across All Pages)**:
+  0. **Pematangan Antarmuka Seluler Premium (App-Like Mobile UI/UX Overhaul & Ergonomic Mobile Dock)**:
+     - **Fase 1: First-Fold Hero Visual Hook & Typewriter Fit (`Home.jsx`):**
+       * Mengganti paragraf panjang pada layar mobile menjadi 2 baris ringkas kontekstual UMB.
+       * Menambahkan *Live Triase Status Pod* (`sm:hidden p-3 rounded-2xl bg-white/95 border border-slate-200/90`) dengan live pulsing online indicator (11 Biro • SLA < 1 Jam • Anonim).
+       * Memperbarui `ROTATING_HERO_PHRASES` menjadi frasa ringkas (< 18 karakter) dan skala font responsif `text-xl xs:text-2xl sm:text-4xl md:text-5xl lg:text-[3.5rem]` sehingga bebas teks terpotong pada layar 360px (Samsung Galaxy A55).
+     - **Fase 2: Horizontal Swipe Rail untuk Contoh Aspirasi (`Home.jsx` & `Kirim.jsx`):**
+       * Mengubah kartu aspirasi contoh vertikal yang memakan ruang menjadi horizontal swipeable rail (`overflow-x-auto no-scrollbar scroll-smooth`) lengkap dengan ikon emoji (`❄️`, `📚`, `💳`, `📶`) dan umpan balik sentuhan aktif `active:scale-[0.97]`.
+     - **Fase 3: Floating App-Like Bottom Dock (`MobileBottomDock` di `Layout.jsx`):**
+       * Navigasi jempol satu tangan ergonomis ala Threads/Linear (`sm:hidden fixed bottom-3 left-3 right-3 z-40`) berisi tab Beranda, tombol lapor melayang sentral dengan aksen emas, dan Cek Tiket.
+       * Dilengkapi proteksi rute (`/admin`, `/portal-biro`, `/maintenance`) dan penambahan padding aman `pb-24 sm:pb-0` pada `<main>` sehingga konten dan footer tidak tertutup.
+     - **Fase 4: Ergonomi Formulir & Kolaps Direktori Biro (`Kirim.jsx`):**
+       * Mengubah daftar 11 biro UMB di kolom kanan menjadi accordion `<details>` interaktif di mobile (`sm:open`), mencegah scroll trap vertikal 1.200px.
+       * Target sentuh tombol kirim `min-h-[48px] active:scale-[0.98]`.
+     - **Fase 5: Z-Index Layering Chatbot Assistant Widget (`ChatBotWidget.jsx`):**
+       * Posisi tombol FAB chatbot digeser dari `bottom-3` menjadi `bottom-20 right-3` di mobile, mengambang aman di atas bottom dock tanpa saling tumpang tindih.
+     - **Verifikasi Pengujian & Keutuhan:**
+       * Seluruh 31 tes frontend Vitest (`npm test -- --run`): **100% Lulus (6/6 test files passed)** dalam 11.49 detik.
+       * Build produksi frontend Vite (`npm run build`): **100% Berhasil** dalam 9.04 detik.
+       * Pengujian Python backend regresi (`test_step2_lexicon_integration.py`): **100% Lulus (7/7 tests passed)** dalam 0.71 detik.
+  1. **Pematangan Responsivitas Seluler Menyeluruh (Comprehensive Mobile-First UX/UI Overhaul Across All Pages)**:
      - **Prinsip Desain & Audit Sesuai Skill `antislop-layoutmobile`:**
        * Mengadopsi prinsip *"mobile layout is a different layout, not the desktop layout at a smaller size"*, menyelesaikan keluhan antarmuka pada viewport sempit (360x800px seperti Samsung Galaxy A55).
        * Zero horizontal scroll leakage: membungkus `Layout.jsx` dengan `w-full overflow-x-hidden` sehingga tidak ada elemen yang meluap ke samping.
