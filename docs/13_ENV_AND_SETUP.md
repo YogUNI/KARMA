@@ -132,7 +132,7 @@ Aturan: nilai default `DUP_THRESHOLD_*`/`CONFIDENCE_THRESHOLD` hanya titik awal;
 | Tujuan | Perintah | Lokasi |
 |---|---|---|
 | Nyalakan database | `docker compose up -d db` | root |
-| Jalankan backend | `uvicorn app.main:app --reload` | `backend/` |
+| Jalankan backend | `python -m uvicorn app.main:app --host 127.0.0.1 --port 8001 --reload` (standar KARMA port 8001, atau port 8000 dengan set `VITE_BACKEND_URL`) | `backend/` |
 | Tes backend (butuh DB nyala) | `pytest -q` | `backend/` |
 | Cakupan | `pytest --cov=app -q` | `backend/` |
 | Migrasi baru | `alembic revision --autogenerate -m "pesan"` lalu **periksa isinya** dan `alembic upgrade head` | `backend/` |

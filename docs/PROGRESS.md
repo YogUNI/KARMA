@@ -9,7 +9,25 @@
 - Dokumen rencana master step-by-step: `docs/22_MASTER_DEVELOPMENT_PLAN.md` (Step 1 s/d Step 37 Lengkap Selesai 100%; Seluruh Fase Inti, Operasional, RAG SOP, dan UI Evaluasi Riset NLP Tuntas)
 - Tugas sedang dikerjakan: Penerapan Arsitektur Produksi Two-Tier Hybrid Triage Engine & Enterprise-Grade Resilient RAG SOP Engine (Selesai 100%).
 - Selesai baru saja:
-  0. **Pematangan Step 4 (Pembaruan Benchmark Evaluasi Ilmiah Routing 11 Unit Biro & Ground Truth 44.550 Korpus UMB)**:
+  0. **Pematangan Step 5 (Standardisasi Port 8001/8000, Resiliensi Koneksi PostgreSQL, & Sinkronisasi Proxy Vite)**:
+     - **Standardisasi Port & Solusi IPv6 Windows pada Vite Proxy (`frontend/vite.config.js`):**
+       * Menghilangkan TCP proxy timeout akibat resolusi dual-stack IPv6 `localhost` (`::1`) pada Node.js 18+ di Windows 11 dengan beralih ke IPv4 eksplisit: `target: process.env.VITE_BACKEND_URL || 'http://127.0.0.1:8001'`.
+       * Menambahkan listener `proxy.on('error', ...)` yang merespons HTTP 503 berformat JSON terstruktur (`code: 'BACKEND_OFFLINE'`) jika server Uvicorn belum berjalan.
+     - **Resiliensi Koneksi Database PostgreSQL (`backend/app/core/error_handlers.py`):**
+       * Menambahkan handler global terstandarisasi untuk `sqlalchemy.exc.OperationalError` (`db_operational_exception_handler`) dengan status HTTP 503 (`DATABASE_UNAVAILABLE`).
+       * Menyajikan pesan dan petunjuk operasional terminal eksplisit: `"Layanan database PostgreSQL belum aktif atau koneksi terputus. Pastikan container database berjalan dengan perintah: docker compose up -d db"`.
+       * Mencegah aplikasi backend menggantung (freeze) saat pool koneksi PostgreSQL terputus atau timeout (`connect_timeout=5`).
+     - **Penyelarasan Resiliensi Frontend API (`frontend/src/lib/api.js`):**
+       * Mengimplementasikan fungsi pelindung terpusat `shouldFallbackToMock(err)` untuk mendeteksi status HTTP 503/502/504, `BACKEND_OFFLINE`, `DATABASE_UNAVAILABLE`, dan `Failed to fetch`.
+       * Memastikan login admin (`api.login`) dan seluruh aksi admin tetap dapat beroperasi anggun (graceful mock fallback) pada mode evaluasi offline tanpa membekukan layar antarmuka pengguna.
+     - **Standardisasi Dokumentasi Operasional (`docs/13_ENV_AND_SETUP.md`):**
+       * Memperbarui panduan perintah menjalankan backend: `python -m uvicorn app.main:app --host 127.0.0.1 --port 8001 --reload` (port 8001 standar, port 8000 didukung melalui `VITE_BACKEND_URL`).
+     - **Verifikasi Pengujian Unit & Build Produksi:**
+       * Dibuat test suite baru `backend/tests/test_step5_db_resilience.py` (3/3 Lulus 100% dalam 1.28 detik).
+       * Seluruh 31 tes frontend Vitest (`npm test`) lulus 100% (6 test files passed).
+       * Build produksi frontend Vite (`npm run build`) sukses tanpa kendala (688 modules transformed).
+       * Linter `ruff check backend/app` 100% bersih (0 error).
+  1. **Pematangan Step 4 (Pembaruan Benchmark Evaluasi Ilmiah Routing 11 Unit Biro & Ground Truth 44.550 Korpus UMB)**:
      - **Peningkatan Kapabilitas di `ml/eval/eval_biro_routing.py`:**
        * Memperluas cakupan evaluasi dari 7 biro lama (7.350 data) menjadi seluruh **11 Biro Resmi UMB (44.550 total baris berlabel terstratifikasi sempurna, 4.050/biro)**.
        * Pemetaan otomatis penamaan dataset biro (`dataset_*_*.csv`) ke kode biro standar (`BAK`, `BAP`, `BIMA`, `BKP`, `BPM`, `BSP`, `BTI`, `HUMAS`, `PERPUS`, `PPKS`, `ULT`).

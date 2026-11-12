@@ -12,6 +12,7 @@ from typing import Any, Dict, List
 from fastapi import FastAPI, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from sqlalchemy.exc import OperationalError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.core.logging import get_request_id
@@ -122,6 +123,50 @@ async def http_exception_handler(request: Request, exc: StarletteHTTPException) 
     )
 
 
+def db_operational_exception_handler(request: Request, exc: OperationalError) -> JSONResponse:
+    """
+    Handler khusus kegagalan koneksi database PostgreSQL (HTTP 503 Service Unavailable).
+    Memberikan panduan operasional jelas ke administrator/pengembang tanpa mengekspos kredensial rahasia.
+    """
+    req_id = getattr(request.state, "request_id", None) or get_request_id() or "-"
+
+    logger.error(
+        f"Database OperationalError pada {request.method} {request.url.path}: {str(exc)}",
+        extra={
+            "request_id": req_id,
+            "method": request.method,
+            "path": request.url.path,
+            "status_code": 503,
+            "error_type": type(exc).__name__,
+        },
+    )
+
+    safe_message = (
+        "Layanan database PostgreSQL belum aktif atau koneksi terputus. "
+        "Pastikan container database berjalan dengan perintah: docker compose up -d db"
+    )
+
+    response_content = {
+        "error": {
+            "code": "DATABASE_UNAVAILABLE",
+            "message": safe_message,
+            "details": {
+                "hint": "Jalankan 'docker compose up -d db' pada terminal proyek.",
+                "error_type": type(exc).__name__,
+            },
+            "request_id": req_id,
+        },
+        "detail": safe_message,
+    }
+
+    headers = {"X-Request-ID": req_id}
+    return JSONResponse(
+        status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+        content=response_content,
+        headers=headers,
+    )
+
+
 async def unhandled_exception_handler(request: Request, exc: Exception) -> JSONResponse:
     """
     Handler fallback tingkat tertinggi untuk exception server yang tidak tertangani (HTTP 500).
@@ -163,4 +208,5 @@ def register_error_handlers(app: FastAPI) -> None:
     """Mendaftarkan seluruh global exception handler seragam ke aplikasi FastAPI."""
     app.add_exception_handler(RequestValidationError, validation_exception_handler)
     app.add_exception_handler(StarletteHTTPException, http_exception_handler)
+    app.add_exception_handler(OperationalError, db_operational_exception_handler)
     app.add_exception_handler(Exception, unhandled_exception_handler)

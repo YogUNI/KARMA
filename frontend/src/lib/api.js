@@ -9,6 +9,26 @@ import { mockApi } from './mockApi';
 const FORCE_MOCK = import.meta.env?.VITE_USE_MOCK === 'true';
 const BASE_URL = '/api';
 
+function shouldFallbackToMock(err) {
+  if (FORCE_MOCK) return true;
+  if (!err) return false;
+  return (
+    err.status === 503 ||
+    err.status === 502 ||
+    err.status === 504 ||
+    err.code === 'BACKEND_OFFLINE' ||
+    err.code === 'DATABASE_UNAVAILABLE' ||
+    err.code === 'SERVICE_UNAVAILABLE' ||
+    err.message?.includes('Failed to parse URL') ||
+    err.message?.includes('503') ||
+    err.message?.includes('502') ||
+    err.message?.includes('504') ||
+    err.message?.includes('Failed to fetch') ||
+    err.message?.includes('NetworkError') ||
+    err.message?.includes('ECONNREFUSED')
+  );
+}
+
 function getAuthHeader() {
   const token = sessionStorage.getItem('karma_admin_token');
   return token ? { Authorization: `Bearer ${token}` } : {};
@@ -55,10 +75,15 @@ async function realRequest(endpoint, options = {}) {
     }
     const data = await res.json().catch(() => null);
     if (!res.ok) {
-      const errorMsg = data?.error?.message || (typeof data?.detail === 'string' ? data?.detail : data?.detail?.message) || `Error (${res.status})`;
+      const errorMsg =
+        data?.error?.message ||
+        (typeof data?.error === 'string' ? data.error : null) ||
+        data?.message ||
+        (typeof data?.detail === 'string' ? data?.detail : data?.detail?.message) ||
+        `Error (${res.status})`;
       const err = new Error(errorMsg);
       err.status = res.status;
-      err.code = data?.detail?.code || data?.code;
+      err.code = data?.code || data?.error?.code || data?.detail?.code;
       err.detail = data?.detail;
       throw err;
     }
@@ -67,6 +92,12 @@ async function realRequest(endpoint, options = {}) {
     clearTimeout(timeoutId);
     if (err.name === 'AbortError' || err.message?.includes('aborted')) {
       throw new Error('Proses analisis triase AI kampus membutuhkan waktu lebih lama. Silakan klik tombol kirim kembali.');
+    }
+    if (err.message?.includes('Failed to fetch') || err.name === 'TypeError') {
+      const netErr = new Error('Backend server (127.0.0.1:8001) tidak dapat dihubungi. Pastikan uvicorn berjalan.');
+      netErr.status = 503;
+      netErr.code = 'BACKEND_OFFLINE';
+      throw netErr;
     }
     throw err;
   }
@@ -83,12 +114,7 @@ export const api = {
         timeout: 60000,
       });
     } catch (err) {
-      // Fallback ke mock HANYA jika eksplisit FORCE_MOCK, di vitest ('Failed to parse URL'), atau backend 503
-      if (
-        FORCE_MOCK ||
-        err.message?.includes('Failed to parse URL') ||
-        err.message?.includes('503')
-      ) {
+      if (shouldFallbackToMock(err)) {
         console.warn('Real API complaints error, fallback to mock:', err.message);
         return mockApi.kirimKeluhan(payload);
       }
@@ -101,11 +127,7 @@ export const api = {
     try {
       return await realRequest(`/complaints/${ticketCode}/status`, { timeout: 15000 });
     } catch (err) {
-      if (
-        FORCE_MOCK ||
-        err.message?.includes('Failed to parse URL') ||
-        err.message?.includes('503')
-      ) {
+      if (shouldFallbackToMock(err)) {
         console.warn('Real API status check error, fallback to mock:', err.message);
         return mockApi.cekStatus(ticketCode);
       }
@@ -129,11 +151,7 @@ export const api = {
         user: res.admin || res.user,
       };
     } catch (err) {
-      if (
-        FORCE_MOCK ||
-        err.message?.includes('Failed to parse URL') ||
-        err.message?.includes('503')
-      ) {
+      if (shouldFallbackToMock(err)) {
         console.warn('Real API login error, checking mock fallback:', err.message);
         return mockApi.login(credentials);
       }
@@ -147,11 +165,7 @@ export const api = {
       const qs = buildQueryString(params);
       return await realRequest(`/admin/complaints${qs}`, { timeout: 15000 });
     } catch (err) {
-      if (
-        FORCE_MOCK ||
-        err.message?.includes('Failed to parse URL') ||
-        err.message?.includes('503')
-      ) {
+      if (shouldFallbackToMock(err)) {
         console.warn('Real API complaints list error, fallback to mock:', err.message);
         return mockApi.getComplaints(params);
       }
@@ -164,7 +178,7 @@ export const api = {
     try {
       return await realRequest(`/admin/complaints/${id}`, { timeout: 15000 });
     } catch (err) {
-      if (FORCE_MOCK || err.message?.includes('Failed to parse URL') || err.message?.includes('503')) {
+      if (shouldFallbackToMock(err)) {
         console.warn('Real API complaint detail error, fallback to mock:', err.message);
         return mockApi.getComplaintDetail(id);
       }
@@ -177,7 +191,7 @@ export const api = {
     try {
       return await realRequest(`/admin/complaints/${id}`, { method: 'PATCH', body: JSON.stringify(payload), timeout: 15000 });
     } catch (err) {
-      if (FORCE_MOCK || err.message?.includes('Failed to parse URL') || err.message?.includes('503')) {
+      if (shouldFallbackToMock(err)) {
         console.warn('Real API complaint update error, fallback to mock:', err.message);
         return mockApi.updateComplaint(id, payload);
       }
@@ -192,7 +206,7 @@ export const api = {
       await realRequest(`/admin/complaints/${id}/reply`, { method: 'POST', body: JSON.stringify(payload), timeout: 15000 });
       return await realRequest(`/admin/complaints/${id}`, { timeout: 15000 });
     } catch (err) {
-      if (FORCE_MOCK || err.message?.includes('Failed to parse URL') || err.message?.includes('503')) {
+      if (shouldFallbackToMock(err)) {
         console.warn('Real API approve reply error, fallback to mock:', err.message);
         return mockApi.approveReply(id, payload);
       }
@@ -208,11 +222,7 @@ export const api = {
         timeout: 45000,
       });
     } catch (err) {
-      if (
-        FORCE_MOCK ||
-        err.message?.includes('Failed to parse URL') ||
-        err.message?.includes('503')
-      ) {
+      if (shouldFallbackToMock(err)) {
         console.warn('Real API generate RAG reply error, fallback to mock:', err.message);
         return mockApi.generateRAGReply(id);
       }
@@ -228,11 +238,7 @@ export const api = {
         timeout: 45000,
       });
     } catch (err) {
-      if (
-        FORCE_MOCK ||
-        err.message?.includes('Failed to parse URL') ||
-        err.message?.includes('503')
-      ) {
+      if (shouldFallbackToMock(err)) {
         console.warn('Real API reply draft error, fallback to mock:', err.message);
         return mockApi.getReplyDraft(id);
       }
@@ -246,7 +252,7 @@ export const api = {
       const qs = buildQueryString(params);
       return await realRequest(`/admin/stats/summary${qs}`, { timeout: 15000 });
     } catch (err) {
-      if (FORCE_MOCK || err.message?.includes('Failed to parse URL') || err.message?.includes('503')) {
+      if (shouldFallbackToMock(err)) {
         console.warn('Real API dashboard stats error, fallback to mock:', err.message);
         return mockApi.getDashboardStats();
       }
@@ -260,7 +266,7 @@ export const api = {
       const biroParam = biro && biro !== 'ALL' ? `&biro=${encodeURIComponent(biro)}` : '';
       return await realRequest(`/admin/stats/trends?weeks=${weeks || 8}${biroParam}`, { timeout: 15000 });
     } catch (err) {
-      if (FORCE_MOCK || err.message?.includes('Failed to parse URL') || err.message?.includes('503')) {
+      if (shouldFallbackToMock(err)) {
         console.warn('Real API trends error, fallback to mock:', err.message);
         return mockApi.getTrends(weeks);
       }
@@ -274,7 +280,7 @@ export const api = {
       const biroParam = biro && biro !== 'ALL' ? `?biro=${encodeURIComponent(biro)}` : '';
       return await realRequest(`/admin/clusters${biroParam}`, { timeout: 15000 });
     } catch (err) {
-      if (FORCE_MOCK || err.message?.includes('Failed to parse URL') || err.message?.includes('503')) {
+      if (shouldFallbackToMock(err)) {
         console.warn('Real API clusters error, fallback to mock:', err.message);
         return mockApi.getClusters();
       }
