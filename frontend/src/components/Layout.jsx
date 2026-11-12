@@ -216,36 +216,37 @@ export function Navbar() {
   return (
     <header className="sticky top-0 sm:top-3 z-50 w-full px-0 sm:px-4 md:px-6 lg:px-8 transition-all duration-300">
       <div className="max-w-7xl mx-auto">
-        <div className="bg-white/85 sm:bg-white/80 backdrop-blur-xl sm:rounded-2xl border-b sm:border border-slate-200/80 shadow-[0_8px_30px_rgb(15,23,42,0.06)] px-4 sm:px-6 lg:px-7 h-20 flex items-center justify-between transition-all">
+        <div className="bg-white/95 sm:bg-white/80 backdrop-blur-xl sm:rounded-2xl border-b sm:border border-slate-200/80 shadow-[0_4px_20px_rgb(15,23,42,0.04)] sm:shadow-[0_8px_30px_rgb(15,23,42,0.06)] px-3 sm:px-6 lg:px-7 h-16 sm:h-20 flex items-center justify-between transition-all">
           {/* Brand Identity */}
-          <div className="flex items-center gap-4 xl:gap-7 shrink-0">
-            <Link to="/" className="flex items-center gap-2.5 sm:gap-3 group shrink-0 whitespace-nowrap">
+          <div className="flex items-center gap-2.5 sm:gap-4 xl:gap-7 shrink-0 min-w-0">
+            <Link to="/" className="flex items-center gap-2 sm:gap-3 group shrink-0 min-w-0">
               {/* Dual Co-Branding Logos: KARMA | Universitas Mercu Buana */}
-              <div className="flex items-center gap-2.5 sm:gap-3">
+              <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
                 <img
                   src="/logo.png"
                   alt="Logo KARMA"
-                  className="h-10 w-10 sm:h-12 sm:w-12 object-contain shrink-0 transition-transform duration-200 group-hover:scale-105 drop-shadow-2xs"
+                  className="h-8 w-8 sm:h-11 sm:w-11 object-contain shrink-0 transition-transform duration-200 group-hover:scale-105 drop-shadow-2xs"
                 />
-                <span className="h-6 sm:h-7 w-[1.5px] bg-slate-300 rounded-full select-none" />
+                <span className="h-5 sm:h-7 w-[1.5px] bg-slate-300 rounded-full select-none" />
                 <img
                   src="/logo_mercubuana.png"
                   alt="Logo Universitas Mercu Buana"
-                  className="h-9 w-auto sm:h-11 sm:w-auto object-contain shrink-0 transition-transform duration-200 group-hover:scale-105 drop-shadow-2xs"
+                  className="h-7 w-auto sm:h-10 sm:w-auto object-contain shrink-0 transition-transform duration-200 group-hover:scale-105 drop-shadow-2xs"
                 />
               </div>
 
-              <div className="flex flex-col">
-                <div className="flex items-center gap-2">
-                  <span className="font-heading font-extrabold text-xl tracking-tight text-brand-950 leading-none">
+              <div className="flex flex-col min-w-0">
+                <div className="flex items-center gap-1.5 sm:gap-2">
+                  <span className="font-heading font-extrabold text-lg sm:text-xl tracking-tight text-brand-950 leading-none">
                     KARMA
                   </span>
-                  <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-200/80 hidden 2xl:inline-block">
-                    UMB MERUYA • MENTENG
+                  <span className="text-[9px] sm:text-[10px] font-mono font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-200/80 hidden xs:inline-block">
+                    UMB
                   </span>
                 </div>
-                <span className="text-xs text-slate-500 font-medium tracking-normal mt-0.5">
-                  Aspirasi Mahasiswa Universitas Mercu Buana
+                <span className="text-[10px] sm:text-xs text-slate-500 font-medium tracking-tight mt-0.5 truncate max-w-[130px] xs:max-w-[200px] sm:max-w-none">
+                  <span className="hidden sm:inline">Aspirasi Mahasiswa Universitas Mercu Buana</span>
+                  <span className="sm:hidden">Aspirasi Kampus UMB</span>
                 </span>
               </div>
             </Link>
@@ -299,19 +300,22 @@ export function Navbar() {
             )}
           </div>
 
-          {/* Mobile Hamburger Toggle */}
-          <div className="flex sm:hidden items-center gap-2">
+          {/* Mobile Action Controls & Hamburger Toggle */}
+          <div className="flex sm:hidden items-center gap-1.5 shrink-0">
             {location.pathname !== '/kirim' ? (
               <Link
                 to="/kirim"
-                className="text-xs font-heading font-bold px-3 py-2 bg-brand-900 text-white rounded-lg shadow-soft-xs"
+                className="text-xs font-heading font-bold px-2.5 py-1.5 bg-brand-900 text-white hover:bg-brand-950 rounded-xl shadow-soft-xs flex items-center gap-1 min-h-[38px] active:scale-95 transition-all"
               >
-                Tulis Keluhan
+                <svg className="w-3.5 h-3.5 text-amber-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 4v16m8-8H4" />
+                </svg>
+                <span>Lapor</span>
               </Link>
             ) : (
               <Link
                 to="/status"
-                className="text-xs font-heading font-bold px-3 py-2 bg-slate-100 text-slate-800 border border-slate-300 rounded-lg shadow-soft-xs"
+                className="text-xs font-heading font-bold px-2.5 py-1.5 bg-slate-100 text-slate-800 border border-slate-300 rounded-xl shadow-soft-xs min-h-[38px] flex items-center active:scale-95 transition-all"
               >
                 Cek Tiket
               </Link>
@@ -319,7 +323,7 @@ export function Navbar() {
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2.5 text-slate-700 hover:text-brand-950 rounded-xl hover:bg-slate-100 focus:outline-none border border-slate-200"
+              className="p-2 text-slate-700 hover:text-brand-950 rounded-xl hover:bg-slate-100 focus:outline-none border border-slate-200 min-w-[38px] min-h-[38px] flex items-center justify-center cursor-pointer"
               aria-label="Toggle menu"
             >
               <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -335,7 +339,7 @@ export function Navbar() {
 
         {/* Mobile Drawer Navigation (Melayang juga di mobile) */}
         {mobileMenuOpen && (
-          <div className="sm:hidden mt-2 bg-white/95 backdrop-blur-xl rounded-2xl border border-slate-200/90 px-5 py-4 space-y-2 shadow-lg animate-in fade-in duration-150 mx-2">
+          <div className="sm:hidden mt-2 bg-white/95 backdrop-blur-xl rounded-2xl border border-slate-200/90 px-4 py-3 space-y-1.5 shadow-lg animate-in fade-in duration-150 mx-2">
             {isHomePage ? (
               navItems.map((item) => {
                 const isActive = activeSection === item.id;
@@ -344,10 +348,10 @@ export function Navbar() {
                     key={item.id}
                     href={`#${item.id}`}
                     onClick={() => setMobileMenuOpen(false)}
-                    className={`flex items-center justify-between text-sm py-2 px-3 rounded-xl transition-all ${
+                    className={`flex items-center justify-between text-xs sm:text-sm py-2.5 px-3 rounded-xl transition-all min-h-[44px] ${
                       isActive
                         ? 'bg-amber-100/80 text-brand-950 font-bold border border-amber-200'
-                        : 'text-slate-700 hover:bg-slate-100 hover:text-brand-950'
+                        : 'text-slate-700 hover:bg-slate-100 hover:text-brand-950 font-medium'
                     }`}
                   >
                     <span>{item.label}</span>
@@ -359,28 +363,28 @@ export function Navbar() {
               <Link
                 to="/"
                 onClick={() => setMobileMenuOpen(false)}
-                className="block text-sm font-semibold text-brand-950 py-2 border-b border-slate-100"
+                className="flex items-center gap-2 text-xs font-heading font-semibold text-brand-950 py-2.5 px-3 rounded-xl hover:bg-slate-100 min-h-[44px]"
               >
-                ← Kembali ke Beranda
+                <span>← Kembali ke Beranda</span>
               </Link>
             )}
 
-            <div className="pt-3 border-t border-slate-100 space-y-2">
+            <div className="pt-2 border-t border-slate-100 space-y-1">
               <Link
                 to="/kirim"
                 onClick={() => setMobileMenuOpen(false)}
-                className="flex items-center justify-between text-sm font-heading font-bold text-brand-950 py-1.5"
+                className="flex items-center justify-between text-xs font-heading font-bold text-brand-950 py-2.5 px-3 rounded-xl hover:bg-amber-50 min-h-[44px]"
               >
-                <span>Tulis Aspirasi Baru</span>
-                <span>→</span>
+                <span>Tulis Aspirasi Mahasiswa</span>
+                <span className="text-amber-600 font-bold">→</span>
               </Link>
               <Link
                 to="/status"
                 onClick={() => setMobileMenuOpen(false)}
-                className="flex items-center justify-between text-sm font-medium text-slate-700 py-1.5"
+                className="flex items-center justify-between text-xs font-heading font-medium text-slate-700 py-2.5 px-3 rounded-xl hover:bg-slate-100 min-h-[44px]"
               >
                 <span>Lacak Status Tiket</span>
-                <span>→</span>
+                <span className="text-slate-400">→</span>
               </Link>
             </div>
           </div>
@@ -583,9 +587,9 @@ export function Layout({ children }) {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50/50 text-slate-900 font-sans">
+    <div className="min-h-screen flex flex-col bg-slate-50/50 text-slate-900 font-sans w-full overflow-x-hidden">
       <Navbar />
-      <main className="flex-1 w-full">
+      <main className="flex-1 w-full overflow-x-hidden">
         {children}
       </main>
       <Footer />

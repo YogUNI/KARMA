@@ -189,15 +189,15 @@ export default function Sukses() {
         {/* ========================================================== */}
         <div
           ref={printRef}
-          className="academic-official-receipt relative bg-white border-2 border-slate-200 sm:border-[#d5cfbe] rounded-2xl sm:rounded-3xl p-6 sm:p-8 shadow-soft-lg space-y-4 overflow-hidden text-slate-900"
+          className="academic-official-receipt relative bg-white border-2 border-slate-200 sm:border-[#d5cfbe] rounded-2xl sm:rounded-3xl p-4 sm:p-8 shadow-soft-lg space-y-4 overflow-hidden text-slate-900"
         >
           {/* Aksen Kop Warna Web (Sembunyi saat Cetak) */}
           <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-brand-950 via-brand-900 to-amber-500 no-print" />
 
           {/* KOP SURAT RESMI UNIVERSITAS MERCU BUANA */}
           <div className="border-b-2 border-slate-900 pb-2.5">
-            <div className="flex items-center gap-4">
-              <div className="w-16 h-16 sm:w-20 sm:h-20 shrink-0 flex items-center justify-center academic-kop-logo">
+            <div className="flex items-center gap-2.5 sm:gap-4">
+              <div className="w-12 h-12 sm:w-20 sm:h-20 shrink-0 flex items-center justify-center academic-kop-logo">
                 <img
                   src="/logo_mercubuana.png"
                   alt="Logo Universitas Mercu Buana"
@@ -205,17 +205,17 @@ export default function Sukses() {
                 />
               </div>
 
-              <div className="text-left space-y-0.5 flex-1">
-                <h3 className="font-heading font-extrabold text-[10px] sm:text-xs tracking-[0.2em] uppercase text-slate-700 leading-none">
+              <div className="text-left space-y-0.5 flex-1 min-w-0">
+                <h3 className="font-heading font-extrabold text-[9px] sm:text-xs tracking-[0.15em] sm:tracking-[0.2em] uppercase text-slate-700 leading-none truncate">
                   YAYASAN MENARA BHAKTI
                 </h3>
-                <h2 className="font-heading font-black text-lg sm:text-2xl text-[#0b1e3b] tracking-tight uppercase leading-tight">
+                <h2 className="font-heading font-black text-base sm:text-2xl text-[#0b1e3b] tracking-tight uppercase leading-tight truncate">
                   UNIVERSITAS MERCU BUANA
                 </h2>
-                <p className="font-heading font-bold text-[10px] sm:text-[11px] text-slate-800 tracking-wider uppercase leading-none">
+                <p className="font-heading font-bold text-[9px] sm:text-[11px] text-slate-800 tracking-wider uppercase leading-none truncate">
                   PUSAT LAYANAN TRIASE KELUHAN &amp; ASPIRASI MAHASISWA (KARMA)
                 </p>
-                <p className="text-[8.5px] sm:text-[9.5px] text-slate-500 font-sans leading-tight pt-0.5">
+                <p className="text-[8px] sm:text-[9.5px] text-slate-500 font-sans leading-tight pt-0.5 hidden xs:block">
                   Kampus Meruya: Jl. Meruya Selatan No. 1, Kembangan, Jakarta Barat 11650 | Telp: (021) 5840816 | Laman: www.mercubuana.ac.id | Pos-el: karma@mercubuana.ac.id
                 </p>
               </div>
@@ -228,30 +228,30 @@ export default function Sukses() {
 
           {/* JUDUL DAN IDENTITAS DOKUMEN RESMI */}
           <div className="text-center pt-0.5 pb-0.5 space-y-0.5">
-            <h1 className="font-heading font-black text-sm sm:text-base text-slate-950 uppercase tracking-wider underline decoration-slate-900 decoration-1 underline-offset-4">
+            <h1 className="font-heading font-black text-xs sm:text-base text-slate-950 uppercase tracking-wider underline decoration-slate-900 decoration-1 underline-offset-4">
               SURAT BUKTI REGISTRASI &amp; TANDA TERIMA ASPIRASI
             </h1>
-            <p className="font-mono text-[10px] sm:text-[11px] text-slate-600 font-bold">
+            <p className="font-mono text-[9px] sm:text-[11px] text-slate-600 font-bold break-all sm:break-normal">
               Nomor Berkas: <span className="text-[#0b1e3b]">KARMA/UMB-REG/2026/X/{ticketCode}</span> • Sifat: <span className="text-emerald-700">DOKUMEN ADMINISTRATIF SAH</span>
             </p>
           </div>
 
           {/* PENGANTAR RESMI */}
-          <p className="text-[10.5px] sm:text-xs text-slate-700 leading-relaxed text-justify">
+          <p className="text-[10px] sm:text-xs text-slate-700 leading-relaxed text-justify">
             Berdasarkan pencatatan Sistem Terpadu KARMA Universitas Mercu Buana, dengan ini diterbitkan tanda bukti registrasi digital resmi atas penyampaian aspirasi/keluhan mahasiswa civitas akademika dengan rincian parameter administratif sebagai berikut:
           </p>
 
           {/* KOTAK KODE TIKET & NOMOR REGISTRASI UTAMA */}
-          <div className="bg-slate-50 border border-slate-300 rounded-xl p-3 sm:p-3.5 space-y-1.5">
+          <div className="bg-slate-50 border border-slate-300 rounded-xl p-3 sm:p-3.5 space-y-2">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <span className="text-[9px] font-mono font-bold uppercase tracking-wider text-slate-500 block">
+                <span className="text-[8.5px] sm:text-[9px] font-mono font-bold uppercase tracking-wider text-slate-500 block">
                   KODE TIKET PELACAKAN RESMI (SECURITY ACCESS TOKEN):
                 </span>
-                <span className="font-mono text-2xl sm:text-3xl font-black tracking-[0.2em] text-[#0b1e3b] block">
+                <span className="font-mono text-xl sm:text-3xl font-black tracking-[0.15em] sm:tracking-[0.2em] text-[#0b1e3b] block">
                   #{ticketCode}
                 </span>
-                <span className="text-[9.5px] sm:text-[10px] text-slate-500 font-sans">
+                <span className="text-[9px] sm:text-[10px] text-slate-500 font-sans">
                   Satu-satunya kunci autentikasi digital untuk memantau disposisi &amp; tanggapan pejabat biro penanggung jawab UMB.
                 </span>
               </div>

@@ -9,7 +9,41 @@
 - Dokumen rencana master step-by-step: `docs/22_MASTER_DEVELOPMENT_PLAN.md` (Step 1 s/d Step 37 Lengkap Selesai 100%; Seluruh Fase Inti, Operasional, RAG SOP, dan UI Evaluasi Riset NLP Tuntas)
 - Tugas sedang dikerjakan: Penerapan Arsitektur Produksi Two-Tier Hybrid Triage Engine & Enterprise-Grade Resilient RAG SOP Engine (Selesai 100%).
 - Selesai baru saja:
-  0. **Pematangan Step 6 (Pembersihan Dead Code & Higienitas Frontend Production-Ready)**:
+  0. **Pematangan Responsivitas Seluler Menyeluruh (Comprehensive Mobile-First UX/UI Overhaul Across All Pages)**:
+     - **Prinsip Desain & Audit Sesuai Skill `antislop-layoutmobile`:**
+       * Mengadopsi prinsip *"mobile layout is a different layout, not the desktop layout at a smaller size"*, menyelesaikan keluhan antarmuka pada viewport sempit (360x800px seperti Samsung Galaxy A55).
+       * Zero horizontal scroll leakage: membungkus `Layout.jsx` dengan `w-full overflow-x-hidden` sehingga tidak ada elemen yang meluap ke samping.
+     - **Optimalisasi Navbar & Header Publik (`Layout.jsx`):**
+       * Ketinggian adaptif: `h-16 sm:h-20` (64px mobile standard vs 80px desktop) menghemat ruang vertikal layar ponsel.
+       * Dual Logo UMB + KARMA proporsional seluler: `h-8 w-8 sm:h-11 sm:w-11` (KARMA) dan `h-7 sm:h-10` (UMB) dengan pembatas rapi.
+       * Subtitle fleksibel: teks panjang `"Aspirasi Mahasiswa Universitas Mercu Buana"` diringkas menjadi `"Aspirasi Kampus UMB"` pada layar ponsel tanpa layout shift.
+       * Tombol aksi seluler: tombol lebar `"Tulis Keluhan"` digantikan tombol ramping `"Lapor"` berikon plus dengan target sentuh aman (`min-h-[38px]`).
+       * Mobile Drawer Menu: navigasi drawer melayang dengan target sentuh standar thumb minimum 44px (`min-h-[44px]`).
+     - **Optimalisasi Landing Page & Hero Section (`Home.jsx`):**
+       * Headline Typewriter Fluid Typography: mengubah skala font dari `text-4xl` statis menjadi `text-2xl xs:text-3xl sm:text-5xl lg:text-[3.5rem]`.
+       * Pod teks dinamis anti-terpotong: menghilangkan margin negatif agresif (`ml-0 sm:-ml-3`) dan clipping overflow pada frasa dinamis (*"kalau kita peduli."*, *"tanpa takut dihakimi."*) sehingga terbaca utuh tanpa terpotong di tepi layar ponsel.
+       * Quick Sample Pills (*"Aspirasi Umum"*): menerapkan `max-w-full` dan `truncate max-w-[190px] xs:max-w-[240px] sm:max-w-none` sehingga chip tidak melebihi lebar layar.
+       * Trust Bar terintegrasi: penyesuaian padding dan ukuran ikon (`w-6 h-6 sm:w-7 sm:h-7`) pada grid 2x2.
+       * HeroVisual Academic Docket Sheet: label tab folder responsif (`01. Sarpras`, `02. KRS SIA`, `03. UKT BAK` pada mobile; versi lengkap pada desktop) dengan kontainer scroll tab bebas clipping `overflow-x-auto no-scrollbar`.
+       * Banner PPKS: teks pill pelindung diringkas adaptif pada layar ekstra kecil (`xs:hidden`).
+     - **Optimalisasi Floating Chatbot Assistant Widget (`ChatBotWidget.jsx`):**
+       * FAB Button ramping: ukuran proporsional disesuaikan dari 80px/96px (`w-20 h-20 sm:w-24 sm:h-24`) menjadi 56px/72px/80px (`w-14 h-14 sm:w-18 sm:h-18 lg:w-20 lg:h-20`) di posisi `bottom-3 right-3 sm:bottom-4 sm:right-4`. Tidak lagi menutupi 25% lebar layar smartphone.
+       * Tooltip bubble otomatis disembunyikan di mobile (`hidden sm:block`) agar tidak mengganggu antarmuka.
+     - **Optimalisasi Konsol Navigasi Administrator (`AdminLayout.jsx`):**
+       * Ditambahkan **Mobile Navigation Drawer** khusus admin pada layar `< lg`: dilengkapi tombol hamburger, daftar navigasi lengkap (Inbox Triase, Dashboard Analitik, Klaster Topik, Evaluasi & Riset NLP, Pengendalian Server, serta tombol Logout ber-target sentuh 44px).
+       * User Profile Capsule adaptif: menyembunyikan string nama/email panjang pada layar `< sm`, menampilkan avatar inisial bulat yang ringkas tanpa mendesak navbar.
+       * Ketinggian navbar admin seluler: `h-16 sm:h-20`.
+     - **Optimalisasi Halaman Kirim, Status, Sukses, & Inbox:**
+       * `Kirim.jsx`: pembaruan label direktori menjadi *"11 Unit Biro UMB"*, padding kartu responsif `p-4 sm:p-6`, tombol submit ber-target sentuh 44px.
+       * `Status.jsx`: pembaruan tombol sampel tiket dengan wrapping adaptif dan padding ramah sentuhan.
+       * `Sukses.jsx`: kop surat resmi UMB responsif `w-12 h-12 sm:w-20 sm:h-20`, teks nomor berkas ber-wrapping aman (`break-all sm:break-normal`).
+       * `Inbox.jsx`: filter bar toolbar menumpuk rapi pada seluler (`w-full sm:w-auto min-h-[38px]`), sort dropdown adaptif.
+       * `AdminLogin.jsx`: pembaruan judul pintasan demo akun otoritas biro.
+     - **Verifikasi Pengujian & Build Produksi:**
+       * Seluruh 31 tes frontend Vitest (`npm test`) lulus 100% (6/6 test files passed).
+       * Seluruh 14 tes backend Pytest (`python -m pytest backend/tests/`) lulus 100% (Zero regression).
+       * Build produksi frontend Vite (`npm run build`) sukses tanpa kendala (688 modules transformed, built in 8.48s).
+  1. **Pematangan Step 6 (Pembersihan Dead Code & Higienitas Frontend Production-Ready)**:
      - **Audit & Eliminasi Dead Code Frontend:**
        * Menghapus komponen `frontend/src/components/TicketBadge.jsx` yang sudah usang dan tidak direferensikan lagi oleh halaman manapun (telah digantikan oleh modul tanda terima tiket interaktif pada `Sukses.jsx` dan `Status.jsx`).
        * Menghapus aset boilerplate starter yang tidak terpakai: `frontend/src/assets/typescript.svg`, `frontend/src/assets/vite.svg`, dan `frontend/src/assets/hero.png`.

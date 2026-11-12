@@ -423,9 +423,9 @@ export default function ChatBotWidget() {
 
   return (
     <>
-      {/* ═══ TOOLTIP BADGE ═══ */}
+      {/* ═══ TOOLTIP BADGE (DESKTOP ONLY) ═══ */}
       {!isOpen && showTooltip && (
-        <div className="fixed bottom-26 right-5 sm:right-6 z-[51] animate-fade-in-up">
+        <div className="hidden sm:block fixed bottom-24 right-5 sm:right-6 z-[51] animate-fade-in-up">
           <div className="relative bg-white/95 text-slate-800 text-xs font-medium pl-3.5 pr-8 py-2.5 rounded-xl border border-slate-200/90 shadow-xl max-w-[240px] backdrop-blur-md">
             <span>Ada pertanyaan tentang kampus UMB? Tanya asisten KARMA 💬</span>
             <button
@@ -447,21 +447,21 @@ export default function ChatBotWidget() {
       <button
         type="button"
         onClick={toggleOpen}
-        className="fixed bottom-2 right-2 sm:bottom-3 sm:right-3 z-50 p-0 bg-transparent border-0 outline-none hover:scale-110 active:scale-95 transition-all duration-300 cursor-pointer group focus:outline-none select-none"
+        className="fixed bottom-3 right-3 sm:bottom-4 sm:right-4 z-50 p-0 bg-transparent border-0 outline-none hover:scale-105 active:scale-95 transition-all duration-300 cursor-pointer group focus:outline-none select-none"
         aria-label={isOpen ? 'Tutup percakapan' : 'Buka asisten KARMA'}
         title={isOpen ? 'Tutup percakapan' : 'Tanya asisten KARMA'}
       >
-        <div className="relative w-20 h-20 sm:w-24 sm:h-24 flex items-center justify-center">
+        <div className="relative w-14 h-14 sm:w-18 sm:h-18 lg:w-20 lg:h-20 flex items-center justify-center">
           <img
             src={isOpen ? karmaBotThinkingAvatar : karmaBotAvatar}
             alt={isOpen ? 'KARMA AI Thinking' : 'KARMA AI Assistant'}
-            className="w-full h-full object-contain filter drop-shadow-[0_10px_20px_rgba(0,0,0,0.3)] group-hover:drop-shadow-[0_16px_28px_rgba(30,58,138,0.45)] transition-all duration-300 group-hover:-translate-y-1.5"
+            className="w-full h-full object-contain filter drop-shadow-[0_8px_16px_rgba(0,0,0,0.25)] group-hover:drop-shadow-[0_14px_24px_rgba(30,58,138,0.4)] transition-all duration-300 group-hover:-translate-y-1"
           />
           {/* Pulsing green dot: online indicator (hanya saat idle / chat tertutup) */}
           {!isOpen && (
-            <span className="absolute top-2 right-3 sm:top-2.5 sm:right-3.5 flex h-4 w-4 pointer-events-none">
+            <span className="absolute top-1 right-1.5 sm:top-2 sm:right-2.5 flex h-3.5 w-3.5 sm:h-4 sm:w-4 pointer-events-none">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-              <span className="relative inline-flex rounded-full h-4 w-4 bg-emerald-500 border-2 border-white shadow-md" />
+              <span className="relative inline-flex rounded-full h-3.5 w-3.5 sm:h-4 sm:w-4 bg-emerald-500 border-2 border-white shadow-md" />
             </span>
           )}
         </div>

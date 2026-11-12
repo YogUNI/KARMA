@@ -251,7 +251,7 @@ export default function AdminLogin() {
           {/* Quick-Fill Demo Credentials untuk Evaluasi Dosen / Sidang */}
           <div className="pt-4 border-t border-slate-800/80 space-y-2">
             <span className="text-[10px] font-heading font-bold uppercase tracking-wider text-slate-400 block">
-              Pintasan Akun Presentasi &amp; 7 Biro UMB (Demo):
+              Pintasan Akun Pejabat Biro &amp; Verifikator (Demo):
             </span>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 max-h-36 overflow-y-auto pr-1">
               <button

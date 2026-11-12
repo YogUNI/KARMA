@@ -168,12 +168,12 @@ export default function Inbox() {
           </form>
 
           {/* Dropdown Filters & Toggles */}
-          <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2.5 text-xs">
+          <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2 sm:gap-2.5 text-xs">
             {/* Filter Status */}
             <select
               value={statusParam}
               onChange={(e) => updateParam('status', e.target.value)}
-              className="px-3 py-2 font-medium rounded-xl border border-slate-200 bg-white text-slate-700 focus:outline-none focus:border-amber-500 text-xs cursor-pointer hover:border-slate-300"
+              className="w-full sm:w-auto px-3 py-2 font-medium rounded-xl border border-slate-200 bg-white text-slate-700 focus:outline-none focus:border-amber-500 text-xs cursor-pointer hover:border-slate-300 min-h-[38px]"
             >
               <option value="">Semua Status Berkas</option>
               {Object.entries(STATUSES).map(([key, s]) => (
@@ -185,7 +185,7 @@ export default function Inbox() {
             <select
               value={priorityParam}
               onChange={(e) => updateParam('priority', e.target.value)}
-              className="px-3 py-2 font-medium rounded-xl border border-slate-200 bg-white text-slate-700 focus:outline-none focus:border-amber-500 text-xs cursor-pointer hover:border-slate-300"
+              className="w-full sm:w-auto px-3 py-2 font-medium rounded-xl border border-slate-200 bg-white text-slate-700 focus:outline-none focus:border-amber-500 text-xs cursor-pointer hover:border-slate-300 min-h-[38px]"
             >
               <option value="">Semua Prioritas</option>
               {Object.keys(PRIORITIES).map((p) => (
@@ -197,7 +197,7 @@ export default function Inbox() {
             <select
               value={categoryParam}
               onChange={(e) => updateParam('category', e.target.value)}
-              className="px-3 py-2 font-medium rounded-xl border border-slate-200 bg-white text-slate-700 focus:outline-none focus:border-amber-500 text-xs cursor-pointer hover:border-slate-300"
+              className="w-full sm:w-auto px-3 py-2 font-medium rounded-xl border border-slate-200 bg-white text-slate-700 focus:outline-none focus:border-amber-500 text-xs cursor-pointer hover:border-slate-300 min-h-[38px]"
             >
               <option value="">Semua Kategori Biro</option>
               {Object.entries(CATEGORIES).map(([code, cat]) => (
@@ -209,7 +209,7 @@ export default function Inbox() {
             <button
               type="button"
               onClick={() => updateParam('sensitive', sensitiveParam === 'true' ? '' : 'true')}
-              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-heading font-bold transition-all cursor-pointer ${
+              className={`w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-heading font-bold transition-all cursor-pointer min-h-[38px] ${
                 sensitiveParam === 'true'
                   ? 'bg-rose-600 border-rose-600 text-white shadow-soft-xs'
                   : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300'
@@ -225,7 +225,7 @@ export default function Inbox() {
             <button
               type="button"
               onClick={() => updateParam('needs_review', needsReviewParam === 'true' ? '' : 'true')}
-              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-heading font-bold transition-all cursor-pointer ${
+              className={`w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-heading font-bold transition-all cursor-pointer min-h-[38px] ${
                 needsReviewParam === 'true'
                   ? 'bg-purple-600 border-purple-600 text-white shadow-soft-xs'
                   : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300'
@@ -239,12 +239,12 @@ export default function Inbox() {
             </button>
 
             {/* Sort Dropdown */}
-            <div className="ml-auto flex items-center gap-2">
-              <span className="text-slate-400 font-semibold text-xs">Urutkan:</span>
+            <div className="w-full sm:w-auto sm:ml-auto flex items-center justify-between sm:justify-start gap-2 pt-1 sm:pt-0">
+              <span className="text-slate-400 font-semibold text-xs shrink-0">Urutkan:</span>
               <select
                 value={sortParam}
                 onChange={(e) => updateParam('sort', e.target.value)}
-                className="px-3 py-2 font-medium rounded-xl border border-slate-200 bg-white text-slate-700 focus:outline-none text-xs cursor-pointer"
+                className="flex-1 sm:flex-initial px-3 py-2 font-medium rounded-xl border border-slate-200 bg-white text-slate-700 focus:outline-none text-xs cursor-pointer min-h-[38px]"
               >
                 <option value="priority_desc">Prioritas (Tinggi dahulu)</option>
                 <option value="created_desc">Waktu (Paling Baru)</option>

@@ -127,6 +127,7 @@ const DOKUMEN_DISPOSISI = [
   {
     id: 'docket-1',
     tabLabel: '01. Sarpras D-202',
+    tabShort: '01. Sarpras',
     biroTag: 'BSP • SARPRAS MERUYA',
     biroColor: 'border-amber-500 text-amber-900 bg-amber-50',
     noReg: 'UMB/DISP/2026/FAS-041',
@@ -144,6 +145,7 @@ const DOKUMEN_DISPOSISI = [
   {
     id: 'docket-2',
     tabLabel: '02. KRS Portal SIA',
+    tabShort: '02. KRS SIA',
     biroTag: 'BAP • PEMBELAJARAN',
     biroColor: 'border-sky-500 text-sky-900 bg-sky-50',
     noReg: 'UMB/DISP/2026/AKD-118',
@@ -161,6 +163,7 @@ const DOKUMEN_DISPOSISI = [
   {
     id: 'docket-3',
     tabLabel: '03. UKT Virtual Account',
+    tabShort: '03. UKT BAK',
     biroTag: 'BAK • KEUANGAN UMB',
     biroColor: 'border-emerald-500 text-emerald-900 bg-emerald-50',
     noReg: 'UMB/DISP/2026/KEU-062',
@@ -182,44 +185,45 @@ function HeroVisual() {
   const doc = DOKUMEN_DISPOSISI[activeTab];
 
   return (
-    <div className="relative mx-auto w-full max-w-[430px] sm:max-w-[460px] pt-4 pb-2">
+    <div className="relative mx-auto w-full max-w-[430px] sm:max-w-[460px] pt-4 pb-2 px-1 sm:px-0">
       {/* Tab Folder Fisik di Atas Dokumen */}
-      <div className="flex items-end gap-1.5 px-3 z-10 relative -mb-px">
+      <div className="flex items-end gap-1 sm:gap-1.5 px-1 sm:px-3 z-10 relative -mb-px overflow-x-auto no-scrollbar max-w-full">
         {DOKUMEN_DISPOSISI.map((item, idx) => (
           <button
             key={item.id}
             type="button"
             onClick={() => setActiveTab(idx)}
-            className={`px-3 py-1.5 rounded-t-xl text-[11px] font-heading font-bold transition-all border-t border-x cursor-pointer ${
+            className={`px-2.5 py-1.5 sm:px-3 sm:py-1.5 rounded-t-xl text-[10px] sm:text-[11px] font-heading font-bold transition-all border-t border-x cursor-pointer shrink-0 whitespace-nowrap ${
               activeTab === idx
                 ? 'bg-[#fdfcf9] text-brand-950 border-[#d8cfbe] shadow-xs translate-y-0 pb-2'
                 : 'bg-[#ece5d8] text-slate-600 hover:text-slate-900 border-[#ded6c7] hover:bg-[#e4dcce] translate-y-0.5'
             }`}
           >
-            {item.tabLabel}
+            <span className="sm:hidden">{item.tabShort || item.tabLabel}</span>
+            <span className="hidden sm:inline">{item.tabLabel}</span>
           </button>
         ))}
       </div>
 
       {/* Lembar Berkas Disposisi Utama (The Academic Docket Sheet) */}
-      <div className="relative rounded-2xl rounded-tl-none bg-[#fdfcf9] border border-[#d8cfbe] p-5 sm:p-6 shadow-[0_20px_45px_rgba(30,24,16,0.12)] space-y-4">
+      <div className="relative rounded-2xl rounded-tl-none bg-[#fdfcf9] border border-[#d8cfbe] p-4 sm:p-6 shadow-[0_20px_45px_rgba(30,24,16,0.12)] space-y-3.5 sm:space-y-4">
         {/* Klip Kertas Logam (Aksen Fisik Nyata) */}
-        <div className="absolute -top-3 left-6 w-4 h-9 rounded-full border-2 border-slate-400 bg-slate-200/40 shadow-xs pointer-events-none z-20"></div>
+        <div className="absolute -top-3 left-4 sm:left-6 w-4 h-9 rounded-full border-2 border-slate-400 bg-slate-200/40 shadow-xs pointer-events-none z-20"></div>
 
         {/* Header Lembar Disposisi Resmi */}
         <div className="border-b-2 border-slate-900 pb-3 space-y-1">
-          <div className="flex items-start justify-between gap-3">
-            <div className="flex items-center gap-2">
+          <div className="flex items-start justify-between gap-2 sm:gap-3">
+            <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
               <img
                 src="/logo.png"
                 alt="Logo UMB"
-                className="w-7 h-7 object-contain shrink-0"
+                className="w-6 h-6 sm:w-7 sm:h-7 object-contain shrink-0"
               />
-              <div>
-                <p className="font-heading font-extrabold text-[11px] tracking-tight text-slate-900 uppercase leading-none">
+              <div className="min-w-0">
+                <p className="font-heading font-extrabold text-[10px] sm:text-[11px] tracking-tight text-slate-900 uppercase leading-none truncate">
                   UNIVERSITAS MERCU BUANA
                 </p>
-                <p className="text-[9px] font-mono font-semibold text-slate-500 tracking-wider">
+                <p className="text-[8.5px] sm:text-[9px] font-mono font-semibold text-slate-500 tracking-wider truncate">
                   LEMBAR DISPOSISI TRIASE ASPIRASI KAMPUS
                 </p>
               </div>
@@ -227,8 +231,8 @@ function HeroVisual() {
 
             {/* Nomor Agenda Berkas */}
             <div className="text-right shrink-0">
-              <span className="font-mono text-[9px] font-bold text-slate-500 block">NO. AGENDA:</span>
-              <span className="font-mono text-[10px] font-extrabold text-brand-950 bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200">
+              <span className="font-mono text-[8.5px] sm:text-[9px] font-bold text-slate-500 block">NO. AGENDA:</span>
+              <span className="font-mono text-[9px] sm:text-[10px] font-extrabold text-brand-950 bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200">
                 {doc.noReg}
               </span>
             </div>
@@ -452,46 +456,47 @@ export default function Home() {
 
         <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 pb-16 sm:pt-5 sm:pb-20 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
           {/* Kolom Kiri: Pesan & CTA */}
-          <div className="lg:col-span-7 space-y-5">
+          <div className="lg:col-span-7 space-y-4 sm:space-y-5">
             {/* Pill Eyebrow Resmi UMB */}
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 border border-slate-200/90 shadow-2xs backdrop-blur-sm">
-              <span className="relative flex h-2 w-2">
+            <div className="inline-flex items-center gap-2 px-3 sm:px-3.5 py-1.5 rounded-full bg-white/90 border border-slate-200/90 shadow-2xs backdrop-blur-sm max-w-full">
+              <span className="relative flex h-2 w-2 shrink-0">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
               </span>
-              <span className="font-heading font-bold text-xs text-brand-950 tracking-tight">
-                Portal Aspirasi Mahasiswa • Universitas Mercu Buana
+              <span className="font-heading font-bold text-[11px] sm:text-xs text-brand-950 tracking-tight truncate">
+                <span className="hidden xs:inline">Portal Aspirasi Mahasiswa • Universitas Mercu Buana</span>
+                <span className="xs:hidden">Aspirasi Mahasiswa • UMB</span>
               </span>
             </div>
 
             {/* Headline Utama dengan Typewriter Animasi Dinamis (Zero Layout Shift) */}
-            <h1 className="font-heading text-4xl sm:text-5xl lg:text-[3.5rem] font-extrabold tracking-tight text-brand-950 leading-[1.18] flex flex-col items-start gap-1 sm:gap-1.5">
+            <h1 className="font-heading text-2xl xs:text-3xl sm:text-5xl lg:text-[3.5rem] font-extrabold tracking-tight text-brand-950 leading-[1.18] flex flex-col items-start gap-1 sm:gap-1.5">
               <span>Mercu Buana bisa lebih baik,</span>
-              <span className="relative inline-flex items-center -ml-2 sm:-ml-3 h-[1.25em]">
+              <span className="relative inline-flex items-center ml-0 sm:-ml-3 min-h-[1.25em] max-w-full">
                 {/* Background Pod Kuning Stabil */}
                 <span className="absolute inset-0 bg-amber-300 rounded-xl sm:rounded-2xl -z-0 shadow-xs"></span>
-                <span className="relative z-10 px-3 sm:px-4 py-0.5 text-brand-950 inline-flex items-center whitespace-nowrap leading-none select-none">
+                <span className="relative z-10 px-2.5 sm:px-4 py-0.5 text-brand-950 inline-flex items-center max-w-full leading-none select-none">
                   {/* Teks Terketik dengan Tipografi Editorial Serif Miring yang Berwibawa */}
-                  <span className="font-editorial-italic tracking-tight font-bold text-[0.93em] drop-shadow-[0_1px_1px_rgba(255,255,255,0.4)]">
+                  <span className="font-editorial-italic tracking-tight font-bold text-[0.88em] sm:text-[0.93em] drop-shadow-[0_1px_1px_rgba(255,255,255,0.4)] whitespace-nowrap overflow-hidden text-ellipsis">
                     {displayedText}
                   </span>
                   <span className="invisible w-0 overflow-hidden font-editorial-italic" aria-hidden="true">&#8203;M</span>
                   {/* Kursor Berkedip (Blinking Caret) */}
-                  <span className="inline-block w-[3px] h-[0.82em] bg-brand-950 ml-1.5 rounded-full typewriter-caret align-middle shrink-0" />
+                  <span className="inline-block w-[2.5px] sm:w-[3px] h-[0.82em] bg-brand-950 ml-1 sm:ml-1.5 rounded-full typewriter-caret align-middle shrink-0" />
                 </span>
               </span>
             </h1>
 
             {/* Paragraf Pengantar Kontekstual UMB */}
-            <p className="text-base sm:text-lg text-slate-700 leading-relaxed max-w-xl font-normal">
+            <p className="text-sm sm:text-lg text-slate-700 leading-relaxed max-w-xl font-normal">
               AC kelas Meruya mati, kendala KRS di portal SIA BAP, jadwal bentrok di BOP, atau validasi UKT BAK belum beres? Sampaikan langsung dengan bahasa santaimu. KARMA merapikan keluhan, menyamarkan identitasmu, dan mendisposisikannya ke biro UMB terkait.
             </p>
 
             {/* Tombol CTA Berpasangan */}
-            <div className="flex flex-col sm:flex-row gap-3.5 pt-1">
+            <div className="flex flex-col sm:flex-row gap-2.5 sm:gap-3.5 pt-1 w-full sm:w-auto">
               <Link
                 to="/kirim"
-                className="inline-flex justify-center items-center gap-2.5 px-6 py-3.5 rounded-xl bg-brand-900 hover:bg-brand-950 text-white font-heading font-bold text-sm transition-all duration-200 shadow-soft-md hover:shadow-soft-lg hover:-translate-y-0.5 group"
+                className="inline-flex justify-center items-center gap-2.5 px-6 py-3 sm:py-3.5 rounded-xl bg-brand-900 hover:bg-brand-950 text-white font-heading font-bold text-xs sm:text-sm transition-all duration-200 shadow-soft-md hover:shadow-soft-lg hover:-translate-y-0.5 group min-h-[44px]"
               >
                 <span>Tulis Aspirasi Mahasiswa</span>
                 <svg
@@ -506,16 +511,16 @@ export default function Home() {
               </Link>
               <Link
                 to="/status"
-                className="inline-flex justify-center items-center px-6 py-3.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 font-heading font-bold text-sm transition-all duration-200 border border-slate-300/90 shadow-2xs hover:shadow-xs"
+                className="inline-flex justify-center items-center px-6 py-3 sm:py-3.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 font-heading font-bold text-xs sm:text-sm transition-all duration-200 border border-slate-300/90 shadow-2xs hover:shadow-xs min-h-[44px]"
               >
                 Cek Kode Tiket UMB
               </Link>
             </div>
 
             {/* Baris Chip Contoh Cepat (Opsi B: Human-Crafted Horizontal Pills Berbasis Masalah Nyata UMB) */}
-            <div className="pt-2">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[11px] font-heading font-extrabold uppercase tracking-wider text-slate-400 shrink-0">
+            <div className="pt-1.5 sm:pt-2">
+              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                <span className="text-[10px] sm:text-[11px] font-heading font-extrabold uppercase tracking-wider text-slate-400 shrink-0">
                   Aspirasi Umum:
                 </span>
                 {[
@@ -527,12 +532,14 @@ export default function Home() {
                     key={idx}
                     to="/kirim"
                     state={{ prefillText: item.text }}
-                    className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs font-medium transition-all duration-200 shadow-2xs hover:shadow-xs hover:-translate-y-0.5 group ${item.bg}`}
+                    className={`inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-full border text-xs font-medium transition-all duration-200 shadow-2xs hover:shadow-xs hover:-translate-y-0.5 group max-w-full ${item.bg}`}
                     title="Klik untuk langsung coba menulis aspirasi ini di formulir"
                   >
-                    <span className="w-1.5 h-1.5 rounded-full bg-current opacity-70 group-hover:scale-125 transition-transform" />
-                    <span className="font-editorial-italic font-bold text-slate-900 text-xs tracking-tight">"{item.text}"</span>
-                    <span className="text-[10px] font-mono px-1.5 py-0.2 rounded-md bg-white/80 border border-black/5 opacity-80">
+                    <span className="w-1.5 h-1.5 rounded-full bg-current opacity-70 group-hover:scale-125 transition-transform shrink-0" />
+                    <span className="font-editorial-italic font-bold text-slate-900 text-[11px] sm:text-xs tracking-tight truncate max-w-[190px] xs:max-w-[240px] sm:max-w-none">
+                      "{item.text}"
+                    </span>
+                    <span className="text-[9px] sm:text-[10px] font-mono px-1.5 py-0.2 rounded-md bg-white/80 border border-black/5 opacity-80 shrink-0">
                       {item.tag}
                     </span>
                   </Link>
@@ -542,22 +549,22 @@ export default function Home() {
 
             {/* Unified Trust Bar (Menyatu Rapi, Bukan Kotak Terpisah yang Kaku) */}
             <div className="pt-1">
-              <div className="p-3 sm:p-3.5 rounded-2xl bg-white/85 border border-slate-200/80 shadow-soft-xs backdrop-blur-sm grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-100 gap-y-2 sm:gap-y-0">
+              <div className="p-2.5 sm:p-3.5 rounded-2xl bg-white/85 border border-slate-200/80 shadow-soft-xs backdrop-blur-sm grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-100 gap-y-2 sm:gap-y-0">
                 {[
                   { title: 'Bisa Anonim', desc: 'Identitas terlindungi', icon: 'M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z' },
                   { title: 'Tanpa Akun', desc: 'Cukup 8 kode tiket', icon: 'M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z' },
                   { title: 'Bahasa Bebas', desc: 'Slang & typo dipahami', icon: 'M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z' },
                   { title: 'Pasti Ditinjau', desc: 'Diverifikasi biro kampus', icon: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z' },
                 ].map((item, i) => (
-                  <div key={item.title} className={`flex items-center gap-2.5 ${i > 0 ? 'sm:pl-3.5' : ''} ${i % 2 === 1 ? 'pl-3 sm:pl-3.5' : ''}`}>
-                    <div className="w-7 h-7 rounded-lg bg-amber-50 border border-amber-200/70 flex items-center justify-center text-brand-950 shrink-0">
-                      <svg className="w-3.5 h-3.5 text-brand-900" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2">
+                  <div key={item.title} className={`flex items-center gap-2 sm:gap-2.5 ${i > 0 ? 'sm:pl-3.5' : ''} ${i % 2 === 1 ? 'pl-2.5 sm:pl-3.5' : ''}`}>
+                    <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-amber-50 border border-amber-200/70 flex items-center justify-center text-brand-950 shrink-0">
+                      <svg className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-brand-900" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2">
                         <path strokeLinecap="round" strokeLinejoin="round" d={item.icon} />
                       </svg>
                     </div>
                     <div>
-                      <p className="font-heading font-bold text-xs text-brand-950 leading-none">{item.title}</p>
-                      <p className="text-[10px] text-slate-500 mt-1 leading-none font-medium">{item.desc}</p>
+                      <p className="font-heading font-bold text-[11px] sm:text-xs text-brand-950 leading-none">{item.title}</p>
+                      <p className="text-[9.5px] sm:text-[10px] text-slate-500 mt-0.5 sm:mt-1 leading-none font-medium">{item.desc}</p>
                     </div>
                   </div>
                 ))}
@@ -833,9 +840,12 @@ export default function Home() {
 
           {/* Header & Title */}
           <div className="relative z-10 max-w-2xl mx-auto space-y-4">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#d6aa55]/10 border border-[#d6aa55]/30 text-[#d6aa55] font-mono text-[9px] sm:text-[10px] font-bold tracking-widest uppercase shadow-[0_2px_12px_rgba(214,170,85,0.1)]">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              KANAL PRIVASI &amp; KESELAMATAN JIWA • SATGAS PPKS UMB
+            <div className="inline-flex items-center gap-2 px-3 sm:px-4 py-1.5 rounded-full bg-[#d6aa55]/10 border border-[#d6aa55]/30 text-[#d6aa55] font-mono text-[9px] sm:text-[10px] font-bold tracking-widest uppercase shadow-[0_2px_12px_rgba(214,170,85,0.1)] max-w-full">
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+              <span className="truncate">
+                <span className="hidden xs:inline">KANAL PRIVASI &amp; KESELAMATAN JIWA • SATGAS PPKS UMB</span>
+                <span className="xs:hidden">PRIVASI &amp; KESELAMATAN • SATGAS PPKS</span>
+              </span>
             </div>
 
             <h2 className="font-heading text-2xl sm:text-3xl lg:text-[2.5rem] font-black text-white tracking-tight leading-[1.2]">

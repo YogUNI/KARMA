@@ -172,7 +172,7 @@ export default function Kirim() {
             </div>
 
             {/* Kartu Formulir Pengiriman */}
-            <Card className="p-5 sm:p-6 space-y-6">
+            <Card className="p-4 sm:p-6 space-y-5 sm:space-y-6">
               <form onSubmit={handleSubmit} className="space-y-6">
                 <div className="space-y-2">
                   <Textarea
@@ -285,7 +285,7 @@ export default function Kirim() {
                   </h3>
                 </div>
                 <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-brand-50 text-brand-900 border border-brand-200">
-                  7 Biro UMB
+                  11 Unit Biro UMB
                 </span>
               </div>
 
