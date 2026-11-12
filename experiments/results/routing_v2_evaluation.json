@@ -1,74 +1,268 @@
 {
-  "benchmark_name": "KARMA UMB 7-Biro Routing & Core Subject Ground Truth",
-  "total_corpus_size": 7350,
-  "total_biros": 7,
-  "biro_distribution": {
-    "BAK": 1050,
-    "BAP": 1050,
-    "BIMA": 1050,
-    "BPM": 1050,
-    "BSP": 1050,
-    "BTI": 1050,
-    "PPKS": 1050
+  "ground_truth": {
+    "benchmark_name": "KARMA UMB 11-Biro Routing & Core Subject Ground Truth",
+    "benchmark_version": "v2.0 (Massive 44.550 Corpus)",
+    "evaluation_timestamp": "2026-11-12 12:03:35",
+    "total_corpus_size": 44550,
+    "total_biros": 11,
+    "is_stratified_balanced": true,
+    "samples_per_biro": 4050,
+    "biro_distribution": {
+      "BAK": 4050,
+      "BAP": 4050,
+      "BIMA": 4050,
+      "BKP": 4050,
+      "BPM": 4050,
+      "BSP": 4050,
+      "BTI": 4050,
+      "HUMAS": 4050,
+      "PERPUS": 4050,
+      "PPKS": 4050,
+      "ULT": 4050
+    },
+    "priority_distribution": {
+      "Rendah": 5356,
+      "Sedang": 22791,
+      "Tinggi": 16403
+    },
+    "emotion_distribution": {
+      "berharap": 681,
+      "berharap_butuh_bantuan": 325,
+      "berharap_kesal": 199,
+      "berharap_positif": 346,
+      "bertanya_berharap": 228,
+      "bertanya_butuh_bantuan": 240,
+      "bertanya_santun": 2737,
+      "bingung": 627,
+      "bingung_berharap": 233,
+      "bingung_cemas": 244,
+      "bingung_kecewa": 1058,
+      "bingung_kesal": 952,
+      "bingung_khawatir": 444,
+      "bingung_lelah": 148,
+      "bingung_menunggu": 411,
+      "bingung_panik": 327,
+      "cemas": 1572,
+      "cemas_berharap": 695,
+      "cemas_bingung": 120,
+      "cemas_kaget": 210,
+      "cemas_kesal": 174,
+      "cemas_menunggu": 417,
+      "cemas_panik": 392,
+      "cemas_takut": 452,
+      "cemas_tertekan": 46,
+      "depresi_putus_asa": 236,
+      "depresi_tertekan": 666,
+      "frustrasi": 982,
+      "frustrasi_keberatan": 266,
+      "gerah_kecewa": 150,
+      "jenuh_keberatan": 201,
+      "jijik": 125,
+      "jijik_cemas": 125,
+      "jijik_kecewa": 179,
+      "kaget_cemas": 90,
+      "kaget_kecewa": 324,
+      "kaget_marah": 96,
+      "keberatan_bingung": 194,
+      "kecewa": 1960,
+      "kecewa_berharap": 667,
+      "kecewa_bingung": 505,
+      "kecewa_cemas": 653,
+      "kecewa_frustrasi": 179,
+      "kecewa_kaget": 132,
+      "kecewa_kesal": 1908,
+      "kecewa_marah": 366,
+      "kecewa_menunggu": 2196,
+      "kecewa_panik": 324,
+      "kecewa_pesimis": 176,
+      "kecewa_skeptis": 403,
+      "kecewa_tertekan": 241,
+      "kesal": 1418,
+      "kesal_bingung": 223,
+      "kesal_frustrasi": 411,
+      "kesal_kecewa": 207,
+      "kesal_lelah": 734,
+      "kesal_marah": 256,
+      "kesal_menunggu": 342,
+      "khawatir": 175,
+      "khawatir_bingung": 194,
+      "khawatir_kecewa": 149,
+      "lelah": 210,
+      "marah": 125,
+      "marah_frustrasi": 544,
+      "marah_kecewa": 661,
+      "marah_panik": 273,
+      "marah_putusasa": 175,
+      "marah_takut": 153,
+      "marah_tertekan": 639,
+      "menunggu_berharap": 1217,
+      "panik": 340,
+      "panik_berharap": 142,
+      "panik_cemas": 3779,
+      "panik_histeris": 140,
+      "panik_kaget": 328,
+      "panik_kecewa": 139,
+      "panik_kesal": 1022,
+      "panik_marah": 949,
+      "penasaran": 299,
+      "ragu_cemas": 182,
+      "skeptis_kecewa": 212,
+      "takut_cemas": 420,
+      "takut_terancam": 27,
+      "takut_trauma": 125,
+      "terancam_takut": 321,
+      "terganggu": 557,
+      "tertekan_takut": 18,
+      "tidak_nyaman": 200,
+      "trauma_marah": 36,
+      "trauma_takut": 586
+    },
+    "linguistic_styles_covered": 6,
+    "style_distribution": {
+      "campur_kode": 7380,
+      "curhat_panjang": 7338,
+      "formal_santun": 7253,
+      "sarkasme": 7561,
+      "slang_jakarta": 7508,
+      "typo_singkatan": 7510
+    },
+    "sensitive_cases_count": 4111,
+    "evidence_exact_match_rate_raw": 1.0,
+    "evidence_exact_match_rate_masked": 1.0,
+    "core_subject_metrics": {
+      "coverage_rate": 1.0,
+      "average_character_length": 99.08,
+      "average_word_count": 13.21,
+      "average_raw_length": 225.94,
+      "density_ratio": 0.4385,
+      "description": "Rasio kompresi ekstraksi 1 kalimat inti masalah terhadap teks keluhan mentah bertele-tele"
+    },
+    "per_biro_summary": [
+      {
+        "biro": "BAK",
+        "filename": "dataset_bak_keuangan.csv",
+        "total_samples": 4050,
+        "evidence_match_raw_rate": 1.0,
+        "evidence_match_masked_rate": 1.0,
+        "core_subject_coverage": 1.0,
+        "full_name": "Biro Administrasi Keuangan (SPP/UKT, Cicilan, Virtual Account)"
+      },
+      {
+        "biro": "BAP",
+        "filename": "dataset_bap_akademik.csv",
+        "total_samples": 4050,
+        "evidence_match_raw_rate": 1.0,
+        "evidence_match_masked_rate": 1.0,
+        "core_subject_coverage": 1.0,
+        "full_name": "Biro Administrasi Pembelajaran (KRS, Jadwal Kuliah, KHS, Nilai, Transkrip)"
+      },
+      {
+        "biro": "BIMA",
+        "filename": "dataset_bima_kemahasiswaan.csv",
+        "total_samples": 4050,
+        "evidence_match_raw_rate": 1.0,
+        "evidence_match_masked_rate": 1.0,
+        "core_subject_coverage": 1.0,
+        "full_name": "Direktorat Kemahasiswaan & Prestasi (Beasiswa, Ormawa, Lomba, SKP)"
+      },
+      {
+        "biro": "BKP",
+        "filename": "dataset_bkp_evaluasi.csv",
+        "total_samples": 4050,
+        "evidence_match_raw_rate": 1.0,
+        "evidence_match_masked_rate": 1.0,
+        "core_subject_coverage": 1.0,
+        "full_name": "Biro Kepuasan Pengguna & Kerjasama (Survei Mutu, Evaluasi Layanan Civitas)"
+      },
+      {
+        "biro": "BPM",
+        "filename": "dataset_bpm_mutudosen.csv",
+        "total_samples": 4050,
+        "evidence_match_raw_rate": 1.0,
+        "evidence_match_masked_rate": 1.0,
+        "core_subject_coverage": 1.0,
+        "full_name": "Biro Penjaminan Mutu (Kinerja Dosen, Standar RPS, Evaluasi Pembelajaran)"
+      },
+      {
+        "biro": "BSP",
+        "filename": "dataset_bsp_sarpras.csv",
+        "total_samples": 4050,
+        "evidence_match_raw_rate": 1.0,
+        "evidence_match_masked_rate": 1.0,
+        "core_subject_coverage": 1.0,
+        "full_name": "Biro Sarana dan Prasarana (AC, Lift, Toilet, Parkir, Fasilitas Fisik)"
+      },
+      {
+        "biro": "BTI",
+        "filename": "dataset_bti_teknologi.csv",
+        "total_samples": 4050,
+        "evidence_match_raw_rate": 1.0,
+        "evidence_match_masked_rate": 1.0,
+        "core_subject_coverage": 1.0,
+        "full_name": "Biro Teknologi Informasi (Wi-Fi, Portal SIA, E-Learning, Akun SSO)"
+      },
+      {
+        "biro": "HUMAS",
+        "filename": "dataset_humas_informasi.csv",
+        "total_samples": 4050,
+        "evidence_match_raw_rate": 1.0,
+        "evidence_match_masked_rate": 1.0,
+        "core_subject_coverage": 1.0,
+        "full_name": "Biro Hubungan Masyarakat & Promosi Kampus (Informasi Publik, PMB, Medsos)"
+      },
+      {
+        "biro": "PERPUS",
+        "filename": "dataset_perpustakaan_riset.csv",
+        "total_samples": 4050,
+        "evidence_match_raw_rate": 1.0,
+        "evidence_match_masked_rate": 1.0,
+        "core_subject_coverage": 1.0,
+        "full_name": "Perpustakaan Universitas (Peminjaman Buku, Turnitin, E-Journal, Bebas Pustaka)"
+      },
+      {
+        "biro": "PPKS",
+        "filename": "dataset_ppks_satgas.csv",
+        "total_samples": 4050,
+        "evidence_match_raw_rate": 1.0,
+        "evidence_match_masked_rate": 1.0,
+        "core_subject_coverage": 1.0,
+        "full_name": "Satgas Pencegahan & Penanganan Kekerasan Seksual (Konseling, Perlindungan)"
+      },
+      {
+        "biro": "ULT",
+        "filename": "dataset_ult_layanan.csv",
+        "total_samples": 4050,
+        "evidence_match_raw_rate": 1.0,
+        "evidence_match_masked_rate": 1.0,
+        "core_subject_coverage": 1.0,
+        "full_name": "Unit Layanan Terpadu (Legalisir Ijazah, Surat Keterangan Aktif, Gedung D)"
+      }
+    ],
+    "academic_conclusion": "Dataset 11 biro resmi UMB (44,550 sampel, 4.050 data/biro terstratifikasi sempurna) memiliki 100% konsistensi ground truth biro target, 100% verifikasi otentisitas kutipan bukti (evidence span) pada teks mentah maupun tersamar, dan cakupan ekstraksi inti masalah (core subject) 1 kalimat padat (rata-rata 13.2 kata / 99.1 karakter) yang memadatkan teks mahasiswa dengan rasio kompresi 43.9%."
   },
-  "priority_distribution": {
-    "Tinggi": 4013,
-    "Sedang": 2415,
-    "Rendah": 922
-  },
-  "linguistic_styles_covered": 5,
-  "style_distribution": {
-    "formal_santun": 1655,
-    "slang_jakarta": 2194,
-    "typo_singkatan": 3212,
-    "sarkasme": 242,
-    "campur_kode": 47
-  },
-  "evidence_exact_match_rate": 1.0,
-  "core_subject_coverage": 1.0,
-  "per_biro_summary": [
-    {
-      "biro": "BAK",
-      "filename": "dataset_bak_keuangan.csv",
-      "total_samples": 1050,
-      "evidence_match_rate": 1.0
+  "validation": {
+    "val_samples_total": 6682,
+    "val_biro_distribution": {
+      "HUMAS": 608,
+      "PPKS": 608,
+      "ULT": 608,
+      "PERPUS": 608,
+      "BTI": 608,
+      "BIMA": 607,
+      "BSP": 607,
+      "BKP": 607,
+      "BPM": 607,
+      "BAP": 607,
+      "BAK": 607
     },
-    {
-      "biro": "BAP",
-      "filename": "dataset_bap_akademik.csv",
-      "total_samples": 1050,
-      "evidence_match_rate": 1.0
+    "val_style_distribution": {
+      "sarkasme": 1134,
+      "typo_singkatan": 1128,
+      "slang_jakarta": 1127,
+      "campur_kode": 1105,
+      "curhat_panjang": 1100,
+      "formal_santun": 1088
     },
-    {
-      "biro": "BIMA",
-      "filename": "dataset_bima_kemahasiswaan.csv",
-      "total_samples": 1050,
-      "evidence_match_rate": 1.0
-    },
-    {
-      "biro": "BPM",
-      "filename": "dataset_bpm_mutudosen.csv",
-      "total_samples": 1050,
-      "evidence_match_rate": 1.0
-    },
-    {
-      "biro": "BSP",
-      "filename": "dataset_bsp_sarpras.csv",
-      "total_samples": 1050,
-      "evidence_match_rate": 1.0
-    },
-    {
-      "biro": "BTI",
-      "filename": "dataset_bti_teknologi.csv",
-      "total_samples": 1050,
-      "evidence_match_rate": 1.0
-    },
-    {
-      "biro": "PPKS",
-      "filename": "dataset_ppks_satgas.csv",
-      "total_samples": 1050,
-      "evidence_match_rate": 1.0
-    }
-  ],
-  "academic_conclusion": "Dataset 7 biro UMB (7.350 sampel) memiliki 100% konsistensi ground truth biro target, 100% verifikasi otentisitas kutipan bukti (evidence span), dan cakupan ekstraksi inti masalah (core subject) 1 kalimat padat untuk seluruh kategori biro kampus."
+    "model_benchmarks": {}
+  }
 }

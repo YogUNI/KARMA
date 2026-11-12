@@ -9,7 +9,22 @@
 - Dokumen rencana master step-by-step: `docs/22_MASTER_DEVELOPMENT_PLAN.md` (Step 1 s/d Step 37 Lengkap Selesai 100%; Seluruh Fase Inti, Operasional, RAG SOP, dan UI Evaluasi Riset NLP Tuntas)
 - Tugas sedang dikerjakan: Penerapan Arsitektur Produksi Two-Tier Hybrid Triage Engine & Enterprise-Grade Resilient RAG SOP Engine (Selesai 100%).
 - Selesai baru saja:
-  0. **Pematangan Step 3 (Integrasi Model Lokal Fine-Tuned IndoBERT Base 124M & Dual-Model Consensus ke Analyzer & Fallback)**:
+  0. **Pematangan Step 4 (Pembaruan Benchmark Evaluasi Ilmiah Routing 11 Unit Biro & Ground Truth 44.550 Korpus UMB)**:
+     - **Peningkatan Kapabilitas di `ml/eval/eval_biro_routing.py`:**
+       * Memperluas cakupan evaluasi dari 7 biro lama (7.350 data) menjadi seluruh **11 Biro Resmi UMB (44.550 total baris berlabel terstratifikasi sempurna, 4.050/biro)**.
+       * Pemetaan otomatis penamaan dataset biro (`dataset_*_*.csv`) ke kode biro standar (`BAK`, `BAP`, `BIMA`, `BKP`, `BPM`, `BSP`, `BTI`, `HUMAS`, `PERPUS`, `PPKS`, `ULT`).
+       * Verifikasi otentisitas kutipan bukti (*evidence span exact match verification*) mencapai **100.00%** (44.550/44.550) pada teks mentah (`text_raw`) maupun teks tersamar (`text_masked`).
+       * Verifikasi kelayakan ekstraksi inti masalah (*core subject*) 1 kalimat padat mencapai **100.00%** dengan rata-rata 13.2 kata (99.1 karakter) dan rasio kompresi 43.85% terhadap narasi bertele-tele.
+       * Perhitungan distribusi 6 ragam bahasa mahasiswa (`slang_jakarta`, `typo_singkatan`, `formal_santun`, `sarkasme`, `campur_kode`, `curhat_panjang`), 3 tingkat prioritas (`Tinggi`, `Sedang`, `Rendah`), dan 4.111 kasus sensitif PPKS.
+       * Dukungan evaluasi multi-model pada subset validasi resmi (`val.csv`, 6.682 baris) tanpa menyentuh data uji (Zero Test Leakage / Aturan Wajib #1 & #2).
+     - **Publikasi Hasil Laporan Resmi Ilmiah:**
+       * Menyimpan artefak JSON terstruktur: `experiments/results/routing_v2_evaluation.json`.
+       * Menghasilkan laporan Markdown publikasi berstandar akademis: `experiments/results/routing_v2_summary.md`.
+     - **Verifikasi Pengujian Unit:**
+       * Dibuat test suite baru `backend/tests/test_step4_routing_eval.py` dengan 4 pengujian komprehensif: 4/4 Lulus 100% (PASSED).
+       * Seluruh 19 pengujian bertahap (`test_step2`, `test_step3`, `test_step4`) lulus 100% (PASSED).
+       * Linter `ruff check` dan `ruff format` 100% bersih (0 error).
+  1. **Pematangan Step 3 (Integrasi Model Lokal Fine-Tuned IndoBERT Base 124M & Dual-Model Consensus ke Analyzer & Fallback)**:
      - **Integrasi IndoBERT Predictor di `backend/app/services/analyzer.py`:**
        * Engine inferensi berkecepatan tinggi berbasis model lokal fine-tuned IndoBERT Base (`ml/indobert/weights/best_model` 497MB safetensors) yang berjalan langsung pada hardware lokal (NVIDIA GeForce RTX 4060 GPU / CPU).
        * Caching Singleton Memori (`get_indobert_predictor`, `set_indobert_predictor`) dengan `disable_auto_load=True` untuk pengujian kilat tanpa overhead loading bobot berulang.
