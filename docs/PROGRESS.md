@@ -9,7 +9,17 @@
 - Dokumen rencana master step-by-step: `docs/22_MASTER_DEVELOPMENT_PLAN.md` (Step 1 s/d Step 37 Lengkap Selesai 100%; Seluruh Fase Inti, Operasional, RAG SOP, dan UI Evaluasi Riset NLP Tuntas)
 - Tugas sedang dikerjakan: Penerapan Arsitektur Produksi Two-Tier Hybrid Triage Engine & Enterprise-Grade Resilient RAG SOP Engine (Selesai 100%).
 - Selesai baru saja:
-  0. **Pematangan Step 5 (Standardisasi Port 8001/8000, Resiliensi Koneksi PostgreSQL, & Sinkronisasi Proxy Vite)**:
+  0. **Pematangan Step 6 (Pembersihan Dead Code & Higienitas Frontend Production-Ready)**:
+     - **Audit & Eliminasi Dead Code Frontend:**
+       * Menghapus komponen `frontend/src/components/TicketBadge.jsx` yang sudah usang dan tidak direferensikan lagi oleh halaman manapun (telah digantikan oleh modul tanda terima tiket interaktif pada `Sukses.jsx` dan `Status.jsx`).
+       * Menghapus aset boilerplate starter yang tidak terpakai: `frontend/src/assets/typescript.svg`, `frontend/src/assets/vite.svg`, dan `frontend/src/assets/hero.png`.
+       * Mengaudit seluruh 13 halaman (`Home`, `Kirim`, `Sukses`, `Status`, `AdminLogin`, `Inbox`, `Detail`, `Dashboard`, `Clusters`, `Operations`, `ModelEvaluation`, `NotFound`, `Maintenance`) dan memastikan 100% rute serta komponen terhubung tanpa missing imports.
+     - **Verifikasi Pengujian & Keutuhan Sistem:**
+       * Menjalankan seluruh 31 tes frontend Vitest (`npm test`): **100% Lulus (6/6 test files passed)** dalam 13.06 detik.
+       * Menjalankan build bundle produksi Vite (`npm run build`): **100% Berhasil** dalam 8.86 detik.
+       * Menjalankan pengujian backend regresi komprehensif (`test_step5_db_resilience.py`, `test_step4_routing_eval.py`, `test_step2_lexicon_integration.py`): **100% Lulus (14/14 tests passed)** dalam 15.77 detik.
+       * Linter `ruff check backend/app` 100% bersih (0 error).
+  1. **Pematangan Step 5 (Standardisasi Port 8001/8000, Resiliensi Koneksi PostgreSQL, & Sinkronisasi Proxy Vite)**:
      - **Standardisasi Port & Solusi IPv6 Windows pada Vite Proxy (`frontend/vite.config.js`):**
        * Menghilangkan TCP proxy timeout akibat resolusi dual-stack IPv6 `localhost` (`::1`) pada Node.js 18+ di Windows 11 dengan beralih ke IPv4 eksplisit: `target: process.env.VITE_BACKEND_URL || 'http://127.0.0.1:8001'`.
        * Menambahkan listener `proxy.on('error', ...)` yang merespons HTTP 503 berformat JSON terstruktur (`code: 'BACKEND_OFFLINE'`) jika server Uvicorn belum berjalan.
