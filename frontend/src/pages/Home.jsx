@@ -546,48 +546,8 @@ export default function Home() {
               </span>
             </div>
 
-            {/* Baris Chip Contoh Cepat: Swipeable Horizontal Rail di Mobile */}
-            <div className="pt-1 sm:pt-2 space-y-1.5">
-              <div className="flex items-center justify-between">
-                <span className="text-[10px] sm:text-[11px] font-heading font-extrabold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
-                  Contoh Aspirasi Mahasiswa:
-                </span>
-                <span className="text-[9.5px] text-slate-400 font-mono sm:hidden flex items-center gap-1">
-                  <span>Geser</span>
-                  <span>→</span>
-                </span>
-              </div>
-
-              {/* Horizontal Scroll Rail */}
-              <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 -mx-4 px-4 sm:mx-0 sm:px-0 scroll-smooth">
-                {[
-                  { text: 'AC ruang D-202 Meruya mati pas perkuliahan', tag: 'BSP (Sarpras)', icon: '❄️', bg: 'bg-amber-50/90 hover:bg-amber-100 text-amber-950 border-amber-200/90' },
-                  { text: 'KRS error di portal SIA UMB jadwal bentrok', tag: 'BAP (Akademik)', icon: '📚', bg: 'bg-sky-50/90 hover:bg-sky-100 text-sky-950 border-sky-200/90' },
-                  { text: 'Validasi bayar UKT virtual account BAK belum update', tag: 'BAK (Keuangan)', icon: '💳', bg: 'bg-emerald-50/90 hover:bg-emerald-100 text-emerald-950 border-emerald-200/90' },
-                  { text: 'WiFi kampus Gedung Menara Tower tidak connect', tag: 'BTI (Jaringan)', icon: '📶', bg: 'bg-cyan-50/90 hover:bg-cyan-100 text-cyan-950 border-cyan-200/90' },
-                ].map((item, idx) => (
-                  <Link
-                    key={idx}
-                    to="/kirim"
-                    state={{ prefillText: item.text }}
-                    className={`shrink-0 inline-flex items-center gap-1.5 sm:gap-2 px-3 py-2 rounded-xl border text-xs font-medium transition-all duration-200 shadow-2xs hover:shadow-xs active:scale-[0.97] group ${item.bg}`}
-                    title="Klik untuk langsung coba menulis aspirasi ini di formulir"
-                  >
-                    <span className="text-xs">{item.icon}</span>
-                    <span className="font-editorial-italic font-bold text-slate-900 text-[11px] sm:text-xs tracking-tight whitespace-nowrap">
-                      "{item.text}"
-                    </span>
-                    <span className="text-[9px] sm:text-[10px] font-mono px-1.5 py-0.5 rounded-md bg-white/90 border border-black/5 font-semibold shrink-0">
-                      {item.tag}
-                    </span>
-                  </Link>
-                ))}
-              </div>
-            </div>
-
             {/* Unified Trust Bar (Menyatu Rapi, Bukan Kotak Terpisah yang Kaku) */}
-            <div className="pt-1">
+            <div className="pt-2 sm:pt-3">
               <div className="p-2.5 sm:p-3.5 rounded-2xl bg-white/85 border border-slate-200/80 shadow-soft-xs backdrop-blur-sm grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-100 gap-y-2 sm:gap-y-0">
                 {[
                   { title: 'Bisa Anonim', desc: 'Identitas terlindungi', icon: 'M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z' },

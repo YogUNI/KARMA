@@ -9,7 +9,16 @@
 - Dokumen rencana master step-by-step: `docs/22_MASTER_DEVELOPMENT_PLAN.md` (Step 1 s/d Step 37 Lengkap Selesai 100%; Seluruh Fase Inti, Operasional, RAG SOP, dan UI Evaluasi Riset NLP Tuntas)
 - Tugas sedang dikerjakan: Penerapan Arsitektur Produksi Two-Tier Hybrid Triage Engine & Enterprise-Grade Resilient RAG SOP Engine (Selesai 100%).
 - Selesai baru saja:
-  0. **Pematangan Antarmuka Seluler Premium (App-Like Mobile UI/UX Overhaul & Ergonomic Mobile Dock)**:
+  0. **Pembersihan Hero Section & Eliminasi Scrollbar Horizontal (`Home.jsx` & `styles/index.css`)**:
+     - **Eliminasi Block "Contoh Aspirasi Mahasiswa" di Hero:**
+       * Menghapus seluruh baris chip contoh aspirasi pada landing page yang memicu scrollbar horizontal abu-abu kaku (`◀ ▬▬▬▬ ▶`) di browser desktop/mobile dan mengacaukan visual hero.
+       * Merapikan ritme visual antara tombol CTA utama, Mobile Live Pod, dan Trust Bar 4 pilar (`pt-2 sm:pt-3`) sehingga tampilan hero langsung fokus, elegan, dan bersih.
+     - **Definisi Utilitas `.no-scrollbar` Cross-Browser (`styles/index.css`):**
+       * Menambahkan aturan CSS lengkap untuk Chrome, Safari, Firefox, dan Edge (`::-webkit-scrollbar { display: none }`, `-ms-overflow-style: none`, `scrollbar-width: none`) untuk mencegah scrollbar bawaan sistem muncul pada kontainer horizontal scroll.
+     - **Verifikasi Pengujian & Keutuhan:**
+       * Seluruh 31 tes frontend Vitest (`npm test -- --run`): **100% Lulus (6/6 test files passed)**.
+       * Build produksi frontend Vite (`npm run build`): **100% Berhasil** dalam 10.68 detik.
+  1. **Pematangan Antarmuka Seluler Premium (App-Like Mobile UI/UX Overhaul & Ergonomic Mobile Dock)**:
      - **Fase 1: First-Fold Hero Visual Hook & Typewriter Fit (`Home.jsx`):**
        * Mengganti paragraf panjang pada layar mobile menjadi 2 baris ringkas kontekstual UMB.
        * Menambahkan *Live Triase Status Pod* (`sm:hidden p-3 rounded-2xl bg-white/95 border border-slate-200/90`) dengan live pulsing online indicator (11 Biro • SLA < 1 Jam • Anonim).

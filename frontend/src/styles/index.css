@@ -55,6 +55,15 @@ body {
   border: 1px solid rgba(226, 232, 240, 0.8);
 }
 
+/* Utilitas Hide Scrollbar (Cross-browser: Chrome, Safari, Firefox, Edge) */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
 /* Water Splash Droplets Animation Realistis & Halus */
 @keyframes waterSplashArc {
   0% {
