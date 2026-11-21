@@ -82,7 +82,7 @@ SUSUN NASKAH LENGKAP DENGAN STRUKTUR BERIKUT:
    3.2 Taksonomi Wewenang 11 Unit Biro Resmi Kampus UMB (Tampilkan tabel lengkap 11 biro beserta lingkup tugas).
    3.3 Penyerapan Kamus Leksikon Otentik Lukman (200+ singkatan, slang Jaksel, dan leksikon sensitif PPKS).
    3.4 Manajemen Dataset Masif 44.550 Baris: Stratified Data Split 70-15-15 & Integritas Segel Kriptografis SHA-256 (ADR-007).
-   3.5 Gateway Sanitasi Data Publik & Publikasi Sains Terbuka (Hugging Face, GitHub, Kaggle).
+   3.5 Gateway Sanitasi Data Publik & Publikasi Sains Terbuka (Jelaskan secara eksplisit bahwa tim peneliti—Yoga, Haikal, dan Lukman—merilis dataset 44.550 baris ini secara terbuka untuk komunitas riset NLP di 3 platform global: Hugging Face [YogaSWD/indonesian-campus-complaints], GitHub [YogUNI/indonesian-campus-complaints], dan Kaggle [yogagustirachmadi/indonesian-campus-complaints] lengkap dengan sanitasi Zero-PII dan sterilisasi PPKS).
    3.6 Desain Pelatihan Fine-Tuning IndoBERT pada Hardware GPU NVIDIA RTX 4060 Lokal (Hyperparameter, optimizer AdamW, linear scheduler, mixed precision FP16).
    3.7 Desain Bank Pengetahuan 10 SOP Kampus & Mesin Vektor Semantik RAG.
    3.8 Desain Arsitektur Sistem Hibrida 3-Tier KARMA (Sertakan diagram arsitektur sistem yang menghubungkan Tier 1 IndoBERT, Tier 2 RAG, Tier 3 LLM, Backend FastAPI, Basis Data PostgreSQL, dan Frontend React).

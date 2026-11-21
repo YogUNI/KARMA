@@ -62,10 +62,16 @@ Setiap penambahan fitur atau model wajib memenuhi kriteria gerbang kualitas (*Qu
   - Pemetaan wewenang resmi 11 unit/biro Universitas Mercu Buana.
   - Penyusunan kamus leksikon slang, singkatan chat, dan leksikon sensitif PPKS oleh Lukman.
   - Perancangan skema basis data PostgreSQL (`users`, `complaints`, `replies`, `audit_logs`) oleh Yoga.
-* **Sprint 2 — Sintesis & Kurasi Dataset 44.550 Baris (Minggu 3–4):**
+* **Sprint 2 — Sintesis & Kurasi Dataset 44.550 Baris serta Rilis Open Science Tri-Platform (Minggu 3–4):**
   - Pembangunan dataset masif 44.550 baris berimbang 11 biro UMB oleh Haikal.
   - Penerapan *Stratified Split* 70-15-15 dan penyegelan kriptografis SHA-256.
-  - Sinkronisasi sanitasi data publik ke Hugging Face, GitHub, dan Kaggle.
+  - **Inisiatif Rilis Dataset Bersama Tim (Yoga, Haikal, Lukman):**
+    * Haikal memastikan keseimbangan kelas dan integritas split dataset.
+    * Lukman merumuskan aturan penyaringan privasi *Zero-PII* dan sterilisasi narasi trauma PPKS.
+    * Yoga membangun pipeline otomasi sinkronisasi (`sync_dataset_repo.py` & `sync_kaggle.py`) dan mempublikasikannya secara resmi ke 3 platform global:
+      1. **Hugging Face Datasets:** [`YogaSWD/indonesian-campus-complaints`](https://huggingface.co/datasets/YogaSWD/indonesian-campus-complaints)
+      2. **GitHub Open Dataset:** [`YogUNI/indonesian-campus-complaints`](https://github.com/YogUNI/indonesian-campus-complaints)
+      3. **Kaggle Datasets:** [`yogagustirachmadi/indonesian-campus-complaints`](https://www.kaggle.com/datasets/yogagustirachmadi/indonesian-campus-complaints)
 * **Sprint 3 — Eksperimen Baseline ML & Fine-Tuning IndoBERT (Minggu 5–6):**
   - Pelatihan Classical ML Baseline (TF-IDF + LinearSVC) oleh Haikal.
   - Supervised Fine-Tuning model lokal IndoBERT Base 124M pada GPU NVIDIA RTX 4060 selama 4 epoch hingga mencapai akurasi 100% dan Macro-F1 100%.

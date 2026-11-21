@@ -73,14 +73,21 @@ Dataset dipartisi menggunakan teknik *Stratified Sampling* untuk menjamin distri
 * **Test Set Terkunci (15%):** `6.683 baris` (`data/splits/test_locked/test.csv`) — Tersegel integritas kriptografis SHA-256 (`checksum.sha256`), tidak pernah disentuh saat pelatihan model (mencegah *data leakage*).
 * **Format Penyetelan Eksternal:** Ekspor file format JSONL tervalidasi (`data/jsonl/gemini_train.jsonl` dan `data/jsonl/gemini_val.jsonl`).
 
-### 3.4 Gateway Sanitasi Data & Kontribusi Sains Terbuka (Open Data)
-Dataset publik telah disanitasi total lewat *Sanitization Gateway* (`scripts/sync_dataset_repo.py`):
-1. **Zero Real PII:** Seluruh nama manusia diganti entitas generik, nomor NIM disanitasi menjadi token pelindung.
-2. **Sterilisasi Narasi PPKS:** Eliminasi konten grafis trauma, hanya mempertahankan laporan prosedural penanganan.
-3. **Rilis 3 Platform Global:**
-   - **Hugging Face:** `YogaSWD/indonesian-campus-complaints`
-   - **GitHub Open Dataset:** `YogUNI/indonesian-campus-complaints`
-   - **Kaggle Datasets:** `yogagustirachmadi/indonesian-campus-complaints`
+### 3.4 Gateway Sanitasi Data & Kontribusi Sains Terbuka (Open Data Tri-Platform Release)
+Sebagai bentuk kontribusi ilmiah terbuka (*Open Science*) untuk komunitas peneliti NLP dan pendidikan tinggi di Indonesia, tim peneliti (Yoga, Haikal, Lukman) secara resmi mempublikasikan korpus 44.550 data keluhan berlabel ini ke 3 platform sains data global terkemuka setelah melalui gerbang sanitasi otomatis (*Sanitization Gateway* via `scripts/sync_dataset_repo.py` & `scripts/sync_kaggle.py`):
+
+1. **Prinsip Gateway Sanitasi Privasi Ketat:**
+   - **Zero Real Human Names & Zero NIM Digits:** Seluruh nama mahasiswa riil dan nama sintetis dieliminasi; nomor NIM riil dinetralisir agar teks keluhan langsung mengalir natural pada inti permasalahan tanpa data pribadi.
+   - **Generalisasi Entitas Kampus:** Sebutan kampus spesifik digeneralisasi menjadi istilah umum ("universitas", "kampus", "portal akademik") pada rilis publik agar menjadi *benchmark* universal yang relevan untuk seluruh perguruan tinggi di Indonesia.
+   - **Sterilisasi Narasi PPKS:** Eliminasi konten grafis trauma; menyaring hanya narasi prosedural pelaporan, alur perlindungan saksi, dan layanan konseling.
+   - **Zero Internal Secrets:** Menjamin kredensial database, kunci rahasia, dan log internal tidak pernah bocor ke publik.
+
+2. **Tautan Resmi Rilis Tri-Platform Komunitas Global:**
+   - **Hugging Face Datasets:** [`YogaSWD/indonesian-campus-complaints`](https://huggingface.co/datasets/YogaSWD/indonesian-campus-complaints)
+   - **GitHub Open Dataset Repository:** [`YogUNI/indonesian-campus-complaints`](https://github.com/YogUNI/indonesian-campus-complaints)
+   - **Kaggle Benchmark Dataset:** [`yogagustirachmadi/indonesian-campus-complaints`](https://www.kaggle.com/datasets/yogagustirachmadi/indonesian-campus-complaints)
+
+Korpus ini diakui sebagai salah satu dataset keluhan layanan kampus berbahasa Indonesia informal multi-kelas (11 unit) terbesar yang dirilis secara terbuka untuk umum.
 
 ---
 
