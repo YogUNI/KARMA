@@ -9,7 +9,16 @@
 - Dokumen rencana master step-by-step: `docs/22_MASTER_DEVELOPMENT_PLAN.md` (Step 1 s/d Step 37 Lengkap Selesai 100%; Seluruh Fase Inti, Operasional, RAG SOP, dan UI Evaluasi Riset NLP Tuntas)
 - Tugas sedang dikerjakan: Penerapan Arsitektur Produksi Two-Tier Hybrid Triage Engine & Enterprise-Grade Resilient RAG SOP Engine (Selesai 100%).
 - Selesai baru saja:
-  0. **Pembersihan Hero Section & Eliminasi Scrollbar Horizontal (`Home.jsx` & `styles/index.css`)**:
+  0. **Penyusunan Dossier Referensi Ilmiah & Master Prompt Laporan NLP untuk Claude Web**:
+     - **Penyusunan File 1: Dossier Data & Eksperimen Ilmiah (`docs/LAPORAN_NLP_DOSSIER_DATA_DAN_EKSPERIMEN.md`):**
+       * Merangkum secara lengkap dan faktual: taksonomi 11 biro UMB, dataset 44.550 baris, kamus leksikon Lukman, stratified split 70-15-15 ber-segel SHA-256, rilis open-data tri-platform (Hugging Face, GitHub, Kaggle).
+       * Memuat tabel komparasi 3-Way Benchmark pada 6.682 data validasi (IndoBERT 100% vs Baseline 99.99% vs LLM 60.85%), uji ketahanan 6 gaya bahasa, analisis kesalahan sarkasme/formal, arsitektur RAG SOP 10 biro, dan privasi PII masking.
+     - **Penyusunan File 2: Dossier Rekayasa Proses & Pembagian Tim (`docs/LAPORAN_NLP_DOSSIER_TIM_DAN_REKAYASA_PROSES.md`):**
+       * Merinci kontribusi nyata tim 3 orang: Yoga (Fullstack Lead, Arsitektur FastAPI, React 18, Mobile Dock, CI/CD), Haikal (Data & ML Engineer, kurasi 44k dataset, IndoBERT fine-tuning GPU RTX 4060, benchmark), Lukman (NLP/LLM Specialist, kamus leksikon 200+ slang, PII masking, RAG SOP, error analysis).
+       * Mendokumentasikan metodologi rekayasa software (Git branch PR workflow, quality gates), linimasa sprint 1-6, analisis trade-off TCO/UU PDP, serta fitur antarmuka web KARMA.
+     - **Penyusunan File 3: Master Prompt Claude Web (`docs/PROMPT_LAPORAN_CLAUDE_WEB.md`):**
+       * Menyediakan prompt komprehensif siap salin (*copy-paste*) ke Claude Web dengan aturan anti-halusinasi (*Zero Hallucination*), gaya penulisan ilmiah alami anti-AI, format standar laporan akademis (Font Times New Roman 12, spasi 1.5, margin 4-4-3-3), halaman judul logo UMB, diagram ASCII/text, serta struktur lengkap Bab I s/d Bab V.
+  1. **Pembersihan Hero Section & Eliminasi Scrollbar Horizontal (`Home.jsx` & `styles/index.css`)**:
      - **Eliminasi Block "Contoh Aspirasi Mahasiswa" di Hero:**
        * Menghapus seluruh baris chip contoh aspirasi pada landing page yang memicu scrollbar horizontal abu-abu kaku (`◀ ▬▬▬▬ ▶`) di browser desktop/mobile dan mengacaukan visual hero.
        * Merapikan ritme visual antara tombol CTA utama, Mobile Live Pod, dan Trust Bar 4 pilar (`pt-2 sm:pt-3`) sehingga tampilan hero langsung fokus, elegan, dan bersih.
