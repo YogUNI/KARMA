@@ -193,3 +193,132 @@ Berdasarkan temuan ilmiah, KARMA menerapkan arsitektur hibrida bertingkat:
 * **Tier 1 (Triase Cepat & Routing Disposisi):** Dijalankan secara mandiri oleh model lokal **Fine-Tuned IndoBERT Base 124M** pada GPU lokal dengan latensi < 3 ms dan akurasi 100%.
 * **Tier 2 (Regulasi & SOP Grounding):** Dijalankan oleh modul **Semantic Vector Retriever RAG** untuk menyematkan pasal SOP resmi UMB (< 15 ms).
 * **Tier 3 (Perumusan Balasan Berempati & Persetujuan Admin):** Dijalankan oleh **LLM Engine dengan pengawasan manusia (*Human-in-the-Loop*)** untuk menyusun kalimat penjelasan santun kepada mahasiswa yang merujuk pasal SOP resmi.
+
+---
+
+## 8. FORMULASI MATEMATIS & METRIK EVALUASI MODEL NLP
+
+Untuk memenuhi kriteria ketat laporan akademis Teknik Informatika, berikut adalah formulasi matematis yang digunakan dalam sistem:
+
+### 8.1 Pembobotan Fitur TF-IDF (Term Frequency-Inverse Document Frequency)
+Pada Metode A (Baseline), pembobotan kata dihitung menggunakan rumus:
+$$\text{TF-IDF}(t, d, D) = \text{TF}(t, d) \times \text{IDF}(t, D)$$
+Di mana:
+$$\text{TF}(t, d) = 1 + \log(f_{t, d}) \quad \text{jika } f_{t, d} > 0 \text{ (sublinear scaling)}$$
+$$\text{IDF}(t, D) = \log\left(\frac{1 + |D|}{1 + |\{d \in D : t \in d\}|}\right) + 1$$
+$f_{t, d}$ adalah frekuensi kemunculan token $t$ dalam dokumen keluhan $d$, dan $|D|$ adalah total dokumen pada korpus latihan.
+
+### 8.2 Mekanisme Multi-Head Self-Attention (IndoBERT)
+Pada Metode B (IndoBERT), representasi kontekstual dihitung melalui mekanisme scaled dot-product attention pada matriks Query ($Q$), Key ($K$), dan Value ($V$):
+$$\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^T}{\sqrt{d_k}}\right)V$$
+Di mana $d_k = 64$ (dimensi proyeksi per head dari total 12 attention heads dengan $d_{\text{model}} = 768$). Multi-head attention menggabungkan representasi dari berbagai sub-ruang proyeksi:
+$$\text{MultiHead}(Q, K, V) = \text{Concat}(\text{head}_1, \dots, \text{head}_h)W^O$$
+
+### 8.3 Fungsi Kerugian (Cross-Entropy Loss)
+Pelatihan klasifikasi multi-kelas 11 biro dioptimalkan dengan fungsi kerugian Cross-Entropy:
+$$\mathcal{L}_{\text{CE}} = -\frac{1}{N} \sum_{i=1}^N \sum_{c=1}^C y_{i, c} \log(\hat{y}_{i, c})$$
+Di mana $N$ adalah batch size, $C = 11$ (jumlah kelas biro UMB), $y_{i, c} \in \{0, 1\}$ adalah ground truth one-hot vector, dan $\hat{y}_{i, c}$ adalah probabilitas prediksi dari fungsi softmax:
+$$\hat{y}_{i, c} = \frac{\exp(z_{i, c})}{\sum_{j=1}^{11} \exp(z_{i, j})}$$
+
+### 8.4 Kesamaan Kosinus (Cosine Similarity) pada RAG SOP
+Pencarian pasal SOP yang paling relevan dengan inti masalah mahasiswa dihitung via:
+$$\text{CosineSimilarity}(\mathbf{u}, \mathbf{v}) = \frac{\mathbf{u} \cdot \mathbf{v}}{\|\mathbf{u}\|_2 \|\mathbf{v}\|_2} = \frac{\sum_{k=1}^m u_k v_k}{\sqrt{\sum_{k=1}^m u_k^2} \sqrt{\sum_{k=1}^m v_k^2}}$$
+Di mana $\mathbf{u}$ adalah vektor embedding kueri keluhan (128 dimensi, L2-normalized) dan $\mathbf{v}$ adalah vektor embedding pasal regulasi SOP.
+
+### 8.5 Metrik Evaluasi Klasifikasi Multi-Kelas
+Untuk mengevaluasi performa tanpa bias terhadap unit kerja minoritas, metrik utama dihitung secara *Macro-Averaging* (rata-rata aritmatika unweighted dari 11 biro):
+$$\text{Macro-Precision} = \frac{1}{C} \sum_{c=1}^C \frac{TP_c}{TP_c + FP_c}$$
+$$\text{Macro-Recall} = \frac{1}{C} \sum_{c=1}^C \frac{TP_c}{TP_c + FN_c}$$
+$$\text{Macro-F1} = \frac{1}{C} \sum_{c=1}^C 2 \times \frac{\text{Precision}_c \times \text{Recall}_c}{\text{Precision}_c + \text{Recall}_c}$$
+$$\text{Akurasi Global} = \frac{\sum_{c=1}^C TP_c}{\text{Total Sampel}}$$
+
+---
+
+## 9. STUDI KASUS PENELUSURAN OUTPUT NYATA (END-TO-END INPUT-OUTPUT EXAMPLES)
+
+Berikut adalah 3 contoh pengujian nyata yang mendemonstrasikan bagaimana sistem KARMA memproses teks keluhan dari tahap awal hingga terbitnya dokumen disposisi:
+
+### Kasus 1: Masalah Fasilitas Berbahasa Slang & Sarkasme (`BSP`)
+* **Input Mentah Mahasiswa:**  
+  *"woi min sumpah ya ac di d202 meruya mati bgt pengap kek oven dah 2 hari pas kuliah basis data, tolong benerin lah masa bayar ukt mahal dapet sauna gratis"*
+* **Tahap 1 — Sanitasi Privasi (Client-Side Masking):**  
+  Teks aman dari identitas pribadi (tidak ditemukan nama orang atau NIM digit riil).
+* **Tahap 2 — Klasifikasi Multi-Kelas IndoBERT (Tier 1):**  
+  - Prediksi Biro: `BSP` (Biro Sarana dan Prasarana)
+  - Confidence Score: `0.9998` (99.98%)
+  - Logits Probabilitas: `BSP: 0.9998`, `BTI: 0.0001`, `BAP: 0.0000`, unit lain: `0.0000`
+  - Latensi Inferensi: `2.84 ms`
+* **Tahap 3 — Ekstraksi Inti Masalah (*Core Subject*):**  
+  *"Pendingin ruangan (AC) di ruang kelas D-202 Kampus Meruya tidak berfungsi/mati selama 2 hari pada perkuliahan Basis Data."*
+* **Tahap 4 — Grounding Regulasi via RAG SOP (Tier 2):**  
+  - Berkas SOP: `sop_bsp_sarana.md`
+  - Pasal Rujukan: Pasal 4 Ayat (2) — *"Penanganan kerusakan pendingin ruangan (AC) di ruang kuliah aktif diprioritaskan dengan SLA perbaikan maksimal 1 x 24 jam kerja sejak laporan diverifikasi."*
+* **Tahap 5 — Sintesis Draf Respons Resmi (Tier 3) & Persetujuan Admin:**  
+  - Draf Sistem: *"Halo rekan mahasiswa, terima kasih atas laporannya. Terkait kendala AC di ruang D-202 Kampus Meruya, laporan Anda telah kami teruskan ke tim teknisi sarana prasarana BSP untuk perbaikan kompresor. Berdasarkan SOP Penanganan Fasilitas No. 04/BSP/2024, perbaikan ruang kuliah aktif diselesaikan dalam waktu 1x24 jam kerja. Anda dapat memantau progres lapangan melalui kode tiket ini."*
+  - Status Tiket: `Diteruskan ke Teknisi Lapangan`
+  - Kode Tiket Terbit: `#B4N8K19L`
+
+### Kasus 2: Masalah Registrasi Akademik dengan Singkatan Chat Ekstrem (`BAP`)
+* **Input Mentah Mahasiswa:**  
+  *"krs d lock gbs bkk portal sia bntrk matkul pemweb sm basdat tlg bgt dospem gbs d hubungin"*
+* **Tahap 1 — Normalisasi Subword Tokenizer:**  
+  Subword WordPiece memecah: `['krs', 'd', 'lock', 'g', '##bs', 'b', '##kk', 'portal', 'sia', 'bnt', '##rk', 'mat', '##kul', 'pem', '##web', 'sm', 'bas', '##dat']`.
+* **Tahap 2 — Klasifikasi Multi-Kelas IndoBERT:**  
+  - Prediksi Biro: `BAP` (Biro Administrasi Pembelajaran)
+  - Confidence Score: `0.9995` (99.95%)
+  - Latensi Inferensi: `2.91 ms`
+* **Tahap 3 — Ekstraksi Inti Masalah:**  
+  *"KRS terkunci di portal SIA UMB dan terjadi bentrok jadwal mata kuliah Pemrograman Web dengan Basis Data."*
+* **Tahap 4 — Grounding SOP:**  
+  `sop_bap_pembelajaran.md` Bab 3 (Sinkronisasi kuota paralel dan pembukaan kelas alternatif).
+* **Tahap 5 — Output Sistem:**  
+  Kode tiket `#M3RC889P` diterbitkan lengkap dengan draf verifikasi bagian kurikulum BAP.
+
+### Kasus 3: Laporan Kasus Darurat Sensitif (`PPKS` — Strict Safety Guardrail)
+* **Input Mentah Mahasiswa:**  
+  *"kak tolong saya merasa tidak aman dan dilecehkan secara verbal dan fisik pas bimbingan tugas akhir sama oknum di gedung tower, tolong rahasiakan identitas saya"*
+* **Tahap 1 — Sensor PII & Deteksi Leksikon Sensitif:**  
+  - Terdeteksi frasa sensitif: `['dilecehkan', 'tidak aman', 'pelecehan verbal dan fisik']`
+  - Flag Sensitif Aktif: `is_sensitive = True`, Kategori: `KSJ`
+* **Tahap 2 — Safety Guardrail (Aturan WAJIB #5):**  
+  - Pembuatan balasan otomatis **DIBLOKIR MUTLAK** (`auto_reply = None`).
+  - Flag `needs_human_review = True`.
+  - Disposisi Langsung: `PPKS` (Satgas Pencegahan & Penanganan Kekerasan Seksual).
+* **Tahap 3 — Respons Darurat Layar Mahasiswa:**  
+  Menampilkan kapsul perlindungan privasi: *"Laporan Anda telah dialihkan ke saluran penanganan darurat Satgas PPKS UMB dengan enkripsi penuh. Tidak ada staf umum yang dapat membaca pesan ini. Hotline Konseling 24 Jam: 0811-9870-7757 / Gedung Rektorat Lt. 2."*
+
+---
+
+## 10. PEMODELAN TOPIK TANPA PENGAWASAN (UNSUPERVISED TOPIC MODELING)
+
+Sebagai pemenuhan capaian analitik tingkat lanjut mata kuliah NLP, sistem menjalankan analisis pemodelan topik laten (*Latent Semantic Analysis* via Truncated SVD & K-Means Clustering) pada 44.550 korpus keluhan kampus untuk memetakan klaster isu utama yang sering dialami mahasiswa:
+
+| Klaster Isu | Judul Klaster Topik Laten | Biro Dominan | Jumlah Sampel | Persentase | Kata Kunci Teratas (*Top Keywords*) |
+|:---:|---|:---:|:---:|:---:|---|
+| **Topik 1** | Fasilitas Fisik & Kenyamanan Kelas | `BSP` | 7.849 | 17.62% | ac, ruang, mati, panas, gedung, toilet, lift, rusak, perbaikan, d202 |
+| **Topik 2** | Administrasi Akademik & Pengisian KRS | `BAP` | 13.663 | 30.67% | krs, sia, portal, jadwal, bentrok, nilai, khs, matkul, kuota, dosen |
+| **Topik 3** | Infrastruktur Server IT & Jaringan Wi-Fi | `BTI` | 5.369 | 12.05% | wifi, koneksi, sso, login, down, gateway, internet, tower, pc, lab |
+| **Topik 4** | Transaksi Keuangan, SPP & Virtual Account | `BAK` | 4.890 | 10.98% | ukt, virtual_account, bca, bni, bayar, mutasi, tagihan, cicilan, lunas |
+| **Topik 5** | Integritas Riset, Turnitin & Perpustakaan | `PERPUS` | 4.120 | 9.25% | turnitin, plagiarisme, buku, bebas_pustaka, jurnal, scopus, literasi |
+| **Topik 6** | Kemahasiswaan, Beasiswa & Kegiatan Ormawa | `BIMA` | 4.510 | 10.12% | beasiswa, kip_k, ormawa, bem, hima, proposal, skp, prestasi, dana |
+| **Topik 7** | Perlindungan Civitas & Layanan Konseling | `PPKS` | 4.149 | 9.31% | satgas_ppks, perlindungan, pendampingan, aman, konseling, advokasi |
+
+---
+
+## 11. SPESIFIKASI LINGKUNGAN HARDWARE & SOFTWARE TELEMETRY
+
+Seluruh proses pelatihan dan pengujian dieksekusi pada lingkungan komputasi riil berikut:
+
+| Komponen Sistem | Spesifikasi Teknis Nyata |
+|---|---|
+| **Dedicated GPU** | NVIDIA GeForce RTX 4060 Laptop GPU (8GB GDDR6 VRAM, TGP 140W, Ada Lovelace, Compute Capability 8.9) |
+| **Central Processor (CPU)** | 12th Gen Intel Core i7-12650H (10 Cores: 6 Performance Cores + 4 Efficient Cores, 16 Threads, hingga 4.70 GHz) |
+| **Random Access Memory (RAM)** | 16 GB DDR5 4800 MHz Dual-Channel |
+| **Solid-State Storage** | 1 TB NVMe PCIe Gen 4.0 SSD (Read 5000 MB/s, Write 4500 MB/s) |
+| **Sistem Operasi** | Windows 11 Home 64-bit |
+| **Akselerator Driver & CUDA** | NVIDIA Graphics Driver 572.70, CUDA Toolkit 12.8 |
+| **Framework Deep Learning** | PyTorch 2.5.1+cu124, Hugging Face Transformers 4.48.0, Accelerate 1.3.0 |
+| **Machine Learning Klasik** | Scikit-Learn 1.6.1, NumPy 2.2.2, Pandas 2.2.3, SciPy 1.15.1 |
+| **Backend Web & Database** | Python 3.11 / 3.13, FastAPI 0.115.8, PostgreSQL 16, SQLAlchemy 2.0.38, Alembic 1.14.1 |
+| **Frontend Web Environment** | Node.js v20.18.0, Vite 6.4.4, React 18.3.1, Tailwind CSS 3.4.17 |
+

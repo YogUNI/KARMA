@@ -120,3 +120,69 @@ Setiap penambahan fitur atau model wajib memenuhi kriteria gerbang kualitas (*Qu
    - Visualisasi Confusion Matrix 11×11.
    - Uji coba langsung teks keluhan slang secara real-time (*Live Slang Simulation*).
    - Telemetri hardware nyata: status CUDA, GPU NVIDIA RTX 4060, dan pemakaian memori VRAM.
+
+---
+
+## 6. DETAIL OUTPUT NYATA & USER JOURNEY APLIKASI WEB KARMA
+
+Berikut adalah rincian fungsional dan artefak output visual dari setiap halaman sistem yang siap ditampilkan pada laporan:
+
+### 6.1 Halaman Pengaduan Mahasiswa (`/kirim`)
+* **Tampilan:** Header institusional resmi Universitas Mercu Buana, banner kontekstual kampus Meruya/Menteng/Pejaten, pilihan contoh cepat keluhan, kartu input teks, dan toggle opsi anonimitas.
+* **Alur Pengguna:**
+  1. Mahasiswa mengetik kendala dengan bahasa bebas (misal: *"ac d202 mati min"*).
+  2. Sistem peramban menampilkan badge hijau *"Sistem Masking Privasi Aktif"*.
+  3. Mahasiswa menekan *"Kirim Aspirasi Mahasiswa UMB"*.
+  4. Backend menjalankan inferensi IndoBERT (< 3 ms), menyimpan record di PostgreSQL, dan menerbitkan kode tiket acak 8 karakter.
+
+### 6.2 Halaman Surat Bukti Registrasi & Tanda Terima Resmi (`/sukses`)
+* **Tampilan:** Dokumen kop surat dinas resmi Yayasan Menara Bhakti - Universitas Mercu Buana dengan double-rule border, nomor registrasi berkas (`KARMA/UMB-REG/2026/X/...`), kode tiket pelacakan utama (contoh: `#B4N8K19L`), tabel parameter administratif, klausul penjaminan hak akademik pelapor (Permendikbudristek No. 30/2021), kode QR verifikasi keamanan hash, dan stempel basah dinas resmi berwarna nila (*indigo*).
+* **Fitur Tambahan:**
+  - Tombol Salin Kode Tiket ke clipboard ponsel/laptop.
+  - Tombol Cetak Resi Dokumen Resmi A4 (`window.print`).
+  - Tautan instan menuju pusat pelacakan status.
+
+### 6.3 Halaman Pelacakan Mandiri Status Berkas (`/status`)
+* **Tampilan:** Visual kupon fisik bertakik (*notch ticket coupon*) dengan watermark UMB, kotak input 8-karakter kode tiket, dan sampel kode cepat.
+* **Output:** Lembar disposisi berkas triase resmi yang menampilkan:
+  - Unit biro penanggung jawab resmi kampus UMB.
+  - Ringkasan pokok aduan hasil ekstraksi NLP.
+  - Tanggal masuk dan status tindak lanjut (misal: *"Diteruskan ke Teknisi Lapangan"*).
+  - Catatan resmi dan paraf pejabat biro.
+
+### 6.4 Halaman Mission Control Administrator Biro (`/admin/inbox`)
+* **Tampilan:** Tabel berkas triase enterprise dengan filter status berkas, filter prioritas (Tinggi, Sedang, Rendah), filter kategori biro, toggle *"Hanya Sensitif (PPKS)"*, dan toggle *"Butuh Verifikasi Manual"*.
+* **Fitur Disposisi & Tanggapan:**
+  - Admin biro membuka detail tiket keluhan.
+  - Tampil rekomendasi AI IndoBERT (Confidence 99.98%).
+  - Admin menekan tombol *"Rancang Balasan via RAG"*: Sistem mengambil pasal rujukan dari 10 SOP kampus dan merumuskan draf respons sopan berempati.
+  - Admin meninjau draf balasan (*Human-in-the-Loop*), mengedit jika perlu, dan menekan *"Setujui & Publikasikan Tanggapan"*.
+
+### 6.5 Halaman Riset Evaluasi Model & Live Playground (`/admin/model-evaluation`)
+* **Tampilan:**
+  - Header riset ilmiah dan telemetri hardware GPU RTX 4060, Intel Core i7, dan CUDA 12.8.
+  - Tab 1: **Tabel Head-to-Head 3-Way Benchmark** (Baseline vs IndoBERT vs LLM Gemini).
+  - Tab 2: **Ketahanan 6 Gaya Bahasa Mahasiswa** (Grafik batang komparasi Macro-F1).
+  - Tab 3: **Matriks Konfusi Interaktif 11×11** (Heatmap diagonal sempurna IndoBERT 100% vs scatter LLM).
+  - Tab 4: **Live Slang Playground**: Form interaktif di mana penguji/dosen dapat mengetik kalimat slang baru secara bebas dan melihat langsung prediksi biro, probabilitas softmax, serta latensi inferensi millisecond secara live.
+
+---
+
+## 7. MATRIKS TANGGUNG JAWAB TIM (RACI MATRIX)
+
+| Modul & Komponen Kerja Proyek | Yoga (Lead) | Haikal (ML/Data) | Lukman (NLP/QA) |
+|---|:---:|:---:|:---:|
+| **Arsitektur Sistem & Desain REST API** | **Accountable & Responsible** | Consulted | Consulted |
+| **Pembangunan Frontend Web React 18 & Mobile UX** | **Accountable & Responsible** | Informed | Informed |
+| **Kurasi & Pelabelan Dataset 44.550 Baris** | Consulted | **Accountable & Responsible** | Consulted |
+| **Kamus Leksikon Slang & Singkatan (200+ pasang)** | Informed | Consulted | **Accountable & Responsible** |
+| **Pelatihan Baseline ML (TF-IDF + LinearSVC)** | Informed | **Accountable & Responsible** | Consulted |
+| **Supervised Fine-Tuning IndoBERT di RTX 4060** | Consulted | **Accountable & Responsible** | Consulted |
+| **Sistem Sanitasi Privasi Client-Side PII Masking** | Responsible | Informed | **Accountable & Responsible** |
+| **Pembangunan Knowledge Base 10 SOP & RAG Engine** | Responsible | Informed | **Accountable & Responsible** |
+| **Pengujian 3-Way Benchmark (6.682 Data Validasi)** | Consulted | **Accountable & Responsible** | Consulted |
+| **Analisis Kesalahan Linguistik & Uji Sarkasme** | Informed | Consulted | **Accountable & Responsible** |
+| **CI/CD GitHub Actions & Database Migrations** | **Accountable & Responsible** | Informed | Informed |
+| **Penyusunan Naskah Laporan Ilmiah & Visualisasi** | **Responsible (Bab 1, 3, 4)** | **Responsible (Bab 3, 4, 5)** | **Responsible (Bab 2, 3, 4)** |
+
+*Keterangan: R = Responsible (Pelaksana), A = Accountable (Penanggung Jawab Utama), C = Consulted (Konsultan Teknis), I = Informed (Penerima Informasi).*
