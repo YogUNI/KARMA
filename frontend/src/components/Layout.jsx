@@ -653,9 +653,9 @@ export function Layout({ children }) {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50/50 text-slate-900 font-sans w-full overflow-x-hidden">
+    <div className="min-h-screen flex flex-col bg-slate-50/50 text-slate-900 font-sans w-full overflow-x-clip">
       <Navbar />
-      <main className="flex-1 w-full overflow-x-hidden pb-24 sm:pb-0">
+      <main className="flex-1 w-full overflow-x-clip pb-24 sm:pb-0">
         {children}
       </main>
       <Footer />
