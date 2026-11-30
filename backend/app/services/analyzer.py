@@ -4,6 +4,9 @@ import re
 from pathlib import Path
 from typing import Optional
 
+# E-01: pastikan root repo ada di sys.path SEBELUM impor `ml.*` (IndoBERT/baseline).
+from app._bootstrap import ensure_repo_root_on_path  # noqa: F401  (efek samping: sys.path)
+
 from pydantic import ValidationError
 
 from app.core.config import settings
@@ -176,7 +179,7 @@ def get_baseline_predictor():
         _baseline_predictor_instance = BaselinePredictor()
         return _baseline_predictor_instance
     except Exception as exc:
-        logger.debug(f"Baseline predictor load skipped/unavailable: {exc}")
+        logger.warning(f"Baseline predictor load skipped/unavailable: {exc}")
         _baseline_load_attempted = True
         return None
 
@@ -201,7 +204,7 @@ def get_indobert_predictor():
         _indobert_predictor_instance = _get_indobert()
         return _indobert_predictor_instance
     except Exception as exc:
-        logger.debug(f"IndoBERT predictor load skipped/unavailable: {exc}")
+        logger.warning(f"IndoBERT predictor load skipped/unavailable: {exc}")
         _indobert_load_attempted = True
         return None
 
@@ -211,6 +214,24 @@ def set_indobert_predictor(predictor, disable_auto_load: bool = True):
     global _indobert_predictor_instance, _indobert_load_attempted
     _indobert_predictor_instance = predictor
     _indobert_load_attempted = disable_auto_load and (predictor is None)
+
+
+def get_local_model_status() -> dict:
+    """Status pemuatan model lokal TANPA memicu pemuatan (dipakai /api/health, E-01).
+
+    `ml_package_importable` mendeteksi regresi sys.path — kondisi yang sebelumnya
+    membuat IndoBERT & baseline diam-diam tidak pernah termuat di produksi karena
+    backend dijalankan dari direktori `backend/`.
+    """
+    import importlib.util
+
+    return {
+        "ml_package_importable": importlib.util.find_spec("ml") is not None,
+        "indobert_loaded": _indobert_predictor_instance is not None,
+        "baseline_loaded": _baseline_predictor_instance is not None,
+        "indobert_load_attempted": _indobert_load_attempted,
+        "baseline_load_attempted": _baseline_load_attempted,
+    }
 
 
 def predict_local_models(text: str) -> dict:

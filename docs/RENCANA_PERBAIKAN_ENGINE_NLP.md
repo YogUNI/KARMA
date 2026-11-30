@@ -1,0 +1,313 @@
+# RENCANA INDUK PERBAIKAN & PENGEMBANGAN ENGINE NLP KARMA
+
+> **Status:** rencana eksekusi aktif · **Dibuat:** 1 Desember 2026 · **Pemilik:** Yoga (Repo Owner) · **Pelaksana teknis:** Agen AI di bawah instruksi Yoga
+> **Dokumen pendukung:** `docs/LAPORAN_AUDIT_KRITIS_2026-11-30.md` (§3–§10 temuan umum, §11 audit engine)
+> **Prinsip dokumen ini:** setiap item punya **bukti**, **langkah**, **cara verifikasi**, **risiko**, dan **rollback**. Tidak ada item yang boleh dianggap selesai tanpa bukti eksekusi.
+
+---
+
+## 0. Cara memakai dokumen ini
+
+1. Kerjakan **satu item per sesi/sub-step**, berurutan sesuai tahap. Jangan lompat ke tahap berikutnya sebelum *gate* tahap sebelumnya hijau.
+2. Sebelum menyentuh kode: baca item-nya, cek `bukti` (file:line), lalu jalankan `verifikasi awal` untuk merekam kondisi "sebelum".
+3. Setelah perubahan: jalankan **tes terkait + skrip verifikasi engine** (`ml/eval/realworld_routing_set.json` → lihat E-07), catat angka "sesudah" di `§10 Change Log`.
+4. Jika verifikasi gagal: `git checkout -- <file>` (rollback), laporkan, jangan menumpuk perbaikan di atas kegagalan.
+5. Aturan wajib proyek tetap berlaku: tidak membaca/mengubah `.env`, tidak menyentuh `data/splits/test_locked/` tanpa `--final` + izin eksplisit, LLM selalu di-mock di tes, migrasi DB hanya via Alembic, tidak ada `DROP/TRUNCATE/downgrade`.
+
+---
+
+## 1. Snapshot kondisi hari ini (baseline terukur)
+
+Angka ini **hasil eksekusi**, bukan perkiraan. Dipakai sebagai pembanding "sebelum vs sesudah".
+
+| Metrik | Nilai hari ini | Target gate | Sumber |
+|---|---|---|---|
+| Model IndoBERT termuat di backend produksi | **TIDAK** (`No module named 'ml'`, GPU 0 MiB) | Ya, terverifikasi di `/api/health` | `analyzer.py:185-206`, `nvidia-smi` |
+| Cakupan biro di prompt LLM | **7 dari 11** (+LNN) | 11 dari 11 + few-shot ≥2/unit | `prompts/analyze_v2.txt` |
+| Akurasi routing teks mahasiswa asli (55 kasus) | **78,2%** IndoBERT · 80,0% SVM · 80,0% heuristik | **≥90%** pada set uji 300+ kasus riil | `engine_results.json` |
+| Efek ensemble alignment | **−9 keputusan benar** (100% → 83,6%) | netral/positif (advisory + kalibrasi) | uji stub-LLM |
+| Recall kasus kekerasan non-seksual (PPKS) | **0/1** pada varian "dipukul & dihina" | **100%** pada 20 varian KSJ | uji PPKS-2 |
+| Keyakinan model saat salah | 0,94–1,00 (miscalibrated) | ECE ≤ 0,05 | uji conf |
+| Deteksi duplikat pada paraphrase nyata | **0** (cos 0,36–0,58 < ambang 0,65) | precision/recall terukur ≥0,8 | uji embedding |
+| Multi-intent didisposisi ke 2 biro | **Tidak bisa** (tabel `issues` tanpa `target_biro`) | Bisa | `db/models.py` |
+| SLA/tenggat & notifikasi biro | **Tidak ada** | Ada (E-19, E-20) | grep `services/` |
+| Angka hasil IndoBERT di `experiments/results/` | **Di-hardcode 1.0** (tidak sah) | Dibangkitkan dari `predictions.jsonl` | `record_indobert_results.py:34-45` |
+
+---
+
+## 2. Yang sudah baik — DILARANG dirusak (do-not-break list)
+
+Perbaikan apa pun **tidak boleh** mengubah perilaku berikut. Jika sebuah item menuntut perubahan di area ini, hentikan dan tanyakan dulu.
+
+| # | Aset | Lokasi | Kenapa dipertahankan |
+|---|---|---|---|
+| 1 | Masking PII **sebelum** LLM di jalur keluhan | `complaint_service.py:53-59` | Aturan #4; sudah benar |
+| 2 | Flag sensitif dari leksikon **tidak bisa diturunkan** LLM | `complaint_service.py:106-115` | Pertahanan KSJ paling kuat yang sudah ada |
+| 3 | Blokir keras draf balasan untuk kasus sensitif (HTTP 409) | `admin_complaints.py:475-484` | Aturan #5 |
+| 4 | Anti prompt-injection + escaping delimiter + sanitasi keluaran | `security_guard.py` | Sudah teruji 22 vektor |
+| 5 | Retry-repair JSON + fallback yang tetap menyimpan tiket | `analyzer.py:826-931` | Ketahanan operasional |
+| 6 | `ticket_code` 8 karakter non-ambigu + kontak terenkripsi Fernet | `complaint_service.py`, `db/models.py` | Privasi & UX |
+| 7 | Teks mentah tidak pernah dipersistensi; query selalu berparameter | seluruh backend | Aturan #4 & #11 |
+| 8 | RAG hybrid (60% vektor + 40% leksikal) dengan filter biro | `rag_service.py` | Terbukti mengambil SOP relevan |
+| 9 | Taksonomi 11 unit biro + 8 kategori sebagai **kontrak** | `docs/15`, `schemas/analysis.py` | Aturan #13 (perubahan = keputusan manusia) |
+| 10 | UI/UX frontend (landing, mading kategori, triage card, navbar sticky) | `frontend/src` | Sudah di atas rata-rata; jangan dirombak |
+
+---
+
+## 3. Aturan eksekusi (wajib untuk setiap item)
+
+- **Branch:** `fix/T-xx-nama` untuk perubahan non-sepele; `main` hanya untuk perbaikan 1 baris yang sudah diverifikasi.
+- **Satu item = satu commit** dengan pesan `fix(engine): E-0x <ringkas>`.
+- **Tes wajib:** tambah/ubah tes **bersamaan** dengan kode. Tidak ada item selesai tanpa tes.
+- **Verifikasi engine:** setelah perubahan yang menyentuh analyzer/LLM/prompt, jalankan harness 61 kasus (E-07) dan catat delta akurasi.
+- **Migrasi DB:** hanya Alembic (`alembic revision` → review → `upgrade head`). Tidak ada `downgrade` pada `karma`.
+- **Feature flag:** perubahan berisiko dibungkus env (`ENSEMBLE_MODE`, `KSJ_GUARD_ENABLED`, dsb.) agar bisa dimatikan tanpa redeploy kode.
+- **Rollback:** `git checkout -- <file>` + restart uvicorn; untuk migrasi, siapkan revisi maju (bukan downgrade).
+
+---
+
+## 4. TAHAP 0 — Blocker integritas & keselamatan (target: 3 hari kerja)
+
+> Tujuan: engine benar-benar menyala, tidak lagi salah rute pada kasus berbahaya, dan tidak ada angka palsu yang beredar.
+
+### E-01 — Perbaiki pemuatan model IndoBERT & baseline di produksi ⭐ (dikerjakan pertama)
+| | |
+|---|---|
+| **Masalah** | Backend jalan dari `backend/`, `ml/` ada di root → import gagal, model tidak pernah termuat, error ditelan di level DEBUG. |
+| **Bukti** | `analyzer.py:185-206`; `docs/13:135`; eksekusi: `No module named 'ml'`; `nvidia-smi` 0 MiB saat backend live; `admin_stats.py:362-366` justru menyisipkan root (inkonsistensi). |
+| **Langkah** | 1) Sisipkan root repo ke `sys.path` di `app/main.py` (Path-based, idempoten, try/except). 2) Tambah `ml_importable` + `local_models_loaded` (tanpa memaksa load) di `/api/health` + `HealthResponse`. 3) Naikkan log kegagalan predictor dari `debug` → `warning` di `analyzer.py`. 4) Tambah tes `backend/tests/test_ml_import_path.py` yang gagal bila modul `ml` tidak bisa diimpor dari konteks backend. |
+| **Verifikasi** | `pytest backend/tests/test_ml_import_path.py -q`; script `predict_local_models()` mengembalikan `indobert != None`; `GET /api/health` → `ml_importable: true`; `nvidia-smi` menunjukkan proses python memakai VRAM setelah request pertama. |
+| **Risiko** | Rendah. `sys.path` hanya menambah path; tidak mengubah impor aplikasi. |
+| **Rollback** | Hapus blok `sys.path` di `main.py`, hapus field health, hapus tes. |
+| **Est.** | 1–2 jam |
+
+### E-02 — Lengkapi taksonomi prompt ke 11 biro
+| | |
+|---|---|
+| **Masalah** | LLM hanya bisa mengeluarkan 7 biro + LNN; ULT, PERPUS, BKP tidak ada; HUMAS tanpa contoh. |
+| **Bukti** | `prompts/analyze_v2.txt` (enum `target_biro`), `prompts/fewshot_v2.json` (7 contoh), `prompts/knowledge/umb_biro_knowledge.json` (8 unit). |
+| **Langkah** | 1) Ubah enum prompt → 11 biro + LNN. 2) Lengkapi katalog biro (tambah ULT, PERPUS, BKP) dengan wewenang & contoh entitas. 3) Tambah few-shot ≥2 per unit (22–24 contoh) dari kalimat **gaya mahasiswa**, bukan template. 4) Samakan enum emosi: hapus `takut` atau tambahkan ke `EmotionEnum`. |
+| **Verifikasi** | Harness 61 kasus: akurasi ULT/HUMAS/PERPUS/BKP naik; tidak ada `ValidationError` pada emosi. |
+| **Risiko** | Sedang — teks prompt berubah → keluaran LLM berubah. Mitigasi: simpan prompt versi lama (`analyze_v2.txt` → `analyze_v2.1.txt`, naikkan `PROMPT_VERSION`), A/B lewat harness. |
+| **Est.** | 3–4 jam |
+
+### E-03 — Ensemble jadi **penasihat**, bukan penimpa
+| | |
+|---|---|
+| **Masalah** | Model lokal menimpa keputusan LLM dengan keyakinan ≥0,85 (92% kasus); terukur **−9 keputusan benar**. |
+| **Bukti** | `analyzer.py:860-890`; uji stub-LLM (100% → 83,6%). |
+| **Langkah** | 1) Tambah env `ENSEMBLE_MODE=advisory|override` (default `advisory`). 2) Mode advisory: simpan `ml_predictions`, **jangan** ubah `target_biro`; bila `ml_disagrees` → `needs_human_review=True` + `disagreement` di `result_json`. 3) Pertahankan `override` sebagai opsi eksperimen, bukan default. |
+| **Verifikasi** | Harness: akurasi akhir = akurasi LLM (stub 55/55); `needs_human_review` muncul pada kasus disagreement. |
+| **Risiko** | Rendah (flag). |
+| **Est.** | 1–2 jam |
+
+### E-04 — Guard KSJ deterministik sebelum LLM
+| | |
+|---|---|
+| **Masalah** | Kekerasan non-seksual lolos: "dipukul & dihina" → DITMAWA 0,995, tanpa review. |
+| **Bukti** | `analyzer.py:297-315` (leksikon tidak memuat dipukul/dihina/dikeroyok/ditampar/dipaksa/penyiksaan/KDRT); uji PPKS-2. |
+| **Langkah** | 1) Buat modul `services/ksj_guard.py` (leksikon + pola) dipanggil di `complaint_service` **sebelum** analyzer. 2) Bila hit → paksa `PPKS` + `sensitive=True` + `needs_human_review=True` + `priority=Tinggi`, non-overridable. 3) Tambah 20 varian uji (verbal, fisik, relasi kuasa, ancaman, bystander) ke tes. |
+| **Verifikasi** | 20/20 varian → PPKS; tidak ada varian yang lolos ke biro non-PPKS; tidak ada draf balasan otomatis (409). |
+| **Risiko** | Sedang (false positive → tiket masuk PPKS padahal bukan). Mitigasi: leksikon spesifik + jalur "salah kategori" oleh petugas PPKS dengan audit log. |
+| **Est.** | 3–4 jam |
+
+### E-05 — Tarik & tandai angka yang tidak sah
+| | |
+|---|---|
+| **Masalah** | Metrik IndoBERT 1.0 ditulis manual; "Metode C LLM Gemini" sebenarnya pencocok kata kunci; klaim "zero PII" salah. |
+| **Bukti** | `scripts/record_indobert_results.py:34-45`; `ml/eval/run_3way_benchmark.py:109-149`; `docs/PROGRESS.md:423`. |
+| **Langkah** | 1) Hapus `record_indobert_results.py`. 2) Beri header `STATUS: TIDAK VALID — menunggu regenerasi` pada `indobert_val.json`, `indobert_summary.md`, `baseline_summary.md`, `benchmark_3way_summary.*`, `consolidated_academic_nlp_report.md`. 3) Ganti label Metode C → "Baseline Heuristik Kata Kunci", hapus kolom biaya. 4) Turunkan klaim zero-PII di PROGRESS/README menjadi status temuan. |
+| **Verifikasi** | `grep -rn "1.0" scripts/ | grep -i record` kosong; setiap file hasil punya header status; dokumen tidak lagi mengklaim 100%. |
+| **Risiko** | Rendah (dokumen). |
+| **Est.** | 2 jam |
+
+### E-06 — Sanitasi ulang ekspor publik + tes build-fail
+| | |
+|---|---|
+| **Masalah** | 44 baris memuat nama asli "Haikal Al-Fatih", 353 token `[NAMA]/[NIM]`, 168 "Mercu Buana", 992 domain kampus, dan 6.683 baris test internal ikut terpublikasi. |
+| **Bukti** | pengukuran langsung pada `data/public_export/indonesian_campus_complaints_44k.csv`; `docs/PROGRESS.md:423`. |
+| **Langkah** | 1) Hapus kalimat pembuka identitas (bukan hanya menokannya). 2) Kamus generalisasi: UMB/Mercu Buana/domain/gedung → "kampus". 3) Keluarkan baris `test_locked` dari rilis publik. 4) Skrip `scripts/audit_public_dataset.py` diperluas + tes yang **menggagalkan build** bila pola terlarang muncul. |
+| **Verifikasi** | Semua hitungan = 0 kecuali yang diizinkan; CSV publik tidak memuat satu pun ID test internal. |
+| **Risiko** | Sedang (menyentuh artefak publik) — kerjakan di branch, jangan push sampai gate hijau. |
+| **Est.** | 4–6 jam |
+
+**Gate TAHAP 0:** `GET /api/health` → `ml_importable=true`; harness 61 kasus dijalankan & angkanya dicatat; 20/20 varian KSJ → PPKS; tidak ada file hasil tanpa status; ekspor publik bersih; `pytest backend/tests -q` hijau; `npm test` hijau.
+
+---
+
+## 5. TAHAP 1 — Routing benar & terkalibrasi (target: 1–2 minggu)
+
+### E-07 — Jadikan harness 61 kasus sebagai aset repo + tes CI
+- Pindahkan `karma_outoftemplate_set.json` → `ml/eval/realworld_routing_set.json` (61 kasus, label + `expected_alt`).
+- Buat `backend/tests/test_engine_routing_realworld.py`: menjalankan engine dengan LLM **mock**, mengukur akurasi, dan **gagal bila < ambang** (mulai 85%, naik bertahap ke 90%).
+- Tambah `ml/eval/run_realworld_eval.py` untuk laporan per-biro + confusion pair.
+- **DoD:** satu perintah menghasilkan tabel akurasi per biro; regresi tertangkap CI.
+
+### E-08 — Abstain & jalur review yang eksplisit
+- Aturan: `needs_human_review=True` bila (a) `confidence < T`, (b) `evidence_ok=false`, (c) model & LLM tidak sepakat, (d) lexikon sensitif hit, (e) teks < 25 karakter/tanpa kata kerja.
+- Tambah field `review_reasons: List[str]` di `result_json` agar petugas tahu **kenapa** tiket masuk review.
+- **Verifikasi:** 61 kasus; setiap kasus salah harus punya `review_reasons` tidak kosong.
+
+### E-09 — Perbaiki jalur fallback (prioritas, emosi, core_subject, evidence)
+- Prioritas: pakai rubrik kategori + leksikon urgensi (bukan biner "ada kata urgensi / tidak"), sehingga `Rendah` bisa muncul.
+- Emosi: heuristik 6 kelas + `sarcasm` dari penanda (mis. "kok", "katanya", "mantap banget") — jangan hardcode `False`.
+- `core_subject`: ekstraksi subjek-verba-objek sederhana (buang salam + potong di klausa), bukan `[:200]`.
+- `evidence_span`: ambil klausa yang memicu rute (substring asli), bukan 80 karakter pertama.
+- **Verifikasi:** 20 kasus fallback → `core_subject` ≥ 20 karakter berisi kata kerja; `evidence_ok=True` dan benar-benar substring.
+
+### E-10 — Kalibrasi probabilitas & ambang
+- Temperature scaling pada val (simpan `calibrator.json`), laporkan ECE sebelum/sesudah.
+- Tentukan ambang dari kurva precision-coverage (bukan 0,75/0,85 tebakan).
+- **Verifikasi:** ECE ≤ 0,05; akurasi 61 kasus naik; tidak ada satu pun jawaban salah ber-conf > 0,9.
+
+### E-11 — `target_biro` per-issue (multi-intent)
+- Migrasi Alembic: tambah `issues.target_biro` (nullable, backfill dari `result_json`).
+- `analyzer` mengisi `target_biro` tiap issue; `complaint_service` menyimpan; API detail menampilkan semua unit tujuan.
+- **DoD:** keluhan "AC mati + wifi lemot" membuat 2 disposisi (BSP & BTI) dan muncul di **dua** inbox.
+
+### E-12 — Inbox biro: filter AND + bersihkan lintas unit
+- `admin_complaints.py:142-150`: ubah `target_biro == biro OR category IN (...)` → **AND** (atau hanya `target_biro`).
+- Pertahankan super_admin untuk melihat semua.
+- **Verifikasi:** login ULT → tidak melihat tiket BTI/PERPUS; login BTI → hanya tiket BTI (tes API, bukan manual).
+
+**Gate TAHAP 1:** akurasi 61 kasus ≥ 85% (menuju 90%), KSJ 100%, tidak ada inbox bocor, `pytest` + `vitest` hijau, `docs/PROGRESS.md` diperbarui.
+
+---
+
+## 6. TAHAP 2 — Data nyata & pelatihan ulang (target: 3–6 minggu)
+
+> **Aturan urutan:** jangan melatih ulang sebelum E-13 & E-14 selesai. Retraining di atas data template akan mereproduksi plafon palsu.
+
+### E-13 — Skema data kanonik & provenance
+- Tambah kolom: `source` (`real|synthetic|template_generated`), `sensitive`, `sarcasm`, `style_tags`, `emotion_detail`, `anotator_id`, `kode_label`.
+- Isi jujur untuk 44.550 baris yang ada (`template_generated`). Validasi dengan pandera/jsonschema.
+
+### E-14 — Dedup keluarga template + split per keluarga
+- MinHash/SimHash untuk mengelompokkan baris per keluarga template.
+- Split ulang **per keluarga** (bukan per baris) → train/val/test bebas near-duplicate.
+- Laporkan near-duplicate rate antar split (target 0%).
+
+### E-15 — Kumpulkan data manusia asli
+- Target minimum: **2.750–4.400 keluhan riil** (250–400/biro), ditandai `source=real`.
+- Protokol: 2 anotator independen + Cohen's kappa (target ≥0,8) + adjudikasi ketiga untuk yang disagreement.
+- Minimal 300–500 di antaranya dialokasikan sebagai set uji "manusia" yang tidak dipakai untuk tuning apa pun.
+
+### E-16 — Retraining yang sah
+- IndoBERT: 3–5 seed, `class_weight` untuk PPKS, label smoothing, early stopping, simpan `trainer_state.json` tiap run.
+- Baseline: pilih hyperparameter via CV di train+val; evaluasi **model yang benar-benar di-deploy**.
+- Simpan artefak + hash + versi di `ml/registry.json`.
+
+### E-17 — Evaluasi `--final` sekali di test_locked
+- Mode `--final`: konfigurasi dibekukan, hash konfigurasi dicatat, `predictions.jsonl` per baris.
+- Laporkan **dua rezim** terpisah: in-distribution (template) vs out-of-template (manusia).
+
+### E-18 — Hidupkan kembali fitur yang mati
+- Embedding: ganti hash → sentence-transformers (`paraphrase-multilingual-MiniLM-L12-v2`), cache di disk, ukur latency di RTX 4060.
+- Duplikat: kalibrasi ambang baru dari pasangan berlabel; laporkan precision/recall.
+- Topic modeling: ulang tanpa stopword template (`umb`, `nim`, `tlg`, `satgas_ppks`), coherence c_v, validasi manusia.
+- RAG: metrik hit@k + faithfulness; simpan hasil di `experiments/results/`.
+
+**Gate TAHAP 2:** test_locked dievaluasi sekali; F1 dua rezim dilaporkan; duplikat & klaster punya metrik; model terdaftar dengan hash.
+
+---
+
+## 7. TAHAP 3 — Operasional biro (target: 1–2 minggu, paralel)
+
+### E-19 — SLA & tenggat
+- Kolom `sla_due_at` di `complaints` berdasarkan prioritas (mis. Tinggi 1×24 jam, Sedang 3 hari, Rendah 7 hari).
+- Hitung mundur di UI + penanda "terlambat" + eskalasi otomatis ke atasannya.
+
+### E-20 — Notifikasi tiket masuk
+- `services/notification.py` + antrean (outbox table) agar tidak memblokir request.
+- Email/WA ke petugas biro tujuan + digest harian; rate-limited; tanpa isi teks keluhan (hanya kode tiket + kategori + prioritas).
+
+### E-21 — Audit log & akuntabilitas
+- Catat setiap perubahan `sensitive`, `priority`, `status`, disposisi: siapa, kapan, alasan wajib.
+- Larang penurunan `sensitive` (hanya false→true) kecuali super_admin + alasan + audit.
+
+### E-22 — Alat kerja biro
+- Ekspor CSV/Excel per periode, aksi massal (ubah status/kategori), pencarian dalam teks tersamar, dan laporan mingguan per biro.
+
+---
+
+## 8. TAHAP 4 — Riset, publikasi & keberlanjutan
+
+### E-23 — Ablation study yang bisa dipertahankan
+- Bandingkan: keyword-only vs TF-IDF vs IndoBERT vs LLM vs ensemble (advisory/override), pada data template **dan** data manusia.
+
+### E-24 — Dataset card & datasheet
+- Nyatakan proporsi sintetis/riil, cara pembuatan, batasan, lisensi, dan larangan penggunaan (mis. bukan untuk klaim prevalensi).
+
+### E-25 — Bab 4/5 naskah
+- Sajikan dua rezim metrik, batasan validitas, error analysis 30–50 contoh salah (dengan analisis akar masalah).
+
+### E-26 — Pemeliharaan model
+- Jadwal evaluasi ulang (mis. tiap 3 bulan), monitoring drift (distribusi kategori & confidence), dan prosedur rollback model.
+
+---
+
+## 9. Traceability: temuan audit → tugas
+
+| Temuan audit | Tugas |
+|---|---|
+| Model tidak termuat di produksi | E-01 |
+| Prompt hanya 7 dari 11 biro | E-02 |
+| Ensemble menurunkan akurasi | E-03, E-10 |
+| Kekerasan non-seksual lolos KSJ | E-04 |
+| Angka hasil di-hardcode / "LLM" palsu | E-05, E-17 |
+| Ekspor publik bocor nama/UMB/test | E-06 |
+| Akurasi nyata 78–84% | E-02, E-07, E-16 |
+| Embedding palsu → duplikat mati | E-18 |
+| Multi-intent tidak bisa didisposisi | E-11 |
+| Inbox bocor lintas unit | E-12 |
+| Tidak ada SLA/notifikasi | E-19, E-20 |
+| `sensitive` bisa diturunkan | E-21 |
+| Dataset tanpa `source` | E-13 |
+| Keragaman data rendah | E-14, E-15 |
+
+---
+
+## 10. Risiko utama & mitigasi
+
+| Risiko | Dampak | Mitigasi |
+|---|---|---|
+| Mengubah prompt menurunkan akurasi tak terduga | Rilis terkunci di regresi | Versi prompt + harness sebelum/sesudah + flag |
+| Guard KSJ false positive | Tiket non-KSJ masuk PPKS | Leksikon spesifik + jalur koreksi petugas + audit |
+| Migrasi `issues.target_biro` gagal | Data tidak konsisten | Migrasi additive (nullable), backfill terpisah, tes di `karma_test` |
+| Embedding baru bikin lambat | Latency naik | Cache + batch + benchmark di RTX 4060 |
+| Perbaikan merusak fitur yang sudah baik | Kehilangan fungsi | Do-not-break list (§2) + tes regresi per area |
+
+---
+
+## 11. Anti-goals (jangan dilakukan)
+
+- ❌ Melatih ulang model sebelum E-13 & E-14 (data tetap template → plafon palsu).
+- ❌ Menambah baris dataset template untuk "menaikkan" metrik.
+- ❌ Melaporkan angka test_locked lebih dari sekali (sekali pakai, `--final`).
+- ❌ Menurunkan/menghapus guard KSJ, masking, atau blokir auto-reply demi "biar akurat".
+- ❌ Mengubah taksonomi 11 biro tanpa keputusan manusia (Aturan #13).
+- ❌ Menyalakan `ENSEMBLE_MODE=override` di produksi sebelum E-10 selesai.
+
+---
+
+## 12. Change Log eksekusi
+
+| Tanggal | Item | Perubahan | Verifikasi | Status |
+|---|---|---|---|---|
+| 2026-12-01 | E-01 | `backend/app/_bootstrap.py` (baru) menyisipkan root repo ke `sys.path`, diimpor oleh `app/services/analyzer.py` **dan** `app/main.py` sehingga berlaku untuk semua entrypoint (uvicorn, skrip, worker, tes). `/api/health` kini melaporkan `models{ml_package_importable, indobert_loaded, baseline_loaded}` (tanpa memicu pemuatan). Log gagal-muat predictor dinaikkan `debug` → `warning`. Tes baru `backend/tests/test_ml_import_path.py` (subprocess cwd=backend). | `pytest tests/test_ml_import_path.py tests/test_health.py tests/test_analyzer.py` → **14 passed**; `ruff check backend/app` → All checks passed; eksekusi `predict_local_models("ac di ruang d-202 mati total…")` → IndoBERT **BSP 0,9995 (device=cuda)** + baseline BSP 0,9933, `consensus=true`; `GET /api/health` → `ml_package_importable: true` | ✅ selesai |
+| 2026-12-01 | E-01b (opsional) | Warm-up model di background saat startup agar request pertama tidak menanggung ~0,7–60 detik pemuatan pertama | Belum dikerjakan | ⏳ backlog |
+
+---
+
+## 13. Ringkasan urutan eksekusi (cheat sheet)
+
+```
+TAHAP 0 (3 hari)   E-01 model termuat → E-02 prompt 11 biro → E-03 ensemble advisory
+                   → E-04 guard KSJ → E-05 tarik angka palsu → E-06 sanitasi publik
+TAHAP 1 (1-2 mgg)  E-07 harness → E-08 abstain → E-09 fallback → E-10 kalibrasi
+                   → E-11 multi-intent → E-12 inbox AND
+TAHAP 2 (3-6 mgg)  E-13 skema+source → E-14 dedup/split → E-15 data riil
+                   → E-16 retraining → E-17 final eval → E-18 embedding/duplikat/topic/RAG
+TAHAP 3 (1-2 mgg)  E-19 SLA → E-20 notifikasi → E-21 audit log → E-22 alat biro
+TAHAP 4 (riset)    E-23 ablation → E-24 dataset card → E-25 naskah → E-26 monitoring
+```

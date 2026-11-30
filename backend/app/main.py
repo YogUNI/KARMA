@@ -1,3 +1,18 @@
+"""Entry point backend KARMA.
+
+CATATAN PENTING (E-01):
+Backend dijalankan dengan `uvicorn app.main:app` dari direktori `backend/`
+(lihat docs/13_ENV_AND_SETUP.md). Pada posisi itu, root repositori TIDAK ada di
+sys.path, sehingga paket `ml/` (IndoBERT + baseline TF-IDF) tidak dapat diimpor
+oleh `app/services/analyzer.py` dan model terlatih tidak pernah termuat.
+
+Blok di bawah menambahkan root repo secara idempoten agar predictor lokal dapat
+dimuat. Jangan dihapus tanpa mengganti mekanismenya (mis. paket `ml` terinstal).
+"""
+
+# E-01: bootstrap tunggal (dipakai juga oleh app/services/analyzer.py) — jangan diduplikasi.
+from app._bootstrap import ensure_repo_root_on_path  # noqa: F401  (efek samping: sys.path)
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 import logging

@@ -1,9 +1,15 @@
 from datetime import datetime, timezone
 from fastapi import APIRouter, Depends
-from app.schemas.health import HealthResponse, MaintenanceStatusResponse, MaintenanceUpdateRequest
+from app.schemas.health import (
+    HealthResponse,
+    LocalModelStatus,
+    MaintenanceStatusResponse,
+    MaintenanceUpdateRequest,
+)
 from app.core.config import settings
 from app.api.deps import get_current_admin
 from app.db.models import Admin
+from app.services.analyzer import get_local_model_status
 
 router = APIRouter()
 
@@ -33,7 +39,8 @@ def get_health():
     return HealthResponse(
         status="ok",
         version=settings.VERSION,
-        environment=settings.ENVIRONMENT
+        environment=settings.ENVIRONMENT,
+        models=LocalModelStatus(**get_local_model_status()),
     )
 
 

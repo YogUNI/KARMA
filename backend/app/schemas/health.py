@@ -2,10 +2,26 @@ from typing import Optional, Dict, Any
 from pydantic import BaseModel, Field
 
 
+class LocalModelStatus(BaseModel):
+    """Status model lokal (E-01). Tidak memicu pemuatan model."""
+
+    ml_package_importable: bool = Field(
+        default=False,
+        description="Paket `ml` (IndoBERT + baseline) dapat diimpor dari konteks backend",
+    )
+    indobert_loaded: bool = Field(default=False, description="IndoBERT sudah dimuat di memori proses ini")
+    baseline_loaded: bool = Field(default=False, description="Baseline TF-IDF sudah dimuat di memori proses ini")
+    indobert_load_attempted: bool = Field(default=False, description="Pemuatan IndoBERT pernah dicoba")
+    baseline_load_attempted: bool = Field(default=False, description="Pemuatan baseline pernah dicoba")
+
+
 class HealthResponse(BaseModel):
     status: str = Field(default="ok", description="Status operasional layanan API")
     version: str = Field(default="1.0.0", description="Versi build API")
     environment: str = Field(default="development", description="Lingkungan runtime")
+    models: Optional[LocalModelStatus] = Field(
+        default=None, description="Status ketersediaan model NLP lokal (E-01)"
+    )
 
 
 class MaintenanceStatusResponse(BaseModel):
