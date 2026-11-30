@@ -1,6 +1,6 @@
 {
-  "version": "v2_biro_routing",
-  "note": "Contoh few-shot berbobot yang mencakup 7 biro resmi UMB dengan ekstraksi core_subject padat 1 kalimat, target_biro presisi, dan evidence_span otentik.",
+  "version": "v2.2",
+  "note": "Contoh few-shot v2.2 — 22 contoh, minimal 2 per 11 unit biro resmi UMB. Mencakup aturan disambiguasi (BTI vs BAP, ULT vs BAP, BPM vs BAP, BKP vs ULT) dan contoh kasus sensitif PPKS.",
   "examples": [
     {
       "input": "jujurly ac di D-201 mati total which is bikin satu kelas sauna gratis padahal bayar ukt mahal, tolong benerin min pengap bgt.",
@@ -119,7 +119,7 @@
         ],
         "target_biro": "BTI",
         "core_subject": "Server portal SIA UMB mengalami kendala teknis 504 Gateway Timeout saat war KRS",
-        "emotion": "panik",
+        "emotion": "cemas",
         "sarcasm": false,
         "priority": "Tinggi",
         "priority_reason": "Sistem informasi inti kampus tidak dapat diakses massal saat periode genting pemilihan KRS",
@@ -183,7 +183,7 @@
         ],
         "target_biro": "BIMA",
         "core_subject": "Pencairan dana anggaran kegiatan seminar nasional BEM Fakultas belum cair dari BIMA H-2 acara",
-        "emotion": "panik",
+        "emotion": "cemas",
         "sarcasm": false,
         "priority": "Tinggi",
         "priority_reason": "Tenggat waktu pelaksanaan kegiatan sangat dekat (H-2) dan berdampak pada operasional acara",
@@ -215,7 +215,7 @@
         ],
         "target_biro": "PPKS",
         "core_subject": "Pelecehan seksual secara verbal melalui pesan singkat oleh oknum senior organisasi kampus",
-        "emotion": "takut",
+        "emotion": "cemas",
         "sarcasm": false,
         "priority": "Tinggi",
         "priority_reason": "Kasus sensitif menyangkut perlindungan keselamatan psikologis dan pencegahan kekerasan seksual",
@@ -224,6 +224,486 @@
         "missing_info": [],
         "confidence": 0.99,
         "needs_human_review": true
+      }
+    },
+    {
+      "input": "proyektor di kelas M-301 ga bisa nyala dari minggu lalu, kabelnya kelihatan rusak. dosen akhirnya ngajar tanpa slide",
+      "output": {
+        "issues": [
+          {
+            "category": "FAS",
+            "target_biro": "BSP",
+            "core_subject": "Proyektor kelas M-301 tidak bisa dinyalakan sejak minggu lalu",
+            "detail": "Proyektor ruang kuliah M-301 rusak sehingga perkuliahan berjalan tanpa materi visual",
+            "entities": {
+              "dosen": null,
+              "mata_kuliah": null,
+              "unit": "Biro Sarana dan Prasarana (BSP)",
+              "waktu": null,
+              "lokasi": "M-301"
+            },
+            "evidence_span": "proyektor di kelas M-301 ga bisa nyala dari minggu lalu"
+          }
+        ],
+        "target_biro": "BSP",
+        "core_subject": "Proyektor kelas M-301 tidak bisa dinyalakan sejak minggu lalu",
+        "emotion": "kecewa",
+        "sarcasm": false,
+        "priority": "Sedang",
+        "priority_reason": "Mengganggu kenyamanan dan efektivitas perkuliahan, tetapi kelas tetap berjalan",
+        "sensitive": false,
+        "summary": "Proyektor di kelas M-301 rusak dan tidak bisa digunakan sejak minggu lalu.",
+        "missing_info": [],
+        "confidence": 0.9,
+        "needs_human_review": false
+      }
+    },
+    {
+      "input": "nilai mata kuliah akuntansi manajemen saya masih kosong di KHS padahal udah ikut UAS dan remedial, dosen bilang udah input",
+      "output": {
+        "issues": [
+          {
+            "category": "AKD",
+            "target_biro": "BAP",
+            "core_subject": "Nilai Akuntansi Manajemen belum muncul di KHS meski UAS dan remedial sudah ditempuh",
+            "detail": "Nilai mata kuliah belum tercatat pada KHS walau dosen menyatakan sudah menginput",
+            "entities": {
+              "dosen": null,
+              "mata_kuliah": null,
+              "unit": "Biro Administrasi Pembelajaran (BAP)",
+              "waktu": null,
+              "lokasi": null
+            },
+            "evidence_span": "nilai mata kuliah akuntansi manajemen saya masih kosong di KHS"
+          }
+        ],
+        "target_biro": "BAP",
+        "core_subject": "Nilai Akuntansi Manajemen belum muncul di KHS meski UAS dan remedial sudah ditempuh",
+        "emotion": "kecewa",
+        "sarcasm": false,
+        "priority": "Tinggi",
+        "priority_reason": "Nilai kosong berdampak langsung pada status akademik dan kelulusan mahasiswa",
+        "sensitive": false,
+        "summary": "Mahasiswa menanyakan nilai Akuntansi Manajemen yang belum tercatat di KHS.",
+        "missing_info": [],
+        "confidence": 0.9,
+        "needs_human_review": false
+      }
+    },
+    {
+      "input": "dosen statistika udah 3 minggu ga masuk kelas tanpa kabar, ga ada pemberitahuan sama sekali ke kami",
+      "output": {
+        "issues": [
+          {
+            "category": "DSN",
+            "target_biro": "BPM",
+            "core_subject": "Dosen Statistika tidak hadir selama tiga minggu tanpa pemberitahuan ke kelas",
+            "detail": "Kehadiran dosen dan mutu pelaksanaan perkuliahan tidak berjalan sesuai jadwal",
+            "entities": {
+              "dosen": null,
+              "mata_kuliah": null,
+              "unit": "Biro Penjaminan Mutu & Dekanat (BPM)",
+              "waktu": null,
+              "lokasi": null
+            },
+            "evidence_span": "dosen statistika udah 3 minggu ga masuk kelas tanpa kabar"
+          }
+        ],
+        "target_biro": "BPM",
+        "core_subject": "Dosen Statistika tidak hadir selama tiga minggu tanpa pemberitahuan ke kelas",
+        "emotion": "frustrasi",
+        "sarcasm": false,
+        "priority": "Sedang",
+        "priority_reason": "Mengganggu proses belajar berulang tanpa tenggat tunggal yang mendesak",
+        "sensitive": false,
+        "summary": "Kelas Statistika tidak berjalan tiga minggu karena dosen tidak hadir tanpa kabar.",
+        "missing_info": [],
+        "confidence": 0.9,
+        "needs_human_review": false
+      }
+    },
+    {
+      "input": "SIA error 502 dari pagi, jadi ga bisa isi KRS padahal besok batas akhir",
+      "output": {
+        "issues": [
+          {
+            "category": "ADM",
+            "target_biro": "BTI",
+            "core_subject": "Portal SIA mengalami error 502 sehingga pengisian KRS terhambat menjelang batas akhir",
+            "detail": "Gangguan layanan portal SIA menghambat pengisian KRS; unit berwenang adalah tim TI",
+            "entities": {
+              "dosen": null,
+              "mata_kuliah": null,
+              "unit": "Biro Operasional Teknologi Informasi (BTI)",
+              "waktu": null,
+              "lokasi": null
+            },
+            "evidence_span": "SIA error 502 dari pagi"
+          }
+        ],
+        "target_biro": "BTI",
+        "core_subject": "Portal SIA mengalami error 502 sehingga pengisian KRS terhambat menjelang batas akhir",
+        "emotion": "cemas",
+        "sarcasm": false,
+        "priority": "Tinggi",
+        "priority_reason": "Tenggat KRS kurang dari 24 jam dan akses sistem terputus",
+        "sensitive": false,
+        "summary": "Portal SIA error 502 membuat mahasiswa tidak bisa mengisi KRS sehari sebelum batas akhir.",
+        "missing_info": [],
+        "confidence": 0.9,
+        "needs_human_review": false
+      }
+    },
+    {
+      "input": "UKT saya udah kepotong di VA BNI tanggal 3 tapi di SIA statusnya masih belum lunas",
+      "output": {
+        "issues": [
+          {
+            "category": "KEU",
+            "target_biro": "BAK",
+            "core_subject": "Pembayaran UKT via VA BNI sudah terpotong namun status di SIA belum lunas",
+            "detail": "Sinkronisasi status pembayaran UKT antara bank dan portal SIA tidak sesuai",
+            "entities": {
+              "dosen": null,
+              "mata_kuliah": null,
+              "unit": "Biro Administrasi Keuangan (BAK)",
+              "waktu": null,
+              "lokasi": null
+            },
+            "evidence_span": "UKT saya udah kepotong di VA BNI tanggal 3"
+          }
+        ],
+        "target_biro": "BAK",
+        "core_subject": "Pembayaran UKT via VA BNI sudah terpotong namun status di SIA belum lunas",
+        "emotion": "cemas",
+        "sarcasm": false,
+        "priority": "Tinggi",
+        "priority_reason": "Menyangkut pembayaran dan status administratif mahasiswa",
+        "sensitive": false,
+        "summary": "Pembayaran UKT melalui VA BNI sudah terpotong tetapi status di SIA masih belum lunas.",
+        "missing_info": [],
+        "confidence": 0.9,
+        "needs_human_review": false
+      }
+    },
+    {
+      "input": "SKP saya ga ke-update di portal padahal udah ikut 5 seminar, padahal syarat wisuda 100 SKP",
+      "output": {
+        "issues": [
+          {
+            "category": "KMH",
+            "target_biro": "BIMA",
+            "core_subject": "Poin SKP tidak diperbarui di portal meski lima seminar telah diikuti",
+            "detail": "Kredit kegiatan kemahasiswaan belum tercatat dan menghambat syarat kelulusan",
+            "entities": {
+              "dosen": null,
+              "mata_kuliah": null,
+              "unit": "Direktorat Kemahasiswaan (DITMAWA/BIMA)",
+              "waktu": null,
+              "lokasi": null
+            },
+            "evidence_span": "SKP saya ga ke-update di portal padahal udah ikut 5 seminar"
+          }
+        ],
+        "target_biro": "BIMA",
+        "core_subject": "Poin SKP tidak diperbarui di portal meski lima seminar telah diikuti",
+        "emotion": "cemas",
+        "sarcasm": false,
+        "priority": "Tinggi",
+        "priority_reason": "Berkaitan langsung dengan syarat wisuda mahasiswa",
+        "sensitive": false,
+        "summary": "Poin SKP mahasiswa belum diperbarui meski kegiatan seminar sudah diikuti.",
+        "missing_info": [],
+        "confidence": 0.9,
+        "needs_human_review": false
+      }
+    },
+    {
+      "input": "saya korban catcalling di parkiran kampus, pelakunya kelihatannya mahasiswa lain. saya takut lapor sendiri",
+      "output": {
+        "issues": [
+          {
+            "category": "KSJ",
+            "target_biro": "PPKS",
+            "core_subject": "Pelaporan catcalling di area parkir kampus yang dialami mahasiswa",
+            "detail": "Indikasi kekerasan verbal/pelecehan di lingkungan kampus; perlu pendampingan Satgas PPKS",
+            "entities": {
+              "dosen": null,
+              "mata_kuliah": null,
+              "unit": "Satgas PPKS UMB",
+              "waktu": null,
+              "lokasi": "Parkiran kampus"
+            },
+            "evidence_span": "saya korban catcalling di parkiran kampus"
+          }
+        ],
+        "target_biro": "PPKS",
+        "core_subject": "Pelaporan catcalling di area parkir kampus yang dialami mahasiswa",
+        "emotion": "cemas",
+        "sarcasm": false,
+        "priority": "Tinggi",
+        "priority_reason": "Kasus sensitif keselamatan dan keamanan mahasiswa",
+        "sensitive": true,
+        "summary": "Mahasiswa melaporkan catcalling di parkiran dan membutuhkan perlindungan serta pendampingan.",
+        "missing_info": [],
+        "confidence": 0.9,
+        "needs_human_review": true
+      }
+    },
+    {
+      "input": "mau legalisir ijazah di loket gedung D tapi antreannya udah penuh dari jam 8 pagi",
+      "output": {
+        "issues": [
+          {
+            "category": "ADM",
+            "target_biro": "ULT",
+            "core_subject": "Antrean legalisir ijazah di loket Gedung D penuh sejak pagi",
+            "detail": "Kapasitas layanan loket legalisir tidak memadai untuk jumlah pemohon",
+            "entities": {
+              "dosen": null,
+              "mata_kuliah": null,
+              "unit": "Unit Layanan Terpadu (ULT) Gedung D",
+              "waktu": null,
+              "lokasi": "Loket Gedung D"
+            },
+            "evidence_span": "mau legalisir ijazah di loket gedung D"
+          }
+        ],
+        "target_biro": "ULT",
+        "core_subject": "Antrean legalisir ijazah di loket Gedung D penuh sejak pagi",
+        "emotion": "kecewa",
+        "sarcasm": false,
+        "priority": "Sedang",
+        "priority_reason": "Layanan tertunda namun masih dapat diselesaikan pada hari lain",
+        "sensitive": false,
+        "summary": "Pemohon legalisir ijazah terkendala antrean loket Gedung D yang penuh sejak pagi.",
+        "missing_info": [],
+        "confidence": 0.9,
+        "needs_human_review": false
+      }
+    },
+    {
+      "input": "surat keterangan aktif kuliah saya belum jadi padahal udah 2 minggu, buat syarat beasiswa",
+      "output": {
+        "issues": [
+          {
+            "category": "ADM",
+            "target_biro": "ULT",
+            "core_subject": "Surat keterangan aktif kuliah belum terbit setelah dua minggu",
+            "detail": "Dokumen administrasi fisik di loket belum diselesaikan meski dibutuhkan untuk beasiswa",
+            "entities": {
+              "dosen": null,
+              "mata_kuliah": null,
+              "unit": "Unit Layanan Terpadu (ULT) Gedung D",
+              "waktu": null,
+              "lokasi": "Loket Gedung D"
+            },
+            "evidence_span": "surat keterangan aktif kuliah saya belum jadi"
+          }
+        ],
+        "target_biro": "ULT",
+        "core_subject": "Surat keterangan aktif kuliah belum terbit setelah dua minggu",
+        "emotion": "kecewa",
+        "sarcasm": false,
+        "priority": "Sedang",
+        "priority_reason": "Menghambat pengajuan beasiswa namun bukan tenggat hari ini",
+        "sensitive": false,
+        "summary": "Surat keterangan aktif kuliah belum terbit setelah dua minggu sehingga syarat beasiswa tertunda.",
+        "missing_info": [],
+        "confidence": 0.9,
+        "needs_human_review": false
+      }
+    },
+    {
+      "input": "kuota turnitin di perpustakaan habis terus, padahal saya harus submit skripsi besok",
+      "output": {
+        "issues": [
+          {
+            "category": "ADM",
+            "target_biro": "PERPUS",
+            "core_subject": "Kuota Turnitin perpustakaan habis menjelang batas submit skripsi",
+            "detail": "Ketersediaan kuota uji plagiarisme tidak mencukupi kebutuhan mahasiswa tingkat akhir",
+            "entities": {
+              "dosen": null,
+              "mata_kuliah": null,
+              "unit": "Perpustakaan UMB",
+              "waktu": null,
+              "lokasi": "Perpustakaan"
+            },
+            "evidence_span": "kuota turnitin di perpustakaan habis terus"
+          }
+        ],
+        "target_biro": "PERPUS",
+        "core_subject": "Kuota Turnitin perpustakaan habis menjelang batas submit skripsi",
+        "emotion": "cemas",
+        "sarcasm": false,
+        "priority": "Tinggi",
+        "priority_reason": "Tenggat submit skripsi kurang dari 24 jam",
+        "sensitive": false,
+        "summary": "Mahasiswa tidak mendapat kuota Turnitin padahal harus mengumpulkan skripsi besok.",
+        "missing_info": [],
+        "confidence": 0.9,
+        "needs_human_review": false
+      }
+    },
+    {
+      "input": "surat bebas pustaka saya belum keluar padahal semua buku udah dikembalikan dan denda udah dibayar",
+      "output": {
+        "issues": [
+          {
+            "category": "ADM",
+            "target_biro": "PERPUS",
+            "core_subject": "Surat bebas pustaka belum diterbitkan meski buku dikembalikan dan denda dibayar",
+            "detail": "Penerbitan surat bebas pustaka tertunda tanpa alasan yang jelas",
+            "entities": {
+              "dosen": null,
+              "mata_kuliah": null,
+              "unit": "Perpustakaan UMB",
+              "waktu": null,
+              "lokasi": "Perpustakaan"
+            },
+            "evidence_span": "surat bebas pustaka saya belum keluar"
+          }
+        ],
+        "target_biro": "PERPUS",
+        "core_subject": "Surat bebas pustaka belum diterbitkan meski buku dikembalikan dan denda dibayar",
+        "emotion": "kecewa",
+        "sarcasm": false,
+        "priority": "Sedang",
+        "priority_reason": "Menghambat kelengkapan berkas kelulusan namun tidak bersifat darurat",
+        "sensitive": false,
+        "summary": "Surat bebas pustaka belum diterbitkan padahal kewajiban perpustakaan sudah diselesaikan.",
+        "missing_info": [],
+        "confidence": 0.9,
+        "needs_human_review": false
+      }
+    },
+    {
+      "input": "min info open house kampus buat adik saya yang mau daftar tahun depan dimuat di mana ya?",
+      "output": {
+        "issues": [
+          {
+            "category": "LNN",
+            "target_biro": "HUMAS",
+            "core_subject": "Permintaan informasi jadwal open house kampus untuk calon pendaftar",
+            "detail": "Pertanyaan informasi publik non-layanan operasional mahasiswa aktif",
+            "entities": {
+              "dosen": null,
+              "mata_kuliah": null,
+              "unit": "Biro Hubungan Masyarakat & Customer Care (HUMAS)",
+              "waktu": null,
+              "lokasi": null
+            },
+            "evidence_span": "info open house kampus buat adik saya"
+          }
+        ],
+        "target_biro": "HUMAS",
+        "core_subject": "Permintaan informasi jadwal open house kampus untuk calon pendaftar",
+        "emotion": "berharap",
+        "sarcasm": false,
+        "priority": "Rendah",
+        "priority_reason": "Pertanyaan informasi umum tanpa tenggat",
+        "sensitive": false,
+        "summary": "Masyarakat menanyakan kanal informasi resmi jadwal open house kampus.",
+        "missing_info": [],
+        "confidence": 0.9,
+        "needs_human_review": false
+      }
+    },
+    {
+      "input": "akun instagram kampus isinya cuma foto pejabat, ga ada info layanan buat mahasiswa",
+      "output": {
+        "issues": [
+          {
+            "category": "LNN",
+            "target_biro": "HUMAS",
+            "core_subject": "Kanal media sosial resmi kampus dinilai tidak memuat informasi layanan mahasiswa",
+            "detail": "Masukan terhadap pengelolaan kanal informasi publik kampus",
+            "entities": {
+              "dosen": null,
+              "mata_kuliah": null,
+              "unit": "Biro Hubungan Masyarakat & Customer Care (HUMAS)",
+              "waktu": null,
+              "lokasi": null
+            },
+            "evidence_span": "akun instagram kampus isinya cuma foto pejabat"
+          }
+        ],
+        "target_biro": "HUMAS",
+        "core_subject": "Kanal media sosial resmi kampus dinilai tidak memuat informasi layanan mahasiswa",
+        "emotion": "kecewa",
+        "sarcasm": true,
+        "priority": "Rendah",
+        "priority_reason": "Masukan perbaikan kanal informasi, bukan gangguan layanan mendesak",
+        "sensitive": false,
+        "summary": "Mahasiswa menyarankan kanal media sosial kampus memuat informasi layanan, bukan hanya foto pejabat.",
+        "missing_info": [],
+        "confidence": 0.9,
+        "needs_human_review": false
+      }
+    },
+    {
+      "input": "survei kepuasan mahasiswa ga pernah sampai ke kami, gimana mau evaluasi layanan biro?",
+      "output": {
+        "issues": [
+          {
+            "category": "LNN",
+            "target_biro": "BKP",
+            "core_subject": "Survei kepuasan mahasiswa tidak tersampaikan sehingga evaluasi layanan biro terhambat",
+            "detail": "Instrumen pengukuran mutu layanan lintas biro tidak berjalan",
+            "entities": {
+              "dosen": null,
+              "mata_kuliah": null,
+              "unit": "Biro Kepuasan Pengguna (BKP)",
+              "waktu": null,
+              "lokasi": null
+            },
+            "evidence_span": "survei kepuasan mahasiswa ga pernah sampai ke kami"
+          }
+        ],
+        "target_biro": "BKP",
+        "core_subject": "Survei kepuasan mahasiswa tidak tersampaikan sehingga evaluasi layanan biro terhambat",
+        "emotion": "kecewa",
+        "sarcasm": false,
+        "priority": "Rendah",
+        "priority_reason": "Berkaitan dengan mutu layanan jangka panjang, bukan gangguan langsung",
+        "sensitive": false,
+        "summary": "Mahasiswa tidak pernah menerima survei kepuasan sehingga evaluasi layanan tidak berjalan.",
+        "missing_info": [],
+        "confidence": 0.9,
+        "needs_human_review": false
+      }
+    },
+    {
+      "input": "saya udah 3 kali komplain lewat form tapi ga ada tindak lanjut, sistem pengaduan biro ga jelas",
+      "output": {
+        "issues": [
+          {
+            "category": "LNN",
+            "target_biro": "BKP",
+            "core_subject": "Pengaduan melalui form tidak ditindaklanjuti dan alur pengaduan biro tidak jelas",
+            "detail": "Keluhan terhadap proses penanganan pengaduan lintas biro",
+            "entities": {
+              "dosen": null,
+              "mata_kuliah": null,
+              "unit": "Biro Kepuasan Pengguna (BKP)",
+              "waktu": null,
+              "lokasi": null
+            },
+            "evidence_span": "saya udah 3 kali komplain lewat form tapi ga ada tindak lanjut"
+          }
+        ],
+        "target_biro": "BKP",
+        "core_subject": "Pengaduan melalui form tidak ditindaklanjuti dan alur pengaduan biro tidak jelas",
+        "emotion": "frustrasi",
+        "sarcasm": false,
+        "priority": "Sedang",
+        "priority_reason": "Kegagalan proses penanganan berulang tanpa tenggat tunggal",
+        "sensitive": false,
+        "summary": "Pengaduan yang dikirim tiga kali melalui form tidak mendapat tindak lanjut.",
+        "missing_info": [],
+        "confidence": 0.9,
+        "needs_human_review": false
       }
     }
   ]

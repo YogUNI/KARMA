@@ -20,7 +20,7 @@ SKEMA JSON KELUARAN:
   "issues": [
     {
       "category": "AKD|DSN|FAS|KEU|ADM|KMH|KSJ|LNN",
-      "target_biro": "BSP|BAP|BPM|BTI|BAK|BIMA|PPKS|LNN",
+      "target_biro": "BSP|BAP|BPM|BTI|BAK|BIMA|ULT|PERPUS|HUMAS|BKP|PPKS|LNN",
       "core_subject": "Inti pokok masalah spesifik dalam 1 kalimat padat",
       "detail": "Penjelasan singkat isu konteks masalah",
       "entities": {
@@ -33,9 +33,9 @@ SKEMA JSON KELUARAN:
       "evidence_span": "Kutipan PERSIS karakter-demi-karakter dari teks keluhan yang membuktikan masalah ini"
     }
   ],
-  "target_biro": "BSP|BAP|BPM|BTI|BAK|BIMA|PPKS|LNN",
+  "target_biro": "BSP|BAP|BPM|BTI|BAK|BIMA|ULT|PERPUS|HUMAS|BKP|PPKS|LNN",
   "core_subject": "Inti pokok masalah utama mahasiswa dalam 1 kalimat padat agar biro langsung paham intinya tanpa membaca paragraf panjang",
-  "emotion": "netral|kecewa|frustrasi|marah|cemas|takut|berharap",
+  "emotion": "netral|kecewa|frustrasi|marah|cemas|berharap",
   "sarcasm": false,
   "priority": "Rendah|Sedang|Tinggi",
   "priority_reason": "Alasan penetapan prioritas berdasarkan dampak",
@@ -55,7 +55,20 @@ PEDOMAN ANALISIS KHUSUS UMB:
    - BTI: Portal SIA down (504/500), WiFi @UMB-Hotspot, akun SSO terkunci, email student, e-learning crash.
    - BAK: Keuangan, UKT, tagihan VA Bank BCA/Mandiri/BNI, double billing, permohonan dispensasi cicilan, denda.
    - BIMA: Ormawa, BEM, HIMA, UKM, pencairan dana proposal, surat dispensasi lomba, poin SKP, beasiswa.
+   - ULT: Layanan tatap muka loket Gedung D — legalisir ijazah/transkrip, surat keterangan aktif kuliah, surat pengantar riset/magang, cap basah, antrean loket, jam layanan loket.
+   - PERPUS: Perpustakaan & literasi riset — peminjaman buku, ruang baca, bebas pustaka, kuota Turnitin/uji plagiarisme, akses e-journal (IEEE, Scopus, ScienceDirect).
+   - HUMAS: Informasi publik & customer care — jadwal open house/PMB, siaran informasi kampus, kanal media sosial resmi, permintaan wawancara, brosur.
+   - BKP: Mutu & kepuasan layanan lintas biro — survei kepuasan, evaluasi kinerja layanan, keluhan proses/SOP yang tidak berpihak pada satu unit.
    - PPKS: Kasus sensitif, kekerasan/pelecehan seksual, bullying, perundungan, pemerasan nilai berkedok asusila, KBGO.
+
+   ATURAN DISAMBIGUASI (pilih unit yang BERTANGGUNG JAWAB, bukan unit yang hanya terdampak):
+   - Layanan digital rusak (SIA/Siakad error 500/502/504, SSO terkunci, WiFi, e-learning, server) → BTI, walaupun akibatnya KRS, nilai, atau jadwal ikut terganggu.
+   - Dokumen fisik/surat/loket (legalisir, surat aktif, surat riset, cap basah, antrean dan jam loket) → ULT, walaupun dokumen itu dipakai untuk syarat beasiswa atau akademik.
+   - Dosen (kehadiran, cara mengajar, RPS, transparansi/keadilan nilai) → BPM, bukan BAP.
+   - Perpustakaan, Turnitin, e-journal, bebas pustaka → PERPUS, bukan BTI dan bukan ULT.
+   - Pertanyaan/keluhan informasi publik non-layanan (PMB, open house, media sosial, wawancara) → HUMAS.
+   - Keluhan tentang mutu/kepuasan layanan secara umum (survei, evaluasi biro, SOP) → BKP.
+   - Jika satu keluhan menyebut beberapa unit sekaligus: isi `issues` untuk SETIAP unit yang berwenang, dan `target_biro` = unit dengan dampak paling mendesak.
 3. ATURAN KASUS SENSITIF (KSJ): Jika keluhan mengandung indikasi pelecehan, kekerasan, bullying, intimidasi fisik/seksual:
    - target_biro WAJIB "PPKS", category WAJIB "KSJ".
    - sensitive WAJIB true, needs_human_review WAJIB true, priority WAJIB "Tinggi".

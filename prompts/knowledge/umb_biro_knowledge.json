@@ -19,13 +19,21 @@
       "name": "Unit Layanan Terpadu (ULT) & Biro Operasional Perkuliahan (BOP)",
       "location": "Gedung D Lantai Dasar, Kampus Meruya",
       "operating_hours": "Senin - Sabtu: 08.00 - 16.00 WIB",
-      "hotline_wa": ["0857-8522-0184", "0896-3615-1271"],
+      "hotline_wa": [
+        "0857-8522-0184",
+        "0896-3615-1271"
+      ],
       "phone": "+62 21 5840812",
       "services": "Surat pengantar, surat keterangan aktif kuliah, legalisir, info ruang kelas, jadwal kuliah/dosen, pendaftaran bimbingan dan sidang"
     },
     "BIMA": {
       "name": "Kantor Direktorat Kemahasiswaan (DITMAWA)",
-      "aliases": ["DITMAWA", "BIRMAWA", "Direktorat Kemahasiswaan", "Biro Kemahasiswaan"],
+      "aliases": [
+        "DITMAWA",
+        "BIRMAWA",
+        "Direktorat Kemahasiswaan",
+        "Biro Kemahasiswaan"
+      ],
       "location": "Kampus Meruya",
       "hotline_meruya": "0853-9667-0345",
       "hotline_cabang": "0821-1219-2279",
@@ -55,12 +63,35 @@
         "Tata kelola lahan parkir kendaraan mahasiswa dan keamanan pos"
       ],
       "disambiguation_boundary": "AC, sound system, lampu, toilet, lift, kursi/meja -> BSP. KHUSUS LCD Proyektor dan PC Thin Client di kelas ditangani BTI.",
-      "keywords": ["ac", "panas", "pengap", "lift", "toilet", "kamar mandi", "lampu", "kursi", "meja", "parkiran", "gedung d", "menara", "kabel", "colokan", "bocor", "sound system", "speaker"]
+      "keywords": [
+        "ac",
+        "panas",
+        "pengap",
+        "lift",
+        "toilet",
+        "kamar mandi",
+        "lampu",
+        "kursi",
+        "meja",
+        "parkiran",
+        "gedung d",
+        "menara",
+        "kabel",
+        "colokan",
+        "bocor",
+        "sound system",
+        "speaker"
+      ]
     },
     "BAP": {
       "code": "BAP",
       "official_name": "Biro Administrasi Pembelajaran",
-      "aliases": ["BAP", "BAA", "Biro Operasional Perkuliahan (BOP)", "Unit Layanan Terpadu (ULT)"],
+      "aliases": [
+        "BAP",
+        "BAA",
+        "Biro Operasional Perkuliahan (BOP)",
+        "Unit Layanan Terpadu (ULT)"
+      ],
       "website": "baa.mercubuana.ac.id",
       "email": "pelayanan.bap@mercubuana.ac.id",
       "hotline_wa": "0851-8315-3369",
@@ -77,7 +108,25 @@
         "Pendaftaran sidang skripsi, tugas akhir (TA), yudisium, dan wisuda"
       ],
       "disambiguation_boundary": "KRS, nilai, transkrip, ijazah, wisuda -> BAP/BOP. Surat pengantar & aktif kuliah dilayani loket ULT Gedung D Lt. Dasar.",
-      "keywords": ["krs", "khs", "mata kuliah", "matkul", "kuota kelas", "bentrok", "jadwal", "transkrip", "nilai", "sidang", "skripsi", "yudisium", "semester", "sks", "lock krs", "ijazah", "wisuda"]
+      "keywords": [
+        "krs",
+        "khs",
+        "mata kuliah",
+        "matkul",
+        "kuota kelas",
+        "bentrok",
+        "jadwal",
+        "transkrip",
+        "nilai",
+        "sidang",
+        "skripsi",
+        "yudisium",
+        "semester",
+        "sks",
+        "lock krs",
+        "ijazah",
+        "wisuda"
+      ]
     },
     "BPM": {
       "code": "BPM",
@@ -94,7 +143,24 @@
         "Koordinasi evaluasi mutu bersama Ketua Program Studi dan Wakil Dekan Fakultas"
       ],
       "disambiguation_boundary": "Keluhan terkait dosen mangkir, dosen tidak masuk, materi ajar tidak sesuai, atau etika dosen -> BPM / Fakultas.",
-      "keywords": ["dosen", "pengampu", "telat", "tidak masuk", "kosong", "materi", "rps", "silabus", "pelit nilai", "tidak adil", "etika mengajar", "audit", "mutu", "evaluasi", "edom", "kaprodi"]
+      "keywords": [
+        "dosen",
+        "pengampu",
+        "telat",
+        "tidak masuk",
+        "kosong",
+        "materi",
+        "rps",
+        "silabus",
+        "pelit nilai",
+        "tidak adil",
+        "etika mengajar",
+        "audit",
+        "mutu",
+        "evaluasi",
+        "edom",
+        "kaprodi"
+      ]
     },
     "BTI": {
       "code": "BTI",
@@ -113,7 +179,24 @@
         "Lisensi perangkat lunak akademik (Microsoft 365, MATLAB, Google Workspace)"
       ],
       "disambiguation_boundary": "SIA, SSO, WiFi, email student, serta proyektor LCD & PC thin client kelas -> BTI. Masalah listrik/AC/sound system kelas -> BSP.",
-      "keywords": ["wifi", "internet", "sso", "portal sia", "server down", "error 500", "lemot", "postiga", "email student", "reset password", "login gagal", "jaringan", "loading", "proyektor", "thin client", "fastlearning"]
+      "keywords": [
+        "wifi",
+        "internet",
+        "sso",
+        "portal sia",
+        "server down",
+        "error 500",
+        "lemot",
+        "postiga",
+        "email student",
+        "reset password",
+        "login gagal",
+        "jaringan",
+        "loading",
+        "proyektor",
+        "thin client",
+        "fastlearning"
+      ]
     },
     "BAK": {
       "code": "BAK",
@@ -130,12 +213,36 @@
         "Denda keterlambatan pembayaran biaya semester"
       ],
       "disambiguation_boundary": "Tagihan, cicilan UKT, VA bank, denda pembayaran -> BAK. Pencairan beasiswa & informasi beasiswa baru -> BIMA.",
-      "keywords": ["ukt", "spp", "biaya kuliah", "virtual account", "va", "bank", "bca", "bni", "mandiri", "lunas", "tagihan", "cicilan", "dispensasi", "keuangan", "denda", "tagihan sidang"]
+      "keywords": [
+        "ukt",
+        "spp",
+        "biaya kuliah",
+        "virtual account",
+        "va",
+        "bank",
+        "bca",
+        "bni",
+        "mandiri",
+        "lunas",
+        "tagihan",
+        "cicilan",
+        "dispensasi",
+        "keuangan",
+        "denda",
+        "tagihan sidang"
+      ]
     },
     "BIMA": {
       "code": "BIMA",
       "official_name": "Direktorat Kemahasiswaan (DITMAWA)",
-      "aliases": ["DITMAWA", "BIRMAWA", "Direktorat Kemahasiswaan", "Biro Kemahasiswaan", "BPKPM", "BPKKPU"],
+      "aliases": [
+        "DITMAWA",
+        "BIRMAWA",
+        "Direktorat Kemahasiswaan",
+        "Biro Kemahasiswaan",
+        "BPKPM",
+        "BPKKPU"
+      ],
       "website": "kemahasiswaan.mercubuana.ac.id",
       "portal_ditmawa": "ditmawa.mercubuana.ac.id",
       "hotline_meruya": "0853-9667-0345",
@@ -153,7 +260,26 @@
         "Layanan kesehatan klinik kampus dan konseling pengembangan karakter"
       ],
       "disambiguation_boundary": "Ormawa, beasiswa, SKP, jas almamater, lomba mhs -> DITMAWA / BIRMAWA. DITMAWA TIDAK berwenang memutus nilai akademik (ke BAP/Fakultas) atau tagihan UKT (ke BAK).",
-      "keywords": ["ditmawa", "birmawa", "kemahasiswaan", "bem", "hima", "ukm", "ormawa", "dana kegiatan", "proposal", "dispensasi lomba", "skp", "sertifikat", "beasiswa", "kip", "prestasi", "konseling", "jas almamater", "klinik"]
+      "keywords": [
+        "ditmawa",
+        "birmawa",
+        "kemahasiswaan",
+        "bem",
+        "hima",
+        "ukm",
+        "ormawa",
+        "dana kegiatan",
+        "proposal",
+        "dispensasi lomba",
+        "skp",
+        "sertifikat",
+        "beasiswa",
+        "kip",
+        "prestasi",
+        "konseling",
+        "jas almamater",
+        "klinik"
+      ]
     },
     "PPKS": {
       "code": "PPKS",
@@ -170,7 +296,21 @@
         "Pemberian sanksi administratif dan rujukan hukum bekerjasama dengan Rektorat"
       ],
       "disambiguation_boundary": "Semua kasus kekerasan seksual, pelecehan verbal/fisik, KBGO, dan ancaman fisik -> PPKS. Selalu memicu needs_human_review=true dan jalur darurat.",
-      "keywords": ["pelecehan", "kekerasan seksual", "cabul", "diraba", "catcalling", "intimidasi", "diancam", "perundungan", "bullying", "trauma", "satgas ppks", "pemerasan seksual", "kbgo"]
+      "keywords": [
+        "pelecehan",
+        "kekerasan seksual",
+        "cabul",
+        "diraba",
+        "catcalling",
+        "intimidasi",
+        "diancam",
+        "perundungan",
+        "bullying",
+        "trauma",
+        "satgas ppks",
+        "pemerasan seksual",
+        "kbgo"
+      ]
     },
     "HUMAS": {
       "code": "HUMAS",
@@ -186,7 +326,106 @@
         "Pengelolaan media sosial resmi UMB (Instagram @birohumas.umb)"
       ],
       "disambiguation_boundary": "Aspirasi umum civitas yang tidak masuk ke dalam wewenang 7 biro teknis lainnya -> HUMAS (Kategori LNN).",
-      "keywords": ["humas", "informasi umum", "customer care", "saran", "masukan", "tanya", "umum", "sosmed", "pengumuman"]
+      "keywords": [
+        "humas",
+        "informasi umum",
+        "customer care",
+        "saran",
+        "masukan",
+        "tanya",
+        "umum",
+        "sosmed",
+        "pengumuman"
+      ]
+    },
+    "ULT": {
+      "code": "ULT",
+      "official_name": "Unit Layanan Terpadu Gedung D",
+      "aliases": [
+        "ULT",
+        "Unit Layanan Terpadu",
+        "Loket Gedung D"
+      ],
+      "website": "mercubuana.ac.id",
+      "category_code": "ADM",
+      "domain": "Layanan Administrasi Tatap Muka (Loket), Legalisir & Surat Keterangan",
+      "public_channel_status": "Layanan tatap muka di Loket Gedung D Lantai Dasar Kampus Meruya",
+      "physical_counter": "Gedung D Lantai Dasar Kampus Meruya (jam layanan terbatas)",
+      "responsibilities": [
+        "Legalisir ijazah dan transkrip nilai (cap basah)",
+        "Surat keterangan aktif kuliah dan surat pengantar riset/magang",
+        "Antrean, kuota harian, dan jam operasional loket layanan",
+        "Verifikasi berkas fisik yang diserahkan langsung oleh mahasiswa"
+      ],
+      "disambiguation_boundary": "Dokumen fisik/surat/loket -> ULT, meskipun dokumen dipakai untuk syarat beasiswa atau akademik. Bukan BAP (akademik dalam sistem) dan bukan BTI (layanan digital).",
+      "keywords": [
+        "ult",
+        "loket",
+        "legalisir",
+        "cap basah",
+        "surat aktif",
+        "surat pengantar",
+        "antrean loket",
+        "gedung d"
+      ]
+    },
+    "PERPUS": {
+      "code": "PERPUS",
+      "official_name": "Perpustakaan UMB & Literasi Riset",
+      "aliases": [
+        "PERPUS",
+        "Perpustakaan",
+        "Menara Tower"
+      ],
+      "website": "mercubuana.ac.id",
+      "category_code": "ADM",
+      "domain": "Layanan Perpustakaan, Sumber Belajar & Literasi Riset",
+      "public_channel_status": "Layanan langsung di Perpustakaan Menara Tower",
+      "physical_counter": "Perpustakaan Menara Tower",
+      "responsibilities": [
+        "Peminjaman, perpanjangan, dan pengembalian buku",
+        "Kuota Turnitin dan uji plagiarisme untuk tugas akhir",
+        "Surat bebas pustaka sebagai syarat kelulusan",
+        "Akses basis data e-journal (IEEE, Scopus, ScienceDirect) dan ruang baca"
+      ],
+      "disambiguation_boundary": "Perpustakaan, Turnitin, e-journal, bebas pustaka -> PERPUS, bukan BTI (jaringan) dan bukan ULT (loket administrasi).",
+      "keywords": [
+        "perpustakaan",
+        "perpus",
+        "turnitin",
+        "plagiasi",
+        "e-journal",
+        "bebas pustaka",
+        "pinjam buku",
+        "menara tower"
+      ]
+    },
+    "BKP": {
+      "code": "BKP",
+      "official_name": "Biro Kepuasan Pengguna / Rektorat",
+      "aliases": [
+        "BKP",
+        "Biro Kepuasan Pengguna",
+        "Survei Kepuasan"
+      ],
+      "website": "mercubuana.ac.id",
+      "category_code": "LNN",
+      "domain": "Pengukuran Mutu Layanan, Survei Kepuasan & Evaluasi Kinerja Biro",
+      "public_channel_status": "Kanal pengaduan publik mandiri tidak terdokumentasi (diselesaikan via KARMA)",
+      "responsibilities": [
+        "Pelaksanaan survei kepuasan mahasiswa terhadap layanan kampus",
+        "Evaluasi kinerja dan mutu layanan lintas biro",
+        "Tindak lanjut keluhan terhadap proses/SOP layanan yang tidak berpihak pada satu unit"
+      ],
+      "disambiguation_boundary": "Keluhan tentang mutu/kepuasan layanan secara umum (survei, evaluasi biro, SOP) -> BKP. Keluhan operasional satu unit harus diarahkan ke unit tersebut.",
+      "keywords": [
+        "bkp",
+        "kepuasan",
+        "survei",
+        "evaluasi layanan",
+        "mutu pelayanan",
+        "sop"
+      ]
     }
   }
 }

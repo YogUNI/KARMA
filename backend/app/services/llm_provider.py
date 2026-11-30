@@ -49,10 +49,11 @@ class DiskCache:
         temperature: float,
         max_tokens: int,
         text_masked: str,
+        prompt_fingerprint: str = "",
     ) -> str:
         raw_key = (
             f"{provider}|{model}|{prompt_version}|{fewshot_flag}|"
-            f"{temperature:.2f}|{max_tokens}|{text_masked}"
+            f"{temperature:.2f}|{max_tokens}|{prompt_fingerprint}|{text_masked}"
         )
         return hashlib.sha256(raw_key.encode("utf-8")).hexdigest()
 
@@ -65,9 +66,17 @@ class DiskCache:
         temperature: float,
         max_tokens: int,
         text_masked: str,
+        prompt_fingerprint: str = "",
     ) -> Optional[LLMResponse]:
         key = self._generate_key(
-            provider, model, prompt_version, fewshot_flag, temperature, max_tokens, text_masked
+            provider,
+            model,
+            prompt_version,
+            fewshot_flag,
+            temperature,
+            max_tokens,
+            text_masked,
+            prompt_fingerprint,
         )
         file_path = self.cache_dir / f"{key}.json"
         if not file_path.exists():
@@ -102,9 +111,17 @@ class DiskCache:
         max_tokens: int,
         text_masked: str,
         response: LLMResponse,
+        prompt_fingerprint: str = "",
     ) -> None:
         key = self._generate_key(
-            provider, model, prompt_version, fewshot_flag, temperature, max_tokens, text_masked
+            provider,
+            model,
+            prompt_version,
+            fewshot_flag,
+            temperature,
+            max_tokens,
+            text_masked,
+            prompt_fingerprint,
         )
         file_path = self.cache_dir / f"{key}.json"
         try:
@@ -170,6 +187,10 @@ class LLMProvider(abc.ABC):
         Pintu gerbang terpadu pemanggilan LLM dengan Disk Cache dan Retry Backoff.
         """
         # 1. Cek Disk Cache
+        # Sidik jari isi prompt ikut masuk kunci cache: mengubah teks prompt/few-shot
+        # otomatis membatalkan entri lama (sebelumnya hanya `prompt_version` yang dihitung,
+        # sehingga hasil prompt lama bisa diputar ulang setelah prompt diperbaiki).
+        prompt_fingerprint = hashlib.sha256(prompt.encode("utf-8")).hexdigest()[:12]
         if use_cache and self.cache:
             cached_resp = self.cache.get(
                 provider=self.provider_name,
@@ -179,6 +200,7 @@ class LLMProvider(abc.ABC):
                 temperature=self.temperature,
                 max_tokens=self.max_tokens,
                 text_masked=text_masked,
+                prompt_fingerprint=prompt_fingerprint,
             )
             if cached_resp is not None:
                 return cached_resp
@@ -227,6 +249,7 @@ class LLMProvider(abc.ABC):
                         max_tokens=self.max_tokens,
                         text_masked=text_masked,
                         response=response,
+                        prompt_fingerprint=prompt_fingerprint,
                     )
 
                 return response
