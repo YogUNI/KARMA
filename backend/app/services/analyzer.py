@@ -878,39 +878,80 @@ async def analyze_complaint(
             result = AnalysisResult(**parsed_data)
             result.raw_response = raw_content
 
-            # 3.5 Ensemble Cross-Validation dengan Model Deep Learning IndoBERT & Baseline ML Terlatih
-            # Menjamin target_biro selalu presisi sesuai hasil training pada 44.550 dataset kampus UMB
+            # 3.5 Cross-check model lokal (E-03): PENASIAT, bukan penimpa.
+            # Terukur pada 55 keluhan mahasiswa asli: menimpa keputusan LLM yang benar
+            # menurunkan akurasi 100% -> 83,6% (9 disposisi benar dibatalkan), karena
+            # keyakinan model terkalibrasi buruk (0,94-1,00 pada jawaban yang salah).
+            # Mode "override" dipertahankan hanya untuk eksperimen/ablasi (docs/08).
             try:
                 local_eval = predict_local_models(text_normalized or text_masked)
                 has_local = bool(local_eval.get("indobert") or local_eval.get("baseline"))
+                ensemble_mode = str(
+                    getattr(settings, "ENSEMBLE_MODE", "advisory") or "advisory"
+                ).strip().lower()
+                if ensemble_mode not in ("advisory", "override"):
+                    logger.warning(
+                        f"ENSEMBLE_MODE='{ensemble_mode}' tidak dikenal; memakai 'advisory'."
+                    )
+                    ensemble_mode = "advisory"
+
                 if has_local:
-                    result.ml_predictions = local_eval
+                    local_biro = local_eval.get("best_local_biro")
+                    local_conf = float(local_eval.get("best_local_conf") or 0.0)
+                    is_consensus = bool(local_eval.get("consensus", False))
+                    current_biro_val = (
+                        result.target_biro.value
+                        if hasattr(result.target_biro, "value")
+                        else str(result.target_biro)
+                    )
+                    is_valid_local = bool(local_biro and local_biro in BiroEnum.__members__)
+                    disagrees = bool(is_valid_local and current_biro_val != local_biro)
 
-                local_biro = local_eval.get("best_local_biro")
-                local_conf = local_eval.get("best_local_conf", 0.0)
-                is_consensus = local_eval.get("consensus", False)
+                    local_eval.update(
+                        {
+                            "mode": ensemble_mode,
+                            "llm_target_biro": current_biro_val,
+                            "agreement": not disagrees,
+                            "disagreement": disagrees,
+                        }
+                    )
 
-                # Kasus sensitif (KSJ/PPKS) dilindungi khusus; tidak di-override oleh model lokal non-sensitif
-                if not result.sensitive and local_biro and local_biro in BiroEnum.__members__:
-                    # Ambang penyelarasan: consensus >= 0.75 atau single model >= 0.85
-                    should_align = (is_consensus and local_conf >= 0.75) or (local_conf >= 0.85)
-                    if should_align:
-                        current_biro_val = (
-                            result.target_biro.value
-                            if hasattr(result.target_biro, "value")
-                            else str(result.target_biro)
-                        )
-                        if current_biro_val != local_biro:
+                    if ensemble_mode == "override" and not result.sensitive and is_valid_local:
+                        # Perilaku lama (hanya untuk eksperimen): konsensus >= 0,75 atau tunggal >= 0,85
+                        should_align = (is_consensus and local_conf >= 0.75) or (local_conf >= 0.85)
+                        if should_align and disagrees:
                             logger.info(
-                                f"Ensemble Alignment ({local_eval.get('source_method')}): "
-                                f"LLM mendisposisikan ke '{current_biro_val}', "
-                                f"diselaraskan ke '{local_biro}' (keyakinan {local_conf * 100:.1f}%)."
+                                f"Ensemble OVERRIDE ({local_eval.get('source_method')}): "
+                                f"LLM '{current_biro_val}' ditimpa menjadi '{local_biro}' "
+                                f"(keyakinan {local_conf * 100:.1f}%)."
                             )
                             result.target_biro = BiroEnum(local_biro)
                             if result.issues:
                                 result.issues[0].target_biro = BiroEnum(local_biro)
+                            local_eval["applied"] = "override"
+                        else:
+                            local_eval["applied"] = "none"
+                    else:
+                        # ADVISORY: keputusan disposisi tetap milik LLM; ketidaksepakatan
+                        # hanya dicatat + menandai perlunya tinjauan manusia.
+                        local_eval["applied"] = "advisory"
+                        if (
+                            disagrees
+                            and not result.sensitive
+                            and bool(getattr(settings, "ENSEMBLE_REVIEW_ON_DISAGREEMENT", True))
+                        ):
+                            result.needs_human_review = True
+                            logger.info(
+                                f"Ensemble advisory: LLM '{current_biro_val}' vs model lokal "
+                                f"'{local_biro}' (conf {local_conf:.2f}) tidak sepakat -> "
+                                f"needs_human_review=True."
+                            )
+
+                    result.ml_predictions = local_eval
+                else:
+                    result.ml_predictions = None
             except Exception as exc:
-                logger.debug(f"Ensemble local ML cross-check skipped: {exc}")
+                logger.warning(f"Ensemble local ML cross-check skipped: {exc}")
 
             # 4. Aturan Tinjauan Manusia Tambahan (Threshold Confidence & Security Injection Guard)
             if result.confidence < confidence_threshold or is_injected:

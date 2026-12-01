@@ -61,6 +61,13 @@ class Settings(BaseSettings):
     PROMPT_VERSION: str = "v2"
     FEWSHOT_VERSION: str = "v2"
 
+    # Ensemble model lokal vs LLM (E-03)
+    # "advisory" (default): model lokal hanya memberi sinyal tambahan; keputusan disposisi tetap milik LLM.
+    # "override"          : model lokal boleh menimpa target_biro LLM (perilaku lama; hanya untuk eksperimen,
+    #                       karena terukur menurunkan akurasi pada teks mahasiswa asli).
+    ENSEMBLE_MODE: str = "advisory"
+    ENSEMBLE_REVIEW_ON_DISAGREEMENT: bool = True
+
     # Embedding & Duplicate Detection Settings (docs/06 §4)
     EMBEDDING_MODEL: str = "paraphrase-multilingual-MiniLM-L12-v2"
     EMBEDDING_DIM: int = 128

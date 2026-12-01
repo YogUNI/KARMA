@@ -74,11 +74,20 @@ Fungsi: `analyze(text_masked, provider, prompt_version, fewshot=True, **opts) ->
 
 ### 2.4 Cache
 
-Kunci = `sha256(provider | model | prompt_version | fewshot_flag | temperature | max_tokens | text_masked)`. Disimpan di `LLM_CACHE_DIR`. Flag `--no-cache` untuk mengukur variasi antar-run.
+Kunci = `sha256(provider | model | prompt_version | fewshot_flag | temperature | max_tokens | sidik_jari_prompt | text_masked)`, dengan `sidik_jari_prompt = sha256(isi prompt ter-render)[:12]`. Disimpan di `LLM_CACHE_DIR`. Konsekuensi: **mengubah teks prompt atau few-shot otomatis membatalkan entri lama** (sebelumnya hanya `prompt_version` yang dihitung, sehingga hasil prompt lama bisa terputar ulang). Flag `--no-cache` untuk mengukur variasi antar-run.
 
 ### 2.5 Pencatatan
 
 Per panggilan: provider, model_name, prompt_version, latency_ms, tokens_in/out, cost_estimate (dari tarif di konfigurasi, bukan di-hardcode), error. Jangan mencatat teks keluhan penuh di log.
+
+### 2.6 Cross-check model lokal (ensemble) — E-03
+
+Model lokal (IndoBERT fine-tuned + baseline TF-IDF) **tidak** menentukan disposisi. Perannya sebagai sinyal pembanding:
+
+- `ENSEMBLE_MODE=advisory` (**default**): `target_biro` tetap milik LLM. Hasil model lokal disimpan di `result.ml_predictions` bersama `agreement`, `disagreement`, `llm_target_biro`, `mode`, dan `applied`. Bila model lokal tidak sepakat, tiket ditandai `needs_human_review=true` (dapat dimatikan lewat `ENSEMBLE_REVIEW_ON_DISAGREEMENT=false`).
+- `ENSEMBLE_MODE=override`: perilaku lama (model lokal menimpa LLM bila konsensus ≥0,75 atau tunggal ≥0,85). **Hanya untuk eksperimen/ablasi**, bukan produksi.
+
+Alasan: pada 55 keluhan mahasiswa asli (di luar template generator), menimpa keputusan LLM yang benar menurunkan akurasi 100% → 83,6% (9 disposisi benar dibatalkan), karena keyakinan model terkalibrasi buruk (0,94–1,00 pada jawaban yang salah). Kasus sensitif (KSJ/PPKS) tidak pernah ditimpa dalam mode apa pun.
 
 ## 3. Aturan keyakinan dan tinjauan manusia
 
@@ -88,6 +97,7 @@ Per panggilan: provider, model_name, prompt_version, latency_ms, tokens_in/out, 
 3. keluaran tidak valid setelah retry
 4. ada isu dengan `evidence_ok == false` (mayoritas isu)
 5. `missing_info` memuat informasi kunci (misalnya tidak jelas dosen/mata kuliah) — opsional, diputuskan saat tuning
+6. model lokal dan LLM **tidak sepakat** soal `target_biro` (E-03; `ENSEMBLE_REVIEW_ON_DISAGREEMENT`)
 
 Cara menyetel ambang: pada val, plot akurasi vs `confidence`; pilih ambang yang menjaga recall kesalahan tinggi tanpa membanjiri admin (catat keputusan di `15_DECISIONS_AND_GLOSSARY.md`).
 
