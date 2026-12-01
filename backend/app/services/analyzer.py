@@ -301,6 +301,18 @@ def predict_local_models(text: str) -> dict:
     return output
 
 
+def _fallback_review_reasons(error_reason, text_masked: str, sensitive: bool) -> list[str]:
+    """Alasan eksplisit tiket masuk tinjauan manusia pada jalur heuristik (E-08)."""
+    reasons = ["mesin_heuristik_dipakai"]
+    if error_reason:
+        reasons.append("llm_tidak_tersedia_atau_keluaran_tidak_valid")
+    if sensitive:
+        reasons.append("kasus_sensitif_ksj")
+    if len((text_masked or "").strip()) < 25:
+        reasons.append("teks_terlalu_pendek")
+    return reasons
+
+
 def heuristic_triage_fallback(
     text_masked: str,
     error_reason: Optional[str] = None,
@@ -346,6 +358,7 @@ def heuristic_triage_fallback(
             valid=True,
             error=error_reason,
             raw_response="HEURISTIC_GROUNDED_PPKS",
+            review_reasons=_fallback_review_reasons(error_reason, text_masked, True),
         )
 
     t = (text_normalized or text_masked).lower()
@@ -790,6 +803,7 @@ def heuristic_triage_fallback(
         ml_predictions=local_eval
         if bool(local_eval.get("indobert") or local_eval.get("baseline"))
         else None,
+        review_reasons=_fallback_review_reasons(error_reason, text_masked, False),
     )
 
 
@@ -833,13 +847,20 @@ async def analyze_complaint(
 
     # Loop retry validasi (maksimal max_retries kali jika JSON corrupt)
     for attempt in range(max_retries + 1):
-        resp = await llm.generate(
-            prompt=current_prompt,
-            text_masked=text_masked,
-            prompt_version=version,
-            fewshot_flag=fewshot,
-            use_cache=(use_cache and attempt == 0),  # Hanya gunakan cache untuk percobaan pertama
-        )
+        try:
+            resp = await llm.generate(
+                prompt=current_prompt,
+                text_masked=text_masked,
+                prompt_version=version,
+                fewshot_flag=fewshot,
+                use_cache=(use_cache and attempt == 0),  # Hanya gunakan cache untuk percobaan pertama
+            )
+        except Exception as exc:  # noqa: BLE001 - penyedia LLM bisa melempar error apa pun
+            # E-08: kuota habis / jaringan putus / timeout TIDAK boleh menjadi 500.
+            # Jatuh ke mesin heuristik agar tiket tetap tersimpan & terdisposisi.
+            last_error = f"LLM provider exception: {type(exc).__name__}: {exc}"
+            logger.warning(last_error)
+            break
 
         if resp.error:
             last_error = f"LLM provider error: {resp.error}"
@@ -940,13 +961,33 @@ async def analyze_complaint(
             except Exception as exc:
                 logger.warning(f"Ensemble local ML cross-check skipped: {exc}")
 
-            # 4. Aturan Tinjauan Manusia Tambahan (Threshold Confidence & Security Injection Guard)
-            if result.confidence < confidence_threshold or is_injected:
+            # 4. Aturan Tinjauan Manusia + alasan eksplisit (E-08)
+            reasons: list[str] = []
+            if is_injected:
+                reasons.append("prompt_injection_terdeteksi")
+            if result.confidence < confidence_threshold:
+                reasons.append("confidence_rendah")
+            if any(not issue.evidence_ok for issue in result.issues):
+                reasons.append("evidence_tidak_terverifikasi")
+            if result.sensitive or any(issue.category == CategoryEnum.KSJ for issue in result.issues):
+                reasons.append("kasus_sensitif_ksj")
+            if len((text_masked or "").strip()) < 25:
+                reasons.append("teks_terlalu_pendek")
+            if bool((result.ml_predictions or {}).get("disagreement")) and settings.ENSEMBLE_REVIEW_ON_DISAGREEMENT:
+                reasons.append("model_lokal_tidak_sepakat")
+
+            if reasons:
                 result.needs_human_review = True
+                result.review_reasons = reasons
                 if is_injected:
                     logger.info(
-                        "[SECURITY] Menetapkan needs_human_review=True akibat deteksi prompt injection."
+                        "[SECURITY] needs_human_review=True karena prompt injection "
+                        f"(alasan: {', '.join(reasons)})."
                     )
+
+            # Invarian E-08: tidak boleh ada tiket review tanpa alasan yang bisa dibaca petugas.
+            if result.needs_human_review and not result.review_reasons:
+                result.review_reasons = ["aturan_keamanan_otomatis"]
 
             # 5. Sanitasi Output LLM Terhadap Kebocoran Token / Potongan Prompt Sistem
             result.core_subject = sanitize_llm_output_against_leak(result.core_subject)

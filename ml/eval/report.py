@@ -120,8 +120,13 @@ def generate_methods_comparison_table(data: Optional[Dict[str, Any]]) -> str:
             elif hw == "API":
                 hw = "Google Gemini API Cloud"
 
-            cost = m.get("cost_per_1k_complaints_idr", 0.0)
-            cost_str = f"Rp {cost:,.2f}" if cost > 0 else "Rp 0,- (Gratis/Lokal)"
+            cost = m.get("cost_per_1k_complaints_idr")
+            if isinstance(cost, (int, float)) and cost > 0:
+                cost_str = f"Rp {cost:,.2f}"
+            elif cost == 0:
+                cost_str = "Rp 0,- (Gratis/Lokal)"
+            else:
+                cost_str = "tidak diukur"
 
             lines.append(f"| **{display_name}** | {acc} | **{f1}** | {wf1} | {lat_str} | {tput_str} | {hw} | {cost_str} |")
         else:

@@ -116,6 +116,26 @@ Alasan: pada uji keluhan asli, "teman saya sering dipukul dan dihina kakak tingk
 
 Cara menyetel ambang: pada val, plot akurasi vs `confidence`; pilih ambang yang menjaga recall kesalahan tinggi tanpa membanjiri admin (catat keputusan di `15_DECISIONS_AND_GLOSSARY.md`).
 
+### 3.3 Alasan review eksplisit (`review_reasons`, E-08)
+
+Setiap tiket yang `needs_human_review = true` **wajib** membawa daftar alasan yang bisa dibaca petugas biro. Field ini tersimpan di `analysis.result_json` dan ikut dikembalikan oleh `GET /admin/complaints/{id}` (blok `analysis.review_reasons`).
+
+| Kode alasan | Kapan muncul |
+|---|---|
+| `confidence_rendah` | `confidence < CONFIDENCE_THRESHOLD` |
+| `evidence_tidak_terverifikasi` | ada isu yang `evidence_ok == false` setelah verifikasi ulang `evidence_span` |
+| `model_lokal_tidak_sepakat` | ensemble mode `advisory` + `ENSEMBLE_REVIEW_ON_DISAGREEMENT=true` dan model lokal memilih biro berbeda |
+| `kasus_sensitif_ksj` | guard KSJ kena, atau LLM menandai `sensitive`/isu `KSJ` |
+| `prompt_injection_terdeteksi` | `security_guard` mendeteksi upaya injeksi |
+| `teks_terlalu_pendek` | teks tersamar < 25 karakter (tidak cukup konteks) |
+| `mesin_heuristik_dipakai` | LLM gagal (kuota/jaringan/JSON rusak) → jalur heuristik |
+| `llm_tidak_tersedia_atau_keluaran_tidak_valid` | penyedia LLM melempar exception atau mengembalikan `error` |
+| `aturan_keamanan_otomatis` | jaring pengaman: validator skema menyalakan review tanpa alasan lain |
+
+Invarian yang dijaga tes (`backend/tests/test_review_reasons.py`): `needs_human_review == bool(review_reasons)` — tidak boleh ada tiket review tanpa alasan, dan tidak ada alasan tanpa review.
+
+**Ketahanan penyedia LLM:** `analyze_complaint` menangkap exception apa pun dari `llm.generate` (kuota habis, timeout, jaringan putus) dan jatuh ke mesin heuristik, bukan mengembalikan HTTP 500. Tiket tetap tersimpan, terdisposisi, dan ditandai untuk tinjauan manusia.
+
 ## 4. Deteksi keluhan mirip (`embeddings.py`, `duplicates.py`)
 
 1. Embed `text_masked` dengan model multibahasa lokal (`EMBEDDING_MODEL`), normalisasi L2.

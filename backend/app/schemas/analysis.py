@@ -102,6 +102,15 @@ class AnalysisResult(BaseModel):
     ml_predictions: Optional[dict] = Field(
         default=None, description="Metadata prediksi model lokal (IndoBERT & Baseline)"
     )
+    review_reasons: List[str] = Field(
+        default_factory=list,
+        description=(
+            "Alasan eksplisit tiket masuk tinjauan manusia (E-08): confidence_rendah, "
+            "evidence_tidak_terverifikasi, model_lokal_tidak_sepakat, kasus_sensitif_ksj, "
+            "prompt_injection_terdeteksi, teks_terlalu_pendek, mesin_heuristik_dipakai, "
+            "llm_tidak_tersedia_atau_keluaran_tidak_valid"
+        ),
+    )
 
     @model_validator(mode="after")
     def enforce_safety_and_business_rules(self) -> "AnalysisResult":

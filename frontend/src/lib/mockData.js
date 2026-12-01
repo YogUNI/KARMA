@@ -118,6 +118,7 @@ export const SEED_COMPLAINTS = [
       emotion: 'cemas',
       sarcasm: false,
       priority_reason: 'Perlu rekonsiliasi manual dengan mutasi rekening koran bank mitra.',
+      review_reasons: ['evidence_tidak_terverifikasi'],
       summary: 'Virtual Account terdebit namun status tagihan UKT di portal belum terverifikasi',
       issues: [
         {
@@ -198,6 +199,7 @@ export const SEED_COMPLAINTS = [
       emotion: 'cemas',
       sarcasm: false,
       priority_reason: 'KASUS SENSITIF & INTIMIDASI: Mengaktifkan protokol perlindungan korban Satgas PPKS UMB.',
+      review_reasons: ['kasus_sensitif_ksj'],
       summary: 'Laporan dugaan pelecehan verbal dan intimidasi di area parkiran Gedung B malam hari',
       issues: [
         {

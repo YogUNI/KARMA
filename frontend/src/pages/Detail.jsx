@@ -10,6 +10,19 @@ import { LoadingState, ErrorState } from '../components/States';
 import { EMOTIONS } from '../lib/constants';
 import { api } from '../lib/api';
 
+// Label ramah-petugas untuk alasan tinjauan (E-08, `analysis.review_reasons`)
+const REVIEW_REASON_LABELS = {
+  confidence_rendah: 'Keyakinan rendah',
+  evidence_tidak_terverifikasi: 'Bukti tidak terverifikasi',
+  model_lokal_tidak_sepakat: 'Model lokal beda biro',
+  kasus_sensitif_ksj: 'Kasus sensitif (KSJ)',
+  prompt_injection_terdeteksi: 'Indikasi prompt injection',
+  teks_terlalu_pendek: 'Teks terlalu pendek',
+  mesin_heuristik_dipakai: 'Mesin heuristik dipakai',
+  llm_tidak_tersedia_atau_keluaran_tidak_valid: 'LLM gagal/tidak valid',
+  aturan_keamanan_otomatis: 'Aturan keamanan otomatis',
+};
+
 export default function Detail() {
   const { id } = useParams();
   const [complaint, setComplaint] = useState(null);
@@ -202,6 +215,18 @@ export default function Detail() {
                 <span className="w-2 h-2 rounded-full bg-amber-500 animate-ping"></span>
                 MEMERLUKAN PERSETUJUAN PEJABAT BIRO
               </span>
+            )}
+            {complaint.analysis?.review_reasons?.length > 0 && (
+              <div className="flex flex-wrap gap-1.5 sm:justify-end max-w-xs">
+                {complaint.analysis.review_reasons.map((reason) => (
+                  <span
+                    key={reason}
+                    className="text-[10px] font-mono font-bold text-amber-800 bg-amber-50/80 border border-amber-200 px-2 py-1 rounded-lg"
+                  >
+                    {REVIEW_REASON_LABELS[reason] || reason}
+                  </span>
+                ))}
+              </div>
             )}
             <span className="text-[11px] font-mono text-slate-400 bg-slate-50 px-3 py-1 rounded-xl border border-slate-200">
               Ref ID: #{complaint.id}

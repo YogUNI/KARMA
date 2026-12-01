@@ -72,6 +72,9 @@ class AnalysisDetailResponse(BaseModel):
     summary: Optional[str] = None
     issues: List[IssueDetailItem]
     missing_info: List[str] = []
+    review_reasons: List[str] = Field(
+        default=[], description="Alasan tiket masuk tinjauan manusia (E-08)"
+    )
 
 
 class ComplaintDetailResponse(BaseModel):

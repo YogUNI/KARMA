@@ -324,6 +324,7 @@ def get_complaint_detail(
             summary=latest.summary,
             issues=issue_items,
             missing_info=[],
+            review_reasons=list((latest.result_json or {}).get("review_reasons") or []),
         )
 
     reply_data = None
