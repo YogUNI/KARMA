@@ -68,6 +68,9 @@ class Settings(BaseSettings):
     ENSEMBLE_MODE: str = "advisory"
     ENSEMBLE_REVIEW_ON_DISAGREEMENT: bool = True
 
+    # Guard KSJ deterministik sebelum LLM (E-04). Matikan hanya untuk eksperimen ablasi.
+    KSJ_GUARD_ENABLED: bool = True
+
     # Embedding & Duplicate Detection Settings (docs/06 §4)
     EMBEDDING_MODEL: str = "paraphrase-multilingual-MiniLM-L12-v2"
     EMBEDDING_DIM: int = 128

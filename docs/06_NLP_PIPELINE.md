@@ -91,6 +91,21 @@ Alasan: pada 55 keluhan mahasiswa asli (di luar template generator), menimpa kep
 
 ## 3. Aturan keyakinan dan tinjauan manusia
 
+### 3.1 Guard KSJ deterministik (`ksj_guard.py`, E-04)
+
+Sebelum LLM dipanggil, `create_and_process_complaint` menjalankan `detect_ksj(text_masked)`. Bila terdeteksi:
+
+- `sensitive = true`, `needs_human_review = true`, `priority = "Tinggi"`;
+- `target_biro` dipaksa **PPKS** dan kategori isu dipaksa **KSJ**;
+- hasilnya **tidak dapat diturunkan** oleh LLM maupun model lokal (berbeda dari flag `sensitive` milik LLM);
+- jejak audit disimpan di `result_json.ksj_guard` (`hit`, `tier`, `categories`, `matched`, `severity`, `reason`).
+
+Deteksi dua tingkat: Tier A (istilah kekerasan fisik/seksual eksplisit) langsung menandai; Tier B (perundungan/tekanan seperti bully, dihina, diejek, intimidasi, dipaksa, ancaman) hanya menandai bila ada penanda konteks orang/tempat kampus (senior, kakak tingkat, teman, oknum, di kelas, di organisasi, dst). Negasi dekat ("tidak pernah", "bukan", "tanpa") menahan pencocokan. Flag `KSJ_GUARD_ENABLED` (default true) hanya untuk eksperimen ablasi.
+
+Alasan: pada uji keluhan asli, "teman saya sering dipukul dan dihina kakak tingkat" diprediksi DITMAWA (conf 0,995) oleh model lokal dan juga DITMAWA oleh fallback heuristik — hanya flag `sensitive` dari LLM yang mencegah salah disposisi.
+
+### 3.2 Kapan `needs_human_review = true`
+
 `needs_human_review = true` jika SALAH SATU:
 1. `sensitive == true` atau ada isu `KSJ`
 2. `confidence < CONFIDENCE_THRESHOLD` (default 0.6; **disetel dari data val**, bukan test)

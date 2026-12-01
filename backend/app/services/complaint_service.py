@@ -7,9 +7,10 @@ from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.db.models import Analysis, Complaint, Issue
-from app.schemas.analysis import AnalysisResult
+from app.schemas.analysis import AnalysisResult, BiroEnum, CategoryEnum, PriorityEnum
 from app.schemas.complaint import ComplaintCreateRequest
 from app.services.analyzer import analyze_complaint
+from app.services.ksj_guard import detect_ksj
 from app.services.masking import mask_complaint
 from app.services.normalizer import normalisasi
 from app.core.encryption import encrypt_contact
@@ -62,6 +63,20 @@ async def create_and_process_complaint(
     )
     sensitive_level = norm_res.get("sensitif", {}).get("tingkat")
 
+    # 2b. Guard KSJ deterministik (E-04): laporan kekerasan/pelecehan tidak boleh
+    #     bergantung pada keputusan probabilistik LLM atau model lokal.
+    ksj = (
+        detect_ksj(text_masked)
+        if bool(getattr(settings, "KSJ_GUARD_ENABLED", True))
+        else None
+    )
+    if ksj and ksj.hit:
+        logger.info(
+            f"KSJ guard menandai keluhan sebagai sensitif "
+            f"(tier={ksj.tier}, istilah={ksj.matched[:3]}, severity={ksj.severity})"
+        )
+        pre_sensitive = True
+
     # 3. Generate unique ticket
     ticket_code = generate_ticket_code(db)
 
@@ -73,7 +88,13 @@ async def create_and_process_complaint(
     # 5. Buat entitas Complaint
     initial_priority = None
     if pre_sensitive:
-        initial_priority = "Tinggi" if sensitive_level in ("tinggi", "sangat tinggi") else "Sedang"
+        ksj_severity = ksj.severity if (ksj and ksj.hit) else None
+        initial_priority = (
+            "Tinggi"
+            if ksj_severity in ("tinggi", "sangat tinggi")
+            or sensitive_level in ("tinggi", "sangat tinggi")
+            else "Sedang"
+        )
 
     complaint = Complaint(
         ticket_code=ticket_code,
@@ -113,6 +134,18 @@ async def create_and_process_complaint(
                 )
             analysis_res.sensitive = True
             analysis_res.needs_human_review = True
+
+            # E-04: guard KSJ deterministik — disposisi dipaksa ke Satgas PPKS dan
+            # tidak boleh diturunkan oleh LLM/model lokal.
+            if ksj and ksj.hit:
+                analysis_res.target_biro = BiroEnum.PPKS
+                analysis_res.priority = PriorityEnum.TINGGI
+                analysis_res.sensitive = True
+                analysis_res.needs_human_review = True
+                if analysis_res.issues:
+                    analysis_res.issues[0].category = CategoryEnum.KSJ
+                    analysis_res.issues[0].target_biro = BiroEnum.PPKS
+                complaint.priority = "Tinggi"
         else:
             complaint.sensitive = analysis_res.sensitive
             complaint.needs_human_review = analysis_res.needs_human_review
@@ -127,6 +160,8 @@ async def create_and_process_complaint(
             "sensitive": norm_res.get("sensitif", {}),
             "pre_sensitive": pre_sensitive,
         }
+        # E-04: jejak audit guard KSJ (istilah pemicu, tier, severity)
+        result_payload["ksj_guard"] = ksj.to_dict() if ksj else None
 
         # Simpan record Analysis
         db_analysis = Analysis(
@@ -178,8 +213,8 @@ async def create_and_process_complaint(
         )
         complaint.status = "baru"
 
-        fallback_cat = "KSJ" if complaint.sensitive else "LNN"
-        if analysis_res and analysis_res.issues:
+        fallback_cat = "KSJ" if (complaint.sensitive or (ksj and ksj.hit)) else "LNN"
+        if analysis_res and analysis_res.issues and not (ksj and ksj.hit):
             fallback_cat = analysis_res.issues[0].category.value
 
         fallback_result = {
@@ -191,6 +226,7 @@ async def create_and_process_complaint(
                 "sensitive": norm_res.get("sensitif", {}),
                 "pre_sensitive": pre_sensitive,
             },
+            "ksj_guard": ksj.to_dict() if ksj else None,
             "ml_predictions": analysis_res.ml_predictions if analysis_res else None,
         }
 

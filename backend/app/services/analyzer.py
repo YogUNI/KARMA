@@ -20,6 +20,7 @@ from app.schemas.analysis import (
     BiroEnum,
 )
 from app.services.llm_provider import LLMProvider, get_llm_provider
+from app.services.ksj_guard import detect_ksj
 from app.services.security_guard import (
     detect_prompt_injection,
     escape_complaint_delimiters,
@@ -312,29 +313,13 @@ def heuristic_triage_fallback(
     Mengklasifikasikan keluhan ke salah satu dari 11 biro resmi UMB dengan valid=True dan
     needs_human_review=True agar tiket tersimpan di PostgreSQL dan terdisposisi ke biro.
     """
-    t = (text_normalized or text_masked).lower()
-
     # 1. Deteksi Prioritas Kasus Sensitif / PPKS (Paling Kritis)
-    ppks_keywords = [
-        "leceh",
-        "pelecehan",
-        "kekerasan seksual",
-        "cabul",
-        "asusila",
-        "catcalling",
-        "pemerkosaan",
-        "relasi kuasa",
-        "pemerasan seksual",
-        "intimidasi",
-        "bully",
-        "bullying",
-        "perundungan",
-        "ancaman fisik",
-        "trauma",
-        "ppks",
-        "diancam",
-    ]
-    if any(k in t for k in ppks_keywords):
+    #    Sumber tunggal: app/services/ksj_guard.py (E-04) — jangan menduplikasi leksikon.
+    ksj = detect_ksj(text_masked)
+    if not ksj.hit and text_normalized:
+        ksj = detect_ksj(text_normalized)
+
+    if ksj.hit:
         return AnalysisResult(
             issues=[
                 IssueItem(
@@ -362,6 +347,8 @@ def heuristic_triage_fallback(
             error=error_reason,
             raw_response="HEURISTIC_GROUNDED_PPKS",
         )
+
+    t = (text_normalized or text_masked).lower()
 
     # 2. Skor Kata Kunci untuk Seluruh Biro Kampus UMB (11 Unit Lengkap)
     biro_scores = {

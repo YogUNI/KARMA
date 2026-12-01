@@ -61,6 +61,7 @@ Pertahanan berlapis:
 ## 4. Kasus sensitif
 
 - Kategori KSJ: selalu `sensitive=true`, `needs_human_review=true`, tidak ada draf otomatis.
+- **Guard deterministik (E-04):** `services/ksj_guard.py` berjalan sebelum LLM. Bila terdeteksi kekerasan/pelecehan/perundungan, disposisi dipaksa ke **PPKS** dengan kategori **KSJ**, prioritas Tinggi, dan flag tidak dapat diturunkan oleh LLM maupun model lokal. Jejak audit disimpan di `result_json.ksj_guard` (istilah pemicu, tier, severity) agar keputusan dapat ditinjau tanpa membuka teks penuh.
 - UI menandai jelas dan menampilkan pengingat: tangani sesuai prosedur kampus dan libatkan pihak yang berwenang.
 - Aplikasi **bukan** layanan krisis. Teks formulir sebaiknya menyediakan petunjuk bahwa untuk kondisi darurat mahasiswa harus menghubungi layanan/pihak berwenang kampus (isi dengan kontak resmi yang diverifikasi tim; jangan mengarang nomor).
 - Jangan menyimpan atau menampilkan detail kasus sensitif lebih dari yang diperlukan.
