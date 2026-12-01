@@ -12,7 +12,7 @@ if hasattr(sys.stdout, "reconfigure"):
 # ==============================================================================
 # SCRIPT OTOMASI SINKRONISASI DATASET KAGGLE KARMA (CI/CD DATA PIPELINE)
 # Menjamin format kelas dunia (Gold-Standard Usability 10.0):
-# 1. indonesian_campus_complaints_44k.csv (Master) di root untuk pratinjau tabel interaktif
+# 1. indonesian_campus_complaints_37k.csv (Master, train+val tanpa test) di root untuk pratinjau tabel interaktif
 # 2. train.csv (80%) dan val.csv (20%) di root
 # 3. 11 dataset biro & 4 leksikon kamus dengan skema kolom lengkap
 # 4. Eksklusi README.md dan jsonl dari paket zip agar Data Explorer membuka CSV langsung

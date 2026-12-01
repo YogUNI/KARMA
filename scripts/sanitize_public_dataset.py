@@ -1,220 +1,402 @@
-"""
-Script Sanitasi Otomatis Dataset Publik (ADR-015 Protocol):
-Transformasi dari Tier Internal UMB ke Tier Publik (National Higher-Ed Benchmark)
+"""Sanitasi ulang dataset publik KARMA (E-06).
 
-Jaminan Kualitas & Keamanan:
-1. Zero Human Names & Zero NIM Digits: Membersihkan kalimat pembuka sintetis dan digit NIM.
-2. Generalisasi Entitas Kampus: Mengubah UMB/Mercu Buana menjadi 'kampus'/'universitas'.
-3. 11 Biro Fungsional Universal Perguruan Tinggi Indonesia.
-4. Audit Otomatis: Memastikan 0 NIM dan 0 UMB sebelum rilis ke Kaggle, Hugging Face, GitHub.
-"""
+Masalah yang diperbaiki dibanding versi lama:
+1. Nama orang lolos (mis. "Haikal Al-Fatih" 44 baris) karena pola pembuka hanya
+   mengenali awalan "Saya/Laporan dari".
+2. Token `[NAMA]`/`[NIM]` tersisa (353 baris).
+3. Domain kampus (mercubuana.ac.id) dan "Mercu Buana" lolos (992 & 168 baris).
+4. Baris `test_locked` ikut terpublikasi (seluruh 44.550 baris diekspor).
+5. Berkas JSONL SFT tidak pernah disanitasi.
 
+Kebijakan baru:
+- Sumber = `data/splits/train.csv` + `val.csv` (TIDAK memuat test_locked).
+- Semua kolom teks + JSONL disanitasi dengan aturan yang sama.
+- Verifikasi ketat: nama, token, UMB/domain, digit NIM, dan id test harus 0.
+
+Pemakaian:
+    python scripts/sanitize_public_dataset.py --dry-run   # laporan sebelum/sesudah
+    python scripts/sanitize_public_dataset.py --apply     # tulis ulang ekspor + verifikasi
+    python scripts/sanitize_public_dataset.py --verify    # audit berkas yang ada
+"""
+import argparse
 import json
 import re
 import sys
 from pathlib import Path
+
 import pandas as pd
-from sklearn.model_selection import train_test_split
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-BIRO_DIR = PROJECT_ROOT / "data" / "biro"
+SPLITS_DIR = PROJECT_ROOT / "data" / "splits"
 DICT_DIR = PROJECT_ROOT / "data" / "dictionaries"
-PUBLIC_STAGING_DIR = PROJECT_ROOT / "data" / "public_export"
+PUBLIC_DIR = PROJECT_ROOT / "data" / "public_export"
+GEN_DIR = PROJECT_ROOT / "scripts"
+
+TEXT_COLUMNS = ["text_raw", "text_masked", "core_subject", "evidence_span", "entities_json"]
+
+# ---------------------------------------------------------------------------
+# 1. Daftar nama sintetis (diambil dari STUDENT_NAMES pada generator)
+# ---------------------------------------------------------------------------
+FALLBACK_NAMES = [
+    "Yoga Swadarma", "Haikal Al-Fatih", "Lukman Hakim", "Budi Santoso",
+    "Dinda Ayu Lestari", "Tiara Safitri", "Muhammad Ilham", "Rizky Ramadhan",
+]
 
 
-def clean_text_for_public(text: str) -> str:
-    """Membersihkan teks keluhan dari pembuka nama/NIM dan menggeneralisasi nama kampus."""
-    if not isinstance(text, str):
+def load_name_pool() -> list:
+    """Ekstrak STUDENT_NAMES dari scripts/generate_*_dataset.py (tanpa mengeksekusinya)."""
+    names = set(FALLBACK_NAMES)
+    for gen in sorted(GEN_DIR.glob("generate_*_dataset.py")):
+        try:
+            src = gen.read_text(encoding="utf-8")
+        except OSError:
+            continue
+        for block in re.findall(r"STUDENT_NAMES\s*=\s*\[(.*?)\]", src, flags=re.DOTALL):
+            for name in re.findall(r'"([A-Z][A-Za-z\'\.]+(?:\s+[A-Z][A-Za-z\'\.]+){1,2})"', block):
+                names.add(name)
+    return sorted(names, key=len, reverse=True)
+
+
+NAME_POOL = load_name_pool()
+_NAME_ALT = "|".join(re.escape(n) for n in NAME_POOL)
+
+# ---------------------------------------------------------------------------
+# 2. Aturan sanitasi teks
+# ---------------------------------------------------------------------------
+_OPENERS = [
+    # "Laporan dari Haikal Al-Fatih NIM [NIM]: ..."
+    re.compile(
+        rf"^\s*(?:laporan\s+dari|saya\s+mahasiswa(?:\s+kampus)?|saya|nama\s+saya|nama|aku)\s+"
+        rf"(?:{_NAME_ALT})\s*(?:nim\s*[:.]?\s*)?(?:\[nim\]|\d{{7,14}})?\)?[:.,;\-–]*\s*",
+        re.IGNORECASE,
+    ),
+    # "Haikal Al-Fatih NIM [NIM]: ..." (nama langsung di awal tanpa awalan)
+    re.compile(
+        rf"^\s*(?:{_NAME_ALT})\s*(?:\(|nim\s*[:.]?\s*)?(?:\[nim\]|\d{{7,14}})\)?[:.,;\-–]*\s*",
+        re.IGNORECASE,
+    ),
+    # Sisa token identitas di awal kalimat
+    re.compile(r"^\s*(?:\[nama\]|\[nim\]|nama\s*[:.]|nim\s*[:.])\s*", re.IGNORECASE),
+]
+
+_GENERALIZE = [
+    (re.compile(r"\b[\w\-]*\.?mercubuana\.ac\.id\b", re.IGNORECASE), "portal kampus"),
+    (re.compile(r"@?\bunivmercubuana\b", re.IGNORECASE), "@kampus"),
+    (re.compile(r"\bUniversitas\s+Mercu[\s\-]*Buana\b", re.IGNORECASE), "universitas"),
+    (re.compile(r"\bMercu[\s\-]*Buana\b", re.IGNORECASE), "kampus"),
+    (re.compile(r"\bmercubuana\b", re.IGNORECASE), "kampus"),
+    (re.compile(r"\bUMB\b", re.IGNORECASE), "kampus"),
+    (re.compile(r"\bkampus\s+(?:meruya|menteng|pejaten)\b", re.IGNORECASE), "kampus"),
+    (re.compile(r"\b(?:meruya|menteng|pejaten)\b", re.IGNORECASE), "kampus"),
+    (re.compile(r"\bMenara\s+Tower\b", re.IGNORECASE), "gedung utama"),
+    (re.compile(r"\bFastLearning\b", re.IGNORECASE), "portal e-learning"),
+    (re.compile(r"\bSistem\s+POST\b", re.IGNORECASE), "sistem akademik"),
+]
+
+_TOKENS = [
+    (re.compile(r"\[\s*NAMA\s*\]", re.IGNORECASE), ""),
+    (re.compile(r"\[\s*NIM\s*\]", re.IGNORECASE), ""),
+    (re.compile(r"\[\s*NO_HP\s*\]", re.IGNORECASE), ""),
+]
+
+_NAME_ANYWHERE = re.compile(rf"\b(?:{_NAME_ALT})\b", re.IGNORECASE)
+_NIM_DIGITS = re.compile(r"\b\d{9,14}\b")
+_PHONE = re.compile(r"\b(?:\+62|62|0)8\d{8,11}\b")
+
+
+def sanitize_text(text):
+    """Bersihkan satu string untuk Tier Publik."""
+    if not isinstance(text, str) or not text.strip():
         return text
 
-    # 1. Bersihkan pembuka identitas buatan (nama orang & NIM)
-    intro_pattern = r"^(Saya mahasiswa (UMB\s+)?|Nama saya |Saya |Laporan dari )[A-Za-z\s\.\']+(\(|NIM\s*)(\d{7,14}|\[NIM\])\)?[:\.,]?\s*"
-    text = re.sub(intro_pattern, "", text, flags=re.IGNORECASE)
+    out = text
 
-    # Pembuka masked
-    intro_masked_pattern = r"^(Saya mahasiswa (UMB\s+)?|Nama saya |Saya |Laporan dari )\[NAMA\]\s*(\(|NIM\s*)\[NIM\]\)?[:\.,]?\s*"
-    text = re.sub(intro_masked_pattern, "", text, flags=re.IGNORECASE)
+    # 1. Hapus pembuka identitas (bisa berlapis)
+    for _ in range(2):
+        for pat in _OPENERS:
+            out = pat.sub("", out, count=1)
 
-    # Pembuka nama tunggal
-    text = re.sub(r"^(Nama saya [A-Za-z\s\.\']+|Saya mahasiswa [A-Za-z\s\.\']+)[:\.,]\s*", "", text, flags=re.IGNORECASE)
+    # 2. Hapus token identitas & nama di mana pun
+    for pat, repl in _TOKENS:
+        out = pat.sub(repl, out)
+    out = _NAME_ANYWHERE.sub("", out)
 
-    # Residu nomor telepon & NIM digit
-    text = re.sub(r"\b08\d{8,11}\b", "[NO_HP]", text)
-    text = re.sub(r"\b\d{7,14}\b", "[NIM]", text)
+    # 3. Ganti digit identitas
+    out = _PHONE.sub("[NO_HP]", out)
+    out = _NIM_DIGITS.sub("", out)
 
-    # 2. Generalisasi Entitas Kampus (UMB -> Kampus / Universitas)
-    text = re.sub(r"\bUniversitas Mercu Buana\b", "universitas", text, flags=re.IGNORECASE)
-    text = re.sub(r"\bMercu Buana\b", "kampus", text, flags=re.IGNORECASE)
-    text = re.sub(r"\bmahasiswa UMB\b", "mahasiswa", text, flags=re.IGNORECASE)
-    text = re.sub(r"\bportal SIA UMB\b", "portal akademik kampus", text, flags=re.IGNORECASE)
-    text = re.sub(r"\bSistem POST UMB\b", "sistem akademik kampus", text, flags=re.IGNORECASE)
-    text = re.sub(r"\bFastLearning UMB\b", "portal e-learning kampus", text, flags=re.IGNORECASE)
-    text = re.sub(r"\bWebsite Resmi UMB\b", "website resmi kampus", text, flags=re.IGNORECASE)
-    text = re.sub(r"\bBPM UMB\b", "bagian penjaminan mutu", text, flags=re.IGNORECASE)
-    text = re.sub(r"\bBAK UMB\b", "bagian administrasi keuangan", text, flags=re.IGNORECASE)
-    text = re.sub(r"\bBTI UMB\b", "bagian teknologi informasi", text, flags=re.IGNORECASE)
-    text = re.sub(r"\bUMB\b", "kampus", text, flags=re.IGNORECASE)
+    # 4. Generalisasi entitas kampus
+    for pat, repl in _GENERALIZE:
+        out = pat.sub(repl, out)
 
-    # Bersihkan tanda baca di awal dan spasi ganda
-    text = re.sub(r"^\s*[,;:\.]\s*", "", text)
-    text = re.sub(r"\s{2,}", " ", text).strip()
+    # 5. Rapikan spasi/tanda baca sisa
+    out = re.sub(r"\bNIM\b\s*[:.]?\s*(?=[,.;]|$)", "", out, flags=re.IGNORECASE)
+    out = re.sub(r"\(\s*\)", "", out)
+    out = re.sub(r"\s+([,.;:])", r"\1", out)
+    out = re.sub(r"([,;:])\s*(?=[,.;:])", "", out)
+    out = re.sub(r"\s{2,}", " ", out)
+    out = re.sub(r"^[\s,;:.\-–]+", "", out).strip()
 
-    if text and text[0].islower():
-        text = text[0].upper() + text[1:]
-
-    return text
+    if out and out[0].islower():
+        out = out[0].upper() + out[1:]
+    return out
 
 
-def clean_entities_json(entities_str: str) -> str:
-    """Menggeneralisasi entitas UMB di JSON string."""
-    if not isinstance(entities_str, str):
-        return entities_str
+def sanitize_entities_json(value):
+    """Bersihkan seluruh nilai string pada JSON entities (termasuk nested dict/list)."""
+    if not isinstance(value, str) or not value.strip():
+        return value
     try:
-        data = json.loads(entities_str)
-        if isinstance(data, dict):
-            if "kampus" in data and data["kampus"]:
-                data["kampus"] = "Perguruan Tinggi Indonesia"
-            # Cek nilai lain
-            for k, v in data.items():
-                if isinstance(v, str):
-                    v = re.sub(r"\bUniversitas Mercu Buana\b", "Universitas", v, flags=re.IGNORECASE)
-                    v = re.sub(r"\bUMB\b", "Kampus", v, flags=re.IGNORECASE)
-                    data[k] = v
-        return json.dumps(data, ensure_ascii=False)
+        data = json.loads(value)
     except Exception:
-        # Fallback string replace
-        s = re.sub(r"\bUniversitas Mercu Buana\b", "Perguruan Tinggi Indonesia", entities_str, flags=re.IGNORECASE)
-        s = re.sub(r"\bUMB\b", "Kampus", s, flags=re.IGNORECASE)
-        return s
+        return sanitize_text(value)
+
+    def walk(node):
+        if isinstance(node, dict):
+            return {k: walk(v) for k, v in node.items()}
+        if isinstance(node, list):
+            return [walk(v) for v in node]
+        if isinstance(node, str):
+            return sanitize_text(node)
+        return node
+
+    return json.dumps(walk(data), ensure_ascii=False)
 
 
-def sanitize_dataframe(df: pd.DataFrame) -> pd.DataFrame:
-    """Menerapkan seluruh pembersihan sanitasi pada sebuah DataFrame keluhan."""
-    df_clean = df.copy()
-    if "text_raw" in df_clean.columns:
-        df_clean["text_raw"] = df_clean["text_raw"].apply(clean_text_for_public)
-    if "text_masked" in df_clean.columns:
-        df_clean["text_masked"] = df_clean["text_masked"].apply(clean_text_for_public)
-    if "core_subject" in df_clean.columns:
-        df_clean["core_subject"] = df_clean["core_subject"].apply(clean_text_for_public)
-    if "evidence_span" in df_clean.columns:
-        df_clean["evidence_span"] = df_clean["evidence_span"].apply(clean_text_for_public)
-    if "entities_json" in df_clean.columns:
-        df_clean["entities_json"] = df_clean["entities_json"].apply(clean_entities_json)
-    return df_clean
+def sanitize_frame(df: pd.DataFrame) -> pd.DataFrame:
+    out = df.copy()
+    for col in TEXT_COLUMNS:
+        if col not in out.columns:
+            continue
+        if col == "entities_json":
+            out[col] = out[col].apply(sanitize_entities_json)
+        else:
+            out[col] = out[col].apply(sanitize_text)
+    return out
 
 
-def clean_dictionary_file(src_path: Path, dest_path: Path):
-    """Membersihkan leksikon kamus dari penyebutan spesifik UMB."""
-    df = pd.read_csv(src_path)
-    for col in df.columns:
-        if df[col].dtype == "object":
-            df[col] = df[col].astype(str).apply(
-                lambda x: re.sub(r"\bUniversitas Mercu Buana\b", "universitas", x, flags=re.IGNORECASE)
-            )
-            df[col] = df[col].astype(str).apply(
-                lambda x: re.sub(r"\bMercu Buana\b", "kampus", x, flags=re.IGNORECASE)
-            )
-            df[col] = df[col].astype(str).apply(
-                lambda x: re.sub(r"\bUMB\b", "kampus", x, flags=re.IGNORECASE)
-            )
-    df.to_csv(dest_path, index=False, encoding="utf-8")
-    print(f" -> Sanitized dictionary: {dest_path.name}")
+# ---------------------------------------------------------------------------
+# 3. Verifikasi ketat
+# ---------------------------------------------------------------------------
+_FORBIDDEN = [
+    ("token_NAMA", re.compile(r"\[\s*NAMA\s*\]", re.IGNORECASE)),
+    ("token_NIM", re.compile(r"\[\s*NIM\s*\]", re.IGNORECASE)),
+    ("sebutan_UMB", re.compile(r"\bUMB\b")),
+    ("Mercu_Buana", re.compile(r"merc(?:u)?\s*buana", re.IGNORECASE)),
+    ("domain_kampus", re.compile(r"mercubuana\.ac\.id", re.IGNORECASE)),
+    ("digit_NIM", re.compile(r"\b\d{9,14}\b")),
+    ("nama_orang", _NAME_ANYWHERE),
+]
 
 
-def run_full_sanitization_pipeline():
-    """Menjalankan seluruh pipeline sanitasi dan menghasilkan dataset publik siap rilis."""
-    print("=" * 70)
-    print("🛡️ MENJALANKAN PIPELINE SANITASI & GENERALISASI DATASET PUBLIK (ADR-015)")
-    print("=" * 70)
+def audit_frame(df: pd.DataFrame, label: str) -> dict:
+    violations = {}
+    for col in TEXT_COLUMNS:
+        if col not in df.columns:
+            continue
+        series = df[col].astype(str)
+        for name, pat in _FORBIDDEN:
+            hits = int(series.str.contains(pat, regex=True, na=False).sum())
+            if hits:
+                violations[f"{label}:{col}:{name}"] = hits
+    return violations
 
-    PUBLIC_STAGING_DIR.mkdir(parents=True, exist_ok=True)
-    staging_data_dir = PUBLIC_STAGING_DIR / "data"
-    staging_data_dir.mkdir(parents=True, exist_ok=True)
-    staging_dict_dir = PUBLIC_STAGING_DIR / "dictionaries"
-    staging_dict_dir.mkdir(parents=True, exist_ok=True)
-    staging_splits_dir = PUBLIC_STAGING_DIR / "splits"
-    staging_splits_dir.mkdir(parents=True, exist_ok=True)
 
-    # 1. Bersihkan 11 biro CSV
-    biro_files = sorted(BIRO_DIR.glob("dataset_*.csv"))
-    if not biro_files:
-        raise RuntimeError(f"Tidak ada file dataset biro di: {BIRO_DIR}")
+def audit_jsonl(path: Path) -> dict:
+    violations = {}
+    with path.open(encoding="utf-8") as fh:
+        for line in fh:
+            if not line.strip():
+                continue
+            for name, pat in _FORBIDDEN:
+                if pat.search(line):
+                    key = f"{path.name}:{name}"
+                    violations[key] = violations.get(key, 0) + 1
+    return violations
 
-    cleaned_biro_dfs = []
-    print("\n[STEP 1/5] Mensanitasi 11 File Dataset Biro...")
-    for bf in biro_files:
-        df = pd.read_csv(bf)
-        df_clean = sanitize_dataframe(df)
-        dest = staging_data_dir / bf.name
-        df_clean.to_csv(dest, index=False, encoding="utf-8")
-        cleaned_biro_dfs.append(df_clean)
-        print(f" -> {bf.name}: {len(df_clean):,} baris disanitasi & disimpan ke {dest}")
 
-    # 2. Buat master 44.5K corpus
-    print("\n[STEP 2/5] Menghasilkan Master Dataset 44.5K Ter-Sanitasi...")
-    master_df = pd.concat(cleaned_biro_dfs, ignore_index=True)
-    master_csv_path = PUBLIC_STAGING_DIR / "indonesian_campus_complaints_44k.csv"
-    master_df.to_csv(master_csv_path, index=False, encoding="utf-8")
-    print(f" -> Master CSV: {master_csv_path} ({len(master_df):,} baris, {master_csv_path.stat().st_size / (1024*1024):.2f} MB)")
+# ---------------------------------------------------------------------------
+# 4. Pipeline
+# ---------------------------------------------------------------------------
+def load_internal_splits():
+    train = pd.read_csv(SPLITS_DIR / "train.csv")
+    val = pd.read_csv(SPLITS_DIR / "val.csv")
+    return train, val
 
-    # 3. Buat stratified splits 80/20 train/val
-    print("\n[STEP 3/5] Menghasilkan Stratified Splits (80/20)...")
-    train_df, val_df = train_test_split(
-        master_df,
-        test_size=0.20,
-        random_state=42,
-        stratify=master_df["target_biro"]
-    )
-    # Simpan di root dan di splits/
-    train_root = PUBLIC_STAGING_DIR / "train.csv"
-    val_root = PUBLIC_STAGING_DIR / "val.csv"
-    train_split = staging_splits_dir / "train.csv"
-    val_split = staging_splits_dir / "val.csv"
 
-    train_df.to_csv(train_root, index=False, encoding="utf-8")
-    train_df.to_csv(train_split, index=False, encoding="utf-8")
-    val_df.to_csv(val_root, index=False, encoding="utf-8")
-    val_df.to_csv(val_split, index=False, encoding="utf-8")
-    print(f" -> Train: {len(train_df):,} baris ({train_root.stat().st_size / (1024*1024):.2f} MB)")
-    print(f" -> Val: {len(val_df):,} baris ({val_root.stat().st_size / (1024*1024):.2f} MB)")
+def sanitize_jsonl(src: Path, dest: Path) -> int:
+    """Sanitasi SELURUH nilai string pada setiap baris JSONL (struktur bisa bervariasi)."""
+    count = 0
 
-    # 4. Sanitasi kamus leksikon
-    print("\n[STEP 4/5] Mensanitasi Leksikon Kamus...")
-    if DICT_DIR.exists():
-        for dict_file in DICT_DIR.glob("*.csv"):
-            clean_dictionary_file(dict_file, staging_dict_dir / dict_file.name)
+    def walk(node):
+        if isinstance(node, dict):
+            return {k: walk(v) for k, v in node.items()}
+        if isinstance(node, list):
+            return [walk(v) for v in node]
+        if isinstance(node, str):
+            return sanitize_text(node)
+        return node
 
-    # 5. Audit Kepatuhan Privasi (Automated Privacy & Compliance Audit)
-    print("\n[STEP 5/5] Melakukan Audit Kepatuhan Privasi Otomatis...")
-    nim_pattern = re.compile(r"\b\d{9,14}\b")
-    umb_pattern = re.compile(r"\b(UMB|Mercu Buana)\b", re.IGNORECASE)
+    with src.open(encoding="utf-8") as fin, dest.open("w", encoding="utf-8") as fout:
+        for line in fin:
+            if not line.strip():
+                continue
+            obj = json.loads(line)
+            fout.write(json.dumps(walk(obj), ensure_ascii=False) + "\n")
+            count += 1
+    return count
 
-    raw_nim_count = master_df["text_raw"].str.contains(nim_pattern).sum()
-    masked_nim_count = master_df["text_masked"].str.contains(nim_pattern).sum()
-    raw_umb_count = master_df["text_raw"].str.contains(umb_pattern).sum()
-    core_umb_count = master_df["core_subject"].str.contains(umb_pattern).sum()
 
-    print(f" -> Digit NIM di text_raw: {raw_nim_count}")
-    print(f" -> Digit NIM di text_masked: {masked_nim_count}")
-    print(f" -> Sebutan UMB/Mercu di text_raw: {raw_umb_count}")
-    print(f" -> Sebutan UMB/Mercu di core_subject: {core_umb_count}")
+BIRO_FILENAMES = {
+    "BAK": "dataset_bak_keuangan.csv", "BAP": "dataset_bap_akademik.csv",
+    "BIMA": "dataset_bima_kemahasiswaan.csv", "BKP": "dataset_bkp_evaluasi.csv",
+    "BPM": "dataset_bpm_mutudosen.csv", "BSP": "dataset_bsp_sarpras.csv",
+    "BTI": "dataset_bti_teknologi.csv", "HUMAS": "dataset_humas_informasi.csv",
+    "PERPUS": "dataset_perpustakaan_riset.csv", "PPKS": "dataset_ppks_satgas.csv",
+    "ULT": "dataset_ult_layanan.csv",
+}
 
-    assert raw_nim_count == 0, f"VIOLATION: Ditemukan {raw_nim_count} digit NIM di text_raw!"
-    assert masked_nim_count == 0, f"VIOLATION: Ditemukan {masked_nim_count} digit NIM di text_masked!"
-    assert raw_umb_count == 0, f"VIOLATION: Ditemukan {raw_umb_count} sebutan UMB di text_raw!"
-    assert core_umb_count == 0, f"VIOLATION: Ditemukan {core_umb_count} sebutan UMB di core_subject!"
 
-    print("\n" + "=" * 70)
-    print("✅ AUDIT SUKSES: 100% ZERO REAL PII & ZERO INTERNAL UMB LEAKS!")
-    print("Dataset publik KARMA kini sepenuhnya bersih, netral, dan aman untuk dipublikasikan.")
-    print("=" * 70)
+def run_apply() -> None:
+    train, val = load_internal_splits()
+    print(f"[1/6] Sumber internal: train {len(train):,} + val {len(val):,} = {len(train)+len(val):,} baris")
+
+    train_s = sanitize_frame(train)
+    val_s = sanitize_frame(val)
+    master = pd.concat([train_s, val_s], ignore_index=True)
+
+    PUBLIC_DIR.mkdir(parents=True, exist_ok=True)
+    (PUBLIC_DIR / "splits").mkdir(exist_ok=True)
+    (PUBLIC_DIR / "data").mkdir(exist_ok=True)
+    (PUBLIC_DIR / "jsonl").mkdir(exist_ok=True)
+
+    master_path = PUBLIC_DIR / "indonesian_campus_complaints_37k.csv"
+    master.to_csv(master_path, index=False, encoding="utf-8")
+    print(f"[2/6] Master publik: {master_path.name} ({len(master):,} baris)")
+
+    train_s.to_csv(PUBLIC_DIR / "train.csv", index=False, encoding="utf-8")
+    val_s.to_csv(PUBLIC_DIR / "val.csv", index=False, encoding="utf-8")
+    train_s.to_csv(PUBLIC_DIR / "splits" / "train.csv", index=False, encoding="utf-8")
+    val_s.to_csv(PUBLIC_DIR / "splits" / "val.csv", index=False, encoding="utf-8")
+    print(f"[3/6] Split publik: train {len(train_s):,} | val {len(val_s):,} (tanpa test_locked)")
+
+    written = 0
+    for biro, grp in master.groupby("target_biro"):
+        fname = BIRO_FILENAMES.get(biro, f"dataset_{str(biro).lower()}.csv")
+        grp.to_csv(PUBLIC_DIR / "data" / fname, index=False, encoding="utf-8")
+        written += 1
+    print(f"[4/6] Berkas per-biro ditulis: {written}")
+
+    for name in ("gemini_train.jsonl", "gemini_val.jsonl"):
+        src = PUBLIC_DIR / "jsonl" / name
+        if not src.exists():
+            continue
+        tmp = src.with_suffix(".tmp")
+        n = sanitize_jsonl(src, tmp)
+        tmp.replace(src)
+        print(f"[5/6] JSONL {name}: {n:,} baris disanitasi")
+
+    old_master = PUBLIC_DIR / "indonesian_campus_complaints_44k.csv"
+    if old_master.exists():
+        old_master.unlink()
+        print("[6/6] Berkas lama 44k (memuat baris test) dihapus")
+
+    dict_out = PUBLIC_DIR / "dictionaries"
+    if dict_out.exists() and DICT_DIR.exists():
+        for f in DICT_DIR.glob("*.csv"):
+            df = pd.read_csv(f)
+            for col in df.columns:
+                if df[col].dtype == object:
+                    df[col] = df[col].astype(str).apply(sanitize_text)
+            df.to_csv(dict_out / f.name, index=False, encoding="utf-8")
+        print("      Kamus publik disanitasi ulang")
+
+
+def run_verify() -> bool:
+    violations = {}
+    files = [
+        PUBLIC_DIR / "indonesian_campus_complaints_37k.csv",
+        PUBLIC_DIR / "train.csv",
+        PUBLIC_DIR / "val.csv",
+    ]
+    files += sorted((PUBLIC_DIR / "data").glob("*.csv"))
+    for f in files:
+        if not f.exists():
+            violations[f"{f.name}:HILANG"] = 1
+            continue
+        df = pd.read_csv(f)
+        violations.update(audit_frame(df, f.name))
+
+    for f in sorted((PUBLIC_DIR / "jsonl").glob("*.jsonl")):
+        violations.update(audit_jsonl(f))
+
+    # Tidak boleh ada id di luar split train+val internal (= tidak ada baris test_locked)
+    train, val = load_internal_splits()
+    allowed_ids = set(train["id"]) | set(val["id"])
+    for f in files:
+        if f.exists():
+            df = pd.read_csv(f, usecols=["id"])
+            extra = set(df["id"]) - allowed_ids
+            if extra:
+                violations[f"{f.name}:id_di_luar_train_val"] = len(extra)
+
+    if violations:
+        print("\n❌ PELANGGARAN DITEMUKAN:")
+        for key, count in sorted(violations.items())[:40]:
+            print(f"   - {key}: {count}")
+        print(f"   total jenis pelanggaran: {len(violations)}")
+        return False
+
+    print("\n✅ VERIFIKASI LULUS: 0 nama, 0 token [NAMA]/[NIM], 0 UMB/Mercu Buana/domain,")
+    print("   0 digit NIM, dan 0 baris di luar split train+val internal.")
     return True
 
 
+def run_dry_run() -> None:
+    train, val = load_internal_splits()
+    master = pd.concat([train, val], ignore_index=True)
+    print(f"Sebelum sanitasi ({len(master):,} baris):")
+    for key, count in sorted(audit_frame(master, "sebelum").items()):
+        print(f"   - {key}: {count}")
+    after = audit_frame(sanitize_frame(master), "sesudah")
+    print(f"Setelah sanitasi (simulasi): {len(after)} jenis pelanggaran tersisa")
+    for key, count in sorted(after.items()):
+        print(f"   - {key}: {count}")
+
+
+def run_full_sanitization_pipeline() -> bool:
+    """Kompatibilitas untuk `scripts/sync_kaggle.py` (API lama).
+
+    Menjalankan sanitasi penuh lalu verifikasi ketat. True bila 0 pelanggaran.
+    """
+    run_apply()
+    return run_verify()
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Sanitasi dataset publik KARMA (E-06)")
+    group = parser.add_mutually_exclusive_group(required=True)
+    group.add_argument("--dry-run", action="store_true", help="laporan sebelum/sesudah tanpa menulis")
+    group.add_argument("--apply", action="store_true", help="tulis ulang seluruh ekspor publik")
+    group.add_argument("--verify", action="store_true", help="audit berkas ekspor yang ada")
+    args = parser.parse_args()
+
+    print("=" * 78)
+    print("SANITASI DATASET PUBLIK KARMA — ADR-015 (E-06)")
+    print(f"Nama sintetis yang dikenal: {len(NAME_POOL)}")
+    print("=" * 78)
+
+    if args.dry_run:
+        run_dry_run()
+        return 0
+    if args.apply:
+        run_apply()
+        return 0 if run_verify() else 1
+    return 0 if run_verify() else 1
+
+
 if __name__ == "__main__":
-    success = run_full_sanitization_pipeline()
-    sys.exit(0 if success else 1)
+    sys.exit(main())

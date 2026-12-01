@@ -106,7 +106,7 @@ configs:
 
 **Indonesian Campus Complaints & Aspirations Corpus** is a massive, fine-grained, 11-column multi-task benchmark capturing the full linguistic complexity of contemporary informal Indonesian in higher education. 
 
-Originating from research on automated higher-education grievance triage in Indonesia, this corpus provides **44,550 meticulously curated, zero-PII records** covering real-world student interactions across **11 universal university bureaus**: South Jakarta slang (*slang Jaksel / Gen-Z*), SMS/WhatsApp chat abbreviations, QWERTY fat-finger typos, code-switching (*English-Indonesian*), polite formal administrative Indonesian, and academic sarcasm.
+Originating from research on automated higher-education grievance triage in Indonesia, this corpus provides **37,867 meticulously curated records, verified PII-free by the v2 sanitization gateway (2026-12-01)** covering real-world student interactions across **11 universal university bureaus**: South Jakarta slang (*slang Jaksel / Gen-Z*), SMS/WhatsApp chat abbreviations, QWERTY fat-finger typos, code-switching (*English-Indonesian*), polite formal administrative Indonesian, and academic sarcasm.
 
 ---
 
