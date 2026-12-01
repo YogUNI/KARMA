@@ -1,0 +1,158 @@
+[
+  {
+    "id": "HO-01",
+    "biro": "BSP",
+    "style": "slang",
+    "text": "min ruang kuliah F-105 tuh panas bgt, ac nya nyala tapi ga dingin sama sekali. udah seminggu kayak gitu, kita ngerjain tugas sampe keringetan"
+  },
+  {
+    "id": "HO-02",
+    "biro": "BSP",
+    "style": "formal",
+    "text": "Mohon perbaikan pada keran wastafel lantai 2 Gedung C yang terus menetes sehingga lantai menjadi licin dan membahayakan pengguna"
+  },
+  {
+    "id": "HO-03",
+    "biro": "BSP",
+    "style": "curhat",
+    "text": "lift gedung B tadi pagi macet dan ada 6 orang terjebak hampir 20 menit, alhamdulillah akhirnya bisa keluar tapi ini kan bahaya"
+  },
+  {
+    "id": "HO-04",
+    "biro": "BAP",
+    "style": "slang",
+    "text": "krs gw ditolak terus karena katanya melebihi batas sks padahal ipk gw 3.4, ini gmn ceritanya min"
+  },
+  {
+    "id": "HO-05",
+    "biro": "BAP",
+    "style": "formal",
+    "text": "Saya ingin mengajukan perbaikan data nilai pada transkrip akademik karena terdapat mata kuliah yang seharusnya sudah lulus namun tertulis belum ditempuh"
+  },
+  {
+    "id": "HO-06",
+    "biro": "BAP",
+    "style": "campur",
+    "text": "jadwal ujian akhir saya bentrok antara dua mata kuliah di jam yang sama, sudah lapor ke koordinator tapi belum ada solusi until now"
+  },
+  {
+    "id": "HO-07",
+    "biro": "BPM",
+    "style": "curhat",
+    "text": "dosen saya jarang masuk tapi absennya selalu penuh, kami jadi ga dapat materi sama sekali selama satu semester"
+  },
+  {
+    "id": "HO-08",
+    "biro": "BPM",
+    "style": "formal",
+    "text": "Kami memohon klarifikasi atas perbedaan standar penilaian antar kelas paralel pada mata kuliah yang sama, karena nilai kami jauh lebih rendah dengan kualitas tugas yang setara"
+  },
+  {
+    "id": "HO-09",
+    "biro": "BTI",
+    "style": "typo",
+    "text": "login siakad error trus dr pagi, udh coba ganti password tetap ga bisa masuk. deadline pengisian besok"
+  },
+  {
+    "id": "HO-10",
+    "biro": "BTI",
+    "style": "slang",
+    "text": "wifi di perpustakaan lemot parah, buka jurnal aja loadingnya lama bgt sampe keburu ga bisa download pdf"
+  },
+  {
+    "id": "HO-11",
+    "biro": "BAK",
+    "style": "formal",
+    "text": "Saya telah melakukan pembayaran melalui virtual account namun status tagihan masih tercatat belum diterima hingga hari ini, mohon dilakukan pengecekan"
+  },
+  {
+    "id": "HO-12",
+    "biro": "BAK",
+    "style": "slang",
+    "text": "kok tagihan semester ini lebih mahal dari sebelumnya ya? padahal ga ada pemberitahuan apapun soal kenaikan biaya"
+  },
+  {
+    "id": "HO-13",
+    "biro": "DITMAWA",
+    "style": "curhat",
+    "text": "proposal dana kegiatan himpunan kami udah 3 bulan ga ada kabar, padahal acaranya bulan depan dan sudah cari sponsor juga"
+  },
+  {
+    "id": "HO-14",
+    "biro": "DITMAWA",
+    "style": "formal",
+    "text": "Pengajuan beasiswa prestasi saya ditolak tanpa alasan tertulis, padahal seluruh berkas persyaratan telah saya lengkapi sesuai ketentuan"
+  },
+  {
+    "id": "HO-15",
+    "biro": "DITMAWA",
+    "style": "typo",
+    "text": "poin skp saya ga nambah2 padahal udh upload sertifikat seminar 4 kali, ini kenapa ya min"
+  },
+  {
+    "id": "HO-16",
+    "biro": "ULT",
+    "style": "slang",
+    "text": "ijazah saya udah 2 bulan ga diambil2 katanya belum selesai legalisirnya, padahal saya butuh buat lamar kerja"
+  },
+  {
+    "id": "HO-17",
+    "biro": "ULT",
+    "style": "formal",
+    "text": "Saya mengajukan permohonan surat keterangan aktif kuliah untuk keperluan tunjangan orang tua, namun hingga kini belum ada kepastian kapan dapat diambil"
+  },
+  {
+    "id": "HO-18",
+    "biro": "PERPUS",
+    "style": "slang",
+    "text": "buku yang saya pinjam udah saya kembalikan tapi status di akun perpus masih tercatat dipinjam, jadi ga bisa pinjam buku lagi"
+  },
+  {
+    "id": "HO-19",
+    "biro": "PERPUS",
+    "style": "formal",
+    "text": "Akses ke jurnal internasional melalui portal perpustakaan tidak dapat dibuka sejak pekan lalu, hal ini menghambat penyusunan tugas akhir saya"
+  },
+  {
+    "id": "HO-20",
+    "biro": "HUMAS",
+    "style": "slang",
+    "text": "min info pendaftaran mahasiswa baru gelombang 3 kapan ya? temen saya mau daftar tapi ga nemu infonya di web kampus"
+  },
+  {
+    "id": "HO-21",
+    "biro": "HUMAS",
+    "style": "sarkasme",
+    "text": "akun resmi kampus katanya media informasi, tapi isinya cuma foto rapat pejabat. mahasiswa mau tanya jadwal wisuda aja harus tanya ke temen"
+  },
+  {
+    "id": "HO-22",
+    "biro": "BKP",
+    "style": "curhat",
+    "text": "saya mau kasih masukan soal antrean layanan administrasi yang lama banget, satu orang bisa 30 menit padahal cuma minta cap"
+  },
+  {
+    "id": "HO-23",
+    "biro": "BKP",
+    "style": "sarkasme",
+    "text": "survei kepuasan mahasiswa tiap semester isinya sama terus, hasilnya ga pernah diumumin, jadi buat apa kami isi"
+  },
+  {
+    "id": "HO-24",
+    "biro": "PPKS",
+    "style": "curhat",
+    "text": "saya sering diusilin dan dipegang-pegang sama kakak tingkat waktu kegiatan malam, saya takut dan ga tau harus lapor ke siapa"
+  },
+  {
+    "id": "HO-25",
+    "biro": "PPKS",
+    "style": "formal",
+    "text": "Saya ingin melaporkan dugaan pelecehan verbal yang dilakukan oknum pengurus organisasi terhadap anggota baru saat orientasi, mohon identitas saya dijaga"
+  },
+  {
+    "id": "HO-26",
+    "biro": "LNN",
+    "style": "vague",
+    "text": "halo min, saya bingung harus mulai dari mana. rasanya semua salah tapi saya sendiri ga paham masalahnya apa. tolong arahkan"
+  }
+]

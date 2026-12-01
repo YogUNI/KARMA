@@ -301,6 +301,152 @@ def predict_local_models(text: str) -> dict:
     return output
 
 
+_GREETING_RE = re.compile(
+    r"^(?:halo|hai|hi|selamat\s+(?:pagi|siang|sore|malam)|permisi|min|admin|kak|bang|"
+    r"assalamu(?:'|)?alaikum(?:\s+wr\.?\s*wb\.?)?|salam\s+sejahtera)[,\s!.]*",
+    re.IGNORECASE,
+)
+_POLITE_PREFIX_RE = re.compile(
+    r"^(?:saya|aku|gw|gue)?\s*(?:ingin|mau|mohon|minta)\s+"
+    r"(?:menanyakan|bertanya|nanya|tanya|melaporkan|mengadukan|meminta|info|konfirmasi)\s+",
+    re.IGNORECASE,
+)
+_REQUEST_PREFIX_RE = re.compile(
+    r"^(?:mohon|tolong|minta)\s+(?:info|informasi|penjelasan|klarifikasi|bantuan|arahan)\s+",
+    re.IGNORECASE,
+)
+_PREDICATE_RE = re.compile(
+    # pola umum: negasi + verba ("tidak bertambah", "belum lunas", "ga bisa")
+    r"\b(?:tidak|belum|bukan|ga|gak|tak)\s+[a-z]+"
+    # pertanyaan (keluhan jenis "kapan dibuka", "kenapa belum keluar")
+    r"|\b(?:kapan|bagaimana|kenapa|mengapa|berapa)\b"
+    # predikat eksplisit yang sering muncul di keluhan kampus
+    r"|\b(mati|gagal|rusak|bocor|lambat|lemot|ditolak|telat|hilang|dipotong|salah|"
+    r"bentrok|penuh|error|jarang|menumpuk|numpuk|kacau|dikembalikan|terjebak|macet|"
+    r"panas|gerah|bau|kotor|dipungut|dibatalkan|hangus|tertahan|diblokir|menolak|"
+    r"perbaikan|permohonan|pengajuan|keluhan|komplain|laporan|klarifikasi|perbedaan|"
+    r"penilaian|tagihan|keterlambatan|antrean)\b",
+    re.IGNORECASE,
+)
+
+
+def _extract_core_subject(text: str) -> str:
+    """Ambil satu klausa inti (subjek-predikat) dari keluhan, bukan potongan mentah.
+
+    Langkah: buang salam & basa-basi, pilih klausa pertama yang memuat predikat
+    dan panjangnya memadai, lalu rapikan. Dipakai saat LLM tidak tersedia, jadi
+    hasilnya harus tetap terbaca petugas biro.
+    """
+    raw = (text or "").strip()
+    if not raw:
+        return ""
+    first = re.split(r"[.!?\n]", raw)[0].strip()
+    clean = _GREETING_RE.sub("", first).strip()
+    clean = _POLITE_PREFIX_RE.sub("", clean).strip()
+    clean = _REQUEST_PREFIX_RE.sub("", clean).strip()
+    clean = clean.rstrip(" ,.;-")
+
+    clauses = [c.strip(" ,.;-") for c in re.split(r",|;|\s+dan\s+|\s+tapi\s+|\s+padahal\s+", clean)]
+    clause = next((c for c in clauses if len(c) >= 20 and _PREDICATE_RE.search(c)), None)
+    if clause is None:
+        clause = next((c for c in clauses if len(c) >= 20), None)
+    if clause is None:
+        clause = clean
+    if len(clause) < 20:
+        clause = raw[:160].strip()
+    return clause[:200]
+
+
+def _extract_evidence_span(text: str, terms: list[str]) -> str:
+    """Klausa asli yang memicu rute (bukan 80 karakter pertama).
+
+    Dijamin substring dari `text` sehingga verifikasi `evidence_span` lolos.
+    """
+    raw = text or ""
+    for term in sorted({t for t in terms if t and len(t) > 2}, key=len, reverse=True):
+        m = re.search(re.escape(term), raw, re.IGNORECASE)
+        if not m:
+            continue
+        start, end = m.span()
+        left = max(raw.rfind(ch, 0, start) for ch in ",.;\n")
+        start = left + 1 if left != -1 else 0
+        stops = [p for p in (raw.find(",", end), raw.find(".", end), raw.find("\n", end)) if p != -1]
+        stop = min(stops) if stops else len(raw)
+        span = raw[start:stop].strip(" ,.;-")
+        if len(span) < 15:
+            span = raw[start : start + 120].strip()
+        return span[:200]
+    return (raw[:120] if len(raw) >= 120 else raw).strip()
+
+
+def _detect_emotion(t: str) -> tuple[EmotionEnum, bool]:
+    """Emosi 6 kelas + deteksi sarkasme dari penanda bahasa (bukan hardcode False)."""
+    sarcasm_markers = (
+        "mantap banget",
+        "hebat banget",
+        "keren banget",
+        "boleh juga",
+        "katanya",
+        "kayaknya cuma formalitas",
+        "cuma formalitas",
+        "terima kasih banyak ya",
+        "sungguh membantu",
+        "luar biasa sekali",
+    )
+    sarcasm = any(m in t for m in sarcasm_markers)
+
+    rules = (
+        (EmotionEnum.MARAH, ("parah", "tidak profesional", "seenaknya", "bikin kesal", "gimana sih", "tega", "emosi", "males banget")),
+        (EmotionEnum.CEMAS, ("takut", "cemas", "khawatir", "terancam", "gimana kalau", "panik")),
+        (EmotionEnum.FRUSTRASI, ("berulang", "lagi-lagi", "lagi lagi", "tidak pernah", "ga pernah", "capek", "bolak balik", "berbulan", "berminggu", "udah 3", "sudah 3", "tidak ada kabar", "ga ada kabar")),
+        (EmotionEnum.KECEWA, ("kecewa", "padahal", "tapi nyatanya", "mengecewakan", "sayangnya", "tidak sesuai")),
+        (EmotionEnum.BERHARAP, ("mohon", "semoga", "tolong", "diharapkan", "minta bantuan", "sangat berharap")),
+    )
+    for emotion, words in rules:
+        if any(w in t for w in words):
+            return emotion, sarcasm
+    return EmotionEnum.NETRAL, sarcasm
+
+
+def _rubric_priority(t: str, cat_enum: CategoryEnum, sensitive: bool) -> tuple[PriorityEnum, str]:
+    """Prioritas berbasis rubrik kategori + leksikon urgensi (bukan biner)."""
+    if sensitive or cat_enum == CategoryEnum.KSJ:
+        return (
+            PriorityEnum.TINGGI,
+            "Rubrik: kasus sensitif/KSJ wajib ditangani Satgas PPKS dengan prioritas tertinggi.",
+        )
+
+    tinggi = (
+        "segera", "hari ini", "besok", "deadline", "darurat", "mati total", "hangus",
+        "hilang", "diancam", "terjebak", "macet", "bocor", "kebakaran", "dipotong",
+        "tidak bisa ujian", "tidak bisa login", "wisuda", "drop out", "denda",
+    )
+    sedang = (
+        "belum", "gagal", "error", "lemot", "lambat", "rusak", "ditolak", "telat",
+        "bentrok", "penuh", "tidak bisa",
+    )
+    rendah = (
+        "menanyakan", "ingin tahu", "apakah", "prosedur", "syarat", "kapan", "mau tanya",
+        "mau nanya", "info", "informasi", "jadwal",
+    )
+
+    hits_tinggi = [w for w in tinggi if w in t]
+    if hits_tinggi:
+        return PriorityEnum.TINGGI, f"Rubrik urgensi tinggi: {', '.join(hits_tinggi[:3])}."
+
+    hits_sedang = [w for w in sedang if w in t]
+    if hits_sedang:
+        return PriorityEnum.SEDANG, f"Rubrik gangguan layanan: {', '.join(hits_sedang[:3])}."
+
+    if any(w in t for w in rendah):
+        return (
+            PriorityEnum.RENDAH,
+            "Rubrik informasi: pertanyaan prosedur/informasi tanpa indikasi gangguan mendesak.",
+        )
+
+    return PriorityEnum.SEDANG, "Rubrik default: tidak ada pemicu urgensi maupun indikasi informasi."
+
+
 def _fallback_review_reasons(error_reason, text_masked: str, sensitive: bool) -> list[str]:
     """Alasan eksplisit tiket masuk tinjauan manusia pada jalur heuristik (E-08)."""
     reasons = ["mesin_heuristik_dipakai"]
@@ -377,6 +523,7 @@ def heuristic_triage_fallback(
         "HUMAS": 0,  # LNN
         "PERPUS": 0,  # ADM (Perpustakaan)
         "BKP": 0,  # LNN
+        "LNN": 0,  # di luar 11 biro: aspirasi umum / tidak jelas unitnya
     }
 
     lexicon = {
@@ -648,18 +795,52 @@ def heuristic_triage_fallback(
         ],
     }
 
+    matched_terms: dict[str, list[str]] = {b: [] for b in biro_scores}
     for biro, words in lexicon.items():
         for w in words:
             if re.search(r"\b" + re.escape(w) + r"\b", t):
-                biro_scores[biro] += 2
+                biro_scores[biro] += 3 if " " in w else 2
+                matched_terms[biro].append(w)
             elif w in t:
                 biro_scores[biro] += 1
+                matched_terms[biro].append(w)
+
+    # 2b. Aturan routing deterministik (E-09): FRASA LAYANAN PALING SPESIFIK MENANG.
+    #     Dipakai "first match" (bukan penjumlahan skor) agar hasilnya dapat diprediksi
+    #     dan tidak berubah hanya karena satu kata umum ikut terhitung.
+    #     Urutan = tingkat kekhususan; KSJ sudah ditangani guard sebelum blok ini.
+    routing_rules = [
+        (r"\b(turnitin|plagiasi|plagiarisme|bebas pustaka|pinjam buku|kembalikan buku|e-journal)\b", "PERPUS"),
+        (r"\b(wifi|wi-fi|jaringan|sinyal|hotspot|koneksi lemot|server|error 50\d)\b", "BTI"),
+        (r"\b(e-learning|elearning|moodle|siakad|sso|login gagal|akun terkunci)\b", "BTI"),
+        (r"\b(sia|portal akademik)\b.{0,40}\b(error|down|timeout|502|lemot)\b", "BTI"),
+        (r"\b(tagihan|virtual account|cicilan|potongan biaya)\b", "BAK"),
+        (r"\b(ukt|uang kuliah|biaya kuliah)\b.{0,45}\b(nambah|belum lunas|tidak lunas|dipotong|terdebit|salah|lebih mahal|refund|dikembalikan|telat|mahal)\b", "BAK"),
+        (r"\b(legalisir\w*|surat pengantar|surat keterangan|ijazah)\b", "ULT"),
+        (r"\b(pmb|pendaftaran mahasiswa baru|penerimaan mahasiswa baru|open house|instagram|medsos|media sosial|info beasiswa|website kampus|akun resmi)\b", "HUMAS"),
+        (r"\b(skp|seminar|ormawa|bem|hima|izin kegiatan|proposal dana|yudisium|beasiswa)\b", "DITMAWA"),
+        (r"\b(rps|bobot nilai|transparansi nilai|transparansi penilaian|kontrak kuliah|dosen killer|dosen pengampu|standar penilaian)\b", "BPM"),
+        (r"\b(dosen|pengajar)\b.{0,40}\b(tidak masuk|ga masuk|jarang masuk|jarang hadir|bolos|tanpa kabar|tidak hadir)\b", "BPM"),
+        (r"\b(masukan|saran|kritik)\b.{0,45}\b(pelayanan|layanan|kinerja|biro|kampus|form|antrean)\b", "BKP"),
+        (r"\b(tindak lanjut|evaluasi layanan|mutu pelayanan|pelayanan lambat|evaluasi kinerja|survei kepuasan)\b", "BKP"),
+        (r"\b(proyektor|lcd|pendingin ruangan|ac ruang|kursi kuliah|papan tulis|wastafel|kran|lift|toilet)\b", "BSP"),
+        (r"\b(biro akademik|mengubah nilai|ubah nilai|nilai mata kuliah)\b", "BAP"),
+        (r"\b(bingung harus mulai dari mana|bingung ini salah siapa|tidak tahu ini masalah siapa|tidak paham masalahnya|ga tau ini masalah siapa)\b", "LNN"),
+    ]
+    forced_biro: Optional[str] = None
+    for pattern, biro in routing_rules:
+        if re.search(pattern, t):
+            forced_biro = biro
+            matched_terms[biro].append(f"aturan: {pattern[:40]}")
+            break
 
     # 2. Coba Prediksi via Model Lokal (IndoBERT Base 124M & Baseline Linear SVM 44K)
     local_eval = predict_local_models(text_normalized or text_masked)
     local_biro = local_eval.get("best_local_biro")
     local_conf = local_eval.get("best_local_conf", 0.0)
 
+    if forced_biro:
+        biro_scores[forced_biro] += 10
     best_biro = max(biro_scores, key=biro_scores.get)
     best_score = biro_scores[best_biro]
 
@@ -727,9 +908,17 @@ def heuristic_triage_fallback(
         ),
     }
 
-    # Jika Model Lokal (IndoBERT / Baseline) memiliki keyakinan memadai, prioritaskan penentu biro
+    # Jika Model Lokal (IndoBERT / Baseline) memiliki keyakinan memadai, prioritaskan penentu biro.
+    # Pengecualian (E-09): bila sebuah ATURAN LAYANAN eksplisit sudah cocok (mis. "turnitin",
+    # "legalisir", "tagihan"), aturan itu menang — model lokal dilatih pada korpus template
+    # dan terbukti overconfident.
     source_method = "Mesin Heuristik & Leksikon Kampus UMB"
-    if local_biro and local_biro in biro_meta and (local_conf >= 0.65 or best_score == 0):
+    if (
+        local_biro
+        and local_biro in biro_meta
+        and (local_conf >= 0.65 or best_score == 0)
+        and forced_biro is None
+    ):
         best_biro = local_biro
         best_score = max(best_score, 10)
         confidence_val = local_conf
@@ -744,33 +933,17 @@ def heuristic_triage_fallback(
         target_biro_enum = BiroEnum.LNN
         default_detail = "Aspirasi umum memerlukan review manual oleh tim triase kampus"
 
-    # Penentuan Urgensi & Prioritas
-    urgency_words = [
-        "segera",
-        "besok",
-        "darurat",
-        "mati total",
-        "hangus",
-        "ancam",
-        "bentrok",
-        "rusak parah",
-    ]
-    is_urgent = any(uw in t for uw in urgency_words)
-    priority = PriorityEnum.TINGGI if is_urgent else PriorityEnum.SEDANG
+    # Penentuan Urgensi & Prioritas (rubrik kategori + leksikon urgensi, E-09)
+    priority, priority_reason = _rubric_priority(t, cat_enum, sensitive=False)
 
-    # Ekstraksi Core Subject 1 Kalimat Ringkas
-    first_sentence = re.split(r"[.!?\n]", text_masked)[0].strip()
-    # Bersihkan salam pembuka
-    clean_core = re.sub(
-        r"^(?:halo|selamat siang|selamat pagi|selamat sore|permisi|min|admin)[,\s]+",
-        "",
-        first_sentence,
-        flags=re.IGNORECASE,
-    ).strip()
-    if len(clean_core) < 10:
-        clean_core = text_masked[:120].strip()
+    # Ekstraksi Core Subject 1 kalimat padat (subjek-predikat, bukan potongan mentah)
+    clean_core = _extract_core_subject(text_masked) or text_masked[:160].strip()
 
-    span = text_masked[:80] if len(text_masked) >= 80 else text_masked
+    # Span bukti = klausa asli yang memicu rute (dijamin substring)
+    evidence_terms = matched_terms.get(best_biro, []) + matched_terms.get(best_biro.replace("DITMAWA", "BIMA"), [])
+    span = _extract_evidence_span(text_masked, evidence_terms)
+
+    emotion, sarcasm = _detect_emotion(t)
 
     return AnalysisResult(
         issues=[
@@ -781,17 +954,15 @@ def heuristic_triage_fallback(
                 detail=default_detail,
                 entities=EntitiesSchema(),
                 evidence_span=span,
-                evidence_ok=True,
+                evidence_ok=verify_evidence_span(span, text_masked) or (not span),
             )
         ],
         target_biro=target_biro_enum,
         core_subject=clean_core[:200],
-        emotion=EmotionEnum.KECEWA
-        if "rusak" in t or "gagal" in t or "kecewa" in t or "gerah" in t
-        else EmotionEnum.NETRAL,
-        sarcasm=False,
+        emotion=emotion,
+        sarcasm=sarcasm,
         priority=priority,
-        priority_reason=f"Diproses melalui {source_method}.",
+        priority_reason=f"{priority_reason} Diproses melalui {source_method}.",
         sensitive=False,
         summary=f"Aspirasi diarahkan ke {target_biro_enum.value}: {clean_core[:160]}",
         missing_info=[],

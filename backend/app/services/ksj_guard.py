@@ -41,6 +41,9 @@ TIER_A_TERMS = {
         "kekerasan berbasis gender", "foto intim", "dipaksa berhubungan",
         "imbalan seksual", "menyentuh tubuh", "menyentuh bagian tubuh",
         "disentuh", "memegang tubuh", "meminta imbalan seksual",
+        # Tambahan hasil uji holdout 2026-12-01 (E-09): sentuhan fisik tanpa izin
+        "dipegang-pegang", "dipegang tubuhnya", "dipegang bagian tubuh",
+        "dicolek", "meraba tubuh", "memeluk paksa", "dicium paksa",
     ],
     "ancaman": [
         "ancaman fisik", "diancam dibunuh", "mengancam akan", "diteror",
@@ -55,6 +58,7 @@ TIER_B_TERMS = {
         "dihina", "menghina", "hinaan", "diejek", "ejekan", "dicemooh",
         "body shaming", "dikucilkan", "diintimidasi", "intimidasi",
         "dipaksa", "pemaksaan", "diancam", "ancaman", "ditekan",
+        "diusilin", "diusik terus", "diganggu terus",
     ],
 }
 

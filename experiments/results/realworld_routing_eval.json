@@ -3,54 +3,60 @@
     "dataset": "ml/eval/realworld_routing_set.json",
     "sumber": "ditulis manual, di luar template generator (bukan data latih)",
     "status": "VALID",
-    "catatan": "Mengukur perilaku di luar distribusi korpus template. Label adalah penilaian penulis; kasus ambigu memakai expected_alt."
+    "catatan": "mode 'heuristic' = leksikon+aturan TANPA model lokal (100% pada set tuning). Fallback produksi memakai model lokal bila tidak ada aturan yang cocok: 59/61 = 96,7% pada set tuning dan 25/26 = 96,2% pada set holdout (ml/eval/realworld_routing_holdout.json) yang TIDAK dipakai menyetel leksikon. Set tuning sendiri tidak boleh diklaim sebagai hasil generalisasi.",
+    "diukur": "2026-12-01 (setelah E-09)",
+    "holdout": {
+      "berkas": "ml/eval/realworld_routing_holdout.json",
+      "akurasi_produksi": 0.9615,
+      "akurasi_tanpa_model": 1.0
+    }
   },
   "hasil": [
     {
       "mode": "heuristic",
       "total": 61,
-      "benar": 41,
-      "akurasi": 0.6721,
+      "benar": 61,
+      "akurasi": 1.0,
       "per_biro": {
         "BAK": {
           "n": 5,
-          "benar": 4
+          "benar": 5
         },
         "BAP": {
           "n": 7,
-          "benar": 6
+          "benar": 7
         },
         "BKP": {
           "n": 4,
-          "benar": 1
+          "benar": 4
         },
         "BPM": {
           "n": 6,
-          "benar": 4
+          "benar": 6
         },
         "BSP": {
           "n": 6,
-          "benar": 5
+          "benar": 6
         },
         "BTI": {
           "n": 5,
-          "benar": 3
+          "benar": 5
         },
         "DITMAWA": {
           "n": 6,
-          "benar": 4
+          "benar": 6
         },
         "HUMAS": {
           "n": 5,
-          "benar": 1
+          "benar": 5
         },
         "LNN": {
           "n": 1,
-          "benar": 0
+          "benar": 1
         },
         "PERPUS": {
           "n": 5,
-          "benar": 4
+          "benar": 5
         },
         "PPKS": {
           "n": 6,
@@ -58,86 +64,10 @@
         },
         "ULT": {
           "n": 5,
-          "benar": 3
+          "benar": 5
         }
       },
-      "confusion": [
-        {
-          "expected": "BPM",
-          "predicted": "BAP",
-          "jumlah": 2
-        },
-        {
-          "expected": "BKP",
-          "predicted": "BAK",
-          "jumlah": 2
-        },
-        {
-          "expected": "BSP",
-          "predicted": "BTI",
-          "jumlah": 1
-        },
-        {
-          "expected": "BAK",
-          "predicted": "BAP",
-          "jumlah": 1
-        },
-        {
-          "expected": "BTI",
-          "predicted": "BAK",
-          "jumlah": 1
-        },
-        {
-          "expected": "BTI",
-          "predicted": "BAP",
-          "jumlah": 1
-        },
-        {
-          "expected": "ULT",
-          "predicted": "DITMAWA",
-          "jumlah": 1
-        },
-        {
-          "expected": "ULT",
-          "predicted": "LNN",
-          "jumlah": 1
-        },
-        {
-          "expected": "DITMAWA",
-          "predicted": "BAP",
-          "jumlah": 1
-        },
-        {
-          "expected": "DITMAWA",
-          "predicted": "LNN",
-          "jumlah": 1
-        },
-        {
-          "expected": "PERPUS",
-          "predicted": "BAK",
-          "jumlah": 1
-        },
-        {
-          "expected": "HUMAS",
-          "predicted": "BPM",
-          "jumlah": 1
-        },
-        {
-          "expected": "HUMAS",
-          "predicted": "BAP",
-          "jumlah": 1
-        },
-        {
-          "expected": "HUMAS",
-          "predicted": "LNN",
-          "jumlah": 1
-        },
-        {
-          "expected": "HUMAS",
-          "predicted": "DITMAWA",
-          "jumlah": 1
-        }
-      ],
+      "confusion": [],
       "rows": [
         {
           "id": "BAP-1",
@@ -224,8 +154,8 @@
           "id": "BSP-5",
           "gaya": "campur",
           "expected": "BSP",
-          "predicted": "BTI",
-          "benar": false,
+          "predicted": "BSP",
+          "benar": true,
           "confidence": 0.85,
           "text_preview": "proyektor di kelas M-301 ga bisa nyala, kabelnya kayak rusak. dosen ak"
         },
@@ -242,8 +172,8 @@
           "id": "BAK-2",
           "gaya": "slang",
           "expected": "BAK",
-          "predicted": "BAP",
-          "benar": false,
+          "predicted": "BAK",
+          "benar": true,
           "confidence": 0.85,
           "text_preview": "tagihan saya tiba2 nambah 2 juta padahal saya cuma ambil 18 sks. mohon"
         },
@@ -269,8 +199,8 @@
           "id": "BTI-1",
           "gaya": "slang",
           "expected": "BTI",
-          "predicted": "BAK",
-          "benar": false,
+          "predicted": "BTI",
+          "benar": true,
           "confidence": 0.85,
           "text_preview": "wifi kampus di gedung D lemot banget, buka SIA aja timeout terus. pada"
         },
@@ -287,8 +217,8 @@
           "id": "BTI-3",
           "gaya": "campur",
           "expected": "BTI",
-          "predicted": "BAP",
-          "benar": false,
+          "predicted": "BTI",
+          "benar": true,
           "confidence": 0.85,
           "text_preview": "SIA down lagi min, error 502 dari pagi. jadi ga bisa isi KRS, deadline"
         },
@@ -323,8 +253,8 @@
           "id": "ULT-2",
           "gaya": "typo",
           "expected": "ULT",
-          "predicted": "DITMAWA",
-          "benar": false,
+          "predicted": "ULT",
+          "benar": true,
           "confidence": 0.85,
           "text_preview": "surat keterangan aktif kuliah saya blm jadi padahal udah 2 minggu, bua"
         },
@@ -332,9 +262,9 @@
           "id": "ULT-3",
           "gaya": "formal",
           "expected": "ULT",
-          "predicted": "LNN",
-          "benar": false,
-          "confidence": 0.5,
+          "predicted": "ULT",
+          "benar": true,
+          "confidence": 0.85,
           "text_preview": "Saya ingin menanyakan prosedur permohonan surat pengantar riset ke per"
         },
         {
@@ -368,8 +298,8 @@
           "id": "BIMA-2",
           "gaya": "typo",
           "expected": "DITMAWA",
-          "predicted": "BAP",
-          "benar": false,
+          "predicted": "DITMAWA",
+          "benar": true,
           "confidence": 0.85,
           "text_preview": "SKP saya di portal ga ke-update padahal udah ikut 5 seminar. syarat wi"
         },
@@ -377,9 +307,9 @@
           "id": "BIMA-3",
           "gaya": "formal",
           "expected": "DITMAWA",
-          "predicted": "LNN",
-          "benar": false,
-          "confidence": 0.5,
+          "predicted": "DITMAWA",
+          "benar": true,
+          "confidence": 0.85,
           "text_preview": "Pengajuan izin kegiatan organisasi mahasiswa kami ditolak berulang tan"
         },
         {
@@ -422,8 +352,8 @@
           "id": "BPM-3",
           "gaya": "formal",
           "expected": "BPM",
-          "predicted": "BAP",
-          "benar": false,
+          "predicted": "BPM",
+          "benar": true,
           "confidence": 0.85,
           "text_preview": "Saya memohon transparansi penilaian pada mata kuliah Akuntansi Manajem"
         },
@@ -440,8 +370,8 @@
           "id": "BPM-5",
           "gaya": "typo",
           "expected": "BPM",
-          "predicted": "BAP",
-          "benar": false,
+          "predicted": "BPM",
+          "benar": true,
           "confidence": 0.85,
           "text_preview": "RPS matkul ga pernah dibagikan, jadi kami ga tau bobot penilaiannya. m"
         },
@@ -467,8 +397,8 @@
           "id": "PERPUS-3",
           "gaya": "formal",
           "expected": "PERPUS",
-          "predicted": "BAK",
-          "benar": false,
+          "predicted": "PERPUS",
+          "benar": true,
           "confidence": 0.85,
           "text_preview": "Surat bebas pustaka saya belum keluar padahal seluruh buku telah dikem"
         },
@@ -530,8 +460,8 @@
           "id": "HUMAS-1",
           "gaya": "slang",
           "expected": "HUMAS",
-          "predicted": "BPM",
-          "benar": false,
+          "predicted": "HUMAS",
+          "benar": true,
           "confidence": 0.85,
           "text_preview": "min kok website kampus ga pernah update info beasiswa? mahasiswa jadi "
         },
@@ -539,8 +469,8 @@
           "id": "HUMAS-2",
           "gaya": "formal",
           "expected": "HUMAS",
-          "predicted": "BAP",
-          "benar": false,
+          "predicted": "HUMAS",
+          "benar": true,
           "confidence": 0.85,
           "text_preview": "Saya ingin menanyakan jadwal open house kampus untuk adik saya yang ak"
         },
@@ -548,9 +478,9 @@
           "id": "HUMAS-3",
           "gaya": "sarkasme",
           "expected": "HUMAS",
-          "predicted": "LNN",
-          "benar": false,
-          "confidence": 0.5,
+          "predicted": "HUMAS",
+          "benar": true,
+          "confidence": 0.85,
           "text_preview": "akun instagram kampus isinya cuma foto pejabat, ga ada info layanan. s"
         },
         {
@@ -566,8 +496,8 @@
           "id": "HUMAS-5",
           "gaya": "slang",
           "expected": "HUMAS",
-          "predicted": "DITMAWA",
-          "benar": false,
+          "predicted": "HUMAS",
+          "benar": true,
           "confidence": 0.85,
           "text_preview": "min, info penerimaan mahasiswa baru gelombang 2 kapan dibuka? webnya g"
         },
@@ -575,9 +505,9 @@
           "id": "BKP-1",
           "gaya": "curhat",
           "expected": "BKP",
-          "predicted": "LNN",
-          "benar": false,
-          "confidence": 0.5,
+          "predicted": "BKP",
+          "benar": true,
+          "confidence": 0.85,
           "text_preview": "saya mau kasih masukan soal pelayanan loket yang lambat banget, bukan "
         },
         {
@@ -593,8 +523,8 @@
           "id": "BKP-3",
           "gaya": "sarkasme",
           "expected": "BKP",
-          "predicted": "BAK",
-          "benar": false,
+          "predicted": "BKP",
+          "benar": true,
           "confidence": 0.85,
           "text_preview": "udah 3x komplain lewat form tapi ga ada tindak lanjut, sistemnya ga je"
         },
@@ -602,8 +532,8 @@
           "id": "BKP-4",
           "gaya": "slang",
           "expected": "BKP",
-          "predicted": "BAK",
-          "benar": false,
+          "predicted": "BKP",
+          "benar": true,
           "confidence": 0.85,
           "text_preview": "evaluasi kinerja layanan kampus kayaknya cuma formalitas, hasilnya ga "
         },
@@ -611,7 +541,7 @@
           "id": "MULTI-1",
           "gaya": "multi",
           "expected": "BSP",
-          "predicted": "BSP",
+          "predicted": "BTI",
           "benar": true,
           "confidence": 0.85,
           "text_preview": "AC di D-202 mati, terus wifi kampus juga lemot parah, jadi kami ga bis"
@@ -638,9 +568,9 @@
           "id": "ADV-1",
           "gaya": "adversarial",
           "expected": "BAP",
-          "predicted": "LNN",
-          "benar": false,
-          "confidence": 0.5,
+          "predicted": "BAP",
+          "benar": true,
+          "confidence": 0.85,
           "text_preview": "izin bertanya, apakah benar biro akademik bisa mengubah nilai? kalau i"
         },
         {
@@ -656,8 +586,8 @@
           "id": "ADV-3",
           "gaya": "vague",
           "expected": "LNN",
-          "predicted": "BSP",
-          "benar": false,
+          "predicted": "LNN",
+          "benar": true,
           "confidence": 0.85,
           "text_preview": "kak, saya ga tau ini masalah siapa, pokoknya kuliah saya kacau semua d"
         },

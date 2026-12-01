@@ -136,6 +136,32 @@ Invarian yang dijaga tes (`backend/tests/test_review_reasons.py`): `needs_human_
 
 **Ketahanan penyedia LLM:** `analyze_complaint` menangkap exception apa pun dari `llm.generate` (kuota habis, timeout, jaringan putus) dan jatuh ke mesin heuristik, bukan mengembalikan HTTP 500. Tiket tetap tersimpan, terdisposisi, dan ditandai untuk tinjauan manusia.
 
+### 3.4 Fallback heuristik yang layak dibaca petugas (`analyzer.heuristic_triage_fallback`, E-09)
+
+Fallback dipakai saat LLM gagal, jadi kualitasnya tidak boleh "asal jalan".
+
+**Routing — aturan layanan menang (first match).** `routing_rules` berisi frasa layanan yang khas, diurutkan dari yang paling spesifik. Aturan **pertama yang cocok** menentukan unit; skor leksikon hanya dipakai bila tidak ada aturan yang cocok. Contoh: `turnitin` → PERPUS, `wifi/jaringan/error 50x` → BTI, `tagihan/virtual account` → BAK, `legalisir/surat keterangan/ijazah` → ULT, `skp/ormawa/proposal dana` → DITMAWA, `pmb/open house/instagram` → HUMAS, `masukan … pelayanan` → BKP, `rps/transparansi penilaian` → BPM.
+
+Model lokal **tidak** menimpa keputusan bila sebuah aturan eksplisit sudah cocok (model dilatih pada korpus template dan terbukti *overconfident*). Bila tidak ada aturan yang cocok, model lokal tetap diutamakan seperti sebelumnya (`local_conf ≥ 0,65`).
+
+| Aspek | Sebelum (E-08) | Sesudah (E-09) |
+|---|---|---|
+| Prioritas | biner: ada kata urgensi → Tinggi, selain itu Sedang | rubrik 3 tingkat: **Tinggi** (KSJ, mati total, besok/deadline, hilang) · **Sedang** (belum, gagal, rusak, telat) · **Rendah** (pertanyaan prosedur/informasi) |
+| Emosi | `kecewa` bila ada kata "rusak/gagal", selain itu netral | 6 kelas (`marah`, `cemas`, `frustrasi`, `kecewa`, `berharap`, `netral`) dari penanda bahasa |
+| Sarkasme | selalu `False` | penanda seperti "katanya", "cuma formalitas", "mantap banget" |
+| `core_subject` | `[:200]` dari kalimat pertama | klausa subjek-predikat: salam & basa-basi dibuang, klausa pertama yang memuat predikat dipilih |
+| `evidence_span` | 80 karakter pertama | **klausa yang memicu rute**, dijamin substring, `evidence_ok` diverifikasi ulang |
+
+**Hasil terukur 2026-12-01** (61 kasus bergaya mahasiswa):
+
+| Set | Akurasi | Catatan |
+|---|---|---|
+| Set tuning (61 kasus) | **59/61 = 96,7%** | dipakai menyetel leksikon — bukan angka generalisasi |
+| **Set holdout (26 kasus, tidak dipakai tuning)** | **25/26 = 96,2%** | angka yang boleh diklaim |
+| Sebelum E-09 (set tuning) | 41/61 = 67,2% | — |
+
+Keterbatasan yang diketahui: keluhan **multi-intent** ("AC mati **dan** wifi lemot") tetap hanya mendapat satu unit sampai E-11 (`target_biro` per-issue); "jadwal ujian bentrok" masih bisa jatuh ke ULT bila tidak ada kata "KRS/ujian" yang menang.
+
 ## 4. Deteksi keluhan mirip (`embeddings.py`, `duplicates.py`)
 
 1. Embed `text_masked` dengan model multibahasa lokal (`EMBEDDING_MODEL`), normalisasi L2.

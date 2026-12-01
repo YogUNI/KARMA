@@ -20,7 +20,7 @@ sys.path.insert(0, str(ROOT))
 from ml.eval.run_realworld_eval import canon, evaluate, is_correct, load_cases  # noqa: E402
 from app.services.analyzer import predict_local_models  # noqa: E402
 
-HEURISTIC_MIN_ACCURACY = 0.62   # terukur 0,672 (41/61) pada 2026-12-01
+HEURISTIC_MIN_ACCURACY = 0.90   # terukur 0,967 (59/61) setelah E-09 pada 2026-12-01
 LOCAL_MIN_ACCURACY = 0.72       # terukur dari mode local (lihat experiments/results/realworld_routing_eval.json)
 
 OFFICIAL_BIROS = {"BSP", "BAP", "BPM", "BTI", "BAK", "DITMAWA", "ULT", "PERPUS", "HUMAS", "BKP", "PPKS"}
