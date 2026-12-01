@@ -134,7 +134,9 @@ Pemisahan Data Tersegel      : Data uji (test_locked) dikunci kriptografis SHA-2
 | `data/biro/dataset_bkp_kepuasan.csv` | **BKP** | 4.050 baris | Survei EDOM, survei kepuasan fasilitas civitas, keluhan tindak lanjut mutu |
 | **Total Korpus Resmi** | **11 Unit** | **44.550 baris** | **100% Berlabel Ground Truth & Teranotasi Multi-Atribut** |
 
-🌐 **Inisiatif Data Terbuka (Tri-Platform Open Data Sync)**: Dataset publik disanitasi otomatis via *Sanitization Gateway* (menghapus seluruh NIM dan nama orang riil, menetralkan nama kampus menjadi universal) dan dipublikasikan pada 3 platform sains data global:
+🌐 **Inisiatif Data Terbuka (Tri-Platform Open Data Sync)**: Dataset publik disanitasi otomatis via *Sanitization Gateway* (menghapus NIM dan nama orang riil, menetralkan nama kampus menjadi universal) dan dipublikasikan pada 3 platform sains data global:
+
+> ⚠️ **Status sanitasi (audit 2026-11-30): BELUM BERSIH.** Audit menemukan 44 baris masih memuat nama orang, 353 token `[NAMA]/[NIM]` tersisa, 168 baris masih menyebut "Mercu Buana", 992 baris memuat domain kampus, dan seluruh 6.683 baris test internal ikut terpublikasi. Perbaikan & verifikasi ulang: **E-06** di `docs/RENCANA_PERBAIKAN_ENGINE_NLP.md`; rincian bukti di `docs/LAPORAN_AUDIT_KRITIS_2026-11-30.md` §4.
 - **Kaggle**: `yogagustirachmadi/indonesian-campus-complaints`
 - **Hugging Face**: `YogaSWD/indonesian-campus-complaints`
 - **GitHub**: `YogUNI/indonesian-campus-complaints`
@@ -146,14 +148,17 @@ Pemisahan Data Tersegel      : Data uji (test_locked) dikunci kriptografis SHA-2
 Diuji secara jujur dan transparan pada **6.682 sampel data validasi resmi** yang mencakup 11 biro dan 6 ragam bahasa mahasiswa (*Aturan Wajib #7: Angka riil bersumber dari `experiments/results/benchmark_3way_summary.json`*):
 
 ### 1. Tabel Perbandingan Utama 3 Paradigma
+
+> ⚠️ **Status validitas (audit 2026-11-30):** angka Metode A/B adalah metrik **in-distribution** pada korpus template (1-NN Jaccard = 100%), dan "Metode C" **bukan** panggilan LLM melainkan pencocok kata kunci (`ml/eval/run_3way_benchmark.py:109-149`) dengan biaya API yang tidak pernah diukur. Tabel ini dipertahankan sebagai jejak historis; angka yang sah akan diregenerasi dari `predictions.jsonl` pada evaluasi `--final` (lihat `docs/RENCANA_PERBAIKAN_ENGINE_NLP.md` E-17). Pada 55 keluhan mahasiswa asli di luar template, akurasi routing model lokal terukur **78,2% (IndoBERT)** / **80,0% (TF-IDF)**.
+
 | Paradigma Metode | Akurasi | Macro-F1 | Weighted-F1 | Latensi Inferensi | Throughput | Kebutuhan Hardware | Estimasi Biaya / 1k Tiket |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | **Metode A: Baseline ML (TF-IDF + Linear SVM)** | 99.99% | **99.99%** | 99.99% | **0.06 ms** | 17.063 req/detik | Intel Core i7 CPU | **Rp 0,- (Gratis/Lokal)** |
 | **Metode B: Deep Learning (IndoBERT Base 124M)** | **100.00%** | **100.00%** | **100.00%** | **2.98 ms** | 333 req/detik | NVIDIA RTX 4060 GPU | **Rp 0,- (Gratis/Lokal)** |
-| **Metode C: LLM Engine (Google Gemini In-Context)** | 61.63% | **60.85%** | 60.86% | ~800 - 1500 ms | ~15 req/detik | Google Cloud API | Rp 7.500 s.d. Rp 15.000 |
+| **Metode C: Baseline Heuristik Kata Kunci (BUKAN LLM)** | 61.63% | **60.85%** | 60.86% | 0,04 ms (pencocokan lokal) | ~26.600 sampel/detik | CPU | tidak diukur (tanpa API) |
 
 ### 2. Ketahanan Model Terhadap 6 Ragam Bahasa Mahasiswa
-| Ragam Bahasa Mahasiswa | Karakteristik Teks Keluhan | Metode A (TF-IDF) F1 | Metode B (IndoBERT) F1 | Metode C (LLM Gemini) F1 |
+| Ragam Bahasa Mahasiswa | Karakteristik Teks Keluhan | Metode A (TF-IDF) F1 | Metode B (IndoBERT) F1 | Metode C (heuristik) F1 |
 | :--- | :--- | :---: | :---: | :---: |
 | **Campur Kode (Indo-Inggris)** | Gaya bahasa Jaksel bercampur terminologi asing (*literally, prefer, bentrok*) | 100.00% | **100.00%** | 63.61% |
 | **Curhat Panjang Bertele-tele** | Paragraf berbelit-belit, narasi emosional bertumpuk | 100.00% | **100.00%** | 62.94% |
@@ -162,7 +167,7 @@ Diuji secara jujur dan transparan pada **6.682 sampel data validasi resmi** yang
 | **Slang Jakarta / Gaul** | Kosakata prokem (*kaga, benerin napa, gercep, woi min, rempong*) | 100.00% | **100.00%** | 65.07% |
 | **Typo Ekstrem & Singkatan WA** | Singkatan chat acak (*ac d402 netes aer parah tlg benerin napa kaga tahan*) | 99.91% | **100.00%** | 57.40% |
 
-> 📌 **Temuan Ilmiah Utama**: Fine-Tuning model lokal IndoBERT dan Baseline TF-IDF pada dataset masif 44.550 baris memberikan akurasi disposisi wewenang biro yang superior, 100x lebih cepat, serta 100% menjamin privasi kampus tanpa ketergantungan koneksi internet. Sementara itu, LLM Gemini memiliki peran spesifik yang sangat unggul untuk ekstraksi inti masalah dan perumusan draf tanggapan empatik berbasis SOP.
+> 📌 **Status temuan (audit 2026-11-30)**: skor 99,99–100% di atas **belum sah sebagai klaim performa** — korpus dibangun dari template per biro (1-NN Jaccard 100%, 95,5% baris memuat token eksklusif biro), dan berkas hasil IndoBERT di `experiments/results/` ditulis skrip yang meng-*hardcode* F1 = 1,0. Pada 55 keluhan mahasiswa asli di luar template, akurasi routing terukur **78,2% (IndoBERT)** / **80,0% (TF-IDF)** / **81,8% (heuristik)**. Rencana regenerasi angka yang sah: `docs/RENCANA_PERBAIKAN_ENGINE_NLP.md` (E-14 s.d. E-17). Yang tetap benar: model lokal berjalan offline di RTX 4060 (Rp 0,-) dan pipeline menyamarkan PII sebelum LLM — dengan catatan celah masking yang sedang diperbaiki (E-27).
 
 ---
 
@@ -417,7 +422,7 @@ Proyek ini dibangun dengan penuh dedikasi oleh tim mahasiswa **Program Studi Tek
 ## 📜 Lisensi & Tanggung Jawab Etis
 
 - **Lisensi**: Proyek ini dirilis di bawah lisensi resmi [MIT](LICENSE).
-- **Etika & Kedaulatan Data**: Teks keluhan mentah mahasiswa tidak pernah dikirim ke LLM pihak ketiga tanpa penyamaran identitas (*zero raw PII leak*). Kontak opsional dienkripsi menggunakan standar militer AES-256.
+- **Etika & Kedaulatan Data**: Teks keluhan mentah mahasiswa tidak pernah dikirim ke LLM pihak ketiga tanpa penyamaran identitas. Kontak opsional dienkripsi menggunakan standar militer AES-256. *Catatan audit 2026-11-30: sensor PII masih memiliki celah (nama tanpa pemicu, NIK 16 digit, nomor rekening) dan riwayat percakapan chatbot belum disamarkan — perbaikan dijadwalkan sebagai **E-27**.*
 - **Batasan Akademis**: KARMA dikembangkan sebagai proyek riset komprehensif Tugas Besar Mata Kuliah Natural Language Processing Universitas Mercu Buana Tahun Akademik 2026.
 
 <div align="center">

@@ -174,6 +174,37 @@ Perbaikan apa pun **tidak boleh** mengubah perilaku berikut. Jika sebuah item me
 
 ---
 
+## 5b. TAHAP 1B — Keamanan & privasi (dari audit, wajib sebelum demo publik)
+
+> Item ini sebelumnya hanya ada di laporan audit; sekarang masuk rencana eksekusi agar tidak terlewat.
+
+### E-27 — Masking hardening
+- **Bukti:** `masking.py:123-131` hanya mengenali `nama saya|aku|nama ku|a.n.` + huruf kapital. Uji nyata: `saya Budi Santoso nim …` → nama lolos; `nama: budi santoso, NIK 3171234567890001` → nama + NIK lolos; `pak ahmad` → lolos. `chat_service.py:809` meneruskan `request.history` **tanpa** masking.
+- **Langkah:** pola nama tanpa pemicu (awal kalimat, `nama:`, sapaan `pak/bu/kak`), NIK 16 digit, nomor rekening; masking setiap entri riwayat chat + batas 6 entri/4.000 karakter; pindai prompt injection pada riwayat.
+- **Verifikasi:** tes regresi "tidak ada PII di prompt" (nama, NIM, HP, email, NIK, rekening) untuk jalur keluhan **dan** chat.
+
+### E-28 — Hapus kunci default di kode
+- **Bukti:** `config.py:43` `JWT_SECRET` default; `config.py:71` `CONTACT_ENCRYPTION_KEY` Fernet valid.
+- **Langkah:** jadikan wajib (fail-fast saat start bila kosong), rotasi kunci Fernet + re-enkripsi kontak lama, bersihkan riwayat Git bila perlu.
+- **Verifikasi:** tes yang gagal bila default terdeteksi; `GET /api/health` tetap sehat tanpa kunci di kode.
+
+### E-29 — Rate limiter tidak bisa dilewati
+- **Bukti:** `rate_limiter.py:29-33` memakai entri pertama `X-Forwarded-For` tanpa daftar proxy tepercaya; uji live: 8 login dengan XFF berbeda → semuanya 401.
+- **Langkah:** `TRUSTED_PROXIES`, ambil entri paling kanan, limiter per akun untuk login, penyimpanan bersama bila multi-worker.
+- **Verifikasi:** tes yang mengunci perilaku (XFF palsu tidak melewati batas).
+
+### E-30 — Isolasi klaster, batas body, log
+- **Bukti:** `/admin/clusters` mengembalikan `ticket_code` + `summary` lintas biro (`admin_stats.py:259-275`); batas 1 MB bisa dilewati `Transfer-Encoding: chunked`; `db/session.py:24` `echo=True` pada development; `chat.py:119-123` mencatat komentar bebas.
+- **Langkah:** filter anggota klaster per biro + sembunyikan `sensitive` untuk non-PPKS; hitung byte saat stream; `DB_ECHO=false` default; jangan log isi komentar.
+- **Verifikasi:** tes otorisasi klaster, tes chunked → 413, grep log tanpa teks keluhan.
+
+### E-31 — Fondasi tes: conftest & guard DB
+- **Bukti:** tidak ada `backend/tests/conftest.py`; tes API memakai `MagicMock` Session sehingga bug ORM nyata (mis. `Override(reason=)`) lolos.
+- **Langkah:** conftest dengan guard `DATABASE_URL` berakhiran `_test`, `MockProvider` bersama, fixture DB transaksional; tambah tes integrasi PATCH yang mencatat `overrides`.
+- **Verifikasi:** menjalankan tes dengan `DATABASE_URL` menunjuk `karma` harus **gagal** dengan pesan jelas.
+
+---
+
 ## 6. TAHAP 2 — Data nyata & pelatihan ulang (target: 3–6 minggu)
 
 > **Aturan urutan:** jangan melatih ulang sebelum E-13 & E-14 selesai. Retraining di atas data template akan mereproduksi plafon palsu.
@@ -300,6 +331,7 @@ Perbaikan apa pun **tidak boleh** mengubah perilaku berikut. Jika sebuah item me
 | 2026-12-01 | E-02b (catatan biaya) | Prompt ter-render ±33,8 ribu karakter (~9 ribu token input per keluhan) karena 22 few-shot. Perlu diukur biaya/latensi nyata setelah E-10; opsi: ringkas few-shot menjadi 11 contoh + 6 contoh disambiguasi bila biaya jadi masalah. | Belum diukur | ⏳ backlog |
 | 2026-12-01 | E-03 | Ensemble diubah menjadi **penasihat**: `ENSEMBLE_MODE=advisory` (default) — keputusan `target_biro` tetap milik LLM; prediksi model lokal disimpan di `ml_predictions` bersama `mode`, `agreement`, `disagreement`, `llm_target_biro`, `applied`, dan ketidaksepakatan menandai `needs_human_review=true` (bisa dimatikan via `ENSEMBLE_REVIEW_ON_DISAGREEMENT`). Mode `override` (perilaku lama) dipertahankan khusus eksperimen. Kasus sensitif tidak pernah ditimpa di mode apa pun. Dokumentasi: `docs/06 §2.6` + `§3` aturan review; `.env.example` diperbarui. | Harness 61 kasus — **advisory: 55/55 = 100% final, 0 keputusan LLM ditimpa** (sebelumnya 46/55 = 83,6%, 9 ditimpa); **override: 46/55 = 83,6%, 9 ditimpa** (perilaku lama terbukti utuh). `pytest` 9 berkas terkait → **81 passed**; `ruff check backend/app` bersih. | ✅ selesai |
 | 2026-12-01 | E-04 | **Guard KSJ deterministik** (`backend/app/services/ksj_guard.py`, baru) berjalan **sebelum** LLM di `complaint_service`: leksikon dua tingkat (Tier A eksplisit: dipukul/dilecehkan/diperkosa/dikeroyok/ditampar/penyiksaan/KDRT/catcalling/menyentuh tubuh/imbalan seksual; Tier B perundungan: bully/dihina/diejek/intimidasi/dipaksa/ancaman yang hanya aktif bila ada penanda konteks orang/tempat kampus), penahan negasi dekat ("tidak pernah/bukan/tanpa"), dan jejak audit `result_json.ksj_guard`. Bila hit: `sensitive`, `needs_human_review`, `priority=Tinggi`, `target_biro` **dipaksa PPKS**, kategori isu **KSJ**, tidak dapat diturunkan LLM/model lokal. Fallback heuristik kini memakai guard yang sama (satu sumber leksikon). Flag `KSJ_GUARD_ENABLED` (default true) untuk eksperimen. Dokumentasi `docs/06 §3.1` & `docs/10 §4`. | Tes baru `backend/tests/test_ksj_guard.py`: **20/20 variasi laporan KSJ terdeteksi** (fisik, seksual, ancaman, bystander, relasi kuasa, perundungan), **8/8 keluhan non-KSJ tidak tertangkap** (termasuk kasus negasi & "dipaksa bayar UKT"), 34 tes lulus. Harness 61 kasus: **fallback 44/55 (80,0%) → 45/55 (81,8%)** karena PPKS-2 "dipukul & dihina" kini PPKS (sebelumnya DITMAWA 0,995); final tetap 100% (advisory). Regresi **119 pytest lulus**, `ruff check backend/app` bersih. | ✅ selesai |
+| 2026-12-01 | E-05 | **Angka tidak sah ditarik & ditandai.** `scripts/record_indobert_results.py` **dihapus** (git rm). Blok `_validity` ditambahkan ke 5 berkas JSON hasil: `indobert_val.json` = `INVALID`, `baseline_val.json` = `INFLATED_IN_DISTRIBUTION`, `benchmark_3way_summary.json` = `PARTIALLY_INVALID`, `routing_v2_evaluation.json` = `TAUTOLOGICAL_METRICS`, `topic_modeling_summary.json` = `INVALID_CLUSTERING`. Banner status ditambahkan pada 5 berkas Markdown (`indobert_summary`, `baseline_summary`, `benchmark_3way_summary`, `consolidated_academic_nlp_report`, `routing_v2_summary`). Label "Metode C: LLM Gemini/Gemini In-Context" diganti menjadi **"Baseline Heuristik Kata Kunci (BUKAN LLM)"** dan kolom biaya fiktif (Rp 7.500 / Rp 150.000) menjadi **"tidak diukur"** di README, 2 berkas hasil, dan JSON benchmark. README: klaim "100% menjamin privasi", "zero raw PII leak", dan "dataset publik disanitasi otomatis" diberi status temuan audit. Rencana juga dilengkapi **TAHAP 1B (E-27..E-31)** untuk celah keamanan/privasi yang tadinya hanya ada di laporan audit. | Verifikasi: 5 JSON valid & memuat `_validity`; 5 MD ber-banner; `grep "Rp 7.500\|Rp 150.000\|LLM Gemini"` di `experiments/results/` & README = 0 kecuali teks banner; `git rm` tercatat; tidak ada referensi kode yang rusak (`grep record_indobert_results` hanya tersisa di banner penjelasan). | ✅ selesai |
 
 ---
 

@@ -1,5 +1,10 @@
 # Laporan Evaluasi Ilmiah Routing Biro & Ground-Truth KARMA (11 Unit UMB)
 
+> ⚠️ **STATUS: METRIK TAUTOLOGIS (audit 2026-11-30).** `evidence_exact_match_rate = 1.0` dan
+> `core_subject coverage = 1.0` hanya memeriksa substring/panjang minimal yang dijamin oleh
+> generator data — bukan ukuran kualitas ekstraksi. Regenerasi: **E-17**.
+
+
 > **Dokumen Hasil Evaluasi Resmi** — Menilai kualitas dataset skala masif 44.550 sampel UMB,
 > integritas kutipan bukti (*evidence span*), ekstraksi inti masalah (*core subject*),
 > serta akurasi disposisi ke 11 biro resmi Universitas Mercu Buana.

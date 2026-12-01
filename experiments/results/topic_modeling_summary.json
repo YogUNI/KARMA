@@ -1,4 +1,10 @@
 {
+  "_validity": {
+    "status": "INVALID_CLUSTERING",
+    "reason": "explained_variance_ratio_sum hanya 6,99% untuk 7 topik; judul topik tidak cocok dengan dominant_biro (topik 1 berjudul BSP tetapi dominant BKP) dan kata kunci didominasi artefak template (satgas_ppks, tlg, umb, nim).",
+    "action": "Ulangi tanpa stopword template + uji jumlah topik dengan coherence, validasi manusia (E-18).",
+    "audit_ref": "docs/LAPORAN_AUDIT_KRITIS_2026-11-30.md"
+  },
   "model": "Latent Semantic Analysis (LSA / TruncatedSVD) + K-Means",
   "dataset_size": 44550,
   "vocabulary_size": 2500,

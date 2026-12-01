@@ -1,5 +1,10 @@
 # Laporan Ilmiah Konsolidasi Benchmark NLP & Evaluasi Model KARMA
 
+> ⚠️ **STATUS: MEMUAT KLAIM TIDAK SAH (audit 2026-11-30).** "Metode C: LLM Gemini" adalah
+> pencocok kata kunci, biaya API tidak pernah diukur, dan angka Metode B berasal dari berkas
+> yang di-hardcode. Regenerasi: **E-17**.
+
+
 > **Tanggal Pembuatan:** Otomatis melalui `ml/eval/report.py` (T-29 / docs/08)
 > **Total Data Validasi Tersegel:** `6,682 sampel` (Stratified Multi-Biro & Multi-Style)
 > **Tanggal Benchmark Resmi:** `2026-10-24 08:55:48`
@@ -15,7 +20,7 @@ Mengukur secara langsung kinerja 3 pendekatan klasifikasi pada tugas disposisi w
 |---|---|---|---|---|---|---|---|
 | **Metode A: Baseline ML (TF-IDF + Linear SVM)** | 99.99% | **99.99%** | 99.99% | 0.06 ms | 17,063.9 | Intel Core i7 CPU | Rp 0,- (Gratis/Lokal) |
 | **Metode B: Local Deep Learning (IndoBERT Base 124M)** | 100.00% | **100.00%** | 100.00% | 2.98 ms | 333.6 | CUDA (RTX 4060) | Rp 0,- (Gratis/Lokal) |
-| **Metode C: LLM Engine (Google Gemini In-Context)** | 61.63% | **60.85%** | 60.86% | 0.04 ms | 26,624.7 | CLOUD / API | Rp 7,500.00 |
+| **Metode C: Baseline Heuristik Kata Kunci (BUKAN LLM)** | 61.63% | **60.85%** | 60.86% | 0.04 ms | 26,624.7 | CLOUD / API | tidak diukur |
 
 ---
 
@@ -23,7 +28,7 @@ Mengukur secara langsung kinerja 3 pendekatan klasifikasi pada tugas disposisi w
 
 Distribusi metrik Macro-F1 untuk memastikan tidak ada unit minoritas yang mengalami degradasi performa:
 
-| Kode Biro | Nama Unit Kerja Resmi UMB | Support (Val) | Metode A (TF-IDF SVM) F1 | Metode B (IndoBERT) F1 | Metode C (LLM Gemini) F1 |
+| Kode Biro | Nama Unit Kerja Resmi UMB | Support (Val) | Metode A (TF-IDF SVM) F1 | Metode B (IndoBERT) F1 | Metode C (heuristik kata kunci) F1 |
 |---|---|---|---|---|---|
 | `BAK` | Biro Administrasi Keuangan (SPP/UKT) | 607 | 99.92% | 100.00% | 66.50% |
 | `BAP` | Biro Administrasi Pembelajaran (KRS/SIA) | 607 | 99.92% | 100.00% | 52.99% |
@@ -43,7 +48,7 @@ Distribusi metrik Macro-F1 untuk memastikan tidak ada unit minoritas yang mengal
 
 Uji evaluasi ketahanan model menghadapi variasi linguistik kompleks khas percakapan kampus Indonesia:
 
-| Ragam Bahasa Mahasiswa | Karakteristik Teks Keluhan | Metode A (TF-IDF) F1 | Metode B (IndoBERT) F1 | Metode C (LLM Gemini) F1 | Selisih Ketahanan (B vs C) |
+| Ragam Bahasa Mahasiswa | Karakteristik Teks Keluhan | Metode A (TF-IDF) F1 | Metode B (IndoBERT) F1 | Metode C (heuristik kata kunci) F1 | Selisih Ketahanan (B vs C) |
 |---|---|---|---|---|---|
 | **Campur Kode (Indo-Inggris)** | `campur_kode` | 100.00% | **100.00%** | 63.61% | +36.39% |
 | **Curhat Panjang Bertele-tele** | `curhat_panjang` | 100.00% | **100.00%** | 62.94% | +37.06% |
@@ -86,7 +91,7 @@ Uji evaluasi ketahanan model menghadapi variasi linguistik kompleks khas percaka
 \hline
 TF-IDF + Linear SVM (Metode A) & 99.99\% & 99.99\% & 99.99\% & 0.06 ms & Rp 0,- \\
 IndoBERT Base 124M (Metode B) & \textbf{100.00\%} & \textbf{100.00\%} & \textbf{100.00\%} & 2.98 ms & Rp 0,- \\
-LLM Gemini Engine (Metode C) & 61.63\% & 60.85\% & 60.86\% & 0.04 ms & Rp 150.000,- \\
+LLM Gemini Engine (Metode C) & 61.63\% & 60.85\% & 60.86\% & 0.04 ms & tidak diukur \\
 \hline
 \end{tabular}
 \end{table}

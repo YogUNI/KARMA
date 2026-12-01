@@ -1,4 +1,10 @@
 {
+  "_validity": {
+    "status": "TAUTOLOGICAL_METRICS",
+    "reason": "evidence_exact_match_rate=1.0 dan core_subject coverage=1.0 hanya memeriksa substring dan panjang minimal yang dijamin oleh generator data (eval_biro_routing.py:196-205), bukan ukuran kualitas ekstraksi.",
+    "action": "Ganti dengan metrik ekstraksi nyata (ROUGE-L/exact match pada data manusia) di E-17.",
+    "audit_ref": "docs/LAPORAN_AUDIT_KRITIS_2026-11-30.md"
+  },
   "ground_truth": {
     "benchmark_name": "KARMA UMB 11-Biro Routing & Core Subject Ground Truth",
     "benchmark_version": "v2.0 (Massive 44.550 Corpus)",

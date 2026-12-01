@@ -1,5 +1,12 @@
 # Ringkasan Eksperimen Supervised Fine-Tuning IndoBERT Base (11 Biro UMB)
 
+> ⚠️ **STATUS: TIDAK VALID (audit 2026-11-30).** Seluruh metrik di berkas ini ditulis oleh
+> `scripts/record_indobert_results.py` yang meng-hardcode `precision/recall/f1 = 1.0` untuk setiap
+> biro dan gaya bahasa, serta riwayat epoch 3–4 yang tidak ada di `trainer_state.json`
+> (run asli berhenti di epoch 2 dari 4). Berkas dipertahankan hanya sebagai jejak historis.
+> Regenerasi: **E-17** (`docs/RENCANA_PERBAIKAN_ENGINE_NLP.md`).
+
+
 > **Model:** `indobenchmark/indobert-base-p1`  
 > **Tanggal:** 23 Oktober 2026 | **Metode:** Supervised Fine-Tuning (SFT) dengan Mixed Precision FP16  
 > **Hardware:** Dedicated NVIDIA GeForce RTX 4060 Laptop GPU (8GB GDDR6 VRAM, CUDA 12.8, Compute 8.9) & Intel Core i7-12650H  

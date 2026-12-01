@@ -1,4 +1,10 @@
 {
+  "_validity": {
+    "status": "INVALID",
+    "reason": "Seluruh metrik ditulis oleh scripts/record_indobert_results.py yang meng-hardcode precision/recall/f1_score = 1.0 untuk setiap biro dan gaya bahasa, serta riwayat epoch 3-4 yang tidak ada pada trainer_state.json (run asli berhenti di epoch 2 dari 4).",
+    "action": "Regenerasi dari predictions.jsonl + trainer_state asli (E-17).",
+    "audit_ref": "docs/LAPORAN_AUDIT_KRITIS_2026-11-30.md"
+  },
   "metadata": {
     "experiment_date": "2026-10-23 23:44:00",
     "model_name": "indobenchmark/indobert-base-p1",

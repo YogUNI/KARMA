@@ -1,5 +1,11 @@
 # Laporan Ilmiah Komparasi 3 Paradigma NLP Disposisi Keluhan Kampus UMB
 
+> ⚠️ **STATUS: SEBAGIAN TIDAK VALID (audit 2026-11-30).** "Metode C" **bukan** panggilan LLM:
+> implementasinya pencocok kata kunci di `ml/eval/run_3way_benchmark.py:109-149` (latensi 0,04 ms
+> per sampel, tanpa API), dan kolom biaya tidak pernah diukur. Metode A/B adalah metrik
+> *in-distribution* pada korpus template. Regenerasi: **E-17**.
+
+
 > **Dokumen Resmi Hasil Riset Tugas Akhir / Paper Ilmiah NLP KARMA**  
 > **Tanggal Pengujian:** 2026-10-24 08:55:48 | **Dataset Evaluasi:** Validation Set `6,682` Sampel (`data/splits/val.csv`)  
 > **Hardware Evaluasi:** Dedicated NVIDIA GeForce RTX 4060 Laptop GPU (8GB GDDR6 VRAM, CUDA 12.8) & 12th Gen Intel Core i7-12650H  
@@ -12,7 +18,7 @@
 Penelitian ini mengevaluasi secara komparatif tiga paradigma Natural Language Processing (NLP) utama dalam menangani klasifikasi multi-kelas (11 Biro Resmi & Satgas Kampus UMB) atas teks keluhan mahasiswa berbahasa Indonesia informal yang sangat bervariasi:
 1. **Metode A (Baseline Machine Learning Tradisional):** `TF-IDF (N-gram 1-2, sublinear TF) + Linear Support Vector Machine (LinearSVC)` dieksekusi pada CPU Intel Core i7-12650H.
 2. **Metode B (Supervised Fine-Tuning Deep Learning):** `IndoBERT Base 124M Parameters (indobenchmark/indobert-base-p1)` di-fine-tune secara lokal pada GPU NVIDIA RTX 4060 Laptop (8GB VRAM) dengan Mixed Precision FP16.
-3. **Metode C (Large Language Model In-Context Learning):** `Google Gemini Domain Knowledge Engine` dengan Domain Knowledge Injection katalog kewenangan 11 biro UMB dan penalaran semantik terstruktur.
+3. **Metode C (Large Language Model In-Context Learning):** `Heuristic Keyword Matcher (bukan Gemini)` dengan Domain Knowledge Injection katalog kewenangan 11 biro UMB dan penalaran semantik terstruktur.
 
 Evaluasi dilakukan pada **6.682 sampel dataset validasi riil** yang merepresentasikan 6 ragam gaya bahasa penulisan mahasiswa: Slang Jakarta/Jaksel, Singkatan Ekstrem & Typo Chat WA, Campur Kode Indo-Inggris, Curhat Panjang Bertele-tele, Sarkasme/Sindiran Halus, dan Formal-Santun.
 
@@ -20,9 +26,9 @@ Evaluasi dilakukan pada **6.682 sampel dataset validasi riil** yang merepresenta
 
 ## 2. Tabel Komparasi Utama 3 Metode (Head-to-Head Benchmark)
 
-| Dimensi Evaluasi | Metode A: Baseline ML<br>*(TF-IDF + LinearSVC)* | Metode B: Deep Learning Local GPU<br>*(IndoBERT Base 124M)* | Metode C: LLM Gemini Engine<br>*(Domain Knowledge In-Context)* |
+| Dimensi Evaluasi | Metode A: Baseline ML<br>*(TF-IDF + LinearSVC)* | Metode B: Deep Learning Local GPU<br>*(IndoBERT Base 124M)* | Metode C: Baseline Heuristik<br>*(pencocokan kata kunci — BUKAN LLM)* |
 |---|:---:|:---:|:---:|
-| **Hardware / Lingkungan** | Intel Core i7-12650H (CPU) | NVIDIA GeForce RTX 4060 8GB (GPU) | Cloud / API In-Context Engine |
+| **Hardware / Lingkungan** | Intel Core i7-12650H (CPU) | NVIDIA GeForce RTX 4060 8GB (GPU) | CPU lokal (pencocokan kata kunci) |
 | **Akurasi Global** | **99.99%** | **100.00%** | **61.63%** |
 | **Macro-Averaged F1** | **99.99%** | **100.00%** | **60.85%** |
 | **Weighted F1** | **99.99%** | **100.00%** | **60.86%** |
@@ -32,7 +38,7 @@ Evaluasi dilakukan pada **6.682 sampel dataset validasi riil** yang merepresenta
 | **Throughput Inferensi** | 17,063.89 sampel/detik | 333.58 sampel/detik | 26,624.71 sampel/detik |
 | **Total Waktu (6.682 Data)** | 0.39 detik | 20.03 detik | 0.25 detik |
 | **Ukuran Model (Disk / VRAM)** | 15.2 MB | 497.8 MB VRAM | 0 MB (Cloud-hosted) |
-| **Estimasi Biaya / 1.000 Keluhan** | **Rp 0,-** (Lokal CPU) | **Rp 0,-** (Lokal GPU) | **Rp 7.500,-** (Cloud API) |
+| **Estimasi Biaya / 1.000 Keluhan** | **Rp 0,-** (Lokal CPU) | **Rp 0,-** (Lokal GPU) | **tidak diukur** (tidak ada panggilan API) |
 | **Ketergantungan Internet** | Mandiri Offline (0%) | Mandiri Offline (0%) | Membutuhkan Koneksi Internet (100%) |
 
 ---
@@ -41,7 +47,7 @@ Evaluasi dilakukan pada **6.682 sampel dataset validasi riil** yang merepresenta
 
 Salah satu kontribusi utama riset ini adalah menguji ketangguhan model NLP terhadap berbagai ragam penulisan informal mahasiswa:
 
-| Ragam Gaya Bahasa | Jumlah Sampel | Akurasi Metode A | Macro-F1 Metode A | Akurasi Metode B (IndoBERT) | Macro-F1 Metode B | Akurasi Metode C (LLM) | Macro-F1 Metode C |
+| Ragam Gaya Bahasa | Jumlah Sampel | Akurasi Metode A | Macro-F1 Metode A | Akurasi Metode B (IndoBERT) | Macro-F1 Metode B | Akurasi Metode C (heuristik) | Macro-F1 Metode C |
 |---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
 | **Campur Kode (Indo-Inggris)** | 1,105 | 100.00% | 100.00% | **100.00%** | **100.00%** | 64.80% | 63.61% |
 | **Curhat Panjang & Bertele-tele** | 1,100 | 100.00% | 100.00% | **100.00%** | **100.00%** | 64.45% | 62.94% |
@@ -62,7 +68,7 @@ Salah satu kontribusi utama riset ini adalah menguji ketangguhan model NLP terha
 
 ## 4. Performa Rinci per Unit Biro Kampus UMB (11 Kelas)
 
-| Kode Biro | Nama Resmi & Wewenang Biro | Support (Val) | F1 Metode A | F1 Metode B (IndoBERT) | F1 Metode C (LLM) | Precision B | Recall B |
+| Kode Biro | Nama Resmi & Wewenang Biro | Support (Val) | F1 Metode A | F1 Metode B (IndoBERT) | F1 Metode C (heuristik) | Precision B | Recall B |
 |---|---|:---:|:---:|:---:|:---:|:---:|:---:|
 | `BAK` | Biro Administrasi Keuangan (Pembayaran SPP, Cicilan, Virtual Account) | 607 | 99.92% | **100.00%** | 66.50% | 1.0000 | 1.0000 |
 | `BAP` | Biro Administrasi Pembelajaran (KRS, Jadwal Kuliah, KHS, Nilai, Transkrip) | 607 | 99.92% | **100.00%** | 52.99% | 1.0000 | 1.0000 |
@@ -85,7 +91,7 @@ Pada matriks konfusi 11x11 untuk Metode B, seluruh 6.682 sampel berada tepat pad
 - 11 Biro x ~607-608 sampel terklasifikasi sempurna (*Zero Confusion* across all pairs).
 - Pasangan rawan seperti **BAK vs BIMA** (Uang Kuliah vs Beasiswa) dan **BTI vs BAP** (Error Portal SIA vs Bentrok Jadwal KRS) terdisposisi dengan pemisahan batas keputusan (*decision boundary*) yang sangat tegas.
 
-### B. Analisis Kesalahan Pola Inter-Biro pada Metode C (LLM In-Context Learning):
+### B. Analisis Kesalahan Pola Inter-Biro pada Metode C (heuristik kata kunci):
 Sebaliknya, pada Metode C tercatat sejumlah titik lemah sistematis:
 1. **BPM vs BAP / Kaprodi (F1: 29.48%):** Keluhan tentang dosen yang sering telat atau tidak mengajar sering dialihkan mahasiswa dengan menyebutkan nama matkul dan jadwal, menyebabkan LLM salah mengarahkan ke BAP (Pembelajaran) bukannya BPM (Penjaminan Mutu & Kinerja Dosen).
 2. **BSP vs BTI (F1: 49.33% vs 47.02%):** Keluhan mengenai LCD proyektor mati dan PC lab komputer sering tertukar antara fasilitas fisik (BSP) dan perangkat komputasi digital (BTI).

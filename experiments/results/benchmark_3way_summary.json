@@ -1,4 +1,10 @@
 {
+  "_validity": {
+    "status": "PARTIALLY_INVALID",
+    "reason": "Metode C diberi label 'LLM Gemini In-Context' tetapi implementasinya pencocok kata kunci (ml/eval/run_3way_benchmark.py:109-149, latensi 0,04 ms/sampel tanpa panggilan API) dan kolom biaya tidak pernah diukur. Metode A/B adalah metrik in-distribution korpus template.",
+    "action": "Ganti label Metode C menjadi baseline heuristik; jalankan evaluasi LLM sungguhan (E-17).",
+    "audit_ref": "docs/LAPORAN_AUDIT_KRITIS_2026-11-30.md"
+  },
   "metadata": {
     "benchmark_date": "2026-10-24 08:55:48",
     "total_samples": 6682,
@@ -582,10 +588,10 @@
       ]
     },
     "method_c": {
-      "name": "Metode C (LLM In-Context Learning Gemini Engine)",
-      "hardware": "cloud / api",
+      "name": "Metode C (Baseline Heuristik Kata Kunci — BUKAN LLM)",
+      "hardware": "CPU (pencocokan kata kunci)",
       "model_size_mb": 0.0,
-      "cost_per_1k_complaints_idr": 7500.0,
+      "cost_per_1k_complaints_idr": null,
       "metrics": {
         "accuracy": 0.6163,
         "macro_f1": 0.6085,

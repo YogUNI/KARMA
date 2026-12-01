@@ -1,5 +1,11 @@
 # Laporan Ilmiah Evaluasi Baseline Klasik TF-IDF (Metode A) — Step 2.1
 
+> ⚠️ **STATUS: TIDAK SAH SEBAGAI KLAIM PERFORMA (audit 2026-11-30).** Angka dihitung pada val
+> yang berasal dari korpus template (1-NN Jaccard = 100%; 95,5% baris memuat token eksklusif biro),
+> sehingga mencerminkan hafalan kata kunci, bukan generalisasi ke bahasa mahasiswa asli.
+> Model yang dilaporkan "best" juga bukan model yang dipakai produksi. Regenerasi: **E-16/E-17**.
+
+
 > **Proyek KARMA (Keluhan Akademik dan Respons Mahasiswa Otomatis) — Universitas Mercu Buana**  
 > **Tanggal Eksperimen:** 2026-10-23 22:23:40 | **Lingkungan:** Local Developer Machine (Antigravity IDE)  
 > **Hardware:** CPU 12th Gen Intel Core i7-12650H | RAM 16 GB  
