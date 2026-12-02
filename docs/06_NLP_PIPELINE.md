@@ -162,6 +162,31 @@ Model lokal **tidak** menimpa keputusan bila sebuah aturan eksplisit sudah cocok
 
 Keterbatasan yang diketahui: keluhan **multi-intent** ("AC mati **dan** wifi lemot") tetap hanya mendapat satu unit sampai E-11 (`target_biro` per-issue); "jadwal ujian bentrok" masih bisa jatuh ke ULT bila tidak ada kata "KRS/ujian" yang menang.
 
+### 3.5 Kalibrasi probabilitas & ambang terukur (`ml/eval/calibrate_indobert.py`, E-10)
+
+Model IndoBERT dilatih pada korpus template sehingga **overconfident**: pada keluhan manusia, jawaban salah pun sering berkeyakinan > 0,9. Kalibrasi memakai **temperature scaling** — `softmax(logits / T)` — yang tidak mengubah keputusan (argmax tetap) tetapi memperbaiki keyakinannya.
+
+**Temuan penting: val internal tidak bisa dipakai untuk kalibrasi.** Val 100% akurat dengan ECE 0,0005, sehingga fit temperature justru menghasilkan `T = 0,50` (mempertajam). Karena itu T dipilih dari **ECE terendah pada set holdout 26 kasus**, dengan kandidat `{1,0 (tanpa kalibrasi), 0,50 (val), 2,10 (fit pada 61 kasus asli)}`.
+
+| Kandidat | ECE holdout (25 terlabel) | Salah dengan keyakinan > 0,9 | ECE 61 kasus |
+|---|---|---|---|
+| T = 0,50 (val) | 0,269 | 6 | 0,175 |
+| T = 1,00 (tanpa kalibrasi) | 0,274 | 4 | 0,181 |
+| **T = 2,10 (dipilih)** | **0,144** | **1** | **0,078** |
+
+ECE turun ~47%, jawaban salah yang sangat yakin turun dari 4 → 1 pada holdout (10 → 2 pada 61 kasus).
+
+**Ambang dari kurva precision–coverage** (60 keluhan asli, setelah kalibrasi):
+
+| Target presisi | Ambang keyakinan | Cakupan |
+|---|---|---|
+| ≥ 0,90 | 0,885 | 51,7% |
+| ≥ 0,85 | 0,728 | 85,0% |
+
+Karena itu `config.py` memakai `LOCAL_CONFIDENCE_THRESHOLD = 0,73` dan `LOCAL_OVERRIDE_THRESHOLD = 0,88` — bukan angka tebakan 0,75/0,85 lagi. `CONFIDENCE_THRESHOLD` (untuk LLM) **tetap 0,6 dan ditandai belum terukur**, karena mengkalibrasi LLM berarti memanggil API sungguhan (dilarang aturan #10) — jadwalnya E-18.
+
+**Target ECE ≤ 0,05 belum tercapai** (terukur 0,144 pada holdout). Ini bukan masalah kalibrasi, melainkan akurasi: pada 72% akurasi, ECE minimum yang bisa dicapai temperature scaling terbatas. Untuk menuju ≤ 0,05 diperlukan perbaikan model/data (E-16), bukan penyetelan T lebih jauh.
+
 ## 4. Deteksi keluhan mirip (`embeddings.py`, `duplicates.py`)
 
 1. Embed `text_masked` dengan model multibahasa lokal (`EMBEDDING_MODEL`), normalisasi L2.

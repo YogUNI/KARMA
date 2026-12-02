@@ -1,0 +1,63 @@
+{
+  "temperature": 2.1,
+  "fitted_on": "ml/eval/realworld_routing_set.json (61 kasus) — val internal TIDAK dipakai",
+  "n_fit": 60,
+  "ece_val": 0.0791,
+  "ece_holdout": 0.1443,
+  "akurasi_holdout": 0.72,
+  "kandidat": [
+    {
+      "temp": 0.5,
+      "holdout": {
+        "temperature": 0.5,
+        "akurasi": 0.72,
+        "ece": 0.2686,
+        "nll": 3.4976,
+        "salah_conf_gt_0_9": 6
+      },
+      "real": {
+        "temperature": 0.5,
+        "akurasi": 0.8167,
+        "ece": 0.1753,
+        "nll": 2.4438,
+        "salah_conf_gt_0_9": 10
+      }
+    },
+    {
+      "temp": 1.0,
+      "holdout": {
+        "temperature": 1.0,
+        "akurasi": 0.72,
+        "ece": 0.2736,
+        "nll": 1.8169,
+        "salah_conf_gt_0_9": 4
+      },
+      "real": {
+        "temperature": 1.0,
+        "akurasi": 0.8167,
+        "ece": 0.1808,
+        "nll": 1.2505,
+        "salah_conf_gt_0_9": 10
+      }
+    },
+    {
+      "temp": 2.1,
+      "holdout": {
+        "temperature": 2.1,
+        "akurasi": 0.72,
+        "ece": 0.1443,
+        "nll": 1.1003,
+        "salah_conf_gt_0_9": 1
+      },
+      "real": {
+        "temperature": 2.1,
+        "akurasi": 0.8167,
+        "ece": 0.0781,
+        "nll": 0.7974,
+        "salah_conf_gt_0_9": 2
+      }
+    }
+  ],
+  "catatan": "Val internal 100% akurat dengan ECE 0,0005 sehingga T(val) justru mempertajam probabilitas (T<1). T dipilih dari ECE terendah pada set holdout 26 kasus.",
+  "direkomendasikan_oleh": "ml/eval/calibrate_indobert.py"
+}

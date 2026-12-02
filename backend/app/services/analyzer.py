@@ -984,7 +984,7 @@ async def analyze_complaint(
     prompt_version: Optional[str] = None,
     fewshot: bool = True,
     use_cache: bool = True,
-    confidence_threshold: float = 0.6,
+    confidence_threshold: Optional[float] = None,
     max_retries: int = 2,
     text_normalized: Optional[str] = None,
 ) -> AnalysisResult:
@@ -999,6 +999,9 @@ async def analyze_complaint(
     """
     version = prompt_version or settings.PROMPT_VERSION
     llm = provider or get_llm_provider()
+    if confidence_threshold is None:
+        # Ambang LLM dari konfigurasi (E-10). Belum terkalibrasi untuk LLM sungguhan -> lihat E-18.
+        confidence_threshold = settings.CONFIDENCE_THRESHOLD
 
     # Deteksi potensi serangan prompt injection / adversarial manipulation
     is_injected, injection_attack = detect_prompt_injection(text_masked)
@@ -1096,8 +1099,10 @@ async def analyze_complaint(
                     )
 
                     if ensemble_mode == "override" and not result.sensitive and is_valid_local:
-                        # Perilaku lama (hanya untuk eksperimen): konsensus >= 0,75 atau tunggal >= 0,85
-                        should_align = (is_consensus and local_conf >= 0.75) or (local_conf >= 0.85)
+                        # Ambang dari kurva precision-coverage terkalibrasi (E-10), bukan tebakan.
+                        should_align = (
+                            is_consensus and local_conf >= settings.LOCAL_CONFIDENCE_THRESHOLD
+                        ) or (local_conf >= settings.LOCAL_OVERRIDE_THRESHOLD)
                         if should_align and disagrees:
                             logger.info(
                                 f"Ensemble OVERRIDE ({local_eval.get('source_method')}): "

@@ -71,6 +71,18 @@ class Settings(BaseSettings):
     # Guard KSJ deterministik sebelum LLM (E-04). Matikan hanya untuk eksperimen ablasi.
     KSJ_GUARD_ENABLED: bool = True
 
+    # Ambang keyakinan model LOKAL setelah kalibrasi temperature (E-10).
+    # Diturunkan dari kurva precision-coverage pada 60 keluhan asli (bukan tebakan):
+    #   LOCAL_CONFIDENCE_THRESHOLD 0,73 -> cakupan 85% dengan presisi 86%
+    #   LOCAL_OVERRIDE_THRESHOLD   0,88 -> presisi ~90%
+    # Sumber angka: experiments/results/calibration_report.json
+    LOCAL_CONFIDENCE_THRESHOLD: float = 0.73
+    LOCAL_OVERRIDE_THRESHOLD: float = 0.88
+
+    # Ambang keyakinan LLM. BELUM TERUKUR pada LLM sungguhan (kebijakan: LLM di-mock di tes,
+    # tidak boleh memanggil API untuk kalibrasi) -> nilai awal dipertahankan, wajib diukur di E-18.
+    CONFIDENCE_THRESHOLD: float = 0.6
+
     # Embedding & Duplicate Detection Settings (docs/06 §4)
     EMBEDDING_MODEL: str = "paraphrase-multilingual-MiniLM-L12-v2"
     EMBEDDING_DIM: int = 128

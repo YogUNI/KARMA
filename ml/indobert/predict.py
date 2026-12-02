@@ -38,6 +38,8 @@ logger = logging.getLogger(__name__)
 # Direktori Proyek
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 DEFAULT_WEIGHTS_DIR = BASE_DIR / "ml" / "indobert" / "weights" / "best_model"
+# Kalibrator probabilitas (E-10). Dibuat oleh ml/eval/calibrate_indobert.py.
+CALIBRATOR_PATH = BASE_DIR / "ml" / "calibration" / "calibrator.json"
 
 # 11 Biro Resmi UMB
 OFFICIAL_BIROS = [
@@ -100,8 +102,25 @@ class IndoBertPredictor:
         self.model = None
         self.id2label: Dict[int, str] = {}
         self.label2id: Dict[str, int] = {}
+        self.temperature: float = self._load_temperature()
 
         self._load_model()
+
+    @staticmethod
+    def _load_temperature() -> float:
+        """Muat faktor temperature kalibrasi (E-10). Tanpa berkas -> 1.0 (tanpa kalibrasi)."""
+        if os.getenv("KARMA_DISABLE_CALIBRATION") == "1":
+            return 1.0
+        try:
+            if CALIBRATOR_PATH.exists():
+                payload = json.loads(CALIBRATOR_PATH.read_text(encoding="utf-8"))
+                temp = float(payload.get("temperature", 1.0))
+                if temp > 0:
+                    logger.info("Kalibrasi aktif: temperature=%.2f (%s)", temp, CALIBRATOR_PATH.name)
+                    return temp
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("Gagal memuat kalibrator (%s); memakai temperature=1.0", exc)
+        return 1.0
 
     def _load_model(self):
         """Memuat tokenizer, metadata kelas, dan bobot model IndoBERT dari weights_dir."""
@@ -206,7 +225,7 @@ class IndoBertPredictor:
         with torch.no_grad():
             outputs = self.model(**inputs)
             logits = outputs.logits
-            probs_tensor = F.softmax(logits, dim=-1)[0]
+            probs_tensor = F.softmax(logits / self.temperature, dim=-1)[0]
             probs = probs_tensor.detach().cpu().numpy()
 
         latency_ms = round((time.time() - t0) * 1000, 2)
@@ -297,7 +316,7 @@ class IndoBertPredictor:
 
             with torch.no_grad():
                 outputs = self.model(**inputs)
-                probs = F.softmax(outputs.logits, dim=-1).detach().cpu().numpy()
+                probs = F.softmax(outputs.logits / self.temperature, dim=-1).detach().cpu().numpy()
 
             batch_latency = (time.time() - t0) * 1000
             latency_per_sample = round(batch_latency / len(valid_texts), 2)
