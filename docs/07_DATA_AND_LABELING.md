@@ -121,6 +121,23 @@ Interpretasi kappa (acuan umum): < 0,4 lemah, 0,4-0,6 sedang, 0,6-0,8 baik, > 0,
 
 Setelah split: hitung SHA256 `test.csv`, catat di `15_DECISIONS_AND_GLOSSARY.md`. Tidak ada kalimat yang sama (atau hampir sama) lintas split → cek duplikat antar-split.
 
+### 8.1 Split alternatif per keluarga template (E-14)
+
+Split lama (`data/splits/{train,val}.csv` + `test_locked/`) membagi **baris** secara acak. Karena korpus dihasilkan generator template, hasilnya bocor: **99,66%** baris val berbagi jendela ≥ 8 kata dengan train, dan 95,5% baris val memuat token yang hanya muncul di biro itu. Skor evaluasi dari split itu tidak sah.
+
+`ml/eval/build_grouped_splits.py` membuat split alternatif yang membagi **keluarga template** (bukan baris):
+
+- Definisi keluarga: `6 kata pertama setelah normalisasi + (panjang dokumen // 4)`. Deterministik, tanpa chaining.
+- Setiap keluarga jatuh utuh ke satu split; stratifikasi per biro.
+- Hasil: train **31.208** / val **6.669** / test **6.673**; 11.535 keluarga; keluarga terbesar 216 baris (0,5%).
+- Kebocoran near-duplicate (≥80% shingle sama dengan train): val **12,7%**, test **8,7%** — turun dari 99,66%.
+
+Catatan penting:
+
+- Split lama **tidak diubah** dan `test_locked/` tetap terkunci (Aturan Wajib #1). Split grouped adalah jalur evaluasi baru untuk retraining di E-16.
+- MinHash + LSH sempat dicoba dan **ditolak**: chaining transitif menyatukan 34.204 baris menjadi satu keluarga, sehingga split per keluarga mustahil.
+- Sisa kebocoran 8–13% berasal dari frasa yang dipakai lintas template (sapaan, penutup), bukan duplikat baris. Angka ini yang harus dikutip di laporan, bukan 0%.
+
 ## 9. Penyamaran pada dataset
 
 Jalankan `masking.py` pada semua teks sebelum masuk `data/labeled/`. Periksa sampel 50 baris manual. Data mentah (`data/raw/`) tidak masuk Git.

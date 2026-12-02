@@ -1,0 +1,92 @@
+{
+  "_provenance": {
+    "status": "VALID",
+    "metode": "keluarga template = 6 kata pertama + bucket panjang//4; split per keluarga; stratifikasi per biro",
+    "diukur": "2026-12-01",
+    "catatan": "Split lama (train/val/test_locked) TIDAK diubah. Ini split alternatif bebas near-duplicate untuk evaluasi jujur setelah retraining (E-16). MinHash+LSH dicoba lebih dulu dan ditolak karena chaining menghasilkan satu keluarga raksasa."
+  },
+  "baris": {
+    "train": 31208,
+    "val": 6669,
+    "test": 6673
+  },
+  "keluarga": {
+    "jumlah": 11535,
+    "terbesar": 216,
+    "median": 1,
+    "per_split": {
+      "train": 2690,
+      "val": 2953,
+      "test": 5892
+    }
+  },
+  "kebocoran_near_duplicate": {
+    "val_vs_train": {
+      "sampel": 300,
+      "bocor": 38,
+      "rasio": 0.1267
+    },
+    "test_vs_train": {
+      "sampel": 300,
+      "bocor": 26,
+      "rasio": 0.0867
+    }
+  },
+  "per_biro": {
+    "BAK": {
+      "train": 2789,
+      "val": 612,
+      "test": 649
+    },
+    "BAP": {
+      "train": 2923,
+      "val": 567,
+      "test": 560
+    },
+    "BIMA": {
+      "train": 2914,
+      "val": 547,
+      "test": 589
+    },
+    "BKP": {
+      "train": 2740,
+      "val": 662,
+      "test": 648
+    },
+    "BPM": {
+      "train": 2886,
+      "val": 588,
+      "test": 576
+    },
+    "BSP": {
+      "train": 2605,
+      "val": 721,
+      "test": 724
+    },
+    "BTI": {
+      "train": 2907,
+      "val": 583,
+      "test": 560
+    },
+    "HUMAS": {
+      "train": 2861,
+      "val": 606,
+      "test": 583
+    },
+    "PERPUS": {
+      "train": 2817,
+      "val": 618,
+      "test": 615
+    },
+    "PPKS": {
+      "train": 2844,
+      "val": 606,
+      "test": 600
+    },
+    "ULT": {
+      "train": 2922,
+      "val": 559,
+      "test": 569
+    }
+  }
+}
