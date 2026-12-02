@@ -1,7 +1,7 @@
 """
 Script to update Kaggle dataset presentation, metadata, tags, subtitle,
 and rich scientific Data Card description for:
-Indonesian Campus Complaints & Aspirations (44K)
+Indonesian Campus Complaints & Aspirations (37K)
 
 Targets 10.0 / 10.0 Kaggle Usability Score and Gold-Standard Presentation.
 """
@@ -48,12 +48,12 @@ DESCRIPTION_MD = """# 🎓 Indonesian Campus Complaints & Aspirations Corpus (44
 import pandas as pd
 
 # 1. Load the complete 44.5K master benchmark
-df = pd.read_csv('/kaggle/input/indonesian-campus-complaints/indonesian_campus_complaints_44k.csv')
+df = pd.read_csv('/kaggle/input/indonesian-campus-complaints/indonesian_campus_complaints_37k.csv')
 print(f"Total records: {len(df):,} | Columns: {list(df.columns)}")
 
 # 2. Or load stratified train / validation splits
-train_df = pd.read_csv('/kaggle/input/indonesian-campus-complaints/train.csv')  # 35,640 records (80%)
-val_df = pd.read_csv('/kaggle/input/indonesian-campus-complaints/val.csv')      # 8,910 records (20%)
+train_df = pd.read_csv('/kaggle/input/indonesian-campus-complaints/train.csv')  # 31,185 records (83%)
+val_df = pd.read_csv('/kaggle/input/indonesian-campus-complaints/val.csv')      # 6,682 records (17%)
 
 # 3. Load the 10,372-entry informal Indonesian slang & typo normalization lexicon
 slang_dict = pd.read_csv('/kaggle/input/indonesian-campus-complaints/dictionaries/karma_kamus_singkatan_slang.csv')
@@ -73,7 +73,7 @@ Indonesia is home to over 275 million people, and its digital sphere is characte
 
 Traditional Indonesian NLP corpora (e.g., Indo4B, Kompas, Tempo) are overwhelmingly skewed toward formal journalistic prose. As a result, state-of-the-art multilingual LLMs (e.g., GPT-4, Gemini) frequently misinterpret colloquial complaints, failing to route critical student grievances to the correct institutional bureau.
 
-The **Indonesian Campus Complaints & Aspirations Corpus** bridges this critical gap. Originating from research on automated higher-education grievance triage in Indonesia, this national benchmark provides **44,550 meticulously curated, zero-PII records** across **11 universal university bureaus**, enriched with **11 ground truth annotation columns** and **10,372+ authentic normalization lexicon entries**.
+The **Indonesian Campus Complaints & Aspirations Corpus** bridges this critical gap. Originating from research on automated higher-education grievance triage in Indonesia, this national benchmark provides **37,867 meticulously curated records, verified PII-free (v2 sanitization, 2026-12-01)** across **11 universal university bureaus**, enriched with **11 ground truth annotation columns** and **10,372+ authentic normalization lexicon entries**.
 
 ---
 
@@ -101,10 +101,10 @@ Every sample in the corpus is structured with 11 ground truth columns designed f
 
 | File / Folder | Format | Records | Description |
 |:---|:---:|:---:|:---|
-| **`indonesian_campus_complaints_44k.csv`** | CSV | **44,550** | **Primary Master Benchmark**: Complete corpus covering all 11 bureaus (4,050 samples each) |
-| **`train.csv`** | CSV | **35,640** | **Training Split**: 80% stratified sample across all 11 bureaus (3,240 samples per bureau) |
-| **`val.csv`** | CSV | **8,910** | **Validation Split**: 20% stratified sample across all 11 bureaus (810 samples per bureau) |
-| **`data/dataset_*.csv`** | CSV (x11) | 4,050 each | Individual bureau-specific datasets for deep focus and domain isolation |
+| **`indonesian_campus_complaints_37k.csv`** | CSV | **37,867** | **Primary Master Benchmark**: Complete corpus covering all 11 bureaus (3,442-3,443 samples each) |
+| **`train.csv`** | CSV | **31,185** | **Training Split**: 80% stratified sample across all 11 bureaus (2,835 samples per bureau) |
+| **`val.csv`** | CSV | **6,682** | **Validation Split**: 20% stratified sample across all 11 bureaus (607 samples per bureau) |
+| **`data/dataset_*.csv`** | CSV (x11) | 3,442-3,443 each | Individual bureau-specific datasets for deep focus and domain isolation |
 | **`dictionaries/karma_kamus_singkatan_slang.csv`** | CSV | **10,372** | Exhaustive dictionary of informal Indonesian slang, SMS/WA abbreviations, and QWERTY typos |
 | **`dictionaries/karma_leksikon_sensitif.csv`** | CSV | **1,037** | Safety, mental health, and emergency escalation distress lexicon |
 | **`dictionaries/karma_pola_imbuhan_informal.csv`** | CSV | **498** | Non-standard morphological affixation mappings (*-in*, *nge-*, *ke-...-an*) |
@@ -112,24 +112,27 @@ Every sample in the corpus is structured with 11 ground truth columns designed f
 
 ---
 
-## 🏛️ 4. Institutional Bureau Coverage (11 Classes • 4,050 Samples Each)
+
+> **Provenance v2 (2026-12-01):** korpus publik berisi **train (31.185) + val (6.682) = 37.867 baris**. Baris `test_locked` internal **tidak** dipublikasikan agar set uji tetap held-out. Sanitasi otomatis memverifikasi **0** nama orang, 0 token `[NAMA]`/`[NIM]`, 0 sebutan kampus spesifik (termasuk varian menempel seperti `UMBCAN`), 0 domain kampus, dan 0 digit NIM. Korpus ini **sintetis/template-generated**, bukan keluhan mahasiswa riil — jangan dipakai untuk klaim prevalensi.
+
+## 🏛️ 4. Institutional Bureau Coverage (11 Classes • 3,442-3,443 Samples Each)
 
 The corpus covers the complete operational jurisdiction of higher education administration:
 
 | Bureau Code | Official Bureau Name | Remit & Issue Domains | Samples |
 |:---|:---|:---|:---:|
-| **BAP** | Biro Administrasi Pembelajaran | KRS, jadwal kuliah, transkrip, yudisium, remedial, dosen pengganti | 4,050 |
-| **ULT** | Unit Layanan Terpadu | Legalisir ijazah, surat keterangan mahasiswa aktif, helpdesk terpadu | 4,050 |
-| **BPM** | Biro Penjaminan Mutu | Evaluasi dosen (EDOM), mutu kurikulum, standar akreditasi fakultas | 4,050 |
-| **BSP** | Biro Sarana dan Prasarana | AC rusak, proyektor mati, lift mati, kebersihan toilet, parkiran | 4,050 |
-| **BTI** | Biro Teknologi Informasi | Portal SIA error, server down, WiFi lambat, akun SSO, reset password | 4,050 |
-| **BAK** | Biro Administrasi Keuangan | Tagihan VA bank, cicilan SPP/UKT, beasiswa, denda keterlambatan | 4,050 |
-| **BIMA / DITMAWA** | Direktorat Kemahasiswaan | Ormawa, proposal kegiatan UKM, SKPI, kompetisi nasional, dana kegiatan | 4,050 |
-| **PPKS** | Satgas Pencegahan & Penanganan Kekerasan Seksual | Alur pelaporan aman, pendampingan psikologis, perlindungan saksi *(Sterilized)* | 4,050 |
-| **HUMAS** | Biro Hubungan Masyarakat | Media sosial kampus, kalender libur resmi, publikasi prestasi, flyer hoax | 4,050 |
-| **PERPUS** | Perpustakaan & Riset | Akses e-journal ScienceDirect/IEEE, peminjaman buku, ruang baca tesis | 4,050 |
-| **BKP** | Biro Konseling & Pengembangan Karir | Konseling stres skripsi/burnout, magang MSIB, tracer study alumni | 4,050 |
-| **TOTAL** | **11 Campus Bureaus** | **Balanced Stratified Multiclass Benchmark** | **44,550** |
+| **BAP** | Biro Administrasi Pembelajaran | KRS, jadwal kuliah, transkrip, yudisium, remedial, dosen pengganti | 3,442-3,443 |
+| **ULT** | Unit Layanan Terpadu | Legalisir ijazah, surat keterangan mahasiswa aktif, helpdesk terpadu | 3,442-3,443 |
+| **BPM** | Biro Penjaminan Mutu | Evaluasi dosen (EDOM), mutu kurikulum, standar akreditasi fakultas | 3,442-3,443 |
+| **BSP** | Biro Sarana dan Prasarana | AC rusak, proyektor mati, lift mati, kebersihan toilet, parkiran | 3,442-3,443 |
+| **BTI** | Biro Teknologi Informasi | Portal SIA error, server down, WiFi lambat, akun SSO, reset password | 3,442-3,443 |
+| **BAK** | Biro Administrasi Keuangan | Tagihan VA bank, cicilan SPP/UKT, beasiswa, denda keterlambatan | 3,442-3,443 |
+| **BIMA / DITMAWA** | Direktorat Kemahasiswaan | Ormawa, proposal kegiatan UKM, SKPI, kompetisi nasional, dana kegiatan | 3,442-3,443 |
+| **PPKS** | Satgas Pencegahan & Penanganan Kekerasan Seksual | Alur pelaporan aman, pendampingan psikologis, perlindungan saksi *(Sterilized)* | 3,442-3,443 |
+| **HUMAS** | Biro Hubungan Masyarakat | Media sosial kampus, kalender libur resmi, publikasi prestasi, flyer hoax | 3,442-3,443 |
+| **PERPUS** | Perpustakaan & Riset | Akses e-journal ScienceDirect/IEEE, peminjaman buku, ruang baca tesis | 3,442-3,443 |
+| **BKP** | Biro Konseling & Pengembangan Karir | Konseling stres skripsi/burnout, magang MSIB, tracer study alumni | 3,442-3,443 |
+| **TOTAL** | **11 Campus Bureaus** | **Balanced Stratified Multiclass Benchmark** | **37,867** |
 
 ---
 
@@ -287,34 +290,34 @@ SENSITIVE_FIELDS = [
 ]
 
 BIRO_DESCRIPTIONS = {
-    "dataset_bak_keuangan.csv": "Biro Administrasi Keuangan (BAK) - 4,050 records covering tuition payment issues, bank virtual accounts, scholarships, and financial late fees.",
-    "dataset_bap_akademik.csv": "Biro Administrasi Pembelajaran (BAP) - 4,050 records covering course registration (KRS), class schedules, grade transcripts, graduation, and lecturer substitutes.",
-    "dataset_bima_kemahasiswaan.csv": "Direktorat Kemahasiswaan (BIMA/DITMAWA) - 4,050 records covering student organizations (Ormawa/UKM), activity proposals, national competitions, and SKPI.",
-    "dataset_bkp_evaluasi.csv": "Biro Konseling & Pengembangan Karir (BKP) - 4,050 records covering student psychological counseling, burnout, MSIB internships, and tracer study career guidance.",
-    "dataset_bpm_mutudosen.csv": "Biro Penjaminan Mutu (BPM) - 4,050 records covering lecturer teaching evaluations (EDOM), curriculum quality standards, and faculty accreditation reviews.",
-    "dataset_bsp_sarpras.csv": "Biro Sarana dan Prasarana (BSP) - 4,050 records covering air conditioning (AC), projectors, elevator maintenance, classroom cleanliness, and parking facilities.",
-    "dataset_bti_teknologi.csv": "Biro Teknologi Informasi (BTI) - 4,050 records covering student portal (SIA) errors, server downtime, campus Wi-Fi connectivity, and SSO account credentials.",
-    "dataset_humas_informasi.csv": "Biro Hubungan Masyarakat (HUMAS) - 4,050 records covering official campus social media, academic holiday schedules, press announcements, and hoax verifications.",
-    "dataset_perpustakaan_riset.csv": "Perpustakaan & Riset (PERPUS) - 4,050 records covering e-journal database access (ScienceDirect, IEEE), physical book lending, and thesis archives.",
-    "dataset_ppks_satgas.csv": "Satgas PPKS - 4,050 records covering confidential grievance reporting, psychological accompaniment, bystander protection, and safety policies (Sterilized).",
-    "dataset_ult_layanan.csv": "Unit Layanan Terpadu (ULT) - 4,050 records covering active student certificates, diploma legalization, and unified one-stop academic helpdesk services."
+    "dataset_bak_keuangan.csv": "Biro Administrasi Keuangan (BAK) - 3,442-3,443 records covering tuition payment issues, bank virtual accounts, scholarships, and financial late fees.",
+    "dataset_bap_akademik.csv": "Biro Administrasi Pembelajaran (BAP) - 3,442-3,443 records covering course registration (KRS), class schedules, grade transcripts, graduation, and lecturer substitutes.",
+    "dataset_bima_kemahasiswaan.csv": "Direktorat Kemahasiswaan (BIMA/DITMAWA) - 3,442-3,443 records covering student organizations (Ormawa/UKM), activity proposals, national competitions, and SKPI.",
+    "dataset_bkp_evaluasi.csv": "Biro Konseling & Pengembangan Karir (BKP) - 3,442-3,443 records covering student psychological counseling, burnout, MSIB internships, and tracer study career guidance.",
+    "dataset_bpm_mutudosen.csv": "Biro Penjaminan Mutu (BPM) - 3,442-3,443 records covering lecturer teaching evaluations (EDOM), curriculum quality standards, and faculty accreditation reviews.",
+    "dataset_bsp_sarpras.csv": "Biro Sarana dan Prasarana (BSP) - 3,442-3,443 records covering air conditioning (AC), projectors, elevator maintenance, classroom cleanliness, and parking facilities.",
+    "dataset_bti_teknologi.csv": "Biro Teknologi Informasi (BTI) - 3,442-3,443 records covering student portal (SIA) errors, server downtime, campus Wi-Fi connectivity, and SSO account credentials.",
+    "dataset_humas_informasi.csv": "Biro Hubungan Masyarakat (HUMAS) - 3,442-3,443 records covering official campus social media, academic holiday schedules, press announcements, and hoax verifications.",
+    "dataset_perpustakaan_riset.csv": "Perpustakaan & Riset (PERPUS) - 3,442-3,443 records covering e-journal database access (ScienceDirect, IEEE), physical book lending, and thesis archives.",
+    "dataset_ppks_satgas.csv": "Satgas PPKS - 3,442-3,443 records covering confidential grievance reporting, psychological accompaniment, bystander protection, and safety policies (Sterilized).",
+    "dataset_ult_layanan.csv": "Unit Layanan Terpadu (ULT) - 3,442-3,443 records covering active student certificates, diploma legalization, and unified one-stop academic helpdesk services."
 }
 
 def build_resources():
     resources = [
         {
-            "path": "indonesian_campus_complaints_44k.csv",
-            "description": "Primary Master Benchmark: Complete stratified corpus of 44,550 informal Indonesian student complaint records across 11 campus bureaus (4,050 records per bureau).",
+            "path": "indonesian_campus_complaints_37k.csv",
+            "description": "Primary Master Benchmark: Complete stratified corpus of 37,867 informal Indonesian student complaint records across 11 campus bureaus (3,442-3,443 records per bureau).",
             "schema": {"fields": GROUND_TRUTH_FIELDS}
         },
         {
             "path": "train.csv",
-            "description": "Stratified Training Split: 35,640 multi-style informal Indonesian complaint records (80% stratified split across 11 bureaus, 3,240 records per bureau).",
+            "description": "Stratified Training Split: 31,185 multi-style informal Indonesian complaint records (83% stratified split across 11 bureaus, 2,835 records per bureau).",
             "schema": {"fields": GROUND_TRUTH_FIELDS}
         },
         {
             "path": "val.csv",
-            "description": "Stratified Validation Split: 8,910 multi-style informal Indonesian complaint records (20% stratified split across 11 bureaus, 810 records per bureau).",
+            "description": "Stratified Validation Split: 6,682 multi-style informal Indonesian complaint records (17% stratified split across 11 bureaus, 607 records per bureau).",
             "schema": {"fields": GROUND_TRUTH_FIELDS}
         }
     ]
@@ -361,7 +364,7 @@ def main():
     print("=" * 70)
 
     metadata = {
-        "title": "Indonesian Campus Complaints & Aspirations (44K)",
+        "title": "Indonesian Campus Complaints & Aspirations (37K)",
         "id": DATASET_SLUG,
         "subtitle": SUBTITLE,
         "description": DESCRIPTION_MD,

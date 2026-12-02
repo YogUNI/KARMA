@@ -46,7 +46,7 @@ def ensure_rich_metadata(dataset_id: str):
     )
 
     metadata = {
-        "title": "Indonesian Campus Complaints & Aspirations (44K)",
+        "title": "Indonesian Campus Complaints & Aspirations (37K)",
         "id": dataset_id,
         "subtitle": SUBTITLE,
         "description": DESCRIPTION_MD,
@@ -65,7 +65,7 @@ def ensure_rich_metadata(dataset_id: str):
 def sync_to_kaggle():
     """Mengunggah dataset publik KARMA ke Kaggle secara terprogram."""
     print("=" * 70)
-    print("🚀 SINKRONISASI DATASET KARMA KE KAGGLE (44.550 BARIS SANITIZED)")
+    print("🚀 SINKRONISASI DATASET KARMA KE KAGGLE (37.867 BARIS SANITIZED, TANPA SPLIT TEST)")
     print("=" * 70)
 
     try:
