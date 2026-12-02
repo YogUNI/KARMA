@@ -194,6 +194,7 @@ async def create_and_process_complaint(
             db_issue = Issue(
                 analysis_id=db_analysis.id,
                 category=issue_cat,
+                target_biro=issue_item.target_biro.value if issue_item.target_biro else None,
                 detail=issue_item.detail,
                 entities_json=issue_item.entities.model_dump(),
                 evidence_span=issue_item.evidence_span,
@@ -252,6 +253,7 @@ async def create_and_process_complaint(
         db_issue = Issue(
             analysis_id=db_analysis.id,
             category=fallback_cat,
+            target_biro=analysis_res.target_biro.value if analysis_res and analysis_res.target_biro else None,
             detail="Analisis otomatis belum terverifikasi; menunggu verifikasi manual oleh petugas.",
             entities_json={},
             evidence_span=text_masked[:80] if text_masked else "N/A",

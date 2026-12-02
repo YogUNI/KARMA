@@ -75,6 +75,10 @@ class AnalysisDetailResponse(BaseModel):
     review_reasons: List[str] = Field(
         default=[], description="Alasan tiket masuk tinjauan manusia (E-08)"
     )
+    target_biros: List[str] = Field(
+        default_factory=list,
+        description="Semua unit tujuan tiket (E-11, multi-intent): unit utama + unit isu lain",
+    )
 
 
 class ComplaintDetailResponse(BaseModel):

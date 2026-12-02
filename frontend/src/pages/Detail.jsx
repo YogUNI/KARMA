@@ -247,6 +247,14 @@ export default function Detail() {
               {complaint.analysis?.target_biro && (
                 <BiroBadge biro={complaint.analysis.target_biro} showLabel={true} />
               )}
+              {complaint.analysis?.target_biros?.filter((b) => b !== complaint.analysis.target_biro).length > 0 && (
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-mono font-bold text-slate-600 bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg">
+                  juga diteruskan ke:{' '}
+                  {complaint.analysis.target_biros
+                    .filter((b) => b !== complaint.analysis.target_biro)
+                    .join(' + ')}
+                </span>
+              )}
             </div>
 
             <div className="flex items-center gap-2 text-xs font-mono">

@@ -113,6 +113,10 @@ class Issue(Base):
     id: Mapped[int] = mapped_column(Integer, Identity(), primary_key=True)
     analysis_id: Mapped[int] = mapped_column(ForeignKey("analyses.id", ondelete="CASCADE"), nullable=False, index=True)
     category: Mapped[str] = mapped_column(String(3), nullable=False)
+    # Biro penanggung jawab SPESIFIK isu ini (E-11). Satu keluhan bisa punya
+    # beberapa isu dengan biro berbeda (multi-intent), sehingga disposisi tidak
+    # lagi hanya bergantung pada satu `target_biro` di level analisis.
+    target_biro: Mapped[Optional[str]] = mapped_column(String(10), nullable=True, index=True)
     detail: Mapped[str] = mapped_column(Text, nullable=False)
     entities_json: Mapped[Optional[dict]] = mapped_column(JSONB, nullable=True)
     evidence_span: Mapped[str] = mapped_column(Text, nullable=False)

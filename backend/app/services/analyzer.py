@@ -1165,6 +1165,13 @@ async def analyze_complaint(
             if result.needs_human_review and not result.review_reasons:
                 result.review_reasons = ["aturan_keamanan_otomatis"]
 
+            # 4b. E-11: pastikan setiap isu punya biro sendiri. Bila LLM tidak mengisinya,
+            # isu mewarisi biro analisis (bukan dibiarkan kosong) agar inbox unit tetap
+            # menerima tiketnya.
+            for issue in result.issues:
+                if issue.target_biro is None:
+                    issue.target_biro = result.target_biro
+
             # 5. Sanitasi Output LLM Terhadap Kebocoran Token / Potongan Prompt Sistem
             result.core_subject = sanitize_llm_output_against_leak(result.core_subject)
             result.summary = sanitize_llm_output_against_leak(result.summary)

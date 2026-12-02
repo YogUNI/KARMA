@@ -81,6 +81,7 @@ Satu keluhan bisa punya beberapa analisis (reanalyze). Yang terbaru dianggap akt
 | id | integer PK identity | |
 | analysis_id | integer FK → analyses | indeks, `ON DELETE CASCADE` |
 | category | varchar(3) | `CHECK` salah satu kode taksonomi |
+| target_biro | varchar(10) null | biro penanggung jawab isu ini (E-11); indeks `ix_issues_target_biro`; backfill dari `analyses.result_json->>'target_biro'` |
 | detail | text | |
 | entities_json | jsonb null | `{dosen, mata_kuliah, unit, waktu}` |
 | evidence_span | text | kutipan persis dari `text_masked` |

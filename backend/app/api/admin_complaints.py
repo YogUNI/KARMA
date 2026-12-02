@@ -1,7 +1,7 @@
 import logging
 from typing import Optional, List
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy import select, func, desc, asc, or_, case
+from sqlalchemy import select, func, desc, asc, or_, and_, case
 from sqlalchemy.orm import Session, selectinload
 
 from app.db.session import get_db
@@ -21,6 +21,19 @@ from app.schemas.admin import (
 )
 
 logger = logging.getLogger(__name__)
+
+def _unique_biros(primary: Optional[str], issues: List[object]) -> List[str]:
+    """Daftar unit tujuan unik: unit utama lebih dulu, lalu unit isu lain (E-11).
+
+    Dipakai agar UI dapat menampilkan bahwa satu tiket juga masuk ke unit lain
+    pada keluhan multi-intent (mis. "AC mati + wifi lemot" -> BSP dan BTI).
+    """
+    out: List[str] = []
+    for biro in [primary] + [getattr(issue, "target_biro", None) for issue in issues]:
+        if biro and biro not in out:
+            out.append(biro)
+    return out
+
 
 router = APIRouter(prefix="/admin/complaints", tags=["Admin Complaints"])
 
@@ -144,7 +157,12 @@ def list_complaints(
             Complaint.analyses.any(
                 or_(
                     Analysis.result_json["target_biro"].astext == target_biro,
-                    Analysis.issues.any(Issue.category.in_(allowed_cats)),
+                    # E-11: isu dengan biro sendiri (multi-intent) ikut tampil di unitnya
+                    Analysis.issues.any(Issue.target_biro == target_biro),
+                    # Baris lama (sebelum E-11) belum punya target_biro per isu
+                    Analysis.issues.any(
+                        and_(Issue.target_biro.is_(None), Issue.category.in_(allowed_cats))
+                    ),
                 )
             )
         )
@@ -286,7 +304,7 @@ def get_complaint_detail(
 
         issue_items = []
         for idx, iss in enumerate(latest.issues):
-            iss_target_biro = None
+            iss_target_biro = iss.target_biro  # E-11: kolom DB jadi sumber utama
             iss_core_subject = None
             if (
                 latest.result_json
@@ -295,7 +313,8 @@ def get_complaint_detail(
                 and isinstance(latest.result_json["issues"], list)
                 and idx < len(latest.result_json["issues"])
             ):
-                iss_target_biro = latest.result_json["issues"][idx].get("target_biro")
+                if not iss_target_biro:
+                    iss_target_biro = latest.result_json["issues"][idx].get("target_biro")
                 iss_core_subject = latest.result_json["issues"][idx].get("core_subject")
 
             issue_items.append(
@@ -325,6 +344,7 @@ def get_complaint_detail(
             issues=issue_items,
             missing_info=[],
             review_reasons=list((latest.result_json or {}).get("review_reasons") or []),
+            target_biros=_unique_biros(raw_target_biro, issue_items),
         )
 
     reply_data = None
