@@ -202,8 +202,11 @@ def upload_to_huggingface():
         folder_path=str(PUBLIC_STAGING_DIR),
         repo_id=HF_REPO_ID,
         repo_type="dataset",
-        commit_message="feat(dataset): publish 100% sanitized higher-education benchmark (ADR-015 zero PII & generalized campus)",
-        ignore_patterns=[".git", ".git/**", ".git*"]
+        commit_message="chore(dataset): v2 sanitized export - 37.867 baris, tanpa split test, 0 PII (diverifikasi 2026-12-01)",
+        # WAJIB: hapus berkas lama di repo HF yang tidak ada lagi di staging,
+        # terutama indonesian_campus_complaints_44k.csv yang memuat 44 nama.
+        delete_patterns="*",
+        ignore_patterns=[".git", ".git/**", ".git*"],
     )
     print(f" -> [OK] Berhasil disinkronkan ke Hugging Face: https://huggingface.co/datasets/{HF_REPO_ID}")
 
@@ -222,8 +225,18 @@ def upload_to_github():
 
     diff_check = subprocess.run(["git", "status", "--porcelain"], cwd=PUBLIC_STAGING_DIR, capture_output=True, text=True)
     if diff_check.stdout.strip():
-        subprocess.run(["git", "commit", "-m", "feat(dataset): sync latest sanitized campus complaints dataset"], cwd=PUBLIC_STAGING_DIR, check=True)
-        subprocess.run(["git", "push", "origin", "main"], cwd=PUBLIC_STAGING_DIR, check=True)
+        subprocess.run(
+            ["git", "commit", "-m", "feat(dataset): v2 sanitized export (37.867 baris, tanpa split test)"],
+            cwd=PUBLIC_STAGING_DIR,
+            check=True,
+        )
+        # `credential.helper=` mengosongkan helper sistem (helper-selector) yang
+        # menggantung tanpa TTY, lalu pakai manager secara eksplisit.
+        subprocess.run(
+            ["git", "-c", "credential.helper=", "-c", "credential.helper=manager", "push", "origin", "main"],
+            cwd=PUBLIC_STAGING_DIR,
+            check=True,
+        )
         print(" -> [OK] Berhasil disinkronkan ke GitHub: https://github.com/YogUNI/indonesian-campus-complaints")
     else:
         print(" -> [OK] GitHub repository sudah up to date.")
@@ -231,8 +244,11 @@ def upload_to_github():
 
 def main():
     try:
-        run_sanitization_gateway()
+        # URUTAN PENTING (E-06): prepare menyalin JSONL MENTAH dari data/jsonl/ ke
+        # staging, jadi sanitasi WAJIB dijalankan SESUDAHNYA agar hasil salinan
+        # ikut dibersihkan (kalau dibalik, JSONL ber-[NAMA]/[NIM] akan terbit).
         prepare_staging_directory()
+        run_sanitization_gateway()
         upload_to_huggingface()
         upload_to_github()
 
