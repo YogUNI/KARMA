@@ -66,6 +66,16 @@ Pertahanan berlapis:
 - Aplikasi **bukan** layanan krisis. Teks formulir sebaiknya menyediakan petunjuk bahwa untuk kondisi darurat mahasiswa harus menghubungi layanan/pihak berwenang kampus (isi dengan kontak resmi yang diverifikasi tim; jangan mengarang nomor).
 - Jangan menyimpan atau menampilkan detail kasus sensitif lebih dari yang diperlukan.
 
+### 4.1 Isolasi antar-biro (E-11/E-12)
+
+Satu tiket bisa ditujukan ke lebih dari satu unit (keluhan multi-intent), sehingga "siapa yang berhak melihat tiket ini" ditentukan oleh `services/access_control.py` — satu sumber aturan yang dipakai daftar, detail, ubah status, balasan, statistik, tren, dan klaster.
+
+- `super_admin` melihat semua.
+- Petugas biro hanya melihat tiket bila: biro utama analisisnya sama, **atau** salah satu isu ber-biro sama (`issues.target_biro`), **atau** analisis tidak punya biro sama sekali dan kategori isu termasuk wewenang unitnya (kompatibilitas data lama).
+- Tiket yang **belum punya analisis** terlihat oleh semua unit: belum ada pemilik, dan menyembunyikannya membuat tiket hilang dari semua inbox. Tiket seperti ini wajib ditriase manusia.
+- Endpoint by-ID (`GET /admin/complaints/{id}`, `PATCH`, `reply-draft`, `generate-rag-reply`, `reply`) menolak **403** bila unit tidak berwenang. Sebelum perbaikan, petugas dapat membuka dan membalas tiket unit lain hanya dengan menebak ID.
+- `/admin/clusters` hanya menampilkan klaster yang memuat minimal satu tiket unit tersebut (sebelumnya klaster berkategori ADM tampil di BTI, ULT, dan PERPUS sekaligus).
+
 ## 5. Etika penelitian
 
 1. Persetujuan: formulir menjelaskan tujuan dan anonimisasi; ada kotak persetujuan.

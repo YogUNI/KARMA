@@ -1,10 +1,15 @@
 import logging
 from typing import Optional, List
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy import select, func, desc, asc, or_, and_, case
+from sqlalchemy import select, func, desc, asc, case
 from sqlalchemy.orm import Session, selectinload
 
 from app.db.session import get_db
+from app.services.access_control import (
+    BIRO_TO_CATEGORY,
+    assert_can_access,
+    complaint_scope_condition,
+)
 from app.db.models import Admin, Complaint, Analysis, Issue, Override, AuditLog, Reply
 from app.api.deps import get_current_admin
 from app.schemas.admin import (
@@ -38,20 +43,7 @@ def _unique_biros(primary: Optional[str], issues: List[object]) -> List[str]:
 router = APIRouter(prefix="/admin/complaints", tags=["Admin Complaints"])
 
 # Pemetaan Biro Resmi UMB ke Kode Kategori Isu AI
-BIRO_TO_CATEGORY = {
-    "BAP": ["AKD"],
-    "BPM": ["DSN"],
-    "BSP": ["FAS"],
-    "BTI": ["ADM"],
-    "BAK": ["KEU"],
-    "DITMAWA": ["KMH"],
-    "BIMA": ["KMH"],  # Alias kemahasiswaan
-    "PPKS": ["KSJ"],
-    "ULT": ["ADM"],   # Unit Layanan Terpadu Gedung D
-    "PERPUS": ["ADM"],# Perpustakaan UMB Menara Tower
-    "HUMAS": ["LNN"], # Humas & Customer Care
-    "BKP": ["LNN"],   # Biro Kepuasan Pengguna / Rektorat
-}
+# BIRO_TO_CATEGORY diimpor dari services.access_control (satu sumber aturan)
 
 
 def check_biro_access(
@@ -152,19 +144,9 @@ def list_complaints(
         target_biro = biro
 
     if target_biro:
-        allowed_cats = BIRO_TO_CATEGORY[target_biro]
+        # Satu definisi isolasi untuk daftar, detail, statistik, klaster (E-12).
         query = query.filter(
-            Complaint.analyses.any(
-                or_(
-                    Analysis.result_json["target_biro"].astext == target_biro,
-                    # E-11: isu dengan biro sendiri (multi-intent) ikut tampil di unitnya
-                    Analysis.issues.any(Issue.target_biro == target_biro),
-                    # Baris lama (sebelum E-11) belum punya target_biro per isu
-                    Analysis.issues.any(
-                        and_(Issue.target_biro.is_(None), Issue.category.in_(allowed_cats))
-                    ),
-                )
-            )
+            complaint_scope_condition(target_biro, BIRO_TO_CATEGORY[target_biro])
         )
 
     # 2. Filter Kategori Query Param (jika diberikan)
@@ -288,6 +270,9 @@ def get_complaint_detail(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Keluhan dengan ID {id} tidak ditemukan.",
         )
+
+    # E-12: isolasi antar-biro — tiket hanya boleh dibuka unit yang berwenang.
+    assert_can_access(current_admin, complaint)
 
     # Validasi Otorisasi Multi-Tenant RBAC & Proteksi Kasus Sensitif (docs/10 & Step 1)
     check_biro_access(current_admin, complaint, require_write=False)
@@ -430,6 +415,9 @@ def update_complaint(
             detail=f"Keluhan dengan ID {id} tidak ditemukan.",
         )
 
+    # E-12: isolasi antar-biro — tiket hanya boleh dibuka unit yang berwenang.
+    assert_can_access(current_admin, complaint)
+
     # Validasi Otorisasi Multi-Tenant RBAC & Proteksi Kasus Sensitif (docs/10 & Step 1)
     check_biro_access(current_admin, complaint, require_write=True)
 
@@ -492,6 +480,9 @@ async def generate_complaint_reply_draft(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Keluhan dengan ID {id} tidak ditemukan.",
         )
+
+    # E-12: isolasi antar-biro — tiket hanya boleh dibuka unit yang berwenang.
+    assert_can_access(current_admin, complaint)
 
     # Aturan Wajib #5: Kasus Sensitif DILARANG dibuatkan balasan otomatis
     if complaint.sensitive:
@@ -579,6 +570,9 @@ async def generate_rag_reply_endpoint(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Keluhan dengan ID {id} tidak ditemukan.",
         )
+
+    # E-12: isolasi antar-biro — tiket hanya boleh dibuka unit yang berwenang.
+    assert_can_access(current_admin, complaint)
 
     # Aturan Wajib #5: Kasus Sensitif DILARANG dibuatkan balasan otomatis
     if complaint.sensitive:
@@ -668,6 +662,9 @@ def approve_and_send_reply(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Keluhan dengan ID {id} tidak ditemukan.",
         )
+
+    # E-12: isolasi antar-biro — tiket hanya boleh dibuka unit yang berwenang.
+    assert_can_access(current_admin, complaint)
 
     # Validasi Otorisasi Multi-Tenant RBAC & Proteksi Kasus Sensitif (docs/10 & Step 1)
     check_biro_access(current_admin, complaint, require_write=True)

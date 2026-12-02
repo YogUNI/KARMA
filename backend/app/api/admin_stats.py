@@ -3,13 +3,13 @@ import logging
 from pathlib import Path
 from typing import Optional, List, Dict
 from fastapi import APIRouter, Depends, Query
-from sqlalchemy import select, func, or_
+from sqlalchemy import select, func
 from sqlalchemy.orm import Session, selectinload
 
 from app.db.session import get_db
 from app.db.models import Admin, Complaint, Analysis, Issue
 from app.api.deps import get_current_admin
-from app.api.admin_complaints import BIRO_TO_CATEGORY
+from app.services.access_control import BIRO_TO_CATEGORY, complaint_scope_condition
 from pydantic import BaseModel
 
 logger = logging.getLogger(__name__)
@@ -67,14 +67,9 @@ def get_dashboard_stats(
         target_biro = biro
 
     if target_biro:
-        allowed_cats = BIRO_TO_CATEGORY.get(target_biro, [])
+        # E-12: definisi isolasi tunggal (multi-intent + kompatibilitas baris lama)
         query = query.filter(
-            Complaint.analyses.any(
-                or_(
-                    Analysis.result_json["target_biro"].astext == target_biro,
-                    Analysis.issues.any(Issue.category.in_(allowed_cats)),
-                )
-            )
+            complaint_scope_condition(target_biro, BIRO_TO_CATEGORY.get(target_biro, []))
         )
 
     complaints = db.execute(query).scalars().all()
@@ -149,12 +144,9 @@ def get_trends(
     )
 
     if target_biro:
-        allowed_cats = BIRO_TO_CATEGORY.get(target_biro, [])
+        # E-12: unit hanya melihat tiket miliknya (bukan semua bertipe ADM/LNN)
         query = query.where(
-            or_(
-                Analysis.result_json["target_biro"].astext == target_biro,
-                Issue.category.in_(allowed_cats),
-            )
+            complaint_scope_condition(target_biro, BIRO_TO_CATEGORY.get(target_biro, []))
         )
 
     records = db.execute(query).all()
@@ -219,11 +211,13 @@ def get_clusters(
     )
 
     if target_biro:
-        allowed_cats = BIRO_TO_CATEGORY.get(target_biro, [])
+        # E-12: klaster hanya tampil bila memuat minimal satu tiket unit ini.
+        # Sebelumnya klaster ber-kategori ADM tampil di BTI, ULT, dan PERPUS sekaligus.
         stmt = stmt.where(
-            or_(
-                Cluster.category.in_(allowed_cats),
-                Cluster.label.ilike(f"%{target_biro}%"),
+            Cluster.members.any(
+                ClusterMember.complaint.has(
+                    complaint_scope_condition(target_biro, BIRO_TO_CATEGORY.get(target_biro, []))
+                )
             )
         )
 
