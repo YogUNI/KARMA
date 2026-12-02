@@ -209,6 +209,22 @@ def run_topic_modeling(n_topics: int = 7) -> Dict[str, Any]:
 
     os.makedirs(OUTPUT_DIR, exist_ok=True)
     summary_path = os.path.join(OUTPUT_DIR, "topic_modeling_summary.json")
+
+    # PENTING (E-05): blok `_validity` menandai bahwa clustering ini belum layak
+    # dipakai sebagai klaim ilmiah. Berkas ini ditulis ulang setiap kali tes
+    # dijalankan, jadi blok tersebut WAJIB dipertahankan agar peringatannya
+    # tidak hilang diam-diam.
+    previous_validity = None
+    if os.path.exists(summary_path):
+        try:
+            with open(summary_path, "r", encoding="utf-8") as f:
+                previous_validity = json.load(f).get("_validity")
+        except (json.JSONDecodeError, OSError):
+            previous_validity = None
+
+    if previous_validity:
+        summary_result = {"_validity": previous_validity, **summary_result}
+
     with open(summary_path, "w", encoding="utf-8") as f:
         json.dump(summary_result, f, indent=2, ensure_ascii=False)
 

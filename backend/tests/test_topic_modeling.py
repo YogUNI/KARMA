@@ -51,3 +51,8 @@ def test_topic_modeling_generates_valid_json_and_mindmap():
         data = json.load(f)
     assert data["dataset_size"] >= 7350
     assert len(data["topics"]) == 7
+
+    # E-05: penulisan ulang hasil TIDAK boleh menghapus penanda validitas.
+    # Clustering ini berstatus INVALID_CLUSTERING sampai diperbaiki (E-18).
+    assert "_validity" in data, "Blok _validity hilang saat hasil ditulis ulang"
+    assert data["_validity"]["status"] == "INVALID_CLUSTERING"
