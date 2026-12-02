@@ -82,6 +82,24 @@ Definisi tag gaya:
 | split | `train` / `val` / `test` |
 | notes | catatan kasus batas |
 
+## 6b. Kolom kanonik & provenance pada korpus biro (E-13)
+
+`data/biro/*.csv` dan `data/splits/{train,val}.csv` sekarang memuat tujuh kolom tambahan yang mencatat **asal-usul** setiap baris. `data/splits/test_locked/` sengaja **tidak** diubah (Aturan Wajib #1); checksum-nya diverifikasi sebelum & sesudah migrasi.
+
+| Kolom | Isi | Status |
+|---|---|---|
+| `source` | `template_generated` pada seluruh baris | terisi jujur — korpus ini dihasilkan generator template, **bukan** keluhan mahasiswa riil |
+| `sensitive` | bool | **diturunkan**: `topic_category == KSJ`/`target_biro == PPKS`, atau `ksj_guard.detect_ksj()` menemukan indikasi kekerasan (PPKS 4.050/4.050, train 3.060/31.185 = 9,8%) |
+| `sarcasm` | — | **dibiarkan kosong**: butuh anotasi manusia, tidak boleh ditebak |
+| `style_tags` | gaya bahasa | disalin dari kolom `linguistic_style` |
+| `emotion_detail` | emosi apa adanya | disalin dari kolom `emotion` lama (90 nilai majemuk) |
+| `anotator_id` | — | **dibiarkan kosong**: belum ada anotasi manusia |
+| `kode_label` | `<BIRO>-<urut>` mis. `BSP-00001` | id stabil untuk rujukan silang |
+
+Skrip: `scripts/add_provenance_columns.py` (`--dry-run` / `--apply`). Tes: `backend/tests/test_dataset_provenance.py` (42 tes) mengunci: kolom wajib ada di semua berkas, `source` tidak boleh mengklaim `real`, kolom tanpa anotasi tetap kosong, semua baris PPKS `sensitive`, `kode_label` unik & berprefix biro, dan **checksum `test_locked` tidak berubah**.
+
+Konsekuensi yang perlu diingat: kolom `sensitive` adalah **turunan aturan**, bukan label emas. Untuk klaim ilmiah tentang prevalensi kasus sensitif, kolom ini harus divalidasi manusia (E-16/E-18).
+
 ## 7. Proses pelabelan
 
 1. Tulis `docs/labeling_guide.md` (definisi, rubrik, 15-20 contoh yang sudah disepakati, kasus batas).
