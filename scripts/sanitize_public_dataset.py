@@ -88,7 +88,10 @@ _GENERALIZE = [
     (re.compile(r"\bUniversitas\s+Mercu[\s\-]*Buana\b", re.IGNORECASE), "universitas"),
     (re.compile(r"\bMercu[\s\-]*Buana\b", re.IGNORECASE), "kampus"),
     (re.compile(r"\bmercubuana\b", re.IGNORECASE), "kampus"),
+    # "UMB" menempel pada kata lain (UMBCAN, UMBJAKSEL). Pola kedua HARUS peka huruf
+    # besar agar kata biasa seperti "umbi" tidak ikut tergeneralisasi.
     (re.compile(r"\bUMB\b", re.IGNORECASE), "kampus"),
+    (re.compile(r"\bUMB[A-Z]{1,10}\b"), "kampus"),
     (re.compile(r"\bkampus\s+(?:meruya|menteng|pejaten)\b", re.IGNORECASE), "kampus"),
     (re.compile(r"\b(?:meruya|menteng|pejaten)\b", re.IGNORECASE), "kampus"),
     (re.compile(r"\bMenara\s+Tower\b", re.IGNORECASE), "gedung utama"),
@@ -184,7 +187,8 @@ def sanitize_frame(df: pd.DataFrame) -> pd.DataFrame:
 _FORBIDDEN = [
     ("token_NAMA", re.compile(r"\[\s*NAMA\s*\]", re.IGNORECASE)),
     ("token_NIM", re.compile(r"\[\s*NIM\s*\]", re.IGNORECASE)),
-    ("sebutan_UMB", re.compile(r"\bUMB\b")),
+    ("sebutan_UMB", re.compile(r"\bUMB\b", re.IGNORECASE)),
+    ("sebutan_UMB_menempel", re.compile(r"\bUMB[A-Z]{1,10}\b")),
     ("Mercu_Buana", re.compile(r"merc(?:u)?\s*buana", re.IGNORECASE)),
     ("domain_kampus", re.compile(r"mercubuana\.ac\.id", re.IGNORECASE)),
     ("digit_NIM", re.compile(r"\b\d{9,14}\b")),
