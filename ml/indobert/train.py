@@ -257,7 +257,9 @@ def train_indobert(
     output_dir: Optional[Path] = None,
     dry_run: bool = False,
     sample_size: Optional[int] = None,
-    text_col: str = "text_masked"
+    text_col: str = "text_masked",
+    train_path: Optional[Path] = None,
+    val_path: Optional[Path] = None,
 ) -> Dict[str, Any]:
     """
     Fungsi utama untuk fine-tuning model IndoBERT pada GPU lokal.
@@ -297,7 +299,10 @@ def train_indobert(
         print("    [!] Flag --dry-run terdeteksi: Menggunakan 200 sampel & 1 epoch untuk verifikasi cepat.")
         
     df_train, df_val, label2id, id2label = load_and_prepare_data(
-        TRAIN_CSV, VAL_CSV, sample_size=sample_size, text_col=text_col
+        train_path or TRAIN_CSV,
+        val_path or VAL_CSV,
+        sample_size=sample_size,
+        text_col=text_col,
     )
     
     train_texts = df_train[text_col].tolist()
@@ -560,6 +565,8 @@ if __name__ == "__main__":
     parser.add_argument("--dry-run", action="store_true", help="Run rapid dry-run test on small subset for verification")
     parser.add_argument("--sample-size", type=int, default=None, help="Sample size for training/validation (optional)")
     parser.add_argument("--output-dir", type=str, default=None, help="Custom output directory for saved model weights")
+    parser.add_argument("--train-path", type=str, default=None, help="CSV latih alternatif (mis. data/splits/grouped/train.csv)")
+    parser.add_argument("--val-path", type=str, default=None, help="CSV validasi alternatif (mis. data/splits/grouped/val.csv)")
     args = parser.parse_args()
     
     out_path = Path(args.output_dir) if args.output_dir else None
@@ -573,5 +580,7 @@ if __name__ == "__main__":
         seed=args.seed,
         dry_run=args.dry_run,
         sample_size=args.sample_size,
-        output_dir=out_path
+        output_dir=out_path,
+        train_path=Path(args.train_path) if args.train_path else None,
+        val_path=Path(args.val_path) if args.val_path else None,
     )
