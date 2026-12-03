@@ -202,6 +202,9 @@ class Override(Base):
     field: Mapped[str] = mapped_column(String(50), nullable=False)
     old_value: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     new_value: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    # E-21: alasan wajib untuk setiap override (sebelumnya kolom ini tidak ada,
+    # sehingga PATCH prioritas gagal 500 — temuan audit 2026-11-30).
+    reason: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
 
     # Relasi

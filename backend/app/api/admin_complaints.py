@@ -246,40 +246,12 @@ def list_complaints(
     )
 
 
-@router.get(
-    "/{id}",
-    response_model=ComplaintDetailResponse,
-    summary="Detail Lengkap Aspirasi Mahasiswa",
-    description="Mengembalikan detail lengkap aspirasi termasuk analisis AI, isu-isu teridentifikasi, dan balasan resmi.",
-)
-def get_complaint_detail(
-    id: int,
-    current_admin: Admin = Depends(get_current_admin),
-    db: Session = Depends(get_db),
-):
-    stmt = (
-        select(Complaint)
-        .options(
-            selectinload(Complaint.analyses).selectinload(Analysis.issues),
-            selectinload(Complaint.reply),
-            selectinload(Complaint.overrides),
-        )
-        .where(Complaint.id == id)
-    )
-    complaint = db.execute(stmt).scalar_one_or_none()
+def _build_detail_response(complaint: Complaint, db: Session) -> ComplaintDetailResponse:
+    """Bangun payload detail TANPA memeriksa wewenang.
 
-    if not complaint:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Keluhan dengan ID {id} tidak ditemukan.",
-        )
-
-    # E-12: isolasi antar-biro — tiket hanya boleh dibuka unit yang berwenang.
-    assert_can_access(current_admin, complaint)
-
-    # Validasi Otorisasi Multi-Tenant RBAC & Proteksi Kasus Sensitif (docs/10 & Step 1)
-    check_biro_access(current_admin, complaint, require_write=False)
-
+    Dipakai endpoint detail (setelah guard) dan PATCH (agar perubahan yang berhasil
+    tetap dikembalikan walau tiket berubah menjadi sensitif dan aktor kehilangan hak baca).
+    """
     # Format analisis detail
     analysis_resp: Optional[AnalysisDetailResponse] = None
     if complaint.analyses:
@@ -362,7 +334,7 @@ def get_complaint_detail(
         emb = get_or_create_complaint_embedding(complaint.id, complaint.text_masked, db)
         similar_list = find_similar_complaints(complaint.id, emb.vector, db, limit=5)
     except Exception as exc:
-        logger.warning(f"Gagal mengambil similar complaints untuk ID {id}: {exc}")
+        logger.warning(f"Gagal mengambil similar complaints untuk ID {complaint.id}: {exc}")
 
     # Dekripsi kontak opsional jika mahasiswa tidak memilih anonim (T-67)
     decrypted_contact = None
@@ -389,6 +361,42 @@ def get_complaint_detail(
         similar_complaints=similar_list,
         similar=similar_list,
     )
+
+@router.get(
+    "/{id}",
+    response_model=ComplaintDetailResponse,
+    summary="Detail Lengkap Aspirasi Mahasiswa",
+    description="Mengembalikan detail lengkap aspirasi termasuk analisis AI, isu-isu teridentifikasi, dan balasan resmi.",
+)
+def get_complaint_detail(
+    id: int,
+    current_admin: Admin = Depends(get_current_admin),
+    db: Session = Depends(get_db),
+):
+    stmt = (
+        select(Complaint)
+        .options(
+            selectinload(Complaint.analyses).selectinload(Analysis.issues),
+            selectinload(Complaint.reply),
+            selectinload(Complaint.overrides),
+        )
+        .where(Complaint.id == id)
+    )
+    complaint = db.execute(stmt).scalar_one_or_none()
+
+    if not complaint:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Keluhan dengan ID {id} tidak ditemukan.",
+        )
+
+    # E-12: isolasi antar-biro — tiket hanya boleh dibuka unit yang berwenang.
+    assert_can_access(current_admin, complaint)
+
+    # Validasi Otorisasi Multi-Tenant RBAC & Proteksi Kasus Sensitif (docs/10 & Step 1)
+    check_biro_access(current_admin, complaint, require_write=False)
+
+    return _build_detail_response(complaint, db)
 
 
 @router.patch(
@@ -426,40 +434,88 @@ def update_complaint(
     # Validasi Otorisasi Multi-Tenant RBAC & Proteksi Kasus Sensitif (docs/10 & Step 1)
     check_biro_access(current_admin, complaint, require_write=True)
 
-    # Catat audit log & overrides jika ada perubahan
+    # E-21: setiap perubahan kebijakan wajib beralasan dan terekam siapa/kapan.
+    changes = []
+    if payload.status and payload.status != complaint.status:
+        changes.append(("status", complaint.status or "None", payload.status))
+    if payload.priority and payload.priority != complaint.priority:
+        changes.append(("priority", complaint.priority or "None", payload.priority))
+    if payload.sensitive is not None and bool(payload.sensitive) != bool(complaint.sensitive):
+        changes.append(("sensitive", str(bool(complaint.sensitive)).lower(), str(bool(payload.sensitive)).lower()))
+
+    reason = (payload.reason or "").strip()
+    if changes and len(reason) < 5:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=(
+                "Alasan perubahan wajib diisi minimal 5 karakter untuk field: "
+                + ", ".join(c[0] for c in changes)
+            ),
+        )
+
+    # Sensitivitas hanya boleh diturunkan (true -> false) oleh super_admin.
+    if (
+        payload.sensitive is False
+        and complaint.sensitive is True
+        and current_admin.role != "super_admin"
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=(
+                "Menurunkan status sensitif hanya boleh dilakukan super_admin. "
+                "Hubungi super admin bila tiket ini memang bukan kasus sensitif."
+            ),
+        )
+
+    for field, old_value, new_value in changes:
+        db.add(
+            Override(
+                complaint_id=complaint.id,
+                admin_id=current_admin.id,
+                field=field,
+                old_value=old_value,
+                new_value=new_value,
+                reason=reason,
+            )
+        )
+
     if payload.status and payload.status != complaint.status:
         complaint.status = payload.status
-        audit = AuditLog(
-            admin_id=current_admin.id,
-            action="UPDATE_STATUS",
-            payload={
-                "complaint_id": complaint.id,
-                "status": payload.status,
-            },
+        db.add(
+            AuditLog(
+                admin_id=current_admin.id,
+                action="UPDATE_STATUS",
+                payload={
+                    "complaint_id": complaint.id,
+                    "status": payload.status,
+                    "reason": reason,
+                },
+            )
         )
-        db.add(audit)
 
     if payload.priority and payload.priority != complaint.priority:
-        override = Override(
-            complaint_id=complaint.id,
-            admin_id=current_admin.id,
-            field="priority",
-            old_value=complaint.priority or "None",
-            new_value=payload.priority,
-            reason="Koreksi manual oleh admin biro",
-        )
-        db.add(override)
         complaint.priority = payload.priority
         # E-19: tenggat mengikuti prioritas baru, dihitung dari waktu masuk tiket
         # (bukan dari sekarang) supaya SLA mengukur umur tiket secara jujur.
         complaint.sla_due_at = compute_sla_due(complaint.created_at, complaint.priority)
 
-    if payload.sensitive is not None:
-        complaint.sensitive = payload.sensitive
+    if payload.sensitive is not None and bool(payload.sensitive) != bool(complaint.sensitive):
+        complaint.sensitive = bool(payload.sensitive)
+        db.add(
+            AuditLog(
+                admin_id=current_admin.id,
+                action="UPDATE_SENSITIVE",
+                payload={
+                    "complaint_id": complaint.id,
+                    "sensitive": bool(payload.sensitive),
+                    "reason": reason,
+                },
+            )
+        )
 
     db.commit()
     db.refresh(complaint)
-    return get_complaint_detail(id, current_admin, db)
+    return _build_detail_response(complaint, db)
 
 
 @router.post(
@@ -705,6 +761,9 @@ def approve_and_send_reply(
         payload={
             "complaint_id": complaint.id,
             "admin_email": current_admin.email,
+            # E-21: perubahan status juga tercatat di sini agar jejaknya konsisten
+            "status": "selesai",
+            "reason": "Persetujuan balasan resmi oleh pejabat biro",
             "final_text_preview": payload.final_text[:100],
         },
     )

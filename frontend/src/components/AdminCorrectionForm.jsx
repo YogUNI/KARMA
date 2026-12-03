@@ -21,6 +21,14 @@ export default function AdminCorrectionForm({ complaint, onSave, isSaving }) {
   const [status, setStatus] = useState(complaint.status || 'baru');
   const [priority, setPriority] = useState(complaint.priority || 'Sedang');
   const [sensitive, setSensitive] = useState(Boolean(complaint.sensitive));
+  const [reason, setReason] = useState('');
+
+  // E-21: backend menolak (422) bila status/prioritas/sensitivitas berubah tanpa alasan.
+  const adaPerubahan =
+    status !== (complaint.status || 'baru') ||
+    priority !== (complaint.priority || 'Sedang') ||
+    sensitive !== Boolean(complaint.sensitive);
+  const alasanKurang = adaPerubahan && reason.trim().length < 5;
   const [categories, setCategories] = useState(complaint.categories || []);
 
   const handleToggleCategory = (catCode) => {
@@ -39,6 +47,7 @@ export default function AdminCorrectionForm({ complaint, onSave, isSaving }) {
       priority,
       sensitive,
       categories,
+      reason: reason.trim(),
     });
     setIsOpen(false);
   };
@@ -142,7 +151,7 @@ export default function AdminCorrectionForm({ complaint, onSave, isSaving }) {
           </div>
 
           {/* Kasus Sensitif Toggle */}
-          <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
+          <div className="pt-2 border-t border-slate-100">
             <label className="flex items-center gap-2.5 cursor-pointer text-xs font-heading font-bold text-slate-800">
               <input
                 type="checkbox"
@@ -152,26 +161,50 @@ export default function AdminCorrectionForm({ complaint, onSave, isSaving }) {
               />
               <span>Tandai sebagai Kasus Sensitif / Kerahasiaan Satgas PPKS</span>
             </label>
+            <p className="mt-1.5 text-[11px] text-slate-500">
+              Menurunkan tanda sensitif hanya boleh dilakukan super admin dan tetap tercatat di audit log.
+            </p>
+          </div>
 
-            <div className="flex gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => setIsOpen(false)}
-                className="rounded-xl text-xs font-heading font-bold"
-              >
-                Batal
-              </Button>
-              <Button
-                type="submit"
-                size="sm"
-                isLoading={isSaving}
-                className="rounded-xl text-xs font-heading font-bold"
-              >
-                Simpan Koreksi Berkas
-              </Button>
-            </div>
+          {/* E-21: alasan perubahan wajib untuk jejak audit */}
+          <div className="pt-3 border-t border-slate-100 space-y-1.5">
+            <label className="block text-[11px] font-heading font-extrabold uppercase tracking-wider text-slate-500">
+              Alasan Perubahan {adaPerubahan ? '(wajib, min. 5 karakter)' : '(opsional)'}
+            </label>
+            <textarea
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+              rows={2}
+              maxLength={500}
+              placeholder="Contoh: hasil verifikasi ulang dengan petugas loket; tiket memang bukan kasus sensitif."
+              className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs text-slate-800 focus:border-amber-400 focus:ring-amber-300"
+            />
+            {alasanKurang && (
+              <p className="text-[11px] font-semibold text-rose-600">
+                Isi alasan minimal 5 karakter sebelum menyimpan.
+              </p>
+            )}
+          </div>
+
+          <div className="flex justify-end gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setIsOpen(false)}
+              className="rounded-xl text-xs font-heading font-bold"
+            >
+              Batal
+            </Button>
+            <Button
+              type="submit"
+              size="sm"
+              isLoading={isSaving}
+              disabled={alasanKurang}
+              className="rounded-xl text-xs font-heading font-bold"
+            >
+              Simpan Koreksi Berkas
+            </Button>
           </div>
         </form>
       )}

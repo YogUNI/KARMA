@@ -108,6 +108,8 @@ class ComplaintUpdateRequest(BaseModel):
     priority: Optional[str] = Field(None, description="Rendah | Sedang | Tinggi")
     sensitive: Optional[bool] = None
     categories: Optional[List[str]] = None
+    # E-21: alasan wajib saat mengubah status/prioritas/sensitivitas (audit).
+    reason: Optional[str] = Field(None, max_length=500, description="Alasan perubahan (wajib, min. 5 karakter)")
 
 
 # --- Reply & Approval Schemas ---
