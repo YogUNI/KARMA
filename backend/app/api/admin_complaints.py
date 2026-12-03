@@ -5,6 +5,7 @@ from sqlalchemy import select, func, desc, asc, case
 from sqlalchemy.orm import Session, selectinload
 
 from app.db.session import get_db
+from app.services.sla import compute_sla_due, sla_status
 from app.services.access_control import (
     BIRO_TO_CATEGORY,
     assert_can_access,
@@ -231,6 +232,8 @@ def list_complaints(
                 core_subject=core_subject_val,
                 summary=summary_text,
                 created_at=c.created_at,
+                sla_due_at=c.sla_due_at,
+                sla_status=sla_status(c.sla_due_at),
                 similar_count=0,
             )
         )
@@ -378,6 +381,8 @@ def get_complaint_detail(
         is_anonymous=complaint.is_anonymous,
         contact=decrypted_contact,
         created_at=complaint.created_at,
+        sla_due_at=complaint.sla_due_at,
+        sla_status=sla_status(complaint.sla_due_at),
         analysis=analysis_resp,
         reply=reply_data,
         overrides=overrides_data,
@@ -445,6 +450,9 @@ def update_complaint(
         )
         db.add(override)
         complaint.priority = payload.priority
+        # E-19: tenggat mengikuti prioritas baru, dihitung dari waktu masuk tiket
+        # (bukan dari sekarang) supaya SLA mengukur umur tiket secara jujur.
+        complaint.sla_due_at = compute_sla_due(complaint.created_at, complaint.priority)
 
     if payload.sensitive is not None:
         complaint.sensitive = payload.sensitive

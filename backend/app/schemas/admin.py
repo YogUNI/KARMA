@@ -38,6 +38,8 @@ class ComplaintListItem(BaseModel):
     core_subject: Optional[str] = Field(default=None, description="Inti pokok masalah 1 kalimat padat")
     summary: Optional[str] = None
     created_at: datetime
+    sla_due_at: Optional[datetime] = Field(default=None, description="Tenggat SLA (E-19)")
+    sla_status: str = Field(default="tanpa_tenggat", description="aman | mendesak | terlambat | tanpa_tenggat")
     similar_count: int = 0
 
 
@@ -92,6 +94,8 @@ class ComplaintDetailResponse(BaseModel):
     is_anonymous: bool
     contact: Optional[str] = None
     created_at: datetime
+    sla_due_at: Optional[datetime] = Field(default=None, description="Tenggat SLA (E-19)")
+    sla_status: str = Field(default="tanpa_tenggat", description="aman | mendesak | terlambat | tanpa_tenggat")
     analysis: Optional[AnalysisDetailResponse] = None
     reply: Optional[Dict[str, Any]] = None
     overrides: List[Dict[str, Any]] = []

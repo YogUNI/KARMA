@@ -59,6 +59,9 @@ class Complaint(Base):
     status: Mapped[str] = mapped_column(String(20), default="baru", nullable=False, index=True)
     needs_human_review: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False, index=True)
     priority: Mapped[Optional[str]] = mapped_column(String(10), nullable=True, index=True)
+    # Tenggat SLA (E-19): waktu masuk + durasi sesuai prioritas. Disimpan agar
+    # tidak bergantung pada jam mesin penampil.
+    sla_due_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True, index=True)
     sensitive: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False, index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, index=True)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, onupdate=utc_now)

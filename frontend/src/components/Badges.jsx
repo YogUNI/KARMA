@@ -42,6 +42,32 @@ export function PriorityBadge({ priority, className = '' }) {
   );
 }
 
+const SLA_STYLES = {
+  terlambat: { label: 'TERLAMBAT', cls: 'bg-rose-50 text-rose-700 border-rose-300' },
+  mendesak: { label: 'MENDESAK', cls: 'bg-amber-50 text-amber-800 border-amber-300' },
+  aman: { label: 'SLA aman', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+  tanpa_tenggat: { label: 'tanpa tenggat', cls: 'bg-slate-50 text-slate-500 border-slate-200' },
+};
+
+// E-19: penanda tenggat SLA. `slaStatus` dihitung backend (aman|mendesak|terlambat).
+export function SlaBadge({ slaStatus, dueAt, className = '' }) {
+  const s = SLA_STYLES[slaStatus] || SLA_STYLES.tanpa_tenggat;
+  const jam = dueAt
+    ? new Date(dueAt).toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
+    : null;
+
+  return (
+    <span
+      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold border ${s.cls} ${className}`}
+      title={jam ? `Tenggat: ${jam} WIB` : 'Tidak ada tenggat'}
+    >
+      <span className="w-1.5 h-1.5 rounded-full bg-current"></span>
+      {s.label}
+      {jam && slaStatus === 'terlambat' ? ` · ${jam}` : ''}
+    </span>
+  );
+}
+
 export function StatusPill({ status, className = '' }) {
   const s = STATUSES[status] || { label: status, badgeClass: 'bg-slate-100 text-slate-700 border-slate-200' };
 

@@ -1,0 +1,91 @@
+{
+  "_provenance": {
+    "status": "VALID",
+    "sumber_test": "data/splits/grouped/test.csv (split per keluarga, kebocoran 8,7%)",
+    "bobot": "ml/indobert/weights/grouped_v1",
+    "diukur": "2026-12-01",
+    "catatan": "Angka ini menggantikan skor lama (99,99%) yang berasal dari split acak yang bocor. Bandingkan dengan hati-hati: dataset sama, split berbeda."
+  },
+  "label": "sesudah",
+  "test": {
+    "n_dinilai": 6673,
+    "dilewati_di_luar_taksonomi": 0,
+    "mentah": {
+      "temperature": 1.0,
+      "akurasi": 0.9999,
+      "macro_f1": 0.9998,
+      "weighted_f1": 0.9999,
+      "ece": 0.0004,
+      "nll": 0.0011,
+      "conf_rata2": 0.9995,
+      "salah_yakin_gt_0_9": 1
+    },
+    "terkalibrasi": {
+      "temperature": 2.1,
+      "akurasi": 0.9999,
+      "macro_f1": 0.9998,
+      "weighted_f1": 0.9999,
+      "ece": 0.0798,
+      "nll": 0.0835,
+      "conf_rata2": 0.9202,
+      "salah_yakin_gt_0_9": 0
+    }
+  },
+  "per_biro": {
+    "BAK": {
+      "n": 649,
+      "benar": 649,
+      "akurasi": 1.0
+    },
+    "BAP": {
+      "n": 560,
+      "benar": 559,
+      "akurasi": 0.9982
+    },
+    "BIMA": {
+      "n": 589,
+      "benar": 589,
+      "akurasi": 1.0
+    },
+    "BKP": {
+      "n": 648,
+      "benar": 648,
+      "akurasi": 1.0
+    },
+    "BPM": {
+      "n": 576,
+      "benar": 576,
+      "akurasi": 1.0
+    },
+    "BSP": {
+      "n": 724,
+      "benar": 724,
+      "akurasi": 1.0
+    },
+    "BTI": {
+      "n": 560,
+      "benar": 560,
+      "akurasi": 1.0
+    },
+    "HUMAS": {
+      "n": 583,
+      "benar": 583,
+      "akurasi": 1.0
+    },
+    "PERPUS": {
+      "n": 615,
+      "benar": 615,
+      "akurasi": 1.0
+    },
+    "PPKS": {
+      "n": 600,
+      "benar": 600,
+      "akurasi": 1.0
+    },
+    "ULT": {
+      "n": 569,
+      "benar": 569,
+      "akurasi": 1.0
+    }
+  }
+}

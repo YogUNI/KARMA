@@ -10,6 +10,7 @@ from app.db.models import Analysis, Complaint, Issue
 from app.schemas.analysis import AnalysisResult, BiroEnum, CategoryEnum, PriorityEnum
 from app.schemas.complaint import ComplaintCreateRequest
 from app.services.analyzer import analyze_complaint
+from app.services.sla import compute_sla_due
 from app.services.ksj_guard import detect_ksj
 from app.services.masking import mask_complaint
 from app.services.normalizer import normalisasi
@@ -105,6 +106,7 @@ async def create_and_process_complaint(
         needs_human_review=pre_sensitive,
         priority=initial_priority,
         sensitive=pre_sensitive,
+        sla_due_at=compute_sla_due(None, initial_priority),
     )
     db.add(complaint)
     db.flush()  # Dapatkan complaint.id
@@ -124,6 +126,7 @@ async def create_and_process_complaint(
     # 7. Persistensi Hasil Analisis & Isu
     if analysis_res and analysis_res.valid:
         complaint.priority = analysis_res.priority.value
+        complaint.sla_due_at = compute_sla_due(complaint.created_at, complaint.priority)
         # Proteksi kasus sensitif: tidak boleh dioverride menjadi False jika leksikon mendeteksi sensitif
         if pre_sensitive:
             complaint.sensitive = True

@@ -3,7 +3,7 @@ import { useSearchParams, Link } from 'react-router-dom';
 import AdminLayout from '../components/AdminLayout';
 import Card from '../components/Card';
 import Button from '../components/Button';
-import { CategoryBadge, PriorityBadge, StatusPill, SensitiveFlag, BiroBadge } from '../components/Badges';
+import { CategoryBadge, PriorityBadge, StatusPill, SensitiveFlag, BiroBadge, SlaBadge } from '../components/Badges';
 import { LoadingState, EmptyState } from '../components/States';
 import { CATEGORIES, STATUSES, PRIORITIES } from '../lib/constants';
 import { api } from '../lib/api';
@@ -326,6 +326,8 @@ export default function Inbox() {
                         <div className="flex flex-col gap-1.5 items-start">
                           <div className="flex items-center gap-1.5">
                             <PriorityBadge priority={item.priority} />
+                    <SlaBadge slaStatus={item.sla_status} dueAt={item.sla_due_at} />
+                            <SlaBadge slaStatus={item.sla_status} dueAt={item.sla_due_at} />
                             {item.sensitive && <SensitiveFlag />}
                           </div>
                           <StatusPill status={item.status} className="scale-90 origin-left" />

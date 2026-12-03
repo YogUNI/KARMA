@@ -5,7 +5,7 @@ import ComplaintText from '../components/ComplaintText';
 import AdminCorrectionForm from '../components/AdminCorrectionForm';
 import AdminReplyEditor from '../components/AdminReplyEditor';
 import SOPRecommendationCard from '../components/SOPRecommendationCard';
-import { CategoryBadge, PriorityBadge, StatusPill, SensitiveFlag, BiroBadge } from '../components/Badges';
+import { CategoryBadge, PriorityBadge, StatusPill, SensitiveFlag, BiroBadge, SlaBadge } from '../components/Badges';
 import { LoadingState, ErrorState } from '../components/States';
 import { EMOTIONS } from '../lib/constants';
 import { api } from '../lib/api';
@@ -247,6 +247,7 @@ export default function Detail() {
               {complaint.analysis?.target_biro && (
                 <BiroBadge biro={complaint.analysis.target_biro} showLabel={true} />
               )}
+              <SlaBadge slaStatus={complaint.sla_status} dueAt={complaint.sla_due_at} />
               {complaint.analysis?.target_biros?.filter((b) => b !== complaint.analysis.target_biro).length > 0 && (
                 <span className="inline-flex items-center gap-1.5 text-[11px] font-mono font-bold text-slate-600 bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg">
                   juga diteruskan ke:{' '}
