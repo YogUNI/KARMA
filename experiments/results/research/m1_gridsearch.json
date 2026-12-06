@@ -1,0 +1,232 @@
+{
+  "_provenance": {
+    "status": "TAHAP1_M1_GRID",
+    "gens": "Yoga Gusti Rachmadi — skripsi (mitigasi domain shift & overconfidence)",
+    "diukur": "2026-12-06T13:42:20+00:00",
+    "sumber_data": {
+      "train": "data\\splits\\train.csv",
+      "val": "data\\splits\\val.csv",
+      "profil_train": {
+        "template_generated": 31185
+      },
+      "profil_val": {
+        "template_generated": 6682
+      }
+    },
+    "catatan": "Kedua split berisi data SINTETIS (source=template_generated). Skor ini adalah performa in-distribution domain sintetis dan TIDAK BOLEH diklaim sebagai performa dunia nyata. Domain shift diukur terpisah pada data manusia (Tahap 2).",
+    "anti_kebocoran": "TF-IDF di-fit hanya pada data latih per fold; pemilihan hyperparameter memakai CV di data latih; kalibrasi memakai out-of-fold di data latih; val hanya dipakai melaporkan, bukan memilih; test_locked tidak dibaca.",
+    "test_locked": "data/splits/test_locked/ TIDAK dibaca oleh skrip ini (Aturan Wajib #1). Evaluasi final dilakukan skrip terpisah atas instruksi eksplisit."
+  },
+  "grid": {
+    "C": [
+      0.1,
+      1.0,
+      10.0
+    ],
+    "class_weight": [
+      null,
+      "balanced"
+    ],
+    "ngram_range": [
+      1,
+      2
+    ],
+    "calibration": "sigmoid",
+    "cv_folds": 5
+  },
+  "semua_konfigurasi": [
+    {
+      "konfig": {
+        "C": 0.1,
+        "class_weight": null,
+        "ngram_range": [
+          1,
+          2
+        ],
+        "max_features": null
+      },
+      "kunci": "C=0.1|cw=none|ngram=1-2",
+      "cv_macro_f1_mean": 1.0,
+      "cv_macro_f1_std": 0.0,
+      "cv_accuracy_mean": 1.0,
+      "fold_scores": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "detik_latih": 49.88
+    },
+    {
+      "konfig": {
+        "C": 0.1,
+        "class_weight": "balanced",
+        "ngram_range": [
+          1,
+          2
+        ],
+        "max_features": null
+      },
+      "kunci": "C=0.1|cw=balanced|ngram=1-2",
+      "cv_macro_f1_mean": 1.0,
+      "cv_macro_f1_std": 0.0,
+      "cv_accuracy_mean": 1.0,
+      "fold_scores": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "detik_latih": 51.155
+    },
+    {
+      "konfig": {
+        "C": 1.0,
+        "class_weight": null,
+        "ngram_range": [
+          1,
+          2
+        ],
+        "max_features": null
+      },
+      "kunci": "C=1|cw=none|ngram=1-2",
+      "cv_macro_f1_mean": 0.999968,
+      "cv_macro_f1_std": 6.4e-05,
+      "cv_accuracy_mean": 0.999968,
+      "fold_scores": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        0.99984
+      ],
+      "detik_latih": 53.339
+    },
+    {
+      "konfig": {
+        "C": 1.0,
+        "class_weight": "balanced",
+        "ngram_range": [
+          1,
+          2
+        ],
+        "max_features": null
+      },
+      "kunci": "C=1|cw=balanced|ngram=1-2",
+      "cv_macro_f1_mean": 0.999968,
+      "cv_macro_f1_std": 6.4e-05,
+      "cv_accuracy_mean": 0.999968,
+      "fold_scores": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        0.99984
+      ],
+      "detik_latih": 51.393
+    },
+    {
+      "konfig": {
+        "C": 10.0,
+        "class_weight": null,
+        "ngram_range": [
+          1,
+          2
+        ],
+        "max_features": null
+      },
+      "kunci": "C=10|cw=none|ngram=1-2",
+      "cv_macro_f1_mean": 0.999968,
+      "cv_macro_f1_std": 6.4e-05,
+      "cv_accuracy_mean": 0.999968,
+      "fold_scores": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        0.99984
+      ],
+      "detik_latih": 73.944
+    },
+    {
+      "konfig": {
+        "C": 10.0,
+        "class_weight": "balanced",
+        "ngram_range": [
+          1,
+          2
+        ],
+        "max_features": null
+      },
+      "kunci": "C=10|cw=balanced|ngram=1-2",
+      "cv_macro_f1_mean": 0.999968,
+      "cv_macro_f1_std": 6.4e-05,
+      "cv_accuracy_mean": 0.999968,
+      "fold_scores": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        0.99984
+      ],
+      "detik_latih": 76.021
+    }
+  ],
+  "terpilih": {
+    "konfig": {
+      "C": 0.1,
+      "class_weight": null,
+      "ngram_range": [
+        1,
+        2
+      ],
+      "max_features": null
+    },
+    "kunci": "C=0.1|cw=none|ngram=1-2",
+    "cv_macro_f1_mean": 1.0,
+    "cv_macro_f1_std": 0.0,
+    "cv_accuracy_mean": 1.0,
+    "fold_scores": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "detik_latih": 49.88
+  },
+  "evaluasi_val": {
+    "accuracy": 0.99985,
+    "macro_f1": 0.99985,
+    "ece_15bin": 0.002562,
+    "high_confidence_error_gt_0_90": 0,
+    "n": 6682
+  },
+  "model_info": {
+    "konfig": {
+      "C": 0.1,
+      "class_weight": null,
+      "ngram_range": [
+        1,
+        2
+      ],
+      "max_features": null
+    },
+    "calibration": "sigmoid",
+    "kelas": [
+      "BAK",
+      "BAP",
+      "BIMA",
+      "BKP",
+      "BPM",
+      "BSP",
+      "BTI",
+      "HUMAS",
+      "PERPUS",
+      "PPKS",
+      "ULT"
+    ]
+  }
+}
