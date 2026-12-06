@@ -38,10 +38,11 @@ def cohen_kappa(ya_a: list, ya_b: list) -> float | None:
     agreement = sum(1 for a, b in pasangan if a == b) / n
 
     pe = sum(
-        (fa / n) * (fb / n)
-        for fa in _frequency(a for a, _ in pasangan).values()
-        for fb in _frequency(b for _, b in pasangan).values()
-    )
+            (fa / n) * (fb / n)
+            for label in (set(a for a, _ in pasangan) | set(b for _, b in pasangan))
+            for fa in [sum(1 for x, _ in pasangan if x == label)]
+            for fb in [sum(1 for _, y in pasangan if y == label)]
+        )
     if pe == 1.0:
         return 1.0 if agreement == 1.0 else None
     return (agreement - pe) / (1 - pe)
