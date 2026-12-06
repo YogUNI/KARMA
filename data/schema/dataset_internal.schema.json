@@ -1,0 +1,175 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/YogUNI/KARMA/data/schema/dataset_internal.schema.json",
+  "title": "Baris dataset internal KARMA (E-13)",
+  "description": "Satu baris keluhan berlabel. `source=template_generated` berarti baris ini DIBANGKITKAN dari template, bukan ditulis mahasiswa; angka performa pada korpus ini tidak boleh diklaim sebagai performa pada bahasa manusia.",
+  "type": "object",
+  "required": [
+    "id",
+    "text_raw",
+    "text_masked",
+    "target_biro",
+    "topic_category",
+    "core_subject",
+    "entities_json",
+    "evidence_span",
+    "priority",
+    "emotion",
+    "linguistic_style",
+    "source",
+    "sensitive",
+    "sarcasm",
+    "style_tags",
+    "emotion_detail",
+    "anotator_id",
+    "kode_label"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "text_raw": {
+      "type": "string",
+      "minLength": 1
+    },
+    "text_masked": {
+      "type": "string",
+      "minLength": 1
+    },
+    "target_biro": {
+      "type": "string",
+      "enum": [
+        "BAK",
+        "BAP",
+        "BIMA",
+        "BKP",
+        "BPM",
+        "BSP",
+        "BTI",
+        "DITMAWA",
+        "HUMAS",
+        "PERPUS",
+        "PPKS",
+        "ULT"
+      ]
+    },
+    "topic_category": {
+      "type": "string",
+      "minLength": 1
+    },
+    "core_subject": {
+      "type": "string",
+      "minLength": 1
+    },
+    "entities_json": {
+      "type": "string"
+    },
+    "evidence_span": {
+      "type": "string"
+    },
+    "priority": {
+      "type": "string",
+      "enum": [
+        "Rendah",
+        "Sedang",
+        "Tinggi"
+      ]
+    },
+    "emotion": {
+      "type": "string"
+    },
+    "linguistic_style": {
+      "type": "string"
+    },
+    "source": {
+      "type": "string",
+      "enum": [
+        "real",
+        "synthetic",
+        "template_generated"
+      ]
+    },
+    "sensitive": {
+      "type": "boolean"
+    },
+    "sarcasm": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "style_tags": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "emotion_detail": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "anotator_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "kode_label": {
+      "type": "string",
+      "pattern": "^[A-Z]{3,7}-[0-9]{5}$"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "source": {
+            "const": "real"
+          }
+        },
+        "required": [
+          "source"
+        ]
+      },
+      "then": {
+        "properties": {
+          "anotator_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "anotator_id"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "source": {
+            "not": {
+              "const": "real"
+            }
+          }
+        },
+        "required": [
+          "source"
+        ]
+      },
+      "then": {
+        "properties": {
+          "sarcasm": {
+            "type": "null"
+          },
+          "anotator_id": {
+            "type": "null"
+          }
+        }
+      }
+    }
+  ]
+}
