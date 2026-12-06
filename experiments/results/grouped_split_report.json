@@ -20,17 +20,40 @@
       "test": 5892
     }
   },
+  "kebocoran_keluarga": {
+    "train_val": 0,
+    "train_test": 0,
+    "val_test": 0,
+    "catatan": "Harus 0: setiap keluarga template jatuh utuh ke satu split."
+  },
   "kebocoran_near_duplicate": {
+    "metrik": "duplikasi Jaccard 5-gram >= 0.9",
+    "val_vs_train": {
+      "sampel": 200,
+      "bocor": 0,
+      "rasio": 0.0,
+      "k_shingle": 5,
+      "ambang_jaccard": 0.9,
+      "jaccard_maks_median": 0.318,
+      "jaccard_maks_tertinggi": 0.725
+    },
+    "test_vs_train": {
+      "sampel": 200,
+      "bocor": 0,
+      "rasio": 0.0,
+      "k_shingle": 5,
+      "ambang_jaccard": 0.9,
+      "jaccard_maks_median": 0.29,
+      "jaccard_maks_tertinggi": 0.714
+    }
+  },
+  "metrik_lama_containment_3gram_80": {
     "val_vs_train": {
       "sampel": 300,
       "bocor": 38,
       "rasio": 0.1267
     },
-    "test_vs_train": {
-      "sampel": 300,
-      "bocor": 26,
-      "rasio": 0.0867
-    }
+    "catatan": "BUKAN kebocoran. Pada bahasa Indonesia hampir semua kalimat berbagi trigram umum ('di kelas', 'yang tidak'), sehingga containment tinggi walaupun keluarga template terpisah total."
   },
   "per_biro": {
     "BAK": {

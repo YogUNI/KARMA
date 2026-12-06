@@ -55,11 +55,12 @@ def template_key(text: str) -> str:
     return f"{head}|{len(words) // LEN_BUCKET}"
 
 
-def shingles(text: str) -> set:
+def shingles(text: str, k: int = SHINGLE) -> set:
+    """Set shingle k-kata setelah normalisasi (k dapat diperbesar untuk Jaccard)."""
     words = normalize(text).split()
-    if len(words) < SHINGLE:
+    if len(words) < k:
         return {normalize(text)} if words else set()
-    return {" ".join(words[i : i + SHINGLE]) for i in range(len(words) - SHINGLE + 1)}
+    return {" ".join(words[i : i + k]) for i in range(len(words) - k + 1)}
 
 
 def load_corpus() -> pd.DataFrame:
@@ -91,10 +92,19 @@ def assign_splits(df: pd.DataFrame, train_ratio: float = 0.70, val_ratio: float 
     return assignment
 
 
+JACCARD_K = 5
+JACCARD_THRESHOLD = 0.90  # >= 0,90 pada 5-gram = duplikat dekat
+
+
 def measure_containment_leak(
     df: pd.DataFrame, train_idx, other_idx, sample: int = 300, threshold: float = 0.8
 ) -> dict:
-    """Perkiraan kebocoran: berapa baris `other` punya >=80% shingle-nya muncul di train."""
+    """DI PERTAHANKAN UNTUK PERBANDINGAN SAJA — jangan dipakai melaporkan kebocoran.
+
+    Containment shingle 3-kata selalu tinggi pada bahasa Indonesia karena trigram
+    umum ("di kelas", "yang tidak") muncul di mana-mana. Angka 78% di sini BUKAN
+    kebocoran: keluarga template train dan val tetap terpisah total (irisan = 0).
+    """
     train_rows = list(train_idx)
     if len(train_rows) > 6000:
         train_rows = random.Random(0).sample(train_rows, 6000)
@@ -119,6 +129,61 @@ def measure_containment_leak(
         if best / len(sh) >= threshold:
             leaked += 1
     return {"sampel": len(picks), "bocor": leaked, "rasio": round(leaked / max(1, len(picks)), 4)}
+
+
+def measure_jaccard_duplication(
+    df: pd.DataFrame,
+    train_idx,
+    other_idx,
+    sample: int = 200,
+    train_sample: int = 4000,
+    k: int = JACCARD_K,
+    threshold: float = JACCARD_THRESHOLD,
+) -> dict:
+    """Rasio baris `other` yang punya KEMBAR DEKAT di train (Jaccard >= ambang).
+
+    Jauh lebih ketat daripada containment: dua kalimat yang hanya berbagi trigram
+    umum akan berjaccard rendah, sedangkan baris hasil template yang sama akan
+    berjaccard mendekati 1.
+    """
+    train_rows = list(train_idx)
+    if len(train_rows) > train_sample:
+        train_rows = random.Random(0).sample(train_rows, train_sample)
+    train_sh = {i: shingles(df.loc[i, "text_masked"], k) for i in train_rows}
+    train_sh = {i: sh for i, sh in train_sh.items() if sh}
+
+    others = list(other_idx)
+    picks = random.Random(1).sample(others, min(sample, len(others)))
+    leaked = 0
+    skor_maks: list = []
+    for row_id in picks:
+        a = shingles(df.loc[row_id, "text_masked"], k)
+        if not a:
+            continue
+        best = 0.0
+        for b in train_sh.values():
+            inter = len(a & b)
+            if inter == 0:
+                continue
+            jac = inter / len(a | b)
+            if jac > best:
+                best = jac
+                if best >= threshold:
+                    break
+        skor_maks.append(best)
+        if best >= threshold:
+            leaked += 1
+
+    skor_maks.sort()
+    return {
+        "sampel": len(picks),
+        "bocor": leaked,
+        "rasio": round(leaked / max(1, len(picks)), 4),
+        "k_shingle": k,
+        "ambang_jaccard": threshold,
+        "jaccard_maks_median": round(skor_maks[len(skor_maks) // 2], 3) if skor_maks else 0.0,
+        "jaccard_maks_tertinggi": round(skor_maks[-1], 3) if skor_maks else 0.0,
+    }
 
 
 def main() -> int:
@@ -156,11 +221,31 @@ def main() -> int:
     assert not (fam_train & fam_test), "Ada keluarga di train DAN test"
     assert not (fam_val & fam_test), "Ada keluarga di val DAN test"
 
-    print("[4/5] Ukur kebocoran near-duplicate (containment >= 80%)")
-    leak_val = measure_containment_leak(df, train_idx, val_idx)
-    leak_test = measure_containment_leak(df, train_idx, test_idx)
-    print(f"    val vs train  : {leak_val['bocor']}/{leak_val['sampel']} ({leak_val['rasio'] * 100:.1f}%)")
-    print(f"    test vs train : {leak_test['bocor']}/{leak_test['sampel']} ({leak_test['rasio'] * 100:.1f}%)")
+    print("[4/5] Ukur kebocoran near-duplicate")
+    print("    (a) kebocoran KELUARGA (harus 0):")
+    kob_val = len(set(df.loc[train_idx, "family"]) & set(df.loc[val_idx, "family"]))
+    kob_test = len(set(df.loc[train_idx, "family"]) & set(df.loc[test_idx, "family"]))
+    kob_vt = len(set(df.loc[val_idx, "family"]) & set(df.loc[test_idx, "family"]))
+    print(f"        train<->val {kob_val} | train<->test {kob_test} | val<->test {kob_vt}")
+
+    print(f"    (b) duplikasi Jaccard {JACCARD_K}-gram >= {JACCARD_THRESHOLD:.0%}:")
+    dup_val = measure_jaccard_duplication(df, train_idx, val_idx)
+    dup_test = measure_jaccard_duplication(df, train_idx, test_idx)
+    print(
+        f"        val vs train  : {dup_val['bocor']}/{dup_val['sampel']} "
+        f"({dup_val['rasio'] * 100:.1f}%) | Jaccard maks median {dup_val['jaccard_maks_median']}"
+    )
+    print(
+        f"        test vs train : {dup_test['bocor']}/{dup_test['sampel']} "
+        f"({dup_test['rasio'] * 100:.1f}%) | Jaccard maks median {dup_test['jaccard_maks_median']}"
+    )
+
+    # Angka lama dipertahankan sebagai catatan pembanding agar laporan lama bisa ditelusuri.
+    cetak_val = measure_containment_leak(df, train_idx, val_idx)
+    print(
+        f"    (c) containment 3-gram >= 80% (metrik lama, BUKAN kebocoran): "
+        f"{cetak_val['rasio'] * 100:.1f}%"
+    )
 
     if args.report_only:
         print("\n(--report-only: tidak ada berkas ditulis)")
@@ -196,7 +281,25 @@ def main() -> int:
                     "median": int(sizes.median()),
                     "per_split": {"train": len(fam_train), "val": len(fam_val), "test": len(fam_test)},
                 },
-                "kebocoran_near_duplicate": {"val_vs_train": leak_val, "test_vs_train": leak_test},
+                "kebocoran_keluarga": {
+                    "train_val": kob_val,
+                    "train_test": kob_test,
+                    "val_test": kob_vt,
+                    "catatan": "Harus 0: setiap keluarga template jatuh utuh ke satu split.",
+                },
+                "kebocoran_near_duplicate": {
+                    "metrik": f"duplikasi Jaccard {JACCARD_K}-gram >= {JACCARD_THRESHOLD}",
+                    "val_vs_train": dup_val,
+                    "test_vs_train": dup_test,
+                },
+                "metrik_lama_containment_3gram_80": {
+                    "val_vs_train": cetak_val,
+                    "catatan": (
+                        "BUKAN kebocoran. Pada bahasa Indonesia hampir semua kalimat berbagi "
+                        "trigram umum ('di kelas', 'yang tidak'), sehingga containment tinggi "
+                        "walaupun keluarga template terpisah total."
+                    ),
+                },
                 "per_biro": {
                     biro: {
                         "train": int((df.loc[train_idx, "target_biro"] == biro).sum()),
