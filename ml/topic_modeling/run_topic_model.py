@@ -49,9 +49,21 @@ INDONESIAN_STOPWORDS = {
 # dari template (nama biro, penanda placeholder), bukan karena isi keluhan. Tanpa
 # dibuang, topic modeling hanya akan menemukan kembali nama biro.
 STOPWORD_TEMPLATE = {
+    # Identitas kampus & biro (muncul karena template, bukan karena isi keluhan)
     "umb", "universitas", "mercubuana", "mercubuan", "kampus", "satgas", "ppks",
-    "satgas_ppks", "tlg", "tolong", "nim", "nama", "email", "nomor_hp", "dosen",
-    "biro", "unit", "layanan", "mahasiswa", "karma", "sistem", "portal",
+    "satgas_ppks", "nim", "nama", "email", "nomor_hp", "dosen", "karma",
+    "biro", "unit", "layanan", "mahasiswa", "sistem", "portal",
+    # Sapaan & permintaan sopan (sama di semua template)
+    "tlg", "tolong", "mohon", "bantu", "terima", "kasih", "hormat", "salam",
+    # Frasa penutup template: kata kunci ini muncul di SEMUA biro karena
+    # generator menutup setiap keluhan dengan kalimat sopan, bukan karena isi.
+    "gara", "bikin", "lapor", "kendala", "segera", "kelancaran", "perhatian",
+    "kesediaan", "waktu", "during", "please", "all", "makes", "yang", "atas",
+    # Sapaan & pembuka surat resmi Indonesia (template menirukan gaya formal)
+    "yth", "yang_terhormat", "sehubungan", "memohon", "tindak", "responnya",
+    "kiranya", "diharapkan", "mengharap", "terhormat",
+    # Placeholder hasil anonimisasi
+    "ult", "perpus", "perpustakaan", "humas", "informasi", "biro_keuangan_bak",
 }
 
 # Kamus normalisasi slang kampus ringkas
@@ -86,6 +98,13 @@ SLANG_MAP = {
 }
 
 
+# Pola token nama unit/biro yang dihasilkan SLANG_MAP (bukan isi keluhan).
+_NAMA_BIRO_RE = re.compile(
+    r"(?:^|_)(?:bap|bsp|ult|bti|bak|bpm|ditmawa|bima|ppks|humas|perpus|bkp|biro|unit|satgas)(?:_|$)",
+    re.IGNORECASE,
+)
+
+
 def preprocess_text(text: str) -> str:
     """Membersihkan dan menormalisasi teks keluhan mahasiswa."""
     text = text.lower()
@@ -99,6 +118,9 @@ def preprocess_text(text: str) -> str:
         if tok not in INDONESIAN_STOPWORDS
         and tok not in STOPWORD_TEMPLATE
         and not tok.startswith("dosen_")  # placeholder anonimisasi
+        # E-18: token hasil SLANG_MAP untuk nama unit (biro_keuangan_bak,
+        # penjaminan_mutu_bpm, biro_it_bti) adalah label biro, bukan isi keluhan.
+        and not _NAMA_BIRO_RE.search(tok)
         and len(tok) > 2
     ]
     return " ".join(filtered_tokens)
@@ -261,15 +283,13 @@ def run_topic_modeling(n_topics: int = 7) -> Dict[str, Any]:
     cluster_labels = kmeans.fit_predict(lsa_matrix)
 
     # Nama-nama Klaster Tema Temuan Saintifik
-    TOPIC_TITLES = {
-        0: "Fasilitas Fisik, Aset Kampus & Kenyamanan Belajar (BSP)",
-        1: "Administrasi Akademik, Pengisian KRS & Jadwal Kuliah (BAP)",
-        2: "Infrastruktur IT, Server Portal SIA & Jaringan WiFi (BTI)",
-        3: "Keuangan Mahasiswa, Sinkronisasi UKT & Virtual Account (BAK)",
-        4: "Audit Mutu Pembelajaran, Kinerja & Etika Pengajaran Dosen (BPM)",
-        5: "Kegiatan Ormawa, Dana Organisasi & Prestasi Kemahasiswaan (BIMA)",
-        6: "Kekerasan Seksual, Perundungan & Perlindungan Mahasiswa (PPKS)",
-    }
+        # E-18 (audit): judul topik TIDAK LAGI di-hardcode per indeks. Pemetaan lama
+    # "topik 0 = BSP" salah begitu jumlah/urutan klaster berubah — audit menemukan
+    # topik berjudul "Infrastruktur IT" padahal isinya kata kunci PPKS/mutu.
+    # Judul kini DITURUNKAN dari kata kunci + biro dominan klaster itu sendiri.
+    def _judul_dari_klaster(kata_kunci: list[str], biro: str) -> str:
+        inti = ", ".join(k for k in kata_kunci[:3] if k) or "tanpa kata kunci dominan"
+        return f"[{biro}] {inti}"
 
     topics_extracted = []
     for topic_idx in range(n_topics):
@@ -293,7 +313,7 @@ def run_topic_modeling(n_topics: int = 7) -> Dict[str, Any]:
 
         topics_extracted.append({
             "topic_id": topic_idx + 1,
-            "title": TOPIC_TITLES.get(topic_idx, f"Klaster Topik {topic_idx + 1}"),
+            "title": _judul_dari_klaster(dominant_keywords, dominant_biro),
             "dominant_biro": dominant_biro,
             "sample_count": cluster_size,
             "sample_percentage": round((cluster_size / total_docs) * 100, 2),
@@ -308,7 +328,8 @@ def run_topic_modeling(n_topics: int = 7) -> Dict[str, Any]:
         "children": [
             {
                 "id": f"topic_{t['topic_id']}",
-                "name": f"[{t['dominant_biro']}] {t['title'].split('(')[0].strip()}",
+                # E-18: judul sudah memuat prefix biro -> jangan dobel
+                "name": t['title'] if t['title'].startswith('[') else f"[{t['dominant_biro']}] {t['title']}",
                 "metrics": {
                     "volume": t["sample_count"],
                     "share": f"{t['sample_percentage']}%",
