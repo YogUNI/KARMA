@@ -291,16 +291,40 @@ class ChatService:
         history: List[ChatMessage],
         max_history: int = 6
     ) -> str:
-        """Menyusun buffer riwayat percakapan dengan teknik Sliding Window."""
+        """Menyusun buffer riwayat percakapan (sliding window) yang SUDAH disamarkan.
+
+        E-27: sebelumnya `history` diteruskan apa adanya ke LLM, sehingga nama/NIM
+        yang dikirim mahasiswa pada pesan sebelumnya bocor ke penyedia pihak ketiga.
+        Sekarang setiap entri disamarkan, dibatasi 6 entri / 4.000 karakter, dan
+        entri yang memuat indikasi prompt injection dibuang.
+        """
+        MAX_HISTORY_CHARS = 4000
         recent_history = history[-max_history:] if len(history) > max_history else history
 
         parts = []
         if recent_history:
-            parts.append("RIWAYAT PERCAKAPAN SEBELUMNYA:")
-            for msg in recent_history:
-                sender = "Mahasiswa" if msg.role == "user" else "KARMA Assistant"
-                parts.append(f"{sender}: {msg.content}")
-            parts.append("──────────────────────────────────")
+            aman = []
+            total = 0
+            for msg in reversed(recent_history):  # ambil dari yang terbaru
+                masked = mask_complaint(msg.content).text_masked
+                injected, _ = detect_prompt_injection(masked)
+                if injected:
+                    logger.warning(
+                        "Riwayat chat memuat indikasi prompt injection; entri dibuang dari konteks."
+                    )
+                    continue
+                if total + len(masked) > MAX_HISTORY_CHARS:
+                    break
+                aman.append((msg.role, masked))
+                total += len(masked)
+
+            aman.reverse()
+            if aman:
+                parts.append("RIWAYAT PERCAKAPAN SEBELUMNYA:")
+                for role, content in aman:
+                    sender = "Mahasiswa" if role == "user" else "KARMA Assistant"
+                    parts.append(f"{sender}: {content}")
+                parts.append("──────────────────────────────────")
 
         parts.append(f"PESAN BARU MAHASISWA:\n{current_message}")
         parts.append(

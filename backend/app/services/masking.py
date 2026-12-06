@@ -46,6 +46,8 @@ def mask_complaint(text: str) -> MaskResult:
         "url": 0,
         "dosen": 0,
         "nama": 0,
+        "nik": 0,
+        "rekening": 0,
     }
 
     # -------------------------------------------------------------
@@ -120,17 +122,96 @@ def mask_complaint(text: str) -> MaskResult:
     # 4. Pengenalan Diri Nama Mahasiswa
     # Pola: "Nama saya <Nama>", "nama saya <Nama>", "a.n. <Nama>", "nama ku <Nama>"
     # -------------------------------------------------------------
-    nama_pattern = re.compile(
-        r"\b((?:[Nn]ama saya|[Aa]ku|[Nn]ama ku|a\.n\.)\s+)([A-Z][a-z]+(?:\s+[A-Z][a-z]+){0,2})\b"
+    # E-27: audit menemukan "saya Budi Santoso" dan "nama: budi santoso" lolos
+    # karena pola lama hanya menerima "nama saya".
+    # Dua pola dipisah supaya KATA KERJA tidak ikut tersensor:
+    #   - label eksplisit ("nama:", "a.n.") boleh nama huruf kecil
+    #   - pemicu "saya/aku" hanya menyensor kata berhuruf kapital (nama diri)
+    NAMA_KAPITAL = r"[A-Z][a-zA-Z']+(?:\s+[A-Z][a-zA-Z']+){0,2}"
+
+    # Pemisah dipisah dari label agar "Nama saya X" tidak berubah jadi "Nama saya: X".
+    label_pattern = re.compile(
+        r"\b(nama(?:\s+saya)?|namaku|a\.?n\.?)(\s*[:=]?\s+)([a-z][a-z']+(?:\s+[a-z][a-z']+){0,2})\b",
+        re.IGNORECASE,
     )
-    def replace_nama(match):
-        prefix = match.group(1)
-        name = match.group(2)
+
+    def replace_label(match):
+        prefix, pemisah, name = match.group(1), match.group(2), match.group(3)
         mapping[name] = "[NAMA]"
         stats["nama"] += 1
-        return f"{prefix}[NAMA]"
+        return f"{prefix}{pemisah}[NAMA]"
 
-    result = nama_pattern.sub(replace_nama, result)
+    result = label_pattern.sub(replace_label, result)
+
+    self_intro_pattern = re.compile(r"\b(saya|aku)\s+(" + NAMA_KAPITAL + r")")
+    KATA_BUKAN_NAMA = {
+        "KRS", "UKT", "SPP", "SIA", "UMB", "NIM", "IPK", "IPS", "SKS", "AC", "WC", "RP",
+    }
+
+    def replace_self_intro(match):
+        prefix, name = match.group(1), match.group(2)
+        # "saya Rp 12.500.000" / "saya UKT" bukan nama diri.
+        if name.split()[0].upper() in KATA_BUKAN_NAMA:
+            return match.group(0)
+        if not any(c.islower() for c in name):
+            return match.group(0)
+        mapping[name] = "[NAMA]"
+        stats["nama"] += 1
+        return f"{prefix} [NAMA]"
+
+    result = self_intro_pattern.sub(replace_self_intro, result)
+
+    # Sapaan + nama (pak/bu/kak/mas/mbak/bang). Nama bisa huruf kecil
+    # ("pak ahmad"), tetapi kata umum seperti "tolong" tidak boleh ikut tersensor.
+    # Honorific peka huruf besar-kecil; kata kedua hanya ikut bila berhuruf kapital
+    # (agar "pak ahmad tolong bantu" tidak menelan kata "tolong").
+    sapaan_pattern = re.compile(
+        r"\b(?i:(pak|bu|ibu|bapak|kak|mas|mbak|bang))\s+(?i:([a-zA-Z][a-z']+))(?:\s+(?-i:([A-Z][a-z']+)))?"
+    )
+    SAPAAN_BUKAN_NAMA = {
+        "tolong", "bantu", "mohon", "admin", "min", "dosen", "kampus", "mau", "yang",
+        "saya", "kami", "bisa", "ada", "untuk", "dengan", "di", "ke", "dari", "itu",
+    }
+
+    def replace_sapaan(match):
+        sapaan, nama1, nama2 = match.group(1).lower(), match.group(2), match.group(3)
+        if nama1.lower() in SAPAAN_BUKAN_NAMA:
+            return match.group(0)
+        khusus = f" {nama2}" if nama2 else ""
+        mapping[f"{nama1}{khusus}"] = "[NAMA]"
+        stats["nama"] += 1
+        return f"{sapaan} [NAMA]"
+
+    result = sapaan_pattern.sub(replace_sapaan, result)
+
+    # -------------------------------------------------------------
+    # 4b. NIK (16 digit) dan nomor rekening (E-27)
+    # Wajib SEBELUM pola NIM generik agar NIK tidak salah menjadi [NIM].
+    # -------------------------------------------------------------
+    nik_pattern = re.compile(r"\b(?:NIK|nik)\s*[:=]?\s*([0-9]{16})\b|\b([0-9]{16})\b")
+
+    def replace_nik(match):
+        value = match.group(1) or match.group(2)
+        mapping[value] = "[NIK]"
+        stats["nik"] += 1
+        return "[NIK]"
+
+    result = nik_pattern.sub(replace_nik, result)
+
+    rekening_pattern = re.compile(
+        r"\b(?:no\.?\s*rek(?:ening)?|rekening|norek|account)\s*[:=]?\s*([0-9][0-9\s\-]{7,18}[0-9])\b",
+        re.IGNORECASE,
+    )
+
+    def replace_rekening(match):
+        value = match.group(1)
+        if len(re.sub(r"\D", "", value)) < 8:
+            return match.group(0)
+        mapping[value] = "[REKENING]"
+        stats["rekening"] += 1
+        return match.group(0).replace(value, "[REKENING]")
+
+    result = rekening_pattern.sub(replace_rekening, result)
 
     # -------------------------------------------------------------
     # 5. NIM / NPM (Nomor Induk Mahasiswa)
