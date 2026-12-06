@@ -5,6 +5,7 @@ from app.schemas.health import (
     LocalModelStatus,
     MaintenanceStatusResponse,
     MaintenanceUpdateRequest,
+    SecurityConfigStatus,
 )
 from app.core.config import settings
 from app.api.deps import get_current_admin
@@ -36,11 +37,21 @@ def get_health():
     """
     Endpoint pemantauan kesehatan layanan backend KARMA (FR / DevOps).
     """
+    # E-28: kunci kontak wajib untuk fitur kontak pengadu. Bila kosong kita
+    # laporkan "degraded" — jangan pura-pura sehat.
+    kunci_kontak_ada = bool((settings.CONTACT_ENCRYPTION_KEY or "").strip())
     return HealthResponse(
-        status="ok",
+        status="ok" if kunci_kontak_ada else "degraded",
         version=settings.VERSION,
         environment=settings.ENVIRONMENT,
         models=LocalModelStatus(**get_local_model_status()),
+        security=SecurityConfigStatus(
+            jwt_secret_configured=bool((settings.JWT_SECRET or "").strip()),
+            jwt_secret_rotated_from_default=(
+                (settings.JWT_SECRET or "").strip() not in settings.KUNCI_TERLARANG
+            ),
+            contact_encryption_configured=kunci_kontak_ada,
+        ),
     )
 
 

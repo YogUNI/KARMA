@@ -15,12 +15,27 @@ class LocalModelStatus(BaseModel):
     baseline_load_attempted: bool = Field(default=False, description="Pemuatan baseline pernah dicoba")
 
 
+class SecurityConfigStatus(BaseModel):
+    """E-28: status kelengkapan kunci rahasia — hanya boolean, TIDAK pernah nilainya."""
+
+    jwt_secret_configured: bool = Field(default=False, description="JWT_SECRET terisi dari environment")
+    jwt_secret_rotated_from_default: bool = Field(
+        default=False, description="JWT_SECRET bukan nilai default yang pernah bocor di repo"
+    )
+    contact_encryption_configured: bool = Field(
+        default=False, description="CONTACT_ENCRYPTION_KEY terisi (wajib untuk menyimpan kontak pengadu)"
+    )
+
+
 class HealthResponse(BaseModel):
     status: str = Field(default="ok", description="Status operasional layanan API")
     version: str = Field(default="1.0.0", description="Versi build API")
     environment: str = Field(default="development", description="Lingkungan runtime")
     models: Optional[LocalModelStatus] = Field(
         default=None, description="Status ketersediaan model NLP lokal (E-01)"
+    )
+    security: Optional[SecurityConfigStatus] = Field(
+        default=None, description="Kelengkapan konfigurasi rahasia (E-28), tanpa membocorkan nilai"
     )
 
 

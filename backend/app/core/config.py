@@ -1,6 +1,7 @@
 from pydantic import field_validator
+from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
-from typing import List
+from typing import ClassVar, List
 
 
 class Settings(BaseSettings):
@@ -40,7 +41,10 @@ class Settings(BaseSettings):
     DATABASE_URL: str = "postgresql+psycopg://karma_user:karma_pass@localhost:5432/karma"
 
     # JWT Settings
-    JWT_SECRET: str = "supersecret_karma_key_for_development_only_change_in_production"
+    # E-28: TIDAK ADA default di kode. Nilai wajib dari environment (.env / secrets).
+    # Tanpa nilai, aplikasi menolak start (fail-fast) agar token tidak pernah
+    # ditandatangani dengan kunci yang tertulis di repo publik.
+    JWT_SECRET: str
     JWT_ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
 
@@ -90,7 +94,63 @@ class Settings(BaseSettings):
     DUP_THRESHOLD_LOW: float = 0.65
 
     # Contact Privacy Encryption (docs/14 T-67 & docs/10 §2)
-    CONTACT_ENCRYPTION_KEY: str | None = "x3iJKnEM5QmhrBc7NUb7n3FthQGf8aDSYEH0lEWD5i4="
+    # E-28: kunci Fernet juga tanpa default. Bila kosong, penyimpanan kontak
+    # menolak (RuntimeError) dan /health melaporkan status degraded.
+    CONTACT_ENCRYPTION_KEY: str | None = None
+
+    # E-28: kunci yang pernah bocor di riwayat repo / placeholder tidak boleh dipakai.
+    KUNCI_TERLARANG: ClassVar[set[str]] = {
+        "supersecret_karma_key_for_development_only_change_in_production",
+        "x3iJKnEM5QmhrBc7NUb7n3FthQGf8aDSYEH0lEWD5i4=",
+        "changeme",
+        "secret",
+        "rahasia",
+    }
+
+    @field_validator("JWT_SECRET")
+    @classmethod
+    def _validasi_jwt_secret(cls, v: str) -> str:
+        v = (v or "").strip()
+        if not v:
+            raise ValueError(
+                "JWT_SECRET kosong. Isi JWT_SECRET di .env (minimal 32 karakter acak, "
+                "contoh: python -c \"import secrets;print(secrets.token_urlsafe(48))\")."
+            )
+        if v in cls.KUNCI_TERLARANG:
+            raise ValueError(
+                "JWT_SECRET memakai nilai default yang pernah bocor di repo. "
+                "Ganti dengan kunci acak baru sebelum menjalankan aplikasi."
+            )
+        if len(v) < 32:
+            raise ValueError("JWT_SECRET terlalu pendek (minimal 32 karakter).")
+        return v
+
+    @field_validator("CONTACT_ENCRYPTION_KEY")
+    @classmethod
+    def _validasi_kunci_kontak(cls, v: str | None) -> str | None:
+        if v is None:
+            return None
+        v = v.strip()
+        if not v:
+            return None
+        if v in cls.KUNCI_TERLARANG:
+            raise ValueError(
+                "CONTACT_ENCRYPTION_KEY memakai nilai default yang pernah bocor di repo. "
+                "Buat kunci baru: python -c \"from cryptography.fernet import Fernet;"
+                "print(Fernet.generate_key().decode())\""
+            )
+        return v
+
+    @model_validator(mode="after")
+    def _validasi_production(self):
+        """Di production seluruh kunci wajib ada (fail-fast, bukan diam-diam lemah)."""
+        if self.ENVIRONMENT.lower() in {"production", "prod", "staging"}:
+            if not self.CONTACT_ENCRYPTION_KEY:
+                raise ValueError(
+                    "ENVIRONMENT=production membutuhkan CONTACT_ENCRYPTION_KEY "
+                    "agar kontak pengadu dapat dienkripsi."
+                )
+        return self
 
     model_config = SettingsConfigDict(
         env_file=".env",
