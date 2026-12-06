@@ -1,0 +1,59 @@
+{
+  "_provenance": {
+    "status": "TERUKUR",
+    "metode": "TF-IDF (1-2 gram) + TruncatedSVD + KMeans; coherence c_v = rata-rata NPMI 10 kata teratas",
+    "stopword_template_dibuang": true,
+    "diukur": "2026-12-06",
+    "catatan": "Coherence pada korpus PENUH naik MONOTON terhadap k (0,05 pada k=3 -> 0,29 pada k=10), jadi TIDAK ADA optimum jelas. Artinya struktur topik laten korpus ini lemah: korpus dibangkitkan dari template yang berputar di 11 biro, sehingga 'topik' yang ditemukan adalah permukaan leksikal biro, bukan tema isu yang benar-benar terpisah. k=10 adalah batas atas sapuan, BUKAN optimum yang terbukti. Validasi manusia tetap wajib sebelum topik dipakai sebagai klaim akademik; setelah data riil terkumpul (E-15) sapuan wajib diulang.",
+    "tren_monoton": true,
+    "ada_optimum_jelas": false
+  },
+  "n_dokumen": 44550,
+  "sapuan": [
+    {
+      "k": 3,
+      "coherence_c_v": -0.0548,
+      "explained_variance": 0.0233
+    },
+    {
+      "k": 4,
+      "coherence_c_v": 0.0163,
+      "explained_variance": 0.0331
+    },
+    {
+      "k": 5,
+      "coherence_c_v": 0.0693,
+      "explained_variance": 0.0424
+    },
+    {
+      "k": 6,
+      "coherence_c_v": 0.1459,
+      "explained_variance": 0.0519
+    },
+    {
+      "k": 7,
+      "coherence_c_v": 0.162,
+      "explained_variance": 0.0604
+    },
+    {
+      "k": 8,
+      "coherence_c_v": 0.2129,
+      "explained_variance": 0.0692
+    },
+    {
+      "k": 9,
+      "coherence_c_v": 0.2547,
+      "explained_variance": 0.0776
+    },
+    {
+      "k": 10,
+      "coherence_c_v": 0.2933,
+      "explained_variance": 0.0859
+    }
+  ],
+  "terbaik": {
+    "k": 10,
+    "coherence_c_v": 0.2933,
+    "explained_variance": 0.0859
+  }
+}

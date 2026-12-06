@@ -1,0 +1,163 @@
+{
+  "_provenance": {
+    "status": "TERUKUR",
+    "diukur": "2026-12-06",
+    "n_pertanyaan": 12,
+    "n_potongan_sop": 135,
+    "catatan": "Faithfulness diukur pada pipeline 'kutip dari SOP' (tanpa LLM), jadi ini batas atas teoretis. Faithfulness LLM sungguhan wajib diukur terpisah dengan jawaban model (tidak dilakukan di tes — aturan wajib 10)."
+  },
+  "hit_at_k": {
+    "hit@1": 0.9167,
+    "hit@3": 0.9167,
+    "hit@5": 0.9167
+  },
+  "mrr": 0.9167,
+  "faithfulness_proxy": 1.0,
+  "grounding_rate": 1.0,
+  "detail": [
+    {
+      "pertanyaan": "AC di ruang kelas mati dan lift menara macet",
+      "biro_harapan": "BSP",
+      "biro_teratas": [
+        "BSP",
+        "BSP",
+        "BTI",
+        "ULT",
+        "BTI"
+      ],
+      "rank_benar": 1
+    },
+    {
+      "pertanyaan": "KRS bentrok di portal SIA dan kuota kelas penuh",
+      "biro_harapan": "BAP",
+      "biro_teratas": [
+        "BAP",
+        "BAP",
+        "BAP",
+        "BAK",
+        "BTI"
+      ],
+      "rank_benar": 1
+    },
+    {
+      "pertanyaan": "butuh surat aktif kuliah cap basah untuk magang",
+      "biro_harapan": "BAP",
+      "biro_teratas": [
+        "ULT",
+        "ULT",
+        "ULT",
+        "BAK",
+        "DITMAWA"
+      ],
+      "rank_benar": null
+    },
+    {
+      "pertanyaan": "dosen tidak pernah masuk mengajar dan EDOM",
+      "biro_harapan": "BPM",
+      "biro_teratas": [
+        "BPM",
+        "BPM",
+        "BPM",
+        "BPM",
+        "BPM"
+      ],
+      "rank_benar": 1
+    },
+    {
+      "pertanyaan": "wifi kampus lemot dan lupa password akun SIA",
+      "biro_harapan": "BTI",
+      "biro_teratas": [
+        "BTI",
+        "BAK",
+        "BTI",
+        "BTI",
+        "HUMAS"
+      ],
+      "rank_benar": 1
+    },
+    {
+      "pertanyaan": "dispensasi cicilan pembayaran SPP UKT",
+      "biro_harapan": "BAK",
+      "biro_teratas": [
+        "BAK",
+        "BAK",
+        "BAK",
+        "BAK",
+        "BAK"
+      ],
+      "rank_benar": 1
+    },
+    {
+      "pertanyaan": "pengajuan proposal dana kegiatan UKM",
+      "biro_harapan": "DITMAWA",
+      "biro_teratas": [
+        "DITMAWA",
+        "ULT",
+        "DITMAWA",
+        "DITMAWA",
+        "DITMAWA"
+      ],
+      "rank_benar": 1
+    },
+    {
+      "pertanyaan": "helpdesk osticket dan permintaan informasi publik",
+      "biro_harapan": "HUMAS",
+      "biro_teratas": [
+        "HUMAS",
+        "BTI",
+        "HUMAS",
+        "HUMAS",
+        "PERPUS"
+      ],
+      "rank_benar": 1
+    },
+    {
+      "pertanyaan": "cek turnitin skripsi dan surat bebas perpustakaan",
+      "biro_harapan": "PERPUS",
+      "biro_teratas": [
+        "PERPUS",
+        "PERPUS",
+        "PERPUS",
+        "BAP",
+        "PERPUS"
+      ],
+      "rank_benar": 1
+    },
+    {
+      "pertanyaan": "layanan konseling psikologis dan bimbingan karir",
+      "biro_harapan": "BKP",
+      "biro_teratas": [
+        "BKP",
+        "BKP",
+        "BKP",
+        "BKP",
+        "BKP"
+      ],
+      "rank_benar": 1
+    },
+    {
+      "pertanyaan": "pelaporan kasus pelecehan dan perlindungan korban",
+      "biro_harapan": "PPKS",
+      "biro_teratas": [
+        "PPKS",
+        "PPKS",
+        "PPKS",
+        "PPKS",
+        "PPKS"
+      ],
+      "rank_benar": 1
+    },
+    {
+      "pertanyaan": "layanan administrasi terpadu dan legalisir ijazah",
+      "biro_harapan": "ULT",
+      "biro_teratas": [
+        "ULT",
+        "ULT",
+        "BAK",
+        "ULT",
+        "ULT"
+      ],
+      "rank_benar": 1
+    }
+  ]
+}

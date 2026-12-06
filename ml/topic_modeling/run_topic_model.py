@@ -16,7 +16,7 @@ import re
 import glob
 import json
 import logging
-from typing import Dict, List, Any
+from typing import Dict, Any
 
 import pandas as pd
 import numpy as np
@@ -43,6 +43,15 @@ INDONESIAN_STOPWORDS = {
     "banyak", "kurang", "sedikit", "mau", "akan", "pengen", "bisa", "kenapa", "gimana", "bagaimana",
     "seperti", "kayak", "kek", "gini", "gitu", "padahal", "pdhl", "mana", "mana2", "bahkan", "hal",
     "soal", "terkait", "mengenai", "tentang", "mo", "udh", "dlm", "dalam", "atas", "bawah", "luar"
+}
+
+# E-18: stopword ARTEFAK TEMPLATE. Kata-kata ini muncul karena korpus dibangkitkan
+# dari template (nama biro, penanda placeholder), bukan karena isi keluhan. Tanpa
+# dibuang, topic modeling hanya akan menemukan kembali nama biro.
+STOPWORD_TEMPLATE = {
+    "umb", "universitas", "mercubuana", "mercubuan", "kampus", "satgas", "ppks",
+    "satgas_ppks", "tlg", "tolong", "nim", "nama", "email", "nomor_hp", "dosen",
+    "biro", "unit", "layanan", "mahasiswa", "karma", "sistem", "portal",
 }
 
 # Kamus normalisasi slang kampus ringkas
@@ -84,8 +93,122 @@ def preprocess_text(text: str) -> str:
     text = re.sub(r"[^\w\s]", " ", text)
     tokens = text.split()
     normalized_tokens = [SLANG_MAP.get(tok, tok) for tok in tokens]
-    filtered_tokens = [tok for tok in normalized_tokens if tok not in INDONESIAN_STOPWORDS and len(tok) > 2]
+    filtered_tokens = [
+        tok
+        for tok in normalized_tokens
+        if tok not in INDONESIAN_STOPWORDS
+        and tok not in STOPWORD_TEMPLATE
+        and not tok.startswith("dosen_")  # placeholder anonimisasi
+        and len(tok) > 2
+    ]
     return " ".join(filtered_tokens)
+
+
+def load_corpus_tokens(sample: int | None = None) -> list[list[str]]:
+    """Muat korpus biro -> daftar token yang sudah diproses (siap untuk coherence).
+
+    `sample` membatasi jumlah dokumen agar sapuan cepat saat pengembangan,
+    tetapi hasil resmi harus memakai seluruh korpus (sample=None).
+    """
+    import glob as _glob
+
+    import pandas as _pd
+
+    files = sorted(_glob.glob(os.path.join(DATA_DIR, "dataset_*_*.csv")))
+    if not files:
+        raise FileNotFoundError(f"Dataset biro tidak ditemukan di {DATA_DIR}")
+
+    docs: list[list[str]] = []
+    for f in files:
+        df = _pd.read_csv(f, usecols=["text_masked"])
+        for text in df["text_masked"]:
+            docs.append(_tokenize_doc(str(text)))
+            if sample and len(docs) >= sample:
+                return docs
+    return docs
+
+
+def _tokenize_doc(text: str) -> list[str]:
+    """Token dokumen yang SUDAH diproses (untuk coherence)."""
+    return [t for t in preprocess_text(text).split() if t]
+
+
+def coherence_c_v(top_words_per_topic: list[list[str]], docs_tokens: list[list[str]], window: int = 10) -> float:
+    """Coherence c_v sederhana (tanpa gensim): NPMI rata-rata per pasangan kata.
+
+    Untuk setiap topik, ambil semua pasangan kata teratas; hitung NPMI
+    (normalized pointwise mutual information) berdasarkan co-occurrence dalam
+    jendela `window` kata. Rata-ratakan. Rentang [-1, 1], makin tinggi makin
+    koheren — ini ukuran yang bisa dibandingkan antar nilai k, bukan klaim absolut.
+    """
+    from collections import Counter
+    from math import log
+
+    if not top_words_per_topic or not docs_tokens:
+        return 0.0
+
+    # Co-occurrence dalam jendela
+    pair_counts: Counter = Counter()
+    word_counts: Counter = Counter()
+    for tokens in docs_tokens:
+        for i, tok in enumerate(tokens):
+            word_counts[tok] += 1
+            for j in range(i + 1, min(i + window, len(tokens))):
+                pair = tuple(sorted((tok, tokens[j])))
+                if pair[0] != pair[1]:
+                    pair_counts[pair] += 1
+
+    n_docs = len(docs_tokens)
+    skor_topik = []
+    for words in top_words_per_topic:
+        pairs = []
+        for i in range(len(words)):
+            for j in range(i + 1, len(words)):
+                a, b = words[i], words[j]
+                pair = tuple(sorted((a, b)))
+                co = pair_counts.get(pair, 0) + 1  # +1 smoothing
+                pa = word_counts.get(a, 0) + 1
+                pb = word_counts.get(b, 0) + 1
+                pmi = log((co / n_docs) / ((pa / n_docs) * (pb / n_docs)))
+                npmi = pmi / (-log(co / n_docs)) if co / n_docs < 1 else 0.0
+                pairs.append(max(-1.0, min(1.0, npmi)))
+        if pairs:
+            skor_topik.append(sum(pairs) / len(pairs))
+    return round(sum(skor_topik) / len(skor_topik), 4) if skor_topik else 0.0
+
+
+def pilih_jumlah_topik(docs_tokens: list[list[str]], kandidat: list[int]) -> dict:
+    """Pilih k = jumlah topik dengan coherence c_v tertinggi (terukur, bukan tebakan)."""
+    from sklearn.cluster import KMeans
+    from sklearn.decomposition import TruncatedSVD
+    from sklearn.feature_extraction.text import TfidfVectorizer
+
+    hasil = []
+    for k in kandidat:
+        vec = TfidfVectorizer(ngram_range=(1, 2), max_df=0.85, min_df=5, max_features=2500)
+        X = vec.fit_transform([" ".join(t) for t in docs_tokens])
+        if X.shape[1] <= k:
+            continue
+        svd = TruncatedSVD(n_components=k, random_state=42)
+        Z = svd.fit_transform(X)
+        km = KMeans(n_clusters=k, random_state=42, n_init=10).fit(Z)
+        names = vec.get_feature_names_out()
+        top_words = []
+        for c in range(k):
+            # centroid tiap klaster di ruang LSA (bukan memakai components_)
+            mask = km.labels_ == c
+            if mask.any():
+                centroid = Z[mask].mean(axis=0)
+            else:
+                centroid = svd.components_[0]
+            # proyeksikan centroid kembali ke ruang fitur TF-IDF
+            in_feature_space = svd.inverse_transform(centroid.reshape(1, -1))[0]
+            idx = in_feature_space.argsort()[::-1][:10]
+            top_words.append([names[i] for i in idx])
+        cv = coherence_c_v(top_words, docs_tokens)
+        hasil.append({"k": k, "coherence_c_v": cv, "explained_variance": round(float(svd.explained_variance_ratio_.sum()), 4)})
+    terbaik = max(hasil, key=lambda r: r["coherence_c_v"]) if hasil else {"k": 7, "coherence_c_v": 0.0}
+    return {"sapuan": hasil, "terbaik": terbaik}
 
 
 def run_topic_modeling(n_topics: int = 7) -> Dict[str, Any]:
