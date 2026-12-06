@@ -39,6 +39,7 @@ from ml.research.m1_baseline import (  # noqa: E402
     CALIBRATION_METHOD,
     GRID_C,
     GRID_CLASS_WEIGHT,
+    GRID_NGRAM,
     NGRAM_RANGE,
     KonfigM1,
     ModelM1,
@@ -87,6 +88,10 @@ def _frame_mini(n_per_kelas: int = 12) -> pd.DataFrame:
 def test_grid_sesuai_proposal():
     assert tuple(GRID_C) == (0.1, 1.0, 10.0), f"Grid C harus {{0.1,1,10}}, dapat {GRID_C}"
     assert set(GRID_CLASS_WEIGHT) == {None, "balanced"}, f"Grid class_weight salah: {GRID_CLASS_WEIGHT}"
+    # Tabel 4.5: M1 membandingkan word n-gram (1,1) DAN (1,2)
+    assert set(GRID_NGRAM) == {(1, 1), (1, 2)}, f"Grid ngram harus {{(1,1),(1,2)}}, dapat {GRID_NGRAM}"
+    total = len(GRID_NGRAM) * len(GRID_C) * len(GRID_CLASS_WEIGHT)
+    assert total == 12, f"Total kombinasi harus 12, dapat {total}"
 
 
 def test_ngram_range_word_1_2():
@@ -146,11 +151,13 @@ def test_pemilihan_tidak_memakai_test_set():
 def test_sapu_grid_mengembalikan_seluruh_grid():
     teks, label = _dataset_mini(n_per_kelas=10)
     hasil = sapu_grid(teks, label)
-    jumlah_diharapkan = len(GRID_C) * len(GRID_CLASS_WEIGHT)
+    jumlah_diharapkan = len(GRID_NGRAM) * len(GRID_C) * len(GRID_CLASS_WEIGHT)
     assert len(hasil) == jumlah_diharapkan, f"Harus {jumlah_diharapkan} kombinasi, dapat {len(hasil)}"
 
     kunci = {h.konfig.kunci() for h in hasil}
     assert len(kunci) == jumlah_diharapkan, "Ada kombinasi duplikat/hilang"
+    ngram_terpakai = {h.konfig.ngram_range for h in hasil}
+    assert ngram_terpakai == {(1, 1), (1, 2)}, f"ngram tidak tersapu: {ngram_terpakai}"
     for h in hasil:
         assert 0.0 <= h.cv_macro_f1_mean <= 1.0
         assert h.cv_macro_f1_std >= 0.0
@@ -282,10 +289,11 @@ def test_runner_m1_end_to_end_dengan_data_mini(tmp_path):
     data = json.loads(laporan_path.read_text(encoding="utf-8"))
 
     assert data["_provenance"]["status"] == "TAHAP1_M1_GRID"
-    assert len(data["semua_konfigurasi"]) == 6
+    assert len(data["semua_konfigurasi"]) == 12
     assert data["terpilih"]["konfig"]["C"] in list(GRID_C)
     assert data["grid"]["calibration"] == "sigmoid"
-    assert data["grid"]["ngram_range"] == [1, 2]
+    assert data["grid"]["ngram_range"] == [[1, 1], [1, 2]]
+    assert data["grid"]["total_kombinasi"] == 12
     assert "template_generated" in data["_provenance"]["sumber_data"]["profil_train"]
     # jujur: catatan wajib menyatakan data sintetis
     assert "SINTETIS" in data["_provenance"]["catatan"].upper()
@@ -301,6 +309,59 @@ def test_kalibrasi_adaptif_untuk_dataset_kecil():
     model = ModelM1(KonfigM1(C=1.0, class_weight=None)).fit(teks, label)
     assert model.n_fold_kalibrasi == 3
     assert model._clf.method == "sigmoid"
+
+
+def test_default_runner_memakai_split_grouped():
+    from ml.research import run_m1
+
+    assert run_m1.TRAIN_CSV.parent.name == "grouped", (
+        "Default runner M1 harus data/splits/grouped/ (revisi review)"
+    )
+    assert run_m1.VAL_CSV.parent.name == "grouped"
+
+
+def test_groups_memakai_kolom_family(tmp_path):
+    """Bila kolom family ada, grup dikirim ke CV (StratifiedGroupKFold)."""
+    from ml.research.run_m1 import grup_dari
+
+    df = pd.DataFrame({"family": ["f1", "f1", "f2"], "text_masked": ["a", "b", "c"]})
+    assert grup_dari(df) == ["f1", "f1", "f2"]
+    assert grup_dari(pd.DataFrame({"text_masked": ["a"]})) is None
+
+
+def test_cv_groups_tidak_membelah_keluarga():
+    """StratifiedGroupKFold: satu family tidak pernah muncul di 2 fold."""
+    from sklearn.model_selection import StratifiedGroupKFold
+
+    teks, label, groups = [], [], []
+    for k in TAKSONOMI[:3]:
+        for fam in range(6):
+            for i in range(3):
+                teks.append(f"{k} teks {fam}-{i}")
+                label.append(k)
+                groups.append(f"fam-{k}-{fam}")
+
+    sgkf = StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=42)
+    for idx_latih, idx_uji in sgkf.split(teks, label, groups):
+        grup_latih = {groups[i] for i in idx_latih}
+        grup_uji = {groups[i] for i in idx_uji}
+        assert not (grup_latih & grup_uji), "Ada keluarga template terbelah antar fold"
+
+
+def test_sapu_grid_dengan_groups_berjalan():
+    teks, label = _dataset_mini(n_per_kelas=10)
+    groups = [f"fam-{lab}-{i % 3}" for i, lab in enumerate(label)]
+    hasil = sapu_grid(teks, label, groups=groups)
+    assert len(hasil) == 12
+    for h in hasil:
+        assert len(h.fold_scores) == 5
+        assert 0.0 <= h.cv_macro_f1_mean <= 1.0
+
+
+def test_sapu_grid_menolak_groups_panjang_salah():
+    teks, label = _dataset_mini(n_per_kelas=6)
+    with pytest.raises(ValueError, match="groups"):
+        sapu_grid(teks, label, groups=["x"])
 
 
 def test_profil_dataset_jujur():

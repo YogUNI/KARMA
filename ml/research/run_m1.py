@@ -28,14 +28,17 @@ from ml.research.common import TAKSONOMI, profil_dataset, simpan_json  # noqa: E
 from ml.research.m1_baseline import (  # noqa: E402
     GRID_C,
     GRID_CLASS_WEIGHT,
+    GRID_NGRAM,
     ModelM1,
     pilih_terbaik,
     sapu_grid,
 )
 
 ROOT = Path(__file__).resolve().parents[2]
-TRAIN_CSV = ROOT / "data" / "splits" / "train.csv"
-VAL_CSV = ROOT / "data" / "splits" / "val.csv"
+# Revisi review: default memakai split GROUPED (per keluarga template), bukan
+# split non-grouped yang membuat CV bocor pola template.
+TRAIN_CSV = ROOT / "data" / "splits" / "grouped" / "train.csv"
+VAL_CSV = ROOT / "data" / "splits" / "grouped" / "val.csv"
 
 
 def _label_path(path: Path) -> str:
@@ -67,6 +70,13 @@ def muat(path: Path, max_baris: int | None = None) -> pd.DataFrame:
     return df
 
 
+def grup_dari(df: pd.DataFrame) -> list[str] | None:
+    """Ambil kolom `family` (keluarga template) sebagai groups bila tersedia."""
+    if "family" in df.columns:
+        return df["family"].astype(str).tolist()
+    return None
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="TAHAP 1 — M1 TF-IDF + LinearSVC grid (skripsi)")
     ap.add_argument("--train", default=str(TRAIN_CSV))
@@ -78,6 +88,11 @@ def main(argv: list[str] | None = None) -> int:
         "--out-dir",
         default=None,
         help="Folder keluaran (default: experiments/results/research). Dipakai tes agar tidak mengotori repo.",
+    )
+    ap.add_argument(
+        "--tanpa-groups",
+        action="store_true",
+        help="Matikan StratifiedGroupKFold (hanya untuk pembanding; CV jadi bocor).",
     )
     args = ap.parse_args(argv)
 
@@ -91,21 +106,32 @@ def main(argv: list[str] | None = None) -> int:
     print(f"    sumber train: {profil_train}")
     print(f"    sumber val  : {profil_val}")
 
+    groups = None if args.tanpa_groups else grup_dari(df_train)
+    strategi_cv = "StratifiedGroupKFold (groups=family)" if groups else "StratifiedKFold"
+    n_keluarga = len(set(groups)) if groups else None
+    print(f"    CV: {strategi_cv}" + (f" | {n_keluarga:,} keluarga template" if n_keluarga else ""))
+
     if args.dry_run:
-        print("[dry-run] Grid yang akan disapu:")
-        for C in GRID_C:
-            for cw in GRID_CLASS_WEIGHT:
-                print(f"    C={C:g} class_weight={cw}")
+        print("[dry-run] Grid yang akan disapu (Tabel 4.5):")
+        for ng in GRID_NGRAM:
+            for C in GRID_C:
+                for cw in GRID_CLASS_WEIGHT:
+                    print(f"    ngram={ng[0]}-{ng[1]} C={C:g} class_weight={cw}")
+        total = len(GRID_NGRAM) * len(GRID_C) * len(GRID_CLASS_WEIGHT)
+        print(f"    total {total} kombinasi")
         print("    (tidak ada berkas ditulis)")
         return 0
 
-    print("[2/4] Sapu grid dengan stratified 5-fold CV DI DATA LATIH")
+    print("[2/4] Sapu grid di DATA LATIH")
     hasil = sapu_grid(
         df_train["text_masked"].astype(str).tolist(),
         df_train["target_biro"].astype(str).tolist(),
+        groups=groups,
     )
     for h in hasil:
-        print(f"    {h.konfig.kunci():38} CV macro-F1 {h.cv_macro_f1_mean:.4f} ± {h.cv_macro_f1_std:.4f}")
+        print(
+            f"    {h.konfig.kunci():44} CV macro-F1 {h.cv_macro_f1_mean:.4f} ± {h.cv_macro_f1_std:.4f}"
+        )
 
     terbaik = pilih_terbaik(hasil)
     print(f"[3/4] Terbaik via CV: {terbaik.konfig.kunci()} (macro-F1 {terbaik.cv_macro_f1_mean:.4f})")
@@ -114,6 +140,7 @@ def main(argv: list[str] | None = None) -> int:
     model = ModelM1(terbaik.konfig).fit(
         df_train["text_masked"].astype(str).tolist(),
         df_train["target_biro"].astype(str).tolist(),
+        groups=groups,
     )
     teks_val = df_val["text_masked"].astype(str).tolist()
     y_val = df_val["target_biro"].astype(str).tolist()
@@ -148,6 +175,12 @@ def main(argv: list[str] | None = None) -> int:
                 "profil_train": profil_train,
                 "profil_val": profil_val,
             },
+            "cv": {
+                "strategi": strategi_cv,
+                "groups_kolom": "family" if groups else None,
+                "n_keluarga": n_keluarga,
+                "folds": 5,
+            },
             "catatan": (
                 "Kedua split berisi data SINTETIS (source=template_generated). Skor ini adalah "
                 "performa in-distribution domain sintetis dan TIDAK BOLEH diklaim sebagai "
@@ -155,8 +188,10 @@ def main(argv: list[str] | None = None) -> int:
             ),
             "anti_kebocoran": (
                 "TF-IDF di-fit hanya pada data latih per fold; pemilihan hyperparameter memakai "
-                "CV di data latih; kalibrasi memakai out-of-fold di data latih; val hanya dipakai "
-                "melaporkan, bukan memilih; test_locked tidak dibaca."
+                "CV di data latih; bila kolom `family` tersedia CV memakai StratifiedGroupKFold "
+                "sehingga satu keluarga template tidak pernah terbelah antara fold latih dan uji; "
+                "kalibrasi memakai out-of-fold di data latih; val hanya dipakai melaporkan, bukan "
+                "memilih; test_locked tidak dibaca."
             ),
             "test_locked": (
                 "data/splits/test_locked/ TIDAK dibaca oleh skrip ini (Aturan Wajib #1). "
@@ -164,11 +199,12 @@ def main(argv: list[str] | None = None) -> int:
             ),
         },
         "grid": {
+            "ngram_range": [list(ng) for ng in GRID_NGRAM],
             "C": list(GRID_C),
             "class_weight": list(GRID_CLASS_WEIGHT),
-            "ngram_range": [1, 2],
             "calibration": "sigmoid",
             "cv_folds": 5,
+            "total_kombinasi": len(GRID_NGRAM) * len(GRID_C) * len(GRID_CLASS_WEIGHT),
         },
         "semua_konfigurasi": [h.to_dict() for h in hasil],
         "terpilih": terbaik.to_dict(),

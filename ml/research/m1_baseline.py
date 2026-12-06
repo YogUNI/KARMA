@@ -34,7 +34,9 @@ from sklearn.svm import LinearSVC
 
 GRID_C: tuple[float, ...] = (0.1, 1.0, 10.0)
 GRID_CLASS_WEIGHT: tuple[str | None, ...] = (None, "balanced")
-NGRAM_RANGE: tuple[int, int] = (1, 2)
+# Tabel 4.5 proposal: M1 membandingkan word n-gram (1,1) DAN (1,2).
+GRID_NGRAM: tuple[tuple[int, int], ...] = ((1, 1), (1, 2))
+NGRAM_RANGE: tuple[int, int] = (1, 2)  # nilai default bila tidak disapu
 CV_FOLDS = 5
 CALIBRATION_METHOD = "sigmoid"
 
@@ -120,7 +122,20 @@ def bangun_pipeline_terkalibrasi(
     )
 
 
-def _fold_splitter(y: Sequence[str]) -> StratifiedKFold:
+def _fold_splitter(
+    y: Sequence[str], groups: Sequence[str] | None = None
+):
+    """Pemilih strategi CV.
+
+    Bila `groups` diberikan (mis. kolom `family` = keluarga template), dipakai
+    `StratifiedGroupKFold` agar satu keluarga template TIDAK PERNAH terbelah
+    antara fold latih dan fold uji. Tanpa ini, CV pada korpus template bocor
+    (model menghafal pola) dan semua konfigurasi tampak sempurna (~1,00).
+    """
+    if groups is not None:
+        from sklearn.model_selection import StratifiedGroupKFold
+
+        return StratifiedGroupKFold(n_splits=CV_FOLDS, shuffle=True, random_state=42)
     return StratifiedKFold(n_splits=CV_FOLDS, shuffle=True, random_state=42)
 
 
@@ -129,9 +144,15 @@ def sapu_grid(
     label: Sequence[str],
     grid_c: Sequence[float] = GRID_C,
     grid_class_weight: Sequence[str | None] = GRID_CLASS_WEIGHT,
+    grid_ngram: Sequence[tuple[int, int]] = GRID_NGRAM,
     max_features: int | None = None,
+    groups: Sequence[str] | None = None,
 ) -> list[HasilKonfig]:
-    """Sapu SELURUH grid M1 dengan stratified k-fold CV di data latih.
+    """Sapu SELURUH grid M1 (Tabel 4.5) dengan CV di data latih.
+
+    Grid: ngram_range x C x class_weight (default 2 x 3 x 2 = 12 kombinasi).
+    Bila `groups` diberikan, CV memakai StratifiedGroupKFold (anti-bocorokan
+    keluarga template).
 
     Mengembalikan satu HasilKonfig per kombinasi, urut sesuai grid (deterministik),
     sehingga laporan bisa memuat semua kombinasi — bukan hanya pemenang.
@@ -142,18 +163,28 @@ def sapu_grid(
         raise ValueError("Panjang teks dan label harus sama.")
     if len(teks) == 0:
         raise ValueError("Data latih kosong.")
+    if groups is not None and len(groups) != len(teks):
+        raise ValueError("Panjang groups harus sama dengan jumlah sampel.")
 
-    skf = _fold_splitter(label)
+    splitter = _fold_splitter(label, groups)
+    pemisah = (
+        (lambda: splitter.split(teks, label, groups))
+        if groups is not None
+        else (lambda: splitter.split(teks, label))
+    )
     hasil: list[HasilKonfig] = []
 
-    for C in grid_c:
+    for ngram in grid_ngram:
+      for C in grid_c:
         for cw in grid_class_weight:
-            konfig = KonfigM1(C=float(C), class_weight=cw, max_features=max_features)
+            konfig = KonfigM1(
+                C=float(C), class_weight=cw, ngram_range=tuple(ngram), max_features=max_features
+            )
             mulai = time.perf_counter()
             fold_f1: list[float] = []
             fold_acc: list[float] = []
 
-            for idx_latih, idx_uji in skf.split(teks, label):
+            for idx_latih, idx_uji in pemisah():
                 X_latih = [teks[i] for i in idx_latih]
                 y_latih = [label[i] for i in idx_latih]
                 X_uji = [teks[i] for i in idx_uji]
@@ -195,6 +226,7 @@ def pilih_terbaik(hasil: Sequence[HasilKonfig]) -> HasilKonfig:
             -round(h.cv_macro_f1_mean, 6),
             -round(h.cv_accuracy_mean, 6),
             h.konfig.C,
+            h.konfig.ngram_range,  # (1,1) lebih sederhana -> diutamakan
             0 if h.konfig.class_weight is None else 1,
         ),
     )[0]
@@ -215,7 +247,9 @@ class ModelM1:
         self._clf: CalibratedClassifierCV | None = None
         self.classes_: np.ndarray | None = None
 
-    def fit(self, teks: Sequence[str], label: Sequence[str]) -> "ModelM1":
+    def fit(
+        self, teks: Sequence[str], label: Sequence[str], groups: Sequence[str] | None = None
+    ) -> "ModelM1":
         # Kalibrasi sigmoid memakai CV internal. Bila ada kelas dengan contoh
         # kurang dari CV_FOLDS, jumlah fold diturunkan (minimal 2) agar tetap
         # berjalan pada dataset kecil tanpa mengubah metode (tetap sigmoid).
@@ -224,8 +258,21 @@ class ModelM1:
         kelas_min = min(Counter(label).values()) if label else 0
         n_fold = max(2, min(CV_FOLDS, int(kelas_min))) if kelas_min >= 2 else 2
         self.n_fold_kalibrasi = n_fold
+
+        if groups is not None:
+            # Kalibrasi juga harus menghormati keluarga template.
+            from sklearn.model_selection import StratifiedGroupKFold
+
+            cv = list(
+                StratifiedGroupKFold(
+                    n_splits=n_fold, shuffle=True, random_state=self.random_state
+                ).split(list(teks), list(label), list(groups))
+            )
+        else:
+            cv = n_fold
+
         self._clf = bangun_pipeline_terkalibrasi(
-            self.konfig, cv=n_fold, random_state=self.random_state
+            self.konfig, cv=cv, random_state=self.random_state
         )
         self._clf.fit(list(teks), list(label))
         self.classes_ = np.asarray(self._clf.classes_)
