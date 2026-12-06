@@ -112,6 +112,21 @@ class ComplaintUpdateRequest(BaseModel):
     reason: Optional[str] = Field(None, max_length=500, description="Alasan perubahan (wajib, min. 5 karakter)")
 
 
+class BulkUpdateRequest(BaseModel):
+    """Aksi massal tiket (E-22). Maksimal 100 tiket per permintaan."""
+
+    ids: List[int] = Field(..., min_length=1, max_length=100, description="ID tiket (maks. 100)")
+    status: Optional[str] = Field(None, description="baru | ditinjau | diproses | selesai | ditolak")
+    priority: Optional[str] = Field(None, description="Rendah | Sedang | Tinggi")
+    reason: str = Field(..., min_length=5, max_length=500, description="Alasan wajib (audit)")
+
+
+class BulkUpdateResponse(BaseModel):
+    diubah: int
+    dilewati: int
+    alasan: str
+
+
 # --- Reply & Approval Schemas ---
 class ReplyDraftResponse(BaseModel):
     complaint_id: int

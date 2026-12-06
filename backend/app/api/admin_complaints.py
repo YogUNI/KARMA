@@ -1,6 +1,8 @@
 import logging
 from typing import Optional, List
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from datetime import datetime, timezone
+
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy import select, func, desc, asc, case
 from sqlalchemy.orm import Session, selectinload
 
@@ -20,6 +22,8 @@ from app.schemas.admin import (
     AnalysisDetailResponse,
     IssueDetailItem,
     ComplaintUpdateRequest,
+    BulkUpdateRequest,
+    BulkUpdateResponse,
     ReplyDraftResponse,
     RAGReplyResponse,
     ReplyApprovalRequest,
@@ -779,3 +783,67 @@ def approve_and_send_reply(
         final_text=payload.final_text,
     )
 
+
+# ==============================================================================
+# ALAT KERJA BIRO (E-22): ekspor CSV & aksi massal
+# ==============================================================================
+
+
+@router.get(
+    "/export.csv",
+    summary="Ekspor tiket ke CSV (teks tersamar saja)",
+    description=(
+        "Mengekspor tiket sesuai wewenang biro aktor. Hanya `text_masked` yang "
+        "disertakan; kontak pengadu tidak pernah diekspor (hanya boolean `ada_kontak`). "
+        "Nilai yang berpotensi menjadi formula Excel diberi prefiks agar tidak dieksekusi."
+    ),
+)
+def export_complaints_csv(
+    biro: Optional[str] = Query(None, description="Filter biro (super_admin)"),
+    status: Optional[str] = Query(None, description="Filter status"),
+    limit: int = Query(5000, ge=1, le=20000),
+    current_admin: Admin = Depends(get_current_admin),
+    db: Session = Depends(get_db),
+):
+    from app.services.admin_tools import ambil_tiket_untuk_ekspor, buat_csv
+
+    tiket = ambil_tiket_untuk_ekspor(db, current_admin, biro=biro, status=status, limit=limit)
+    isi = buat_csv(tiket)
+    hari = datetime.now(timezone.utc).strftime("%Y%m%d")
+    return Response(
+        content=isi,
+        media_type="text/csv; charset=utf-8",
+        headers={
+            "Content-Disposition": f'attachment; filename="karma-tiket-{hari}.csv"',
+            "X-Jumlah-Tiket": str(len(tiket)),
+        },
+    )
+
+
+@router.post(
+    "/bulk",
+    response_model=BulkUpdateResponse,
+    summary="Aksi massal ubah status/prioritas",
+    description=(
+        "Mengubah status/prioritas banyak tiket sekaligus. Alasan wajib (audit). "
+        "Maksimal 100 tiket. Tiket sensitif di luar wewenang PPKS dilewati."
+    ),
+)
+def bulk_update_complaints(
+    payload: BulkUpdateRequest,
+    current_admin: Admin = Depends(get_current_admin),
+    db: Session = Depends(get_db),
+):
+    from app.services.admin_tools import aksi_massal
+
+    hasil = aksi_massal(
+        db,
+        current_admin,
+        ids=payload.ids,
+        status=payload.status,
+        priority=payload.priority,
+        reason=payload.reason,
+    )
+    if hasil["alasan"] not in ("ok",):
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=hasil["alasan"])
+    return BulkUpdateResponse(**hasil)

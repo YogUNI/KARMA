@@ -282,6 +282,36 @@ async def create_and_process_complaint(
             f"Gagal saat proses ekstraksi embedding/cluster untuk tiket {ticket_code}: {exc}"
         )
 
+    # 7. Outbox notifikasi (E-20): ditulis SEBELUM commit agar satu transaksi,
+    #    tetapi pengiriman dilakukan worker — request tidak menunggu SMTP.
+    #    Payload HANYA metadata; teks keluhan tidak pernah ikut.
+    if bool(getattr(settings, "NOTIFICATION_ENABLED", False)):
+        try:
+            from app.db.models import NotificationOutbox
+            from app.services.notification import bangun_notifikasi, kanal
+
+            kategori = "-"
+            if analysis_res and analysis_res.issues:
+                kategori = analysis_res.issues[0].category.value
+            notif = bangun_notifikasi(complaint, kategori=kategori)
+            db.add(
+                NotificationOutbox(
+                    complaint_id=complaint.id,
+                    ticket_code=complaint.ticket_code,
+                    kanal=kanal(),
+                    payload={
+                        "ticket_code": notif.ticket_code,
+                        "biro": notif.biro,
+                        "kategori": notif.kategori,
+                        "prioritas": notif.prioritas,
+                        "sla_due_at": notif.sla_due_at.isoformat() if notif.sla_due_at else None,
+                    },
+                    status="pending",
+                )
+            )
+        except Exception as exc:  # notifikasi tidak boleh menggagalkan tiket
+            logger.warning(f"Gagal menulis outbox notifikasi tiket {ticket_code}: {exc}")
+
     db.commit()
     db.refresh(complaint)
     return complaint

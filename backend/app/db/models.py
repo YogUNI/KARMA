@@ -223,3 +223,26 @@ class AuditLog(Base):
 
     # Relasi
     admin: Mapped[Optional["Admin"]] = relationship("Admin", back_populates="audit_logs")
+
+
+class NotificationOutbox(Base):
+    """Outbox notifikasi tiket (E-20).
+
+    Ditulis di transaksi yang sama dengan pembuatan tiket, lalu dikirim worker.
+    Kolom `payload` SENGAJA hanya memuat metadata (kode tiket, biro, kategori,
+    prioritas, tenggat) — TIDAK PERNAH teks keluhan (AGENTS.md aturan 4).
+    """
+
+    __tablename__ = "notification_outbox"
+
+    id: Mapped[int] = mapped_column(Integer, Identity(), primary_key=True)
+    complaint_id: Mapped[Optional[int]] = mapped_column(ForeignKey("complaints.id"), nullable=True)
+    ticket_code: Mapped[str] = mapped_column(String(50), nullable=False)
+    penerima: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
+    kanal: Mapped[str] = mapped_column(String(20), nullable=False, default="log")
+    payload: Mapped[Optional[dict]] = mapped_column(JSONB, nullable=True)
+    status: Mapped[str] = mapped_column(String(20), nullable=False, default="pending")
+    percobaan: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    error: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
+    sent_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)

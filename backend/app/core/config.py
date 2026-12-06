@@ -99,6 +99,18 @@ class Settings(BaseSettings):
     # tidak boleh memanggil API untuk kalibrasi) -> nilai awal dipertahankan, wajib diukur di E-18.
     CONFIDENCE_THRESHOLD: float = 0.6
 
+    # Notifikasi tiket masuk (E-20). Default MATI agar tes/demo tidak mengirim apa pun.
+    # Isi notifikasi TIDAK PERNAH memuat teks keluhan (hanya kode tiket, biro,
+    # kategori, prioritas, tenggat).
+    NOTIFICATION_ENABLED: bool = False
+    NOTIFICATION_CHANNEL: str = "none"  # none | log | smtp
+    SMTP_HOST: str | None = None
+    SMTP_PORT: int = 25
+    SMTP_USER: str | None = None
+    SMTP_PASSWORD: str | None = None
+    SMTP_FROM: str = "karma@localhost"
+    SMTP_STARTTLS: bool = False
+
     # Embedding & Duplicate Detection Settings (docs/06 §4)
     # E-18: backend `hash` = lama (tanpa dependensi eksternal, cepat, tapi BUKAN
     # semantik). `sentence-transformers` = embedding semantik sungguhan; wajib
