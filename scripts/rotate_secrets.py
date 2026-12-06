@@ -59,7 +59,7 @@ def main() -> int:
     if not ENV_PATH.exists():
         print(f"[GAGAL] {ENV_PATH} tidak ditemukan.")
         if CONTOH_PATH.exists():
-            print(f"        Salin dulu: cp .env.example .env  (lalu isi DATABASE_URL)")
+            print("        Salin dulu: cp .env.example .env  (lalu isi DATABASE_URL)")
         return 1
 
     lama = _baca(ENV_PATH)

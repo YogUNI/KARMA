@@ -129,7 +129,6 @@ def test_health_tidak_membocorkan_nilai_kunci():
 
 
 def test_health_degraded_bila_kunci_kontak_kosong():
-    from fastapi.testclient import TestClient
 
     from app import main as main_module
 
