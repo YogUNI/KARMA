@@ -67,31 +67,67 @@ class RequestBodyLimitMiddleware(BaseHTTPMiddleware):
         super().__init__(app)
         self.max_body_size = max_body_size or getattr(settings, "MAX_REQUEST_BODY_BYTES", 1_048_576)
 
+    async def _tolak_413(self, ukuran: int, request: Request | None = None) -> JSONResponse:
+        logger.warning(
+            "Blocked oversized payload: %s bytes from IP %s. Max allowed: %s bytes.",
+            ukuran,
+            self._ip(request) if request is not None else "unknown",
+            self.max_body_size,
+        )
+        return JSONResponse(
+            status_code=413,
+            content={
+                "error": {
+                    "code": "PAYLOAD_TOO_LARGE",
+                    "message": (
+                        f"Ukuran payload permintaan ({ukuran} byte) melebihi batas "
+                        f"maksimum server ({self.max_body_size} byte)."
+                    ),
+                    "details": None,
+                }
+            },
+            headers={
+                "X-Content-Type-Options": "nosniff",
+                "X-Frame-Options": "DENY",
+            },
+        )
+
+    @staticmethod
+    def _ip(request: Request) -> str:
+        if request.client and request.client.host:
+            return request.client.host
+        return "unknown"
+
     async def dispatch(self, request: Request, call_next) -> Response:
         content_length = request.headers.get("content-length")
         if content_length:
             try:
                 cl = int(content_length)
                 if cl > self.max_body_size:
-                    logger.warning(
-                        f"Blocked oversized payload: {cl} bytes from IP {request.client.host if request.client else 'unknown'}. "
-                        f"Max allowed: {self.max_body_size} bytes."
-                    )
-                    return JSONResponse(
-                        status_code=413,
-                        content={
-                            "error": {
-                                "code": "PAYLOAD_TOO_LARGE",
-                                "message": f"Ukuran payload permintaan ({cl} byte) melebihi batas maksimum server ({self.max_body_size} byte).",
-                                "details": None,
-                            }
-                        },
-                        headers={
-                            "X-Content-Type-Options": "nosniff",
-                            "X-Frame-Options": "DENY",
-                        },
-                    )
+                    return await self._tolak_413(cl, request)
             except ValueError:
                 pass
+
+        # E-30 (temuan audit): `Transfer-Encoding: chunked` tanpa `Content-Length`
+        # melewati batas di atas, karena body tidak pernah dibaca/dihitung.
+        # Solusi: baca body langsung (stream) dan hitung byte-nya di sini.
+        if not content_length and request.method in {"POST", "PUT", "PATCH", "DELETE"}:
+            total = 0
+            memotong = False
+            try:
+                stream = getattr(request, "stream", None)
+                if stream is not None:
+                    async for chunk in stream():
+                        total += len(chunk)
+                        if total > self.max_body_size:
+                            memotong = True
+                            break
+            except Exception:
+                # Body busuk (mis. malformed chunked) -> biarkan downstream memproses
+                # atau gagal secara alami; keselamatan tetap terjaga oleh batas baca.
+                pass
+
+            if memotong:
+                return await self._tolak_413(total, request)
 
         return await call_next(request)

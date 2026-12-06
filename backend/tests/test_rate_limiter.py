@@ -25,7 +25,7 @@ from app.core.rate_limiter import (
     rate_limit_status,
     rate_limit_login,
 )
-from app.services.llm_provider import GeminiProvider, LLMResponse
+from app.services.llm_provider import GeminiProvider
 
 
 @pytest.fixture(autouse=True)
@@ -78,19 +78,40 @@ def test_in_memory_rate_limiter_logic():
     assert retry_after > 0
 
 
-def test_get_client_ip_proxy_resolution():
-    """Menguji resolusi IP dari berbagai header jaringan."""
-    # 1. Header X-Forwarded-For (multi IP)
+def test_get_client_ip_proxy_resolution(monkeypatch):
+    """E-29: header proxy hanya dipercaya dari proxy yang dikonfigurasi.
+
+    Tes lama (sebelum E-29) mengunci perilaku RENTAN: entri pertama
+    `X-Forwarded-For` dipakai mentah-mentah, sehingga penyerang bisa memecah
+    kuota dengan header berbeda tiap permintaan. Aturan baru:
+      - `TRUSTED_PROXIES` kosong (default) -> header diabaikan sepenuhnya
+      - peer = proxy tepercaya -> entri paling KANAN yang dipakai
+    """
+    from app.core.config import settings
+
+    # 1. Tanpa proxy tepercaya, XFF multi-IP diabaikan -> pakai IP peer
+    monkeypatch.setattr(settings, "TRUSTED_PROXIES", [])
     mock_request = MagicMock()
     mock_request.headers = {"X-Forwarded-For": "203.0.113.195, 70.41.3.18, 150.172.238.178"}
-    assert get_client_ip(mock_request) == "203.0.113.195"
+    mock_request.client.host = "10.0.0.5"
+    assert get_client_ip(mock_request) == "10.0.0.5"
 
-    # 2. Header X-Real-IP
+    # 2. Peer adalah proxy tepercaya -> entri paling kanan (yang ditambahkan proxy)
+    monkeypatch.setattr(settings, "TRUSTED_PROXIES", ["10.0.0.5"])
+    monkeypatch.setattr(settings, "TRUSTED_PROXY_HOPS", 1)
+    mock_request = MagicMock()
+    mock_request.headers = {"X-Forwarded-For": "203.0.113.195, 70.41.3.18, 150.172.238.178"}
+    mock_request.client.host = "10.0.0.5"
+    assert get_client_ip(mock_request) == "150.172.238.178"
+
+    # 3. X-Real-IP hanya dari proxy tepercaya
     mock_request = MagicMock()
     mock_request.headers = {"X-Real-IP": "198.51.100.42"}
+    mock_request.client.host = "10.0.0.5"
     assert get_client_ip(mock_request) == "198.51.100.42"
 
-    # 3. Direct client host
+    # 4. Direct client host dipakai bila tidak ada header
+    monkeypatch.setattr(settings, "TRUSTED_PROXIES", [])
     mock_request = MagicMock()
     mock_request.headers = {}
     mock_request.client.host = "10.0.0.5"

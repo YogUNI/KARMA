@@ -21,7 +21,9 @@ class Base(DeclarativeBase):
 engine = create_engine(
     settings.DATABASE_URL,
     pool_pre_ping=True,
-    echo=(settings.ENVIRONMENT == "development"),
+    # E-30: echo SQL hanya bila diminta eksplisit (DB_ECHO=true). Menyalakannya
+    # otomatis di development membuat parameter query (teks keluhan) tercetak di log.
+    echo=bool(getattr(settings, "DB_ECHO", False)),
     connect_args={"connect_timeout": 5},
 )
 

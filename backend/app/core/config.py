@@ -36,8 +36,21 @@ class Settings(BaseSettings):
     MAX_REQUEST_BODY_BYTES: int = 1_048_576  # 1 MB batas payload anti-DoS
     SECURITY_HEADERS_ENABLED: bool = True
 
+    # E-29: jumlah proxy tepercaya di depan aplikasi.
+    # `X-Forwarded-For` dipercaya HANYA bila permintaan datang dari proxy yang
+    # alamatnya ada di daftar ini. Default kosong = header diabaikan total
+    # (aplikasi diakses langsung), sehingga XFF palsu tidak bisa memecah kuota.
+    TRUSTED_PROXIES: List[str] = []
+    # Jumlah entri paling kanan yang dilewati saat membaca XFF.
+    # 1 = satu reverse proxy (nginx/traefik) di depan aplikasi.
+    TRUSTED_PROXY_HOPS: int = 1
+
     # Database URL
     DATABASE_URL: str = "postgresql+psycopg://karma_user:karma_pass@localhost:5432/karma"
+    # E-30: echo SQL ke log harus OPT-IN. Sebelumnya `ENVIRONMENT=development`
+    # otomatis menyalakannya, sehingga teks keluhan (parameter query) tercetak
+    # ke terminal/log — melanggar aturan privasi "teks keluhan tidak boleh masuk log".
+    DB_ECHO: bool = False
 
     # JWT Settings
     # E-28: TIDAK ADA default di kode. Nilai wajib dari environment (.env / secrets).

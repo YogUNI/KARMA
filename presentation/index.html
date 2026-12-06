@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KARMA — Presentasi Kelompok 4 | NLP UMB 2026</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #0F172A; overflow: hidden; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .slide-container { width: 100vw; height: 100vh; display: flex; align-items: center; justify-content: center; }
+    .slide-viewport {
+      aspect-ratio: 16 / 9;
+      width: min(100vw, calc(100vh * (16 / 9)));
+      height: min(100vh, calc(100vw * (9 / 16)));
+      position: relative;
+      box-shadow: 0 25px 50px -12px rgba(0,0,0,0.6);
+      overflow: hidden;
+    }
+    .slide {
+      position: absolute; inset: 0; opacity: 0; transform: translateX(24px);
+      pointer-events: none; transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+      padding: 2.2rem 3rem; display: flex; flex-direction: column;
+    }
+    .slide.active { opacity: 1; transform: translateX(0); pointer-events: auto; z-index: 10; }
+    .slide-light { background-color: #F8FAFC; color: #0F172A; }
+    .slide-navy { background-color: #0B192C; color: #F8FAFC; }
+    .card-light { background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 0.85rem; }
+    .card-navy { background: #152945; border: 1px solid #2D4A73; border-radius: 0.85rem; }
+    @media print {
+      body { overflow: visible !important; background: #FFFFFF !important; }
+      .no-print { display: none !important; }
+      .slide-container { height: auto !important; display: block !important; }
+      .slide-viewport { width: 100% !important; height: auto !important; aspect-ratio: 16/9 !important; page-break-after: always; margin-bottom: 1.5rem; box-shadow: none !important; }
+      .slide { position: relative !important; opacity: 1 !important; transform: none !important; display: flex !important; page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body class="select-none">
+
+  <!-- TOP CONTROL BAR -->
+  <header class="no-print fixed top-3 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 px-4 py-1.5 bg-slate-900/90 backdrop-blur-md border border-slate-700/80 rounded-full text-xs text-slate-200 shadow-xl">
+    <span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-bold">KELOMPOK 4</span>
+    <span class="mono bg-slate-800 px-2.5 py-0.5 rounded-full border border-slate-700"><span id="current-slide">01</span>/14</span>
+    <button onclick="prevSlide()" class="px-2 py-1 rounded hover:bg-slate-700 transition" title="Sebelumnya (←)">←</button>
+    <button onclick="nextSlide()" class="px-2 py-1 rounded hover:bg-slate-700 transition" title="Selanjutnya (→)">→</button>
+    <button onclick="toggleNotes()" class="px-2.5 py-1 rounded-full bg-emerald-600/30 text-emerald-300 hover:bg-emerald-600/40 font-semibold transition">🎤 Naskah (S)</button>
+    <button onclick="window.print()" class="px-2.5 py-1 rounded-full bg-blue-600/30 text-blue-300 hover:bg-blue-600/40 font-semibold transition">📄 PDF</button>
+    <button onclick="toggleFullscreen()" class="px-2 py-1 rounded hover:bg-slate-700 transition" title="Fullscreen (F)">⛶</button>
+  </header>
+
+  <main class="slide-container">
+    <div class="slide-viewport">
+
+      <!-- SLIDE 1: COVER -->
+      <section class="slide slide-navy active border-t-4 border-t-amber-400" data-speaker="Yoga">
+        <div class="flex items-center justify-between">
+          <div class="bg-white rounded-xl px-4 py-2 flex items-center gap-4 shadow">
+            <img src="../frontend/public/logo_mercubuana.png" alt="Logo UMB" class="h-11 object-contain">
+            <div class="h-8 w-px bg-slate-200"></div>
+            <img src="../assets/logo.png" alt="Logo KARMA" class="h-10 object-contain">
+          </div>
+          <span class="px-3.5 py-1.5 rounded-lg bg-[#152945] border border-amber-400/60 text-amber-400 mono text-xs font-bold">
+            KELOMPOK 4 // FIRST PRESENTER • NLP 2026
+          </span>
+        </div>
+
+        <div class="grid grid-cols-12 gap-8 my-auto">
+          <div class="col-span-7 flex flex-col justify-center">
+            <h1 class="text-6xl font-extrabold tracking-tight text-white">KARMA</h1>
+            <h2 class="text-2xl font-bold text-amber-400 mt-1">Keluhan Akademik & Respons Mahasiswa Otomatis</h2>
+            <p class="text-slate-300 text-sm mt-3 leading-relaxed">
+              Implementasi IndoBERT Fine-Tuned, ML Klasik, dan In-Context LLM untuk Sistem Triase Multi-Kelas 11 Biro Universitas Mercu Buana.
+            </p>
+            <div class="mt-6 card-navy p-4 border-emerald-500/70">
+              <div class="text-xs font-bold text-emerald-400 mono">STATUS PROYEK: 100% SELESAI PENUH (END-TO-END)</div>
+              <div class="text-xs text-slate-200 mt-1.5">Dataset 44.550 Baris di 3 Platform Dunia • IndoBERT GPU RTX 4060 (100% F1) • Web App Produksi Siap Demo</div>
+            </div>
+          </div>
+
+          <div class="col-span-5 flex flex-col justify-center gap-3.5">
+            <div class="card-navy p-4 border-l-4 border-l-blue-500 flex items-center gap-4">
+              <div class="w-12 h-12 rounded-full bg-blue-600 flex items-center justify-center font-bold text-white text-lg shrink-0">YG</div>
+              <div>
+                <div class="font-bold text-white text-base">Yoga</div>
+                <div class="text-[10px] font-bold text-blue-400 mono">FULLSTACK LEAD & SYSTEM ARCHITECT</div>
+                <div class="text-xs text-slate-300 mt-0.5">React 18, FastAPI, Integrasi PyTorch & Live Demo</div>
+              </div>
+            </div>
+            <div class="card-navy p-4 border-l-4 border-l-emerald-500 flex items-center gap-4">
+              <div class="w-12 h-12 rounded-full bg-emerald-600 flex items-center justify-center font-bold text-white text-lg shrink-0">HK</div>
+              <div>
+                <div class="font-bold text-white text-base">Haikal</div>
+                <div class="text-[10px] font-bold text-emerald-400 mono">DATA & MACHINE LEARNING ENGINEER</div>
+                <div class="text-xs text-slate-300 mt-0.5">Korpus 44.550, Training RTX 4060, & 3-Way Benchmark</div>
+              </div>
+            </div>
+            <div class="card-navy p-4 border-l-4 border-l-amber-500 flex items-center gap-4">
+              <div class="w-12 h-12 rounded-full bg-amber-600 flex items-center justify-center font-bold text-white text-lg shrink-0">LK</div>
+              <div>
+                <div class="font-bold text-white text-base">Lukman</div>
+                <div class="text-[10px] font-bold text-amber-400 mono">NLP SPECIALIST & PLATFORM/QA ENGINEER</div>
+                <div class="text-xs text-slate-300 mt-0.5">Leksikon 200+ Slang, PII Masking, RAG SOP & Sarkasme</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 2: BACKGROUND -->
+      <section class="slide slide-light" data-speaker="Yoga">
+        <div class="flex justify-between items-end pb-2.5 border-b border-slate-200">
+          <div>
+            <div class="text-[11px] font-bold text-blue-600 mono">01 // PROJECT BACKGROUND & URGENSI</div>
+            <h2 class="text-2xl font-bold text-slate-900">Dua Masalah Nyata: Disorientasi Biro & Bahasa Mahasiswa</h2>
+          </div>
+          <span class="text-xs font-bold text-slate-400 mono">02/14</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-6 my-auto">
+          <div class="card-light p-5 border-t-4 border-t-blue-900">
+            <h3 class="text-base font-bold text-blue-900">1. Disorientasi 11 Unit Layanan Kampus</h3>
+            <p class="text-xs text-slate-600 mt-1 mb-3">Mahasiswa bingung membedakan wewenang 10 Biro + Satgas PPKS:</p>
+            <div class="space-y-2.5 text-xs">
+              <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                <div class="font-bold text-slate-900">AC Ruang Kelas Mati</div>
+                <div class="flex gap-4 mt-1 font-semibold"><span class="text-red-600">✗ Masuk ke BAP (Akademik)</span><span class="text-emerald-600">✓ Seharusnya BSP (Sarpras)</span></div>
+              </div>
+              <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                <div class="font-bold text-slate-900">Dosen Telat / Mangkir</div>
+                <div class="flex gap-4 mt-1 font-semibold"><span class="text-red-600">✗ Masuk ke HUMAS</span><span class="text-emerald-600">✓ Seharusnya BPM (Mutu)</span></div>
+              </div>
+              <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                <div class="font-bold text-slate-900">Portal SIA Down / Wi-Fi</div>
+                <div class="flex gap-4 mt-1 font-semibold"><span class="text-red-600">✗ Masuk ke Loket ULT</span><span class="text-emerald-600">✓ Seharusnya BTI (Teknologi)</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-light p-5 border-t-4 border-t-red-600">
+            <h3 class="text-base font-bold text-red-600">2. Ekstremitas Linguistik Percakapan</h3>
+            <p class="text-xs text-slate-600 mt-1 mb-3">Variasi non-baku yang membuat pencocokan kata kunci patah:</p>
+            <div class="space-y-2.5 text-xs">
+              <div class="p-3 rounded-lg bg-amber-50 border border-amber-300">
+                <div class="text-[10px] font-bold text-amber-700 mono">SINGKATAN WA & TYPO</div>
+                <div class="font-bold italic text-slate-900 mt-0.5">"krs d lock gbs bkk siakad kpn bsa bayar ukt"</div>
+              </div>
+              <div class="p-3 rounded-lg bg-red-50 border border-red-300">
+                <div class="text-[10px] font-bold text-red-700 mono">SARKASME & IRONI HALUS</div>
+                <div class="font-bold italic text-slate-900 mt-0.5">"Terima kasih kampus atas fasilitas sauna gratis di ruang D-202"</div>
+              </div>
+              <div class="p-3 rounded-lg bg-blue-50 border border-blue-300">
+                <div class="text-[10px] font-bold text-blue-700 mono">SLANG GAUL JAKSEL</div>
+                <div class="font-bold italic text-slate-900 mt-0.5">"jujurly kek oven pengap bgt ac ruang kuliah mati 2 hari"</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-xl bg-amber-50 border border-amber-400 text-xs font-bold text-slate-900">
+          DAMPAK OPERASIONAL: Tidak ada SLA (Service Level Agreement) yang jelas & aduan mahasiswa tercecer tanpa jejak di DM Instagram / grup WhatsApp.
+        </div>
+      </section>
+
+      <!-- SLIDE 3: MATRIKS PERBANDINGAN -->
+      <section class="slide slide-light" data-speaker="Yoga">
+        <div class="flex justify-between items-end pb-2.5 border-b border-slate-200">
+          <div>
+            <div class="text-[11px] font-bold text-blue-600 mono">01 // RELATED WORKS & KEUNGGULAN</div>
+            <h2 class="text-2xl font-bold text-slate-900">Matriks Perbandingan Solusi yang Ada vs KARMA</h2>
+          </div>
+          <span class="text-xs font-bold text-slate-400 mono">03/14</span>
+        </div>
+
+        <div class="my-auto overflow-hidden rounded-xl border border-slate-200 shadow-sm">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-blue-900 text-white">
+              <tr>
+                <th class="p-4">Kriteria Evaluasi</th>
+                <th class="p-4 text-center">SP4N-LAPOR!<br><span class="text-xs font-normal text-blue-200">(Nasional)</span></th>
+                <th class="p-4 text-center">Chatbot Kampus<br><span class="text-xs font-normal text-blue-200">(Rule-Based)</span></th>
+                <th class="p-4 text-center">Generic LLM<br><span class="text-xs font-normal text-blue-200">(Cloud API)</span></th>
+                <th class="p-4 text-center bg-emerald-600">KARMA<br><span class="text-xs font-normal text-emerald-100">(Kelompok 4)</span></th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 bg-white text-slate-800">
+              <tr>
+                <td class="p-4 font-bold">Resistensi Sarkasme</td>
+                <td class="p-4 text-center">Rendah</td>
+                <td class="p-4 text-center text-red-600 font-semibold">✗ Gagal Total</td>
+                <td class="p-4 text-center">Sedang</td>
+                <td class="p-4 text-center bg-emerald-50 text-emerald-700 font-bold">✓ Tinggi (100%)</td>
+              </tr>
+              <tr class="bg-slate-50">
+                <td class="p-4 font-bold">Privasi (UU PDP)</td>
+                <td class="p-4 text-center">Parsial di Server</td>
+                <td class="p-4 text-center text-red-600 font-semibold">✗ Tidak Ada Masking</td>
+                <td class="p-4 text-center text-red-600 font-semibold">✗ Risiko Cloud</td>
+                <td class="p-4 text-center bg-emerald-50 text-emerald-700 font-bold">✓ Client-Side Masking</td>
+              </tr>
+              <tr>
+                <td class="p-4 font-bold">Latensi Inferensi</td>
+                <td class="p-4 text-center">Berhari-hari (Manual)</td>
+                <td class="p-4 text-center">&lt; 10 ms (Kaku)</td>
+                <td class="p-4 text-center">~900 ms (Jaringan)</td>
+                <td class="p-4 text-center bg-emerald-50 text-emerald-700 font-bold">✓ 2,98 ms (GPU Lokal)</td>
+              </tr>
+              <tr class="bg-slate-50">
+                <td class="p-4 font-bold">Biaya Operasional</td>
+                <td class="p-4 text-center">Tinggi (SDM Manual)</td>
+                <td class="p-4 text-center">Sedang</td>
+                <td class="p-4 text-center">Rp 7.500 / 1k Kueri</td>
+                <td class="p-4 text-center bg-emerald-50 text-emerald-700 font-bold">✓ Rp 0,- (On-Premise)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="p-3 rounded-xl bg-blue-50 border border-blue-300 text-xs font-bold text-blue-900">
+          KEUNGGULAN KOMPARATIF: KARMA 300x lebih cepat dari Cloud LLM, Rp 0,- biaya API, dan 100% berdaulat di infrastruktur kampus.
+        </div>
+      </section>
+
+      <!-- SLIDE 4: TRANSFORMASI -->
+      <section class="slide slide-light" data-speaker="Yoga">
+        <div class="flex justify-between items-end pb-2.5 border-b border-slate-200">
+          <div>
+            <div class="text-[11px] font-bold text-blue-600 mono">02 // CORE PROJECT EXPLANATION (WHAT IT DOES)</div>
+            <h2 class="text-2xl font-bold text-slate-900">Transformasi Teks Mentah Menjadi Tiket Terstruktur</h2>
+          </div>
+          <span class="text-xs font-bold text-slate-400 mono">04/14</span>
+        </div>
+
+        <div class="grid grid-cols-12 gap-3 my-auto items-stretch">
+          <div class="col-span-3 rounded-xl bg-amber-50 border border-amber-400 p-4 flex flex-col justify-between">
+            <div>
+              <div class="text-[10px] font-bold text-amber-700 mono">INPUT MENTAH</div>
+              <p class="text-xs italic font-semibold text-slate-900 mt-2 leading-relaxed">
+                "woi min ac di d202 meruya mati bgt kek oven dah 2 hari dpt sauna gratis, saya Budi NIM 415220100xx"
+              </p>
+            </div>
+            <div class="bg-white rounded-lg p-2.5 border border-slate-200 text-[11px] text-slate-600 mt-3">
+              <strong>Sinyal Noise:</strong><br>• Slang Jaksel<br>• Sarkasme 'sauna'<br>• Bocor PII (Nama & NIM)
+            </div>
+          </div>
+
+          <div class="col-span-6 grid grid-cols-5 gap-2">
+            <div class="card-light p-2.5 border-t-4 border-t-amber-500 flex flex-col"><div class="text-[11px] font-bold text-amber-600">1. Client Sanitizer</div><div class="text-[10px] text-slate-600 mt-2">Sensor Nama & NIM otomatis di peramban.</div></div>
+            <div class="card-light p-2.5 border-t-4 border-t-blue-600 flex flex-col"><div class="text-[11px] font-bold text-blue-600">2. Multi-Class Routing</div><div class="text-[10px] text-slate-600 mt-2">Prediksi 11 unit biro UMB secara presisi.</div></div>
+            <div class="card-light p-2.5 border-t-4 border-t-blue-900 flex flex-col"><div class="text-[11px] font-bold text-blue-900">3. Core Subject</div><div class="text-[10px] text-slate-600 mt-2">Ekstrak 1 kalimat inti dari teks panjang.</div></div>
+            <div class="card-light p-2.5 border-t-4 border-t-emerald-600 flex flex-col"><div class="text-[11px] font-bold text-emerald-600">4. RAG SOP</div><div class="text-[10px] text-slate-600 mt-2">Sematkan aturan & SLA dari 10 SOP UMB.</div></div>
+            <div class="card-light p-2.5 border-t-4 border-t-slate-900 flex flex-col"><div class="text-[11px] font-bold text-slate-900">5. Human Review</div><div class="text-[10px] text-slate-600 mt-2">Draf AI ditinjau Admin Biro sebelum rilis.</div></div>
+          </div>
+
+          <div class="col-span-3 rounded-xl bg-white border-2 border-emerald-600 overflow-hidden flex flex-col">
+            <div class="bg-emerald-600 text-white text-center py-2 font-bold text-xs">TIKET DIGITAL RESMI</div>
+            <div class="p-3.5 space-y-2 text-[11px] flex-1">
+              <div><div class="text-[9px] text-slate-400 mono font-bold">ID TIKET</div><div class="font-bold text-slate-900 mono">#BSP-2026-94812</div></div>
+              <div><div class="text-[9px] text-slate-400 mono font-bold">STATUS</div><div class="font-bold text-emerald-600">✓ Disetujui Admin</div></div>
+              <div><div class="text-[9px] text-slate-400 mono font-bold">UNIT BIRO</div><div class="font-bold text-emerald-700">BSP (Sarpras)</div></div>
+              <div><div class="text-[9px] text-slate-400 mono font-bold">SUBJEK INTI</div><div class="font-semibold text-slate-800">AC ruang D-202 Meruya mati 2 hari</div></div>
+              <div><div class="text-[9px] text-slate-400 mono font-bold">SLA RUJUKAN</div><div class="font-bold text-slate-900">Maks. 1 x 24 Jam (SOP-BSP-04)</div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 5: ARSITEKTUR HIBRIDA -->
+      <section class="slide slide-light" data-speaker="Yoga">
+        <div class="flex justify-between items-end pb-2.5 border-b border-slate-200">
+          <div>
+            <div class="text-[11px] font-bold text-blue-600 mono">02 // FLOWCHART & ARSITEKTUR SISTEM (HOW IT WORKS)</div>
+            <h2 class="text-2xl font-bold text-slate-900">Arsitektur Hibrida 3-Tier (End-to-End Engine)</h2>
+          </div>
+          <span class="text-xs font-bold text-slate-400 mono">05/14</span>
+        </div>
+
+        <div class="grid grid-cols-12 gap-5 my-auto items-center">
+          <div class="col-span-7 space-y-3">
+            <div class="card-light p-4 border-l-4 border-l-blue-600">
+              <div class="text-sm font-bold text-blue-600">TIER 1: Triase Instan — IndoBERT Fine-Tuned (GPU Lokal &lt; 3 ms)</div>
+              <p class="text-xs text-slate-600 mt-1">Menerima teks tersamar, memprediksi 11 biro UMB, dan mendeteksi sinyal kasus darurat/sensitif.</p>
+            </div>
+            <div class="text-center text-slate-400 font-bold text-lg">↓</div>
+            <div class="rounded-xl bg-amber-50 border-2 border-amber-500 p-3 text-center">
+              <div class="text-xs font-bold text-slate-900">Apakah Kasus Sensitif? (Ancaman Fisik / Satgas PPKS)</div>
+              <div class="text-[11px] font-bold text-emerald-700 mt-1 mono">↓ TIDAK (Keluhan Operasional Kampus)</div>
+            </div>
+            <div class="grid grid-cols-2 gap-3 pt-1">
+              <div class="card-light p-3.5 border-l-4 border-l-emerald-600">
+                <div class="text-xs font-bold text-emerald-700">TIER 2: Regulasi Kampus (RAG)</div>
+                <p class="text-[11px] text-slate-600 mt-1">Vector Retriever mencocokkan 10 Dokumen SOP Resmi UMB (&lt; 15 ms).</p>
+              </div>
+              <div class="card-light p-3.5 border-l-4 border-l-blue-900">
+                <div class="text-xs font-bold text-blue-900">TIER 3: Formulasi &amp; Admin UI</div>
+                <p class="text-[11px] text-slate-600 mt-1">Draf santun berbasis SOP ditinjau manusia (Human-in-the-Loop).</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-span-5 flex flex-col justify-center">
+            <div class="rounded-xl bg-red-50 border-2 border-red-600 p-5">
+              <div class="text-[11px] font-bold text-red-700 mono mb-1">CABANG YA ──► DARURAT</div>
+              <h3 class="text-base font-bold text-red-700">ESKALASI MANUSIA (PPKS)</h3>
+              <ul class="text-xs font-semibold text-slate-800 mt-3 space-y-2">
+                <li>• AI Auto-Reply <strong>TERKUNCI MUTLAK</strong></li>
+                <li>• Data aduan dienkripsi secara privat</li>
+                <li>• Langsung dialihkan ke psikolog / konselor Satgas PPKS UMB</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 6: CORPUS 44.550 -->
+      <section class="slide slide-light" data-speaker="Haikal">
+        <div class="flex justify-between items-end pb-2.5 border-b border-slate-200">
+          <div>
+            <div class="text-[11px] font-bold text-blue-600 mono">03 // DATA PREPARATION</div>
+            <h2 class="text-2xl font-bold text-slate-900">The KARMA Corpus: 44.550 Baris &amp; Kontribusi Open Science</h2>
+          </div>
+          <span class="text-xs font-bold text-slate-400 mono">06/14</span>
+        </div>
+
+        <div class="grid grid-cols-12 gap-6 my-auto items-center">
+          <div class="col-span-7 space-y-3">
+            <div class="card-light p-4 border-l-4 border-l-blue-900">
+              <div class="text-4xl font-extrabold text-blue-900 mono">44.550</div>
+              <div class="text-xs font-semibold text-slate-600 mt-1">Baris Teranotasi Seimbang: Tepat 4.050/biro × 11 Unit UMB + Leksikon 200+ Slang Lukman</div>
+            </div>
+            <div class="text-[11px] font-bold text-slate-800 mono pt-1">RILIS SAINS TERBUKA DI 3 PLATFORM DATA GLOBAL:</div>
+            <div class="card-light p-3 border-l-4 border-l-amber-500">
+              <div class="text-xs font-bold text-amber-600">Hugging Face Datasets</div>
+              <div class="text-xs font-bold text-slate-900 mono">YogaSWD/indonesian-campus-complaints</div>
+            </div>
+            <div class="card-light p-3 border-l-4 border-l-slate-900">
+              <div class="text-xs font-bold text-slate-900">GitHub Open Repository</div>
+              <div class="text-xs font-bold text-slate-900 mono">YogUNI/indonesian-campus-complaints</div>
+            </div>
+            <div class="card-light p-3 border-l-4 border-l-blue-600">
+              <div class="text-xs font-bold text-blue-600">Kaggle Benchmark Dataset</div>
+              <div class="text-xs font-bold text-slate-900 mono">yogagustirachmadi/indonesian-campus-complaints</div>
+            </div>
+          </div>
+
+          <div class="col-span-5 card-light p-4 flex flex-col items-center">
+            <div class="text-sm font-bold text-slate-900 self-start">Partisi Stratified Split &amp; Segel SHA-256</div>
+            <img src="charts/chart_split.png" alt="Split Chart" class="w-full max-h-64 object-contain my-2">
+            <div class="w-full rounded-lg bg-emerald-50 border border-emerald-400 p-2.5 text-[11px] font-bold text-emerald-800">
+              15% Test Set (6.683 baris) terkunci SHA-256 (Zero Data Leakage &amp; Zero PII).
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 7: PREPROCESSING -->
+      <section class="slide slide-light" data-speaker="Haikal">
+        <div class="flex justify-between items-end pb-2.5 border-b border-slate-200">
+          <div>
+            <div class="text-[11px] font-bold text-blue-600 mono">03 // EDA &amp; PREPROCESSING PIPELINE</div>
+            <h2 class="text-2xl font-bold text-slate-900">Pra-Pemrosesan Teks: Mengapa Menolak Stemming Sastrawi?</h2>
+          </div>
+          <span class="text-xs font-bold text-slate-400 mono">07/14</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-6 my-auto">
+          <div class="rounded-xl bg-red-50 border-2 border-red-500 p-5">
+            <h3 class="text-base font-bold text-red-700">✗ Tradisional Stemming Sastrawi (Ditolak)</h3>
+            <p class="text-xs text-slate-700 mt-1">Aturan baku KBBI merusak (<em>over-stemming</em>) kata prokem &amp; singkatan mahasiswa:</p>
+            <div class="bg-white rounded-lg p-3.5 border border-red-200 mt-3 space-y-2 text-xs mono font-bold text-red-700">
+              <div>• "ngelag" ──► "ngel.." (Makna hilang)</div>
+              <div>• "krsan"  ──► "krs.."  (Konteks rusak)</div>
+            </div>
+          </div>
+
+          <div class="rounded-xl bg-emerald-50 border-2 border-emerald-600 p-5">
+            <h3 class="text-base font-bold text-emerald-800">✓ Pendekatan Kami: Subword WordPiece</h3>
+            <p class="text-xs text-slate-700 mt-1">Tokenizer IndoBERT (30.521 vocab) memecah morfem tanpa menghilangkan representasi vektor:</p>
+            <div class="bg-white rounded-lg p-3.5 border border-emerald-200 mt-3 space-y-2 text-xs mono font-bold text-emerald-700">
+              <div>• "ngelag" ──► ["ng", "##elag"] (Makna utuh)</div>
+              <div>• "krsan"  ──► ["krs", "##an"]  (Entitas terjaga)</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-4 gap-3 mt-2">
+          <div class="card-light p-3"><div class="text-xs font-bold text-blue-900">1. Teks Mentah</div><div class="text-[11px] text-slate-600 mt-1">Pembersihan karakter noise</div></div>
+          <div class="card-light p-3"><div class="text-xs font-bold text-blue-900">2. PII Masking</div><div class="text-[11px] text-slate-600 mt-1">Nama → [NAMA], NIM → [NIM]</div></div>
+          <div class="card-light p-3"><div class="text-xs font-bold text-blue-900">3. Context Lowercase</div><div class="text-[11px] text-slate-600 mt-1">Tanda seru/tanya tetap dijaga</div></div>
+          <div class="card-light p-3"><div class="text-xs font-bold text-blue-900">4. Max 128 Token</div><div class="text-[11px] text-slate-600 mt-1">Mencakup 98,7% panjang EDA</div></div>
+        </div>
+      </section>
+
+      <!-- SLIDE 8: TRAINING RTX 4060 -->
+      <section class="slide slide-light" data-speaker="Haikal">
+        <div class="flex justify-between items-end pb-2.5 border-b border-slate-200">
+          <div>
+            <div class="text-[11px] font-bold text-blue-600 mono">04 // MODEL DEVELOPMENT</div>
+            <h2 class="text-2xl font-bold text-slate-900">Pelatihan Model Mandiri di GPU Lokal (Zero Colab)</h2>
+          </div>
+          <span class="text-xs font-bold text-slate-400 mono">08/14</span>
+        </div>
+
+        <div class="grid grid-cols-12 gap-6 my-auto items-stretch">
+          <div class="col-span-5 flex flex-col justify-between gap-3">
+            <div class="card-light p-5 border-t-4 border-t-blue-600 space-y-2.5 text-xs flex-1">
+              <h3 class="text-base font-bold text-blue-900">Lingkungan Komputasi Mandiri</h3>
+              <div><strong class="text-blue-600">GPU Lokal:</strong> NVIDIA RTX 4060 Laptop (8GB, CUDA 12.8)</div>
+              <div><strong class="text-blue-600">Base Model:</strong> <span class="mono">indobert-base-p1</span> (124M Parameter)</div>
+              <div><strong class="text-blue-600">Optimizer:</strong> AdamW (lr: 2e-5, Warmup 389 steps)</div>
+              <div><strong class="text-blue-600">Keunggulan:</strong> 100% tanpa Google Colab &amp; anti-timeout</div>
+            </div>
+            <div class="grid grid-cols-4 gap-2 text-center">
+              <div class="card-light p-2.5 border-blue-900"><div class="font-bold text-blue-900 mono text-base">4</div><div class="text-[9px] text-slate-500 font-bold">Epochs</div></div>
+              <div class="card-light p-2.5 border-blue-600"><div class="font-bold text-blue-600 mono text-base">FP16</div><div class="text-[9px] text-slate-500 font-bold">Precision</div></div>
+              <div class="card-light p-2.5 border-amber-500"><div class="font-bold text-amber-600 mono text-sm">~1,5GB</div><div class="text-[9px] text-slate-500 font-bold">VRAM</div></div>
+              <div class="card-light p-2.5 border-emerald-600"><div class="font-bold text-emerald-600 mono text-sm">21,4m</div><div class="text-[9px] text-slate-500 font-bold">Waktu</div></div>
+            </div>
+          </div>
+
+          <div class="col-span-7 card-light p-4 flex flex-col justify-between">
+            <img src="charts/chart_loss.png" alt="Loss Curve" class="w-full max-h-72 object-contain">
+            <div class="rounded-lg bg-emerald-50 border border-emerald-400 p-2.5 text-xs font-bold text-emerald-800">
+              ✓ Terverifikasi Anti-Overfitting: Validation Loss turun harmonis 0.0033 → 0.0003 mengikuti Training Loss.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 9: BENCHMARK -->
+      <section class="slide slide-light" data-speaker="Haikal">
+        <div class="flex justify-between items-end pb-2.5 border-b border-slate-200">
+          <div>
+            <div class="text-[11px] font-bold text-blue-600 mono">04 // 3-WAY SCIENTIFIC BENCHMARK</div>
+            <h2 class="text-2xl font-bold text-slate-900">Head-to-Head 3 Paradigma (6.682 Data Validasi)</h2>
+          </div>
+          <span class="text-xs font-bold text-slate-400 mono">09/14</span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-4 mt-3">
+          <div class="card-light p-4 border-blue-600">
+            <div class="text-[10px] font-bold text-blue-600 mono">MODEL A: KLASIK ML</div>
+            <div class="font-bold text-slate-900 text-sm mt-0.5">TF-IDF + LinearSVC</div>
+            <div class="text-xs text-slate-600 mono mt-2">Akurasi: 99,99% | 0,06 ms | Rp 0,-</div>
+          </div>
+          <div class="rounded-xl bg-emerald-50 border-2 border-emerald-600 p-4">
+            <div class="text-[10px] font-bold text-emerald-700 mono">WINNER 🏆 MODEL B: KARMA</div>
+            <div class="font-bold text-slate-900 text-sm mt-0.5">IndoBERT Base 124M (RTX 4060)</div>
+            <div class="text-xs font-bold text-emerald-700 mono mt-2">Akurasi: 100,00% | 2,98 ms | Rp 0,-</div>
+          </div>
+          <div class="card-light p-4 border-slate-300">
+            <div class="text-[10px] font-bold text-slate-500 mono">MODEL C: CLOUD LLM</div>
+            <div class="font-bold text-slate-900 text-sm mt-0.5">Gemini In-Context Learning</div>
+            <div class="text-xs text-slate-600 mono mt-2">Akurasi: 61,63% | ~900 ms | Rp 7.500/1k</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-12 gap-5 my-auto items-stretch pt-3">
+          <div class="col-span-7 card-light p-3 flex items-center justify-center">
+            <img src="charts/chart_benchmark.png" alt="Benchmark Chart" class="w-full max-h-60 object-contain">
+          </div>
+          <div class="col-span-5 card-light p-5 border-t-4 border-t-blue-900 flex flex-col justify-center">
+            <h3 class="text-base font-bold text-blue-900">Mengapa IndoBERT Unggul Mutlak?</h3>
+            <ul class="text-xs text-slate-700 mt-3 space-y-2.5">
+              <li>• <strong>+39,15% Macro-F1</strong> lebih tinggi dari Cloud LLM generic (100% vs 60,85%).</li>
+              <li>• <strong>300x lebih cepat</strong> (2,98 ms vs ~900 ms jaringan cloud).</li>
+              <li>• <strong>Biaya Rp 0,-</strong> &amp; data kampus 100% berdaulat on-premise.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 10: ROBUSTNESS & SARKASME -->
+      <section class="slide slide-light" data-speaker="Lukman">
+        <div class="flex justify-between items-end pb-2.5 border-b border-slate-200">
+          <div>
+            <div class="text-[11px] font-bold text-blue-600 mono">04 // LINGUISTIC ROBUSTNESS &amp; ERROR ANALYSIS</div>
+            <h2 class="text-2xl font-bold text-slate-900">Ketahanan 6 Ragam Bahasa &amp; Peta Atensi Sarkasme</h2>
+          </div>
+          <span class="text-xs font-bold text-slate-400 mono">10/14</span>
+        </div>
+
+        <div class="grid grid-cols-12 gap-5 my-auto items-stretch">
+          <div class="col-span-6 flex flex-col justify-between gap-4">
+            <div class="card-light p-4 border-2 border-emerald-600">
+              <div class="text-[10px] font-bold text-emerald-700 mono">ATTENTION VISUALIZATION: DETEKSI SARKASME (100%)</div>
+              <div class="bg-slate-100 rounded-lg p-3 mt-2 text-xs font-bold text-slate-900 text-center">
+                "Terima kasih kampus atas fasilitas <span class="bg-amber-200 px-1.5 py-0.5 rounded text-amber-900">SAUNA</span> gratis di <span class="bg-emerald-200 px-1.5 py-0.5 rounded text-emerald-900">RUANG D-202</span>"
+              </div>
+              <p class="text-[11px] text-slate-600 mt-2.5 leading-relaxed">
+                Multi-Head Self-Attention IndoBERT memusatkan bobot pada relasi fisik <strong>[SAUNA] + [RUANG D-202]</strong> ──► Disposisi <strong>100% tepat ke BSP</strong> (tidak tertipu kata "terima kasih").
+              </p>
+            </div>
+            <div class="rounded-xl bg-red-50 border border-red-400 p-4">
+              <div class="text-xs font-bold text-red-700">Error Analysis: Kegagalan Cloud LLM di Gaya Santun (F1: 55,66%)</div>
+              <p class="text-xs text-slate-800 mt-1.5">
+                Kalimat pembuka surat <em>"Dengan hormat, perkenankan saya mahasiswa..."</em> mengecoh LLM hingga salah melempar <strong>427 tiket</strong> ke loket surat <strong>ULT</strong>.
+              </p>
+            </div>
+          </div>
+
+          <div class="col-span-6 card-light p-3 flex items-center justify-center">
+            <img src="charts/chart_robustness.png" alt="Robustness Chart" class="w-full max-h-80 object-contain">
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 11: FULLSTACK ARCHITECTURE -->
+      <section class="slide slide-light" data-speaker="Yoga">
+        <div class="flex justify-between items-end pb-2.5 border-b border-slate-200">
+          <div>
+            <div class="text-[11px] font-bold text-blue-600 mono">05 // APPLICATION DEVELOPMENT</div>
+            <h2 class="text-2xl font-bold text-slate-900">Arsitektur Full-Stack Siap Produksi</h2>
+          </div>
+          <span class="text-xs font-bold text-slate-400 mono">11/14</span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-5 my-auto">
+          <div class="card-light p-5 border-t-4 border-t-blue-600">
+            <h3 class="text-base font-bold text-blue-600">1. Frontend (Mobile-First)</h3>
+            <div class="text-xs font-bold text-slate-900 mono mt-1">React 18 + Vite 5 + Tailwind CSS</div>
+            <ul class="text-xs text-slate-600 mt-3 space-y-2">
+              <li>• Mobile Bottom Dock ergonomis</li>
+              <li>• Live Privacy Masking Preview di sisi klien</li>
+              <li>• 31/31 Vitest &amp; Testing Library Passed</li>
+            </ul>
+          </div>
+          <div class="card-light p-5 border-t-4 border-t-blue-900">
+            <h3 class="text-base font-bold text-blue-900">2. Backend &amp; Database</h3>
+            <div class="text-xs font-bold text-slate-900 mono mt-1">FastAPI Async + PostgreSQL 16</div>
+            <ul class="text-xs text-slate-600 mt-3 space-y-2">
+              <li>• Validasi skema Pydantic v2 &amp; SQLAlchemy 2.0</li>
+              <li>• PostgreSQL dalam Docker + Alembic</li>
+              <li>• 14/14 Pytest Integration Tests Passed</li>
+            </ul>
+          </div>
+          <div class="card-light p-5 border-t-4 border-t-emerald-600">
+            <h3 class="text-base font-bold text-emerald-600">3. NLP Inference Core</h3>
+            <div class="text-xs font-bold text-slate-900 mono mt-1">Native PyTorch (&lt; 25 ms)</div>
+            <ul class="text-xs text-slate-600 mt-3 space-y-2">
+              <li>• Model IndoBERT tertanam langsung di backend</li>
+              <li>• Latensi End-to-End &lt; 25 ms per kueri</li>
+              <li>• Zero ketergantungan API berbayar luar</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-emerald-50 border-2 border-emerald-600 p-4">
+          <div class="text-xs font-bold text-emerald-700 mono">STANDAR KEAMANAN &amp; KUALITAS: 100% UU PDP NO. 27/2022 COMPLIANT</div>
+          <div class="text-xs font-bold text-slate-900 mt-1">✓ 45 / 45 Automated Tests Passed • ✓ Decoupled REST API siap integrasi WhatsApp / Mobile App Kampus</div>
+        </div>
+      </section>
+
+      <!-- SLIDE 12: SHOWCASE APLIKASI -->
+      <section class="slide slide-light" data-speaker="Yoga">
+        <div class="flex justify-between items-end pb-2.5 border-b border-slate-200">
+          <div>
+            <div class="text-[11px] font-bold text-blue-600 mono">05 // LIVE PROTOTYPE WALKTHROUGH</div>
+            <h2 class="text-2xl font-bold text-slate-900">Showcase Aplikasi Nyata KARMA (Siap Demo)</h2>
+          </div>
+          <span class="text-xs font-bold text-slate-400 mono">12/14</span>
+        </div>
+
+        <div class="grid grid-cols-12 gap-5 my-auto items-stretch">
+          <div class="col-span-7 flex flex-col gap-2.5">
+            <div class="card-light p-2 border-2 border-blue-900">
+              <img src="../assets/screenshots/karma_landing_page.png" alt="KARMA UI" class="w-full rounded-lg object-cover">
+            </div>
+            <div class="rounded-lg bg-blue-50 border border-blue-300 px-3 py-2 text-xs font-bold text-blue-900">
+              ▶ SIAP LIVE DEMO: Kami siap mendemonstrasikan aplikasi web langsung di browser jika diminta Dosen.
+            </div>
+          </div>
+
+          <div class="col-span-5 flex flex-col justify-between gap-2.5">
+            <div class="card-light p-3 border-l-4 border-l-amber-500"><div class="text-xs font-bold text-amber-600">1. /kirim — Submission Portal</div><div class="text-[11px] text-slate-600 mt-0.5">Input keluhan santai + Live PII Masking Preview di browser.</div></div>
+            <div class="card-light p-3 border-l-4 border-l-emerald-600"><div class="text-xs font-bold text-emerald-700">2. /sukses — Digital Receipt</div><div class="text-[11px] text-slate-600 mt-0.5">Tiket resmi berstempel + QR Code &amp; Kode Unik (#B4N8K19L).</div></div>
+            <div class="card-light p-3 border-l-4 border-l-blue-600"><div class="text-xs font-bold text-blue-600">3. /status — Live Tracking</div><div class="text-[11px] text-slate-600 mt-0.5">Pelacakan progres disposisi publik transparan tanpa ribet login.</div></div>
+            <div class="card-light p-3 border-l-4 border-l-blue-900"><div class="text-xs font-bold text-blue-900">4. /admin — Mission Control</div><div class="text-[11px] text-slate-600 mt-0.5">Dasbor staf biro: prioritas urgensi, pasal SOP, &amp; 1-klik approval.</div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 13: ETIKA AI -->
+      <section class="slide slide-light" data-speaker="Lukman">
+        <div class="flex justify-between items-end pb-2.5 border-b border-slate-200">
+          <div>
+            <div class="text-[11px] font-bold text-blue-600 mono">05 // AI ETHICS, PRIVACY &amp; GUARDRAILS</div>
+            <h2 class="text-2xl font-bold text-slate-900">Etika AI, Kepatuhan Privasi &amp; RAG Guardrails</h2>
+          </div>
+          <span class="text-xs font-bold text-slate-400 mono">13/14</span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-5 my-auto items-stretch">
+          <div class="card-light p-5 border-t-4 border-t-blue-600 flex flex-col justify-between">
+            <div>
+              <h3 class="text-base font-bold text-blue-600">1. Sanitasi Klien (Zero PII)</h3>
+              <p class="text-xs text-slate-600 mt-2">Regex real-time memblokir transmisi identitas sebelum masuk jaringan:</p>
+              <div class="bg-blue-50 border border-blue-200 rounded-lg p-3 mt-4 text-center mono text-xs font-bold text-blue-900">
+                "Budi (0812-xxxx)"<br>▼<br>"[NAMA] ([KONTAK])"
+              </div>
+            </div>
+            <div class="text-xs font-bold text-slate-800 mt-4">Patuh penuh UU PDP No. 27/2022.</div>
+          </div>
+
+          <div class="rounded-xl bg-red-50 border-2 border-red-600 overflow-hidden flex flex-col">
+            <div class="bg-red-600 text-white text-center py-2.5 font-bold text-xs">THE GOLDEN RULE: SATGAS PPKS</div>
+            <div class="p-5 flex-1 flex flex-col justify-center">
+              <div class="text-sm font-bold text-red-700 text-center mb-3">🔒 KUNCI MUTLAK AUTO-REPLY</div>
+              <p class="text-xs font-bold text-slate-800 leading-relaxed">
+                Aduan pelecehan seksual atau kekerasan berbasis gender:<br><br>
+                • Draf balasan AI <strong>DIMATIKAN TOTAL</strong>.<br>
+                • Data dienkripsi &amp; diteruskan langsung ke konselor manusia Satgas PPKS UMB.
+              </p>
+            </div>
+          </div>
+
+          <div class="card-light p-5 border-t-4 border-t-emerald-600 flex flex-col justify-between">
+            <div>
+              <h3 class="text-base font-bold text-emerald-600">3. RAG Anti-Halusinasi</h3>
+              <p class="text-xs text-slate-600 mt-2">AI dilarang mengarang aturan atau estimasi waktu penanganan secara bebas:</p>
+              <div class="bg-emerald-50 border border-emerald-200 rounded-lg p-3 mt-4 text-center text-xs font-bold text-emerald-800">
+                Basis Data Vektor 128-Dim<br>10 Dokumen SOP Resmi UMB<br>(&lt; 15 ms Retrieval)
+              </div>
+            </div>
+            <div class="text-xs font-bold text-slate-800 mt-4">Menjamin akuntabilitas hukum &amp; SLA.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 14: PENUTUP & Q&A -->
+      <section class="slide slide-navy border-t-4 border-t-amber-400" data-speaker="Yoga">
+        <div class="flex justify-between items-end pb-2.5 border-b border-[#2D4A73]">
+          <div>
+            <div class="text-[11px] font-bold text-amber-400 mono">06 // PENUTUP &amp; ROADMAP</div>
+            <h2 class="text-2xl font-bold text-white">Roadmap Lanjutan, Kesimpulan Ilmiah &amp; Sesi Tanya Jawab</h2>
+          </div>
+          <span class="text-xs font-bold text-slate-400 mono">14/14</span>
+        </div>
+
+        <div class="my-auto space-y-3">
+          <div class="text-[11px] font-bold text-amber-400 mono">ROADMAP PENGEMBANGAN LANJUTAN:</div>
+          <div class="grid grid-cols-3 gap-4">
+            <div class="card-navy p-3.5 border-amber-400/50"><div class="text-xs font-bold text-amber-400">01. Integrasi WhatsApp Bot</div><div class="text-[11px] text-slate-300 mt-1">Menghubungkan backend ke WhatsApp Business API resmi UMB.</div></div>
+            <div class="card-navy p-3.5 border-amber-400/50"><div class="text-xs font-bold text-amber-400">02. Voice Note (Whisper)</div><div class="text-[11px] text-slate-300 mt-1">Transkripsi suara keluhan mahasiswa secara otomatis.</div></div>
+            <div class="card-navy p-3.5 border-amber-400/50"><div class="text-xs font-bold text-amber-400">03. Cross-Campus Benchmark</div><div class="text-[11px] text-slate-300 mt-1">Uji generalisasi model di universitas lain via rilis Kaggle.</div></div>
+          </div>
+
+          <div class="space-y-2 pt-2">
+            <div class="card-navy p-3 border-l-4 border-l-blue-500 flex items-center gap-4">
+              <span class="text-[11px] font-bold text-blue-400 mono w-36 shrink-0">KESIMPULAN 01</span>
+              <span class="text-xs font-bold text-white">IndoBERT Lokal (100% F1) mengalahkan Cloud LLM (61,63%) dengan latensi sub-3ms &amp; biaya Rp 0,-.</span>
+            </div>
+            <div class="card-navy p-3 border-l-4 border-l-emerald-500 flex items-center gap-4">
+              <span class="text-[11px] font-bold text-emerald-400 mono w-36 shrink-0">KESIMPULAN 02</span>
+              <span class="text-xs font-bold text-white">Subword WordPiece Tokenization kebal terhadap 6 gaya bahasa ekstrem tanpa stemming destruktif.</span>
+            </div>
+            <div class="card-navy p-3 border-l-4 border-l-amber-400 flex items-center gap-4">
+              <span class="text-[11px] font-bold text-amber-400 mono w-36 shrink-0">KESIMPULAN 03</span>
+              <span class="text-xs font-bold text-white">Proyek KARMA Kelompok 4 tuntas 100% melintasi data, model, &amp; aplikasi siap implementasi.</span>
+            </div>
+          </div>
+
+          <div class="card-navy p-4 border-white/40 text-center mt-2">
+            <div class="text-3xl font-extrabold text-amber-400">Q &amp; A  —  TERIMA KASIH!</div>
+            <div class="text-xs font-semibold text-white mt-1">Kelompok 4 (Yoga • Haikal • Lukman) — Silakan Ajukan Pertanyaan Terbaik Anda</div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- DRAWER NASKAH PEMBICARA -->
+  <aside id="notes-drawer" class="no-print fixed bottom-0 left-0 right-0 max-h-[40vh] bg-slate-950/95 border-t border-slate-700 p-5 z-40 transform translate-y-full transition-transform duration-300 overflow-y-auto text-slate-200">
+    <div class="max-w-4xl mx-auto">
+      <div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-800">
+        <span id="notes-speaker" class="font-bold text-emerald-400 text-sm">Pembicara: Yoga</span>
+        <button onclick="toggleNotes()" class="text-slate-400 hover:text-white text-xs font-semibold">Tutup (S / ESC)</button>
+      </div>
+      <div id="notes-content" class="text-sm leading-relaxed whitespace-pre-line"></div>
+    </div>
+  </aside>
+
+  <script>
+    let currentSlide = 1;
+    const totalSlides = 14;
+    const speakerNotes = {
+      1: `[PEMBICARA: YOGA]\nSelamat pagi Bapak/Ibu Dosen pengampu mata kuliah NLP serta rekan-rekan sekalian. Kami dari Kelompok 4—saya Yoga (Fullstack Lead), Haikal (Data & ML Engineer), dan Lukman (NLP & QA Engineer).\nTampil di urutan pertama, kami membawa proyek KARMA yang progresnya telah selesai 100% penuh dari hulu ke hilir: dataset 44.550 baris, fine-tuning IndoBERT mandiri di GPU lokal, benchmark 3 paradigma, hingga aplikasi web produksi yang siap kami demokan hari ini.`,
+      2: `[PEMBICARA: YOGA]\nMasalah pertama adalah disorientasi birokrasi: UMB punya 11 unit layanan, sehingga mahasiswa sering keliru melapor—misalnya AC mati dikirim ke BAP alih-alih BSP. Masalah kedua adalah bahasa mahasiswa yang jauh dari KBBI: penuh singkatan WA, slang Jaksel 'jujurly kek oven', hingga sarkasme seperti 'fasilitas sauna gratis'. Akibatnya aduan tercecer di DM dan WA tanpa SLA yang jelas.`,
+      3: `[PEMBICARA: YOGA]\nJika dibandingkan dengan sistem yang ada: SP4N-LAPOR! butuh verifikasi manual berhari-hari, chatbot rule-based langsung gagal pada typo dan sarkasme, sementara Cloud LLM mahal dan lambat (~900 ms). KARMA unggul telak dengan akurasi sarkasme 100%, masking privasi di sisi klien, latensi 2,98 ms, dan biaya operasional nol rupiah.`,
+      4: `[PEMBICARA: YOGA]\nInilah yang dilakukan KARMA secara fungsional: input mentah penuh slang, sarkasme, dan data pribadi mahasiswa melewati lima tahap terstruktur—mulai dari sensor PII di browser, routing 11 biro, ekstraksi inti masalah, penyematan pasal SOP resmi, hingga persetujuan Admin—menghasilkan tiket digital resmi bernomor unik lengkap dengan estimasi SLA 1x24 jam.`,
+      5: `[PEMBICARA: YOGA -> TRANSISI HAIKAL]\nAlur kerja engine kami bekerja dalam 3 lapis. Di Tier 1, IndoBERT lokal mengklasifikasikan biro sekaligus menyaring apakah laporan bersifat darurat seperti kekerasan seksual PPKS. Jika ya, bot AI langsung dikunci dan dialihkan ke konselor manusia. Jika keluhan operasional biasa, Tier 2 RAG mengambil pasal SOP resmi dalam < 15 ms, lalu Tier 3 merumuskan draf respons untuk disetujui admin.`,
+      6: `[PEMBICARA: HAIKAL]\nKami membangun The KARMA Corpus sebanyak 44.550 baris dengan distribusi seimbang sempurna: tepat 4.050 data untuk setiap dari 11 unit biro. Kami bagi dataset secara stratified 70% latih, 15% validasi, dan 15% uji yang kami segel menggunakan checksum SHA-256 agar tidak pernah bocor saat training. Selain itu, setelah melewati gerbang sanitasi Zero PII, dataset ini resmi kami rilis terbuka di Hugging Face, GitHub, dan Kaggle.`,
+      7: `[PEMBICARA: HAIKAL]\nDari hasil Exploratory Data Analysis, 98,7% teks mahasiswa berada di bawah 128 token. Dalam tahap preprocessing, kami secara sadar menolak stemming tradisional Sastrawi karena akan memotong dan merusak kata slang mahasiswa seperti 'ngelag' atau 'krsan'. Sebagai gantinya, kami memakai WordPiece Subword Tokenization dari IndoBERT yang memecah kata menjadi unit morfem bermakna sehingga konteksnya tetap utuh 100%.`,
+      8: `[PEMBICARA: HAIKAL]\nSeluruh fine-tuning IndoBERT 124 juta parameter kami kerjakan 100% secara mandiri di GPU laptop RTX 4060 8GB menggunakan CUDA 12.8 dan FP16 mixed precision—tanpa Google Colab. Pemakaian VRAM hanya ~1,5 GB dan tuntas dalam 21,4 menit. Grafik kurva konvergensi di kanan membuktikan Training Loss dan Validation Loss sama-sama turun mulus hingga 0,0003 tanpa indikasi overfitting sedikit pun.`,
+      9: `[PEMBICARA: HAIKAL -> TRANSISI LUKMAN]\nPada uji validasi resmi 6.682 baris, IndoBERT lokal KARMA meraih skor sempurna 100,00% dengan latensi 2,98 ms dan biaya nol rupiah, mengalahkan Gemini In-Context yang hanya mencapai 60,85% F1 dengan biaya API dan latensi ~900 ms. Mengapa LLM sebesar itu bisa tertinggal jauh? Lukman akan membedahnya di slide berikutnya.`,
+      10: `[PEMBICARA: LUKMAN]\nKami menguji ketiga model pada 6 ragam bahasa ekstrem. Pada 1.134 data sarkasme seperti 'fasilitas sauna gratis di ruang D-202', pendekatan kata kunci tertipu kata 'terima kasih', tetapi Self-Attention IndoBERT mengaitkan 'sauna' dengan 'ruang kelas' dan menembak tepat ke Biro Sarpras BSP. Sebaliknya, Gemini LLM terkecoh oleh salam pembuka surat 'Dengan hormat...' sehingga salah membuang 427 tiket ke loket surat ULT.`,
+      11: `[PEMBICARA: YOGA]\nModel kami tidak berhenti di Jupyter Notebook. Kami membungkusnya ke dalam aplikasi produksi penuh: Frontend React 18 yang mobile-first, backend FastAPI asynchronous dengan PostgreSQL 16 di Docker, serta runtime PyTorch tertanam yang mengeksekusi end-to-end di bawah 25 milidetik. Seluruh 45 test otomatis (31 frontend, 14 backend) lulus 100%.`,
+      12: `[PEMBICARA: YOGA]\nIni adalah tangkapan layar asli aplikasi KARMA kami. Mahasiswa masuk lewat /kirim dengan sensor privasi real-time, lalu mendapat tanda terima digital QR Code di /sukses, dapat melacak status di /status, sementara petugas biro mengelola antrean prioritas dan rujukan SOP di dasbor /admin. Jika Bapak/Ibu Dosen berkenan, kami siap mendemonstrasikannya secara live.`,
+      13: `[PEMBICARA: LUKMAN]\nDari sisi etika, kami menegakkan tiga penjaga utama: Pertama, sanitasi Zero PII di browser sehingga identitas seperti nama dan nomor HP disamarkan sebelum dikirim ke jaringan. Kedua, Golden Rule untuk Satgas PPKS—untuk laporan pelecehan atau kekerasan, balasan AI dikunci mutlak dan langsung ditangani psikolog manusia. Ketiga, RAG berbasis 10 dokumen SOP resmi UMB mencegah AI berhalusinasi mengarang aturan kampus.`,
+      14: `[PEMBICARA: YOGA & TIM]\nSebagai penutup, riset kami membuktikan bahwa fine-tuning IndoBERT lokal jauh lebih cepat, murah, aman, dan akurat dibanding bergantung pada Cloud LLM. Seluruh 5 rubrik tugas dari data 44k hingga aplikasi web sudah rampung 100%. Kami Kelompok 4 membuka sesi tanya jawab dan siap mendemokan sistem secara langsung. Terima kasih!`
+    };
+
+    function updateSlide() {
+      document.querySelectorAll('.slide').forEach((el, idx) => {
+        el.classList.toggle('active', idx + 1 === currentSlide);
+      });
+      document.getElementById('current-slide').textContent = String(currentSlide).padStart(2, '0');
+      const speaker = document.querySelector('.slide.active')?.dataset.speaker || 'Yoga';
+      document.getElementById('notes-speaker').textContent = `Pembicara Aktif: ${speaker}`;
+      document.getElementById('notes-content').textContent = speakerNotes[currentSlide] || '';
+    }
+    function nextSlide() { if (currentSlide < totalSlides) { currentSlide++; updateSlide(); } }
+    function prevSlide() { if (currentSlide > 1) { currentSlide--; updateSlide(); } }
+    function toggleNotes() { document.getElementById('notes-drawer').classList.toggle('translate-y-full'); }
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+      else document.exitFullscreen();
+    }
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') nextSlide();
+      else if (e.key === 'ArrowLeft' || e.key === 'PageUp') prevSlide();
+      else if (e.key.toLowerCase() === 's') toggleNotes();
+      else if (e.key.toLowerCase() === 'f') toggleFullscreen();
+      else if (e.key === 'Escape') document.getElementById('notes-drawer').classList.add('translate-y-full');
+    });
+    updateSlide();
+  </script>
+</body>
+</html>

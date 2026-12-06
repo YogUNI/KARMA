@@ -35,6 +35,9 @@ class ClusterMemberItem(BaseModel):
     ticket_code: str
     summary: str
     similarity: float
+    # E-30: penanda agar UI tahu tiket ini sensitif; ringkasan tetap disamarkan
+    # untuk aktor non-PPKS.
+    sensitive: bool = False
 
 
 class ClusterItem(BaseModel):
@@ -250,23 +253,74 @@ def get_clusters(
 
     clusters: List[ClusterItem] = []
 
+    # E-30 (temuan audit 2026-11-30): `/admin/clusters` mengembalikan
+    # `ticket_code` + `summary` milik SEMUA biro, sehingga petugas BSP bisa membaca
+    # ringkasan tiket BAK/PPKS hanya dengan membuka halaman klaster.
+    # Aturan sekarang:
+    #   - aktor dengan `target_biro` hanya melihat anggota klaster yang memang
+    #     berada dalam wewenangnya;
+    #   - anggota sensitif tidak menampilkan ringkasan dan kode tiket disamarkan
+    #     bagi aktor yang bukan PPKS/super_admin.
+    aktor_ppks = current_admin.role == "super_admin" or (current_admin.biro or "") == "PPKS"
+    izin_kategori = set(BIRO_TO_CATEGORY.get(target_biro, [])) if target_biro else None
+
+    def _dalam_wewenang(complaint: Complaint, kategori_klaster: str = "") -> bool:
+        """Selaras dengan `biro_scope_condition()`:
+        cocok bila `result_json.target_biro` ATAU `Issue.target_biro` sama dengan
+        unit aktor; kategori hanya dipakai untuk baris lama yang belum punya biro."""
+        if izin_kategori is None:
+            return True
+        ada_info_biro = False
+        for analisis in complaint.analyses or []:
+            hasil = analisis.result_json or {}
+            if hasil.get("target_biro"):
+                ada_info_biro = True
+                if (hasil.get("target_biro") or "").upper() == target_biro:
+                    return True
+            for issue in analisis.issues or []:
+                if issue.target_biro:
+                    ada_info_biro = True
+                    if (issue.target_biro or "").upper() == target_biro:
+                        return True
+                elif (issue.category or "").upper() in izin_kategori:
+                    ada_info_biro = True
+                    return True
+        # Baris lama tanpa info biro sama sekali: pakai kategori klaster sebagai
+        # penentu kepemilikan (sama seperti semantik `complaint_scope_condition`).
+        if not ada_info_biro and (kategori_klaster or "").upper() in izin_kategori:
+            return True
+        return False
+
     for cl in db_clusters:
         m_items: List[ClusterMemberItem] = []
         for m in cl.members:
-            if m.complaint:
+            if not m.complaint:
+                continue
+            if not _dalam_wewenang(m.complaint, cl.category or ""):
+                continue  # anggota milik unit lain tidak boleh tampil
+
+            sensitif = bool(m.complaint.sensitive)
+            if sensitif and not aktor_ppks:
+                # Jangan bocorkan isi kasus sensitif ke unit lain.
+                summary_text = "[Ringkasan disembunyikan — tiket sensitif, akses terbatas Satgas PPKS]"
+                kode_tiket = "••••••••"
+            else:
                 summary_text = (
                     m.complaint.analyses[-1].summary
                     if m.complaint.analyses and m.complaint.analyses[-1].summary
                     else m.complaint.text_masked[:80]
                 )
-                m_items.append(
-                    ClusterMemberItem(
-                        id=m.complaint.id,
-                        ticket_code=m.complaint.ticket_code,
-                        summary=summary_text,
-                        similarity=round(float(m.similarity), 2),
-                    )
+                kode_tiket = m.complaint.ticket_code
+
+            m_items.append(
+                ClusterMemberItem(
+                    id=m.complaint.id,
+                    ticket_code=kode_tiket,
+                    summary=summary_text,
+                    similarity=round(float(m.similarity), 2),
+                    sensitive=sensitif,
                 )
+            )
 
         # Urutkan anggota keluhan berdasarkan skor kemiripan tertinggi
         m_items.sort(key=lambda x: x.similarity, reverse=True)

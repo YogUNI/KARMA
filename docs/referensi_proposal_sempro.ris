@@ -1,0 +1,213 @@
+TY  - JOUR
+TI  - Negative review or complaint? Exploring interpretability in financial complaints
+AU  - Das, S.
+AU  - Singh, A.
+AU  - Saha, S.
+AU  - Maurya, A.
+PY  - 2024
+JO  - IEEE Transactions on Computational Social Systems
+VL  - 11
+IS  - 3
+SP  - 3606
+EP  - 3615
+DO  - 10.1109/TCSS.2023.3338357
+ER  -
+
+TY  - CPAPER
+TI  - Calibration of pre-trained Transformers
+AU  - Desai, Shrey
+AU  - Durrett, Greg
+PY  - 2020
+T2  - Proceedings of the 2020 Conference on Empirical Methods in Natural Language Processing (EMNLP)
+SP  - 295
+EP  - 302
+PB  - Association for Computational Linguistics
+DO  - 10.18653/v1/2020.emnlp-main.21
+ER  -
+
+TY  - CPAPER
+TI  - Selective classification for deep neural networks
+AU  - Geifman, Yonatan
+AU  - El-Yaniv, Ran
+PY  - 2017
+T2  - Advances in Neural Information Processing Systems (NeurIPS)
+VL  - 30
+SP  - 4878
+EP  - 4887
+PB  - Curran Associates, Inc.
+ER  -
+
+TY  - CPAPER
+TI  - On calibration of modern neural networks
+AU  - Guo, Chuan
+AU  - Pleiss, Geoff
+AU  - Sun, Yu
+AU  - Weinberger, Kilian Q.
+PY  - 2017
+T2  - Proceedings of the 34th International Conference on Machine Learning (ICML)
+VL  - 70
+SP  - 1321
+EP  - 1330
+PB  - PMLR
+UR  - https://proceedings.mlr.press/v70/guo17a.html
+ER  -
+
+TY  - JOUR
+TI  - Comparative evaluation of IndoBERT, IndoBERTweet, and mBERT for multilabel student feedback classification
+AU  - Indriani, Fatma
+AU  - Nugroho, Radityo Adi
+AU  - Faisal, Mohammad Reza
+AU  - Kartini, Dwi
+PY  - 2024
+JO  - Jurnal RESTI (Rekayasa Sistem dan Teknologi Informasi)
+VL  - 8
+IS  - 6
+SP  - 748
+EP  - 757
+DO  - 10.29207/resti.v8i6.6100
+ER  -
+
+TY  - CPAPER
+TI  - Selective question answering under domain shift
+AU  - Kamath, Amita
+AU  - Jia, Robin
+AU  - Liang, Percy
+PY  - 2020
+T2  - Proceedings of the 58th Annual Meeting of the Association for Computational Linguistics (ACL)
+SP  - 5684
+EP  - 5696
+PB  - Association for Computational Linguistics
+DO  - 10.18653/v1/2020.acl-main.503
+ER  -
+
+TY  - CPAPER
+TI  - IndoBERTweet: A pretrained language model for Indonesian Twitter with effective domain-specific vocabulary initialization
+AU  - Koto, Fajri
+AU  - Lau, Jey Han
+AU  - Baldwin, Timothy
+PY  - 2021
+T2  - Proceedings of the 2021 Conference on Empirical Methods in Natural Language Processing (EMNLP)
+SP  - 10660
+EP  - 10668
+PB  - Association for Computational Linguistics
+DO  - 10.18653/v1/2021.emnlp-main.833
+ER  -
+
+TY  - CPAPER
+TI  - Synthetic data generation with large language models for text classification: Potential and limitations
+AU  - Li, Zhuoyan
+AU  - Zhu, Hangxiao
+AU  - Lu, Zhuoran
+AU  - Yin, Ming
+PY  - 2023
+T2  - Proceedings of the 2023 Conference on Empirical Methods in Natural Language Processing (EMNLP)
+SP  - 10443
+EP  - 10461
+PB  - Association for Computational Linguistics
+DO  - 10.18653/v1/2023.emnlp-main.647
+ER  -
+
+TY  - CPAPER
+TI  - The craft of selective prediction: Towards reliable case outcome classification -- An empirical study on European Court of Human Rights cases
+AU  - Santosh, T. Y. S. S.
+AU  - Chowdhury, Irtiza
+AU  - Xu, Shanshan
+AU  - Grabmair, Matthias
+PY  - 2024
+T2  - Findings of the Association for Computational Linguistics: EMNLP 2024
+SP  - 3656
+EP  - 3674
+PB  - Association for Computational Linguistics
+DO  - 10.18653/v1/2024.findings-emnlp.208
+ER  -
+
+TY  - JOUR
+TI  - Quantifying risk of service failure in customer complaints: A textual analysis-based approach
+AU  - Song, W.
+AU  - Rong, W.
+AU  - Tang, Y.
+PY  - 2024
+JO  - Advanced Engineering Informatics
+VL  - 60
+SP  - 102377
+DO  - 10.1016/j.aei.2024.102377
+ER  -
+
+TY  - CPAPER
+TI  - IndoNLU: Benchmark and resources for evaluating Indonesian natural language understanding
+AU  - Wilie, Bryan
+AU  - Vincentio, Karissa
+AU  - Winata, Genta Indra
+AU  - Cahyawijaya, Samuel
+AU  - Li, Xiaohong
+AU  - Lim, Zhi Yuan
+AU  - Soleman, Sidik
+AU  - Mahendra, Rahmad
+AU  - Fung, Pascale
+AU  - Bahar, Syafri
+AU  - Purwarianti, Ayu
+PY  - 2020
+T2  - Proceedings of the 1st Conference of the Asia-Pacific Chapter of the Association for Computational Linguistics and the 10th International Joint Conference on Natural Language Processing (AACL-IJCNLP)
+SP  - 843
+EP  - 857
+PB  - Association for Computational Linguistics
+DO  - 10.18653/v1/2020.aacl-main.85
+ER  -
+
+TY  - CPAPER
+TI  - Calibrating language models with adaptive temperature scaling
+AU  - Xie, Johnathan
+AU  - Chen, Annie S.
+AU  - Lee, Yoonho
+AU  - Mitchell, Eric
+AU  - Finn, Chelsea
+PY  - 2024
+T2  - Proceedings of the 2024 Conference on Empirical Methods in Natural Language Processing (EMNLP)
+SP  - 18128
+EP  - 18138
+PB  - Association for Computational Linguistics
+DO  - 10.18653/v1/2024.emnlp-main.1007
+ER  -
+
+TY  - CPAPER
+TI  - The art of abstention: Selective prediction and error regularization for natural language processing
+AU  - Xin, Ji
+AU  - Tang, Raphael
+AU  - Yu, Yaoliang
+AU  - Lin, Jimmy
+PY  - 2021
+T2  - Proceedings of the 59th Annual Meeting of the Association for Computational Linguistics and the 11th International Joint Conference on Natural Language Processing (ACL-IJCNLP)
+SP  - 1040
+EP  - 1051
+PB  - Association for Computational Linguistics
+DO  - 10.18653/v1/2021.acl-long.84
+ER  -
+
+TY  - CPAPER
+TI  - Do BERT-like bidirectional models still perform better on text classification in the era of LLMs?
+AU  - Zhang, Junyan
+AU  - Huang, Yiming
+AU  - Liu, Shuliang
+AU  - Gao, Yubo
+AU  - Hu, Xuming
+PY  - 2025
+T2  - Findings of the Association for Computational Linguistics: EMNLP 2025
+SP  - 18980
+EP  - 18989
+PB  - Association for Computational Linguistics
+DO  - 10.18653/v1/2025.findings-emnlp.1033
+ER  -
+
+TY  - CPAPER
+TI  - Navigating the shortcut maze: A comprehensive analysis of shortcut learning in text classification by language models
+AU  - Zhou, Yuqing
+AU  - Tang, Ruixiang
+AU  - Yao, Ziyu
+AU  - Zhu, Ziwei
+PY  - 2024
+T2  - Findings of the Association for Computational Linguistics: EMNLP 2024
+SP  - 2586
+EP  - 2614
+PB  - Association for Computational Linguistics
+DO  - 10.18653/v1/2024.findings-emnlp.146
+ER  -

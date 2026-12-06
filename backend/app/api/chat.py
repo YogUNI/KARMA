@@ -117,9 +117,15 @@ def get_chat_starters() -> ChatStartersResponse:
     description="Menerima rating kepuasan pengguna (+1 suka / -1 tidak suka) untuk evaluasi performa model tanpa menyimpan PII.",
 )
 def submit_chat_feedback(payload: ChatFeedbackRequest):
+    # E-30: isi `comment` adalah teks bebas mahasiswa dan bisa memuat PII.
+    # Cukup catat metadata: ada/tidaknya komentar + panjangnya.
     logger.info(
-        f"Chat Telemetry Feedback: session={payload.session_id}, index={payload.message_index}, "
-        f"rating={payload.rating}, comment={payload.comment or '-'}"
+        "Chat Telemetry Feedback: session=%s index=%s rating=%s comment_present=%s comment_len=%s",
+        payload.session_id,
+        payload.message_index,
+        payload.rating,
+        bool(payload.comment),
+        len(payload.comment or ""),
     )
     return {
         "status": "success",
