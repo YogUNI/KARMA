@@ -100,9 +100,18 @@ class Settings(BaseSettings):
     CONFIDENCE_THRESHOLD: float = 0.6
 
     # Embedding & Duplicate Detection Settings (docs/06 §4)
+    # E-18: backend `hash` = lama (tanpa dependensi eksternal, cepat, tapi BUKAN
+    # semantik). `sentence-transformers` = embedding semantik sungguhan; wajib
+    # memasang paket + mengunduh model (butuh persetujuan dependensi).
+    EMBEDDING_BACKEND: str = "hash"
+    EMBEDDING_CACHE_DIR: str = ".cache/embeddings"
     EMBEDDING_MODEL: str = "paraphrase-multilingual-MiniLM-L12-v2"
     EMBEDDING_DIM: int = 128
-    DUP_THRESHOLD_HIGH: float = 0.85
+    # E-18: ambang DIUKUR, bukan ditebak. Sumber: experiments/results/dup_threshold_calibration.json
+    # 600 pasangan berlabel (300 duplikat keluarga sama + 300 beda biro):
+    #   HIGH 0,80 -> precision 0,949 / recall 0,930 / F1 0,939  (terbaik)
+    #   HIGH 0,85 -> precision 0,996 / recall 0,793 / F1 0,883  (nilai lama, recall rendah)
+    DUP_THRESHOLD_HIGH: float = 0.80
     DUP_THRESHOLD_LOW: float = 0.65
 
     # Contact Privacy Encryption (docs/14 T-67 & docs/10 §2)

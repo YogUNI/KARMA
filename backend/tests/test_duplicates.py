@@ -67,9 +67,13 @@ def test_cosine_similarity_identical_and_different():
 
 def test_threshold_boundary_duplikat_vs_mirip_vs_excluded():
     """
-    Uji Ambang Batas (Threshold Testing DoD T-34.2):
-    - Skor >= 0.85 -> 'duplikat'
-    - 0.65 <= Skor < 0.85 -> 'mirip'
+    Uji Ambang Batas (Threshold Testing DoD T-34.2).
+
+    E-18: ambang HIGH diturunkan 0,85 -> 0,80 berdasarkan kalibrasi terukur
+    (600 pasangan berlabel; P 0,949 / R 0,930 vs recall 0,793 pada 0,85).
+    Sumber: experiments/results/dup_threshold_calibration.json.
+    - Skor >= 0.80 -> 'duplikat'
+    - 0.65 <= Skor < 0.80 -> 'mirip'
     - Skor < 0.65 -> diabaikan
     """
     # Buat vektor acak ternormalisasi untuk target
@@ -82,19 +86,19 @@ def test_threshold_boundary_duplikat_vs_mirip_vs_excluded():
         rest = math.sqrt(max(0.0, 1.0 - sim * sim))
         return [sim, rest] + [0.0] * 126
 
-    # Kandidat 1: 0.90 (>= 0.85 -> duplikat)
+    # Kandidat 1: 0.90 (>= 0.80 -> duplikat)
     c1 = Complaint(id=1, ticket_code="TK01", text_masked="A", status="baru")
     c1.embedding = Embedding(complaint_id=1, vector=make_vector_with_sim(0.90))
     c1.analyses = []
 
-    # Kandidat 2: 0.85 (== 0.85 -> duplikat)
+    # Kandidat 2: 0.80 (== 0.80 -> duplikat)
     c2 = Complaint(id=2, ticket_code="TK02", text_masked="B", status="baru")
-    c2.embedding = Embedding(complaint_id=2, vector=make_vector_with_sim(0.85))
+    c2.embedding = Embedding(complaint_id=2, vector=make_vector_with_sim(0.80))
     c2.analyses = []
 
-    # Kandidat 3: 0.849 (< 0.85 and >= 0.65 -> mirip)
+    # Kandidat 3: 0.799 (< 0.80 dan >= 0.65 -> mirip)
     c3 = Complaint(id=3, ticket_code="TK03", text_masked="C", status="baru")
-    c3.embedding = Embedding(complaint_id=3, vector=make_vector_with_sim(0.849))
+    c3.embedding = Embedding(complaint_id=3, vector=make_vector_with_sim(0.799))
     c3.analyses = []
 
     # Kandidat 4: 0.65 (== 0.65 -> mirip)
@@ -125,10 +129,10 @@ def test_threshold_boundary_duplikat_vs_mirip_vs_excluded():
     assert result_map[1]["similarity"] == 0.90
 
     assert result_map[2]["label"] == "duplikat"
-    assert result_map[2]["similarity"] == 0.85
+    assert result_map[2]["similarity"] == 0.80
 
     assert result_map[3]["label"] == "mirip"
-    assert result_map[3]["similarity"] == 0.849
+    assert result_map[3]["similarity"] == 0.799
 
     assert result_map[4]["label"] == "mirip"
     assert result_map[4]["similarity"] == 0.65
