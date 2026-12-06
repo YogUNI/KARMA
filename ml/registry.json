@@ -1,0 +1,56 @@
+{
+  "_provenance": {
+    "status": "VALID",
+    "metode": "sha256 atas (nama berkas + isi) setiap berkas dalam direktori artefak",
+    "catatan": "Registri ini adalah satu-satunya sumber kebenaran tentang bobot mana yang di-deploy. Model 'rejected' disimpan untuk reproduksibilitas, bukan dipakai.",
+    "dibuat": "2026-12-06"
+  },
+  "model": [
+    {
+      "id": "indobert-best-model",
+      "jalur": "ml/indobert/weights/best_model",
+      "status": "production",
+      "alasan_status": "Model yang benar-benar dipakai backend. Dipilih karena performa pada teks manusia lebih baik (72% holdout) dibanding model retraining grouped (64%).",
+      "dilatih_pada": "split lama (train/val), sebelum E-14",
+      "sumber_metrik": "experiments/results/indobert_retraining_decision.json",
+      "metrik": {
+        "template_test": 0.9999,
+        "manusia_holdout": 0.72,
+        "manusia_tuning": 0.817
+      },
+      "sha256": "641ec31832816618aa8c48bf81d9070be197a06a936332af0f9cdf16f83df078",
+      "ukuran_byte": 498768519,
+      "tanggal_daftar": "2026-12-06"
+    },
+    {
+      "id": "indobert-grouped-v1",
+      "jalur": "ml/indobert/weights/grouped_v1",
+      "status": "rejected",
+      "alasan_status": "Retraining pada split bebas-bocor (E-16). Skor template 99,99% tetapi turun ke 64% pada holdout bahasa manusia (dari 72%). TIDAK dipromosikan.",
+      "dilatih_pada": "data/splits/grouped (E-14, keluarga template)",
+      "sumber_metrik": "experiments/results/indobert_retraining_decision.json",
+      "metrik": {
+        "template_test": 0.9999,
+        "manusia_holdout": 0.64,
+        "manusia_tuning": 0.717
+      },
+      "sha256": "fcf41a46e8e0d8ecbca5ac490715a3929c46ada3a468a7cb497ceffd25bac71c",
+      "ukuran_byte": 498539240,
+      "tanggal_daftar": "2026-12-06"
+    },
+    {
+      "id": "baseline-tfidf",
+      "jalur": "ml/baseline/saved_models",
+      "status": "production",
+      "alasan_status": "Baseline pembanding TF-IDF; dipakai untuk perbandingan ilmiah.",
+      "dilatih_pada": "split lama",
+      "sumber_metrik": "experiments/results/baseline_val.json",
+      "metrik": {
+        "catatan": "lihat berkas; status INFLATED_IN_DISTRIBUTION (E-05)"
+      },
+      "sha256": "9390ff2f2f9aa025bfde3792c4588ed9a75d49c9e931d29142fffbbb29b331ff",
+      "ukuran_byte": 9869154,
+      "tanggal_daftar": "2026-12-06"
+    }
+  ]
+}
