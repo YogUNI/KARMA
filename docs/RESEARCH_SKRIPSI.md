@@ -114,11 +114,82 @@ python -m ml.research.run_scenarios --scenario S2 --model m1   # akan MENOLAK (d
 - Tanpa `torch`/`transformers`, `latih_indobert()` melempar `RuntimeError` yang
   menyebut dependensinya — tidak pernah diam-diam memakai model lain.
 
+## Revisi review user — 3 bug + TAHAP 3 (SELESAI, 2026-12-07)
+
+### Bug 1 — NLL multi-class sejati (`run_scenarios.py`)
+`metrik_lengkap()` kini menerima **matriks probabilitas lengkap `proba` (N × 11)**
+dan menghitung NLL sejati atas probabilitas kelas target asli:
+
+```
+NLL = -mean( log( clip( proba[i, idx(y_true[i])], 1e-12, 1.0 ) ) )
+```
+
+- Dulu `-mean(log(conf) * correct)` → prediksi salah dianggap loss 0 (salah matematis).
+- `proba_matriks_11(proba_raw, kelas_model)` menyusun matriks N × 11 sesuai urutan
+  `TAKSONOMI` (kolom tanpa kelas = 0, TIDAK di-average agar total probabilitas tetap 1).
+- `conf_mean` = `proba.max(axis=1).mean()` — konsisten dengan matriks penuh.
+- Tes: prediksi salah berkeyakinan tinggi → NLL > 5 (bukan 0).
+
+### Bug 2 — `model=m2` valid di Transformers 5.19.0
+- `normalisasi_optimizer("adamw")` → **`"adamw_torch"`** (nilai valid di
+  `transformers 5.19.0`; diverifikasi langsung ke `OptimizerNames` di
+  `transformers.training_args` — `"adamw"` tidak dikenali).
+- `training_arguments_kwargs()` menegakkan kombinasi WAJIB EarlyStoppingCallback:
+  `save_strategy="epoch"`, `load_best_model_at_end=True`,
+  `metric_for_best_model="macro_f1"`, `greater_is_better=True`,
+  `save_total_limit=1`; memakai `eval_strategy` (bukan `evaluation_strategy` yang usang).
+- `ModelM2` = wrapper seragam: `.fit()`, `.predict()`, `.predict_proba()`, dan
+  **`.predict_logits()`** (logits mentah N × 11 sebelum softmax — dibutuhkan
+  Temperature Scaling). `MockModelM2` tetap dipakai untuk unit test tanpa GPU.
+- `buat_model("m2", ...)` kini mengembalikan `ModelM2` nyata (bukan
+  `RuntimeError` placeholder) → `--model m2` bisa berjalan.
+
+### Bug 3 — `--eval-target` untuk evaluasi domain shift (S1)
+- Opsi baru `--eval-target grouped_val|primary_val|both` (default `auto`:
+  `grouped_val` bila data primer belum ada, `both` bila sudah).
+- Bila `primary_val` diminta tapi belum ada → `DatasetTidakTersedia` (CLI kode 3);
+  pada `both`, dilewati dengan catatan.
+- Hasil tiap set disimpan di `hasil["evaluasi"][<nama>]["metrik"]`; ini adalah
+  ukuran RQ1 (domain shift sintetis → nyata) untuk model S1 latih sintetis.
+
+## TAHAP 3 — S4: Temperature Scaling + Risk–Coverage + ABSTAIN + PPKS Guard (SELESAI)
+
+### Berkas
+```
+ml/research/s4_selective.py            # T*, Risk–Coverage, τ, pembekuan, predict_with_abstain
+backend/tests/test_research_s4.py      # 36 tes (unit, mini fixture, tanpa GPU, tanpa test_locked)
+```
+
+### Yang dikunci tes
+- **T\*** dioptimasi dari **logits** pada val manusia (`cari_temperature`, grid
+  0,2–5,0, meminimalkan NLL sejati). `pastikan_val_manusia()` MENOLAK source
+  `template_generated`/`synthetic` (kecuali flag uji khusus). Kalibrasi pada
+  template tidak sah untuk overconfidence bahasa manusia.
+- **Risk–Coverage**: `kurva_risk_coverage()` (Coverage(τ) = |diterima|/N,
+  Risk(τ) = 1 − akurasi diterima); `pilih_tau()` ambang dengan coverage layak &
+  risk terendah.
+- **Pembekuan** `(model, T*, τ)` → `experiments/results/research/s4_frozen_config.json`
+  + `config_hash` SHA-256; `muat_config()` mendeteksi perubahan setelah beku
+  (hash mismatch → error, hasil final dianggap batal).
+- **`predict_with_abstain()`** — aturan wajib (urutan penting, PPKS dulu):
+  - `PPKS` → `predicted_biro="PPKS"` (tetap dilaporkan untuk prioritas Satgas &
+    `ppks_recall`) tetapi `action="HUMAN_REVIEW_PPKS"`, `auto_route=False`,
+    `needs_human_review=True` berapa pun confidence-nya.
+  - non-PPKS & `max(p̂) < τ` → `action="ABSTAIN"`, `auto_route=False`, `needs_human_review=True`.
+  - non-PPKS & `max(p̂) ≥ τ` → `action="ROUTE"`, `auto_route=True`, `needs_human_review=False`.
+- Semua tes memakai fixture mini; tanpa GPU; tidak menyentuh `test_locked/`.
+
+### Catatan kejujuran
+`T*`/`τ` SEMENTARA belum bermakna eksperimen: belum ada data primer manusia
+(Gelombang 2 masih berjalan). Setelah data primer siap, jalankan ulang
+`cari_temperature` + `pilih_tau` pada `primary_val` lalu bekukan ulang (jangan
+pakai angka dari run sintetis).
+
 ## TAHAP berikutnya (belum dikerjakan)
 
 | Tahap | Isi | Status |
 |---|---|---|
 | 0 | `prepare_primary_dataset.py`, `split_by_respondent.py` + tes dummy | ⏳ skrip boleh dibuat lebih dulu (data Gelombang 2 masih berjalan) |
-| 3 | S4: `T*` dari val manusia, Risk–Coverage, `ABSTAIN` + `HUMAN_REVIEW_PPKS` | belum |
+| 3 | S4: `T*` dari val manusia, Risk–Coverage, `ABSTAIN` + `HUMAN_REVIEW_PPKS` | ✅ selesai (2026-12-07) — menunggu data primer untuk angka eksperimen |
 | 4 | McNemar + Paired Bootstrap (cluster `respondent_id`) | belum |
 | 5 | `ppks_recall`, `ppks_false_negative`, reliability diagram 15 bin | belum |

@@ -170,8 +170,8 @@
     },
     {
       "topic_id": 7,
-      "title": "[BAP] loket, mutu, this",
-      "dominant_biro": "BAP",
+      "title": "[BSP] loket, mutu, this",
+      "dominant_biro": "BSP",
       "sample_count": 536,
       "sample_percentage": 1.2,
       "top_keywords": [
@@ -405,7 +405,7 @@
       },
       {
         "id": "topic_7",
-        "name": "[BAP] loket, mutu, this",
+        "name": "[BSP] loket, mutu, this",
         "metrics": {
           "volume": 536,
           "share": "1.2%"

@@ -59,23 +59,30 @@ def _frame(n_per_kelas: int = 8, kelas: list[str] | None = None, with_family: bo
 
 
 class MockClf:
-    """Model palsu: antarmuka ModelM1, prediksi deterministik dari seed."""
+    """Model palsu: antarmuka ModelM1 (termasuk predict_proba), deterministik."""
 
     def __init__(self, seed: int):
         self.seed = seed
         self.classes_ = None
+        self.groups = None
 
-    def fit(self, teks, label, groups=None):
+    def fit(self, teks, label, groups=None, teks_val=None, label_val=None):
         self.classes_ = np.asarray(sorted(set(label)))
         self.groups = groups
         return self
 
+    def predict_proba(self, teks):
+        out = np.zeros((len(list(teks)), len(self.classes_)), dtype=float)
+        for i in range(len(out)):
+            out[i, (i + self.seed) % len(self.classes_)] = 0.8
+            out[i] += 0.2 / len(self.classes_)
+        return out
+
     def predict(self, teks):
-        # sengaja bergantung seed supaya agregasi berarti
         return [self.classes_[(i + self.seed) % len(self.classes_)] for i, _ in enumerate(teks)]
 
     def confidence(self, teks):
-        return [0.6 + 0.01 * (i % 30) for i, _ in enumerate(teks)]
+        return self.predict_proba(teks).max(axis=1)
 
 
 # --------------------------------------------------- 1. penolakan S2 & S3
@@ -133,9 +140,9 @@ def test_s1_memakai_kolom_family_sebagai_groups(tmp_path, monkeypatch):
 
         asli_fit = clf.fit
 
-        def fit(teks, label, groups=None):
+        def fit(teks, label, groups=None, teks_val=None, label_val=None):
             ditangkap["groups"] = groups
-            return asli_fit(teks, label, groups)
+            return asli_fit(teks, label, groups, teks_val, label_val)
 
         clf.fit = fit
         return clf
@@ -156,7 +163,8 @@ def test_grid_m2_sesuai_tabel_4_6():
     kombinasi = semua_kombinasi_spek(seed=42)
     assert len(kombinasi) == 8, f"LR(2) x batch(2) x maxlen(2) = 8, dapat {len(kombinasi)}"
     for spek in kombinasi:
-        assert spek.optimizer == "adamw"
+        # Bug 2: optimizer dinormalisasi ke nama yang valid di transformers 5.19.0
+        assert spek.optimizer == "adamw_torch"
         assert 3 <= spek.epochs <= 5
         assert spek.patience == 2
 
@@ -210,8 +218,12 @@ def test_mock_model_m2_antarmuka_sama():
 def test_metrik_lengkap_memuat_semua_wajib():
     y_true = ["BSP", "BAK", "BAP", "BSP"]
     y_pred = ["BSP", "BAK", "BAP", "BAK"]
-    conf = [0.9, 0.85, 0.7, 0.6]
-    m = rs.metrik_lengkap(y_true, y_pred, conf)
+    # Bug 1: metrik_lengkap menerima matriks probabilitas N x 11
+    proba = np.zeros((4, len(TAKSONOMI)))
+    for i, t in enumerate(y_true):
+        proba[i] = 0.05
+        proba[i, TAKSONOMI.index(y_pred[i])] = 0.85
+    m = rs.metrik_lengkap(y_true, y_pred, proba)
 
     for kunci in ("accuracy", "macro_f1", "ece_15bin", "nll"):
         assert kunci in m, f"Metrik wajib hilang: {kunci}"

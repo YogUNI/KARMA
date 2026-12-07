@@ -20,6 +20,7 @@ Desain penting untuk keterujian:
 """
 from __future__ import annotations
 
+import hashlib
 from dataclasses import dataclass, field
 from typing import Any, Sequence
 
@@ -33,7 +34,27 @@ GRID_BATCH: tuple[int, ...] = (16, 8)
 GRID_MAX_LEN: tuple[int, ...] = (128, 256)
 EPOCH_MIN, EPOCH_MAX = 3, 5
 EARLY_STOPPING_PATIENCE = 2
-OPTIMIZER = "adamw"
+
+# Nilai optimizer yang VALID untuk transformers 5.19.0 (terverifikasi).
+# `"adamw"` TIDAK ada di OptimizerNames; yang sah adalah `"adamw_torch"`.
+OPTIMIZER_VALID = "adamw_torch"
+_ALIAS_OPTIMIZER = {
+    "adamw": OPTIMIZER_VALID,
+    "adam_w": OPTIMIZER_VALID,
+    "adamw_torch": OPTIMIZER_VALID,
+}
+OPTIMIZER = "adamw"  # istilah di proposal; dinormalisasi di SpekM2
+
+
+def normalisasi_optimizer(nama: str) -> str:
+    """Petakan nama optimizer ke nilai yang dikenali transformers 5.19.0."""
+    kunci = (nama or "").strip().lower()
+    if kunci in _ALIAS_OPTIMIZER:
+        return _ALIAS_OPTIMIZER[kunci]
+    raise ValueError(
+        f"optimizer '{nama}' tidak dikenali. Gunakan 'adamw' (dipetakan ke "
+        f"'{OPTIMIZER_VALID}' untuk transformers 5.19.0)."
+    )
 
 
 @dataclass
@@ -64,8 +85,10 @@ class SpekM2:
             raise ValueError(
                 f"early stopping patience harus {EARLY_STOPPING_PATIENCE}, dapat {self.patience}"
             )
-        if self.optimizer.lower() != OPTIMIZER:
-            raise ValueError(f"optimizer harus {OPTIMIZER.upper()}, dapat {self.optimizer}")
+        if self.optimizer.lower() not in _ALIAS_OPTIMIZER:
+            raise ValueError(f"optimizer harus ADAMW/ADAMW_TORCH, dapat {self.optimizer}")
+        # Dinormalisasi ke nama yang dikenali transformers 5.19.0.
+        self.optimizer = normalisasi_optimizer(self.optimizer)
 
     def kunci(self) -> str:
         return (
@@ -88,13 +111,49 @@ class SpekM2:
 
 
 def semua_kombinasi_spek(seed: int = 42) -> list[SpekM2]:
-    """12 konfigurasi dasar Tabel 4.6 (LR x batch x max_len) untuk satu seed."""
+    """8 konfigurasi dasar Tabel 4.6 (LR x batch x max_len) untuk satu seed."""
     return [
         SpekM2(lr=lr, batch_size=bs, max_length=ml, seed=seed)
         for lr in GRID_LR
         for bs in GRID_BATCH
         for ml in GRID_MAX_LEN
     ]
+
+
+def training_arguments_kwargs(spek: SpekM2, output_dir: str, ada_val: bool) -> dict[str, Any]:
+    """Kwargs TrainingArguments yang benar untuk transformers 5.19.0.
+
+    Fungsi murni (tanpa torch) agar bisa diuji. Menegakkan kombinasi WAJIB untuk
+    EarlyStoppingCallback:
+        save_strategy="epoch" + load_best_model_at_end=True
+        + metric_for_best_model + greater_is_better
+    tanpa itu transformers 5.x melempar ValueError saat pelatihan dimulai.
+    """
+    kwargs: dict[str, Any] = {
+        "output_dir": output_dir,
+        "learning_rate": spek.lr,
+        "per_device_train_batch_size": spek.batch_size,
+        "per_device_eval_batch_size": spek.batch_size * 2,
+        "num_train_epochs": spek.epochs,
+        "optim": spek.optimizer,  # "adamw_torch"
+        "seed": spek.seed,
+        "eval_strategy": "epoch" if ada_val else "no",
+        "logging_strategy": "no",
+        "report_to": [],
+    }
+    if ada_val:
+        kwargs.update(
+            {
+                "save_strategy": "epoch",
+                "save_total_limit": 1,
+                "load_best_model_at_end": True,
+                "metric_for_best_model": "macro_f1",
+                "greater_is_better": True,
+            }
+        )
+    else:
+        kwargs.update({"save_strategy": "no", "load_best_model_at_end": False})
+    return kwargs
 
 
 @dataclass
@@ -119,19 +178,8 @@ class HasilLatih:
         }
 
 
-def latih_indobert(
-    spek: SpekM2,
-    teks_latih: Sequence[str],
-    label_latih: Sequence[str],
-    teks_val: Sequence[str] | None = None,
-    label_val: Sequence[str] | None = None,
-    label2id: dict[str, int] | None = None,
-) -> tuple[Any, HasilLatih]:
-    """Latih IndoBERT sesuai `spek`. Membutuhkan torch + transformers + GPU/CPU.
-
-    Melempar RuntimeError dengan pesan jelas bila dependensi tidak tersedia —
-    TIDAK diam-diam mengganti model (itu akan membuat laporan skripsi menyesatkan).
-    """
+def _import_torch_stack():
+    """Impor torch/transformers; gagal -> RuntimeError yang jelas."""
     try:
         import torch
         from torch.utils.data import Dataset
@@ -148,85 +196,200 @@ def latih_indobert(
             "Pelatihan M2 membutuhkan `torch` dan `transformers`. Pasang dependensi "
             "terlebih dahulu (butuh persetujuan Aturan Wajib #8)."
         ) from exc
+    return {
+        "torch": torch,
+        "Dataset": Dataset,
+        "AutoModelForSequenceClassification": AutoModelForSequenceClassification,
+        "AutoTokenizer": AutoTokenizer,
+        "EarlyStoppingCallback": EarlyStoppingCallback,
+        "Trainer": Trainer,
+        "TrainingArguments": TrainingArguments,
+        "set_seed": set_seed,
+    }
 
-    set_seed(spek.seed)
-    device_cuda = torch.cuda.is_available()
 
-    kelas = sorted(set(label_latih))
-    label2id = label2id or {k: i for i, k in enumerate(kelas)}
-    id2label = {v: k for k, v in label2id.items()}
+class ModelM2:
+    """Wrapper IndoBERT seragam untuk runner skenario & TAHAP 3.
 
-    tokenizer = AutoTokenizer.from_pretrained(spek.model_name)
-    model = AutoModelForSequenceClassification.from_pretrained(
-        spek.model_name,
-        num_labels=len(label2id),
-        id2label=id2label,
-        label2id=label2id,
-    )
+    Antarmuka:
+        fit(teks, label)      -> fine-tuning (early stopping pada val)
+        predict(teks)         -> label prediksi
+        predict_proba(teks)   -> probabilitas N x K (softmax)
+        predict_logits(teks)  -> LOGITS MENTAH N x K (sebelum softmax),
+                                 dibutuhkan Temperature Scaling (TAHAP 3)
+        confidence(teks)      -> max(predict_proba)
+    """
 
-    class _DS(Dataset):  # pragma: no cover - butuh torch nyata
-        def __init__(self, teks, label):
-            self.enc = tokenizer(
-                list(teks),
+    def __init__(self, spek: SpekM2 | None = None):
+        self.spek = spek or SpekM2()
+        self.classes_: np.ndarray | None = None
+        self._trainer = None
+        self._tokenizer = None
+        self.hasil_latih: HasilLatih | None = None
+
+    def fit(
+        self,
+        teks: Sequence[str],
+        label: Sequence[str],
+        groups: Sequence[str] | None = None,
+        teks_val: Sequence[str] | None = None,
+        label_val: Sequence[str] | None = None,
+    ) -> "ModelM2":
+        _ = groups  # CV berbasis kelompok tidak dipakai saat fine-tuning
+        t = _import_torch_stack()
+        torch = t["torch"]
+        t["set_seed"](self.spek.seed)
+
+        self.classes_ = np.asarray(sorted(set(label)))
+        label2id = {k: i for i, k in enumerate(self.classes_)}
+        id2label = {i: k for k, i in label2id.items()}
+
+        self._tokenizer = t["AutoTokenizer"].from_pretrained(self.spek.model_name)
+        model = t["AutoModelForSequenceClassification"].from_pretrained(
+            self.spek.model_name,
+            num_labels=len(label2id),
+            id2label=id2label,
+            label2id=label2id,
+        )
+
+        tokenizer = self._tokenizer
+        max_length = self.spek.max_length
+        Dataset = t["Dataset"]
+
+        class _DS(Dataset):  # pragma: no cover - butuh torch nyata
+            def __init__(self, teks_, label_):
+                self.enc = tokenizer(
+                    list(teks_),
+                    truncation=True,
+                    padding=True,
+                    max_length=max_length,
+                    return_tensors="pt",
+                )
+                self.y = torch.tensor([label2id[v] for v in label_], dtype=torch.long)
+
+            def __len__(self):
+                return len(self.y)
+
+            def __getitem__(self, i):
+                item = {k: v[i] for k, v in self.enc.items()}
+                item["labels"] = self.y[i]
+                return item
+
+        from sklearn.metrics import accuracy_score, f1_score
+
+        def _metrik(eval_pred):  # pragma: no cover
+            logits, labels = eval_pred
+            pred = np.argmax(logits, axis=-1)
+            return {
+                "accuracy": float(accuracy_score(labels, pred)),
+                "macro_f1": float(f1_score(labels, pred, average="macro", zero_division=0)),
+            }
+
+        ada_val = bool(teks_val) and bool(label_val)
+        kwargs = training_arguments_kwargs(
+            self.spek, output_dir="ml/research/_tmp_m2", ada_val=ada_val
+        )
+        kwargs["fp16"] = bool(torch.cuda.is_available())
+        args = t["TrainingArguments"](**kwargs)
+
+        callbacks = (
+            [t["EarlyStoppingCallback"](early_stopping_patience=self.spek.patience)]
+            if ada_val
+            else []
+        )
+        self._trainer = t["Trainer"](
+            model=model,
+            args=args,
+            train_dataset=_DS(teks, label),
+            eval_dataset=_DS(teks_val, label_val) if ada_val else None,
+            compute_metrics=_metrik,
+            callbacks=callbacks,
+        )
+        keluaran = self._trainer.train()
+        self.hasil_latih = HasilLatih(
+            spek=self.spek,
+            train_loss_terakhir=float(keluaran.training_loss),
+            epochs_dijalankan=int(round(keluaran.global_step)),
+            riwayat_val=[h for h in self._trainer.state.log_history if "eval_macro_f1" in h],
+            catatan="dilatih dengan torch/transformers nyata",
+        )
+        return self
+
+    def _pastikan_fit(self):
+        if self._trainer is None or self.classes_ is None:
+            raise RuntimeError("ModelM2 belum dilatih. Panggil fit() lebih dulu.")
+        return self._trainer
+
+    def predict_logits(self, teks: Sequence[str]) -> np.ndarray:
+        """Logits MENTAH N x K — sebelum softmax (dibutuhkan Temperature Scaling)."""
+        trainer = self._pastikan_fit()
+        teks = list(teks)
+        if not teks:
+            return np.zeros((0, len(self.classes_)), dtype=float)
+
+        torch = _import_torch_stack()["torch"]
+        model = trainer.model
+        model.eval()
+        device = next(model.parameters()).device
+        keluaran = []
+        for i in range(0, len(teks), 32):
+            batch = teks[i : i + 32]
+            enc = self._tokenizer(
+                batch,
                 truncation=True,
                 padding=True,
-                max_length=spek.max_length,
+                max_length=self.spek.max_length,
                 return_tensors="pt",
             )
-            self.y = torch.tensor([label2id[v] for v in label], dtype=torch.long)
+            enc = {k: v.to(device) for k, v in enc.items()}
+            with torch.no_grad():
+                logits = model(**enc).logits
+            keluaran.append(logits.detach().cpu().numpy())
+        return np.vstack(keluaran)
 
-        def __len__(self):
-            return len(self.y)
+    def predict_proba(self, teks: Sequence[str]) -> np.ndarray:
+        from scipy.special import softmax
 
-        def __getitem__(self, i):
-            item = {k: v[i] for k, v in self.enc.items()}
-            item["labels"] = self.y[i]
-            return item
+        logits = self.predict_logits(teks)
+        if logits.size == 0:
+            return logits
+        return softmax(logits, axis=1)
 
-    from sklearn.metrics import accuracy_score, f1_score
+    def predict(self, teks: Sequence[str]) -> np.ndarray:
+        proba = self.predict_proba(teks)
+        if proba.size == 0:
+            return np.asarray([], dtype=object)
+        return self.classes_[proba.argmax(axis=1)]
 
-    def _metrik(eval_pred):  # pragma: no cover
-        logits, labels = eval_pred
-        pred = np.argmax(logits, axis=-1)
+    def confidence(self, teks: Sequence[str]) -> np.ndarray:
+        proba = self.predict_proba(teks)
+        if proba.size == 0:
+            return np.asarray([], dtype=float)
+        return proba.max(axis=1)
+
+    def info(self) -> dict[str, Any]:
         return {
-            "accuracy": float(accuracy_score(labels, pred)),
-            "macro_f1": float(f1_score(labels, pred, average="macro", zero_division=0)),
+            "model": "ModelM2",
+            "spek": self.spek.to_dict(),
+            "kelas": self.classes_.tolist() if self.classes_ is not None else None,
+            "hasil_latih": self.hasil_latih.to_dict() if self.hasil_latih else None,
         }
 
-    args = TrainingArguments(
-        output_dir=str(getattr(spek, "output_dir", "ml/research/_tmp_m2")),
-        learning_rate=spek.lr,
-        per_device_train_batch_size=spek.batch_size,
-        per_device_eval_batch_size=spek.batch_size * 2,
-        num_train_epochs=spek.epochs,
-        optim=spek.optimizer,  # 'adamw'
-        fp16=device_cuda,
-        seed=spek.seed,
-        eval_strategy="epoch" if teks_val else "no",
-        save_strategy="no",
-        logging_strategy="no",
-        report_to=[],
-    )
 
-    callbacks = [EarlyStoppingCallback(early_stopping_patience=spek.patience)] if teks_val else []
-    trainer = Trainer(
-        model=model,
-        args=args,
-        train_dataset=_DS(teks_latih, label_latih),
-        eval_dataset=_DS(teks_val, label_val) if teks_val else None,
-        compute_metrics=_metrik,
-        callbacks=callbacks,
-    )
-    hasil = trainer.train()
-    riwayat = [h for h in trainer.state.log_history if "eval_macro_f1" in h]
-    return trainer, HasilLatih(
-        spek=spek,
-        train_loss_terakhir=float(hasil.training_loss),
-        best_epoch=int(hasil.global_step),
-        epochs_dijalankan=int(round(hasil.global_step / max(1, len(teks_latih) // spek.batch_size))),
-        riwayat_val=riwayat,
-        catatan="dilatih dengan torch/transformers nyata",
-    )
+def latih_indobert(
+    spek: SpekM2,
+    teks_latih: Sequence[str],
+    label_latih: Sequence[str],
+    teks_val: Sequence[str] | None = None,
+    label_val: Sequence[str] | None = None,
+) -> tuple[ModelM2, HasilLatih]:
+    """Latih IndoBERT sesuai `spek` (pembungkus kompatibilitas).
+
+    Melempar RuntimeError dengan pesan jelas bila dependensi tidak tersedia —
+    TIDAK diam-diam mengganti model (itu akan menyesatkan laporan skripsi).
+    """
+    model = ModelM2(spek).fit(teks_latih, label_latih, teks_val=teks_val, label_val=label_val)
+    return model, model.hasil_latih
 
 
 class MockModelM2:
@@ -246,19 +409,37 @@ class MockModelM2:
         self.fitted = True
         return self
 
+    def predict_logits(self, teks) -> np.ndarray:
+        """Logits deterministik: kelas dari hash diberi skor tinggi.
+
+        Dibuat deterministik (bukan probabilitas one-hot) agar mirip model nyata
+        sehingga Temperature Scaling & ABSTAIN bisa diuji.
+        """
+        if not self.fitted:
+            raise RuntimeError("MockModelM2 belum dilatih. Panggil fit() lebih dulu.")
+        teks = list(teks)
+        out = np.zeros((len(teks), len(self.classes_)), dtype=float)
+        for i, t in enumerate(teks):
+            h = int(hashlib.sha256(f"{self.spek.seed}|{t}".encode()).hexdigest()[:8], 16)
+            out[i] = np.array([0.1 * j for j in range(len(self.classes_))])
+            out[i, h % len(self.classes_)] += 5.0
+        return out
+
     def predict_proba(self, teks):
         if not self.fitted:
             raise RuntimeError("MockModelM2 belum dilatih. Panggil fit() lebih dulu.")
-        import hashlib
+        from scipy.special import softmax
 
-        out = np.zeros((len(list(teks)), len(self.classes_)), dtype=float)
-        for i, t in enumerate(teks):
-            h = int(hashlib.sha256(f"{self.spek.seed}|{t}".encode()).hexdigest()[:8], 16)
-            out[i, h % len(self.classes_)] = 1.0
-        return out
+        logits = self.predict_logits(teks)
+        if logits.size == 0:
+            return logits
+        return softmax(logits, axis=1)
 
     def predict(self, teks):
-        return self.classes_[self.predict_proba(teks).argmax(axis=1)]
+        proba = self.predict_proba(teks)
+        if proba.size == 0:
+            return np.asarray([], dtype=object)
+        return self.classes_[proba.argmax(axis=1)]
 
     def confidence(self, teks):
         return self.predict_proba(teks).max(axis=1)

@@ -120,17 +120,16 @@ def muat_skenario(skenario: str) -> dict[str, pd.DataFrame]:
 
 # ------------------------------------------------------------------ model
 def buat_model(model: str, seed: int, groups: bool):
-    """Bangun model sesuai nama. `m2` memakai MockModelM2 bila mock=True."""
+    """Bangun model sesuai nama (m1 / m2). m3 opsional -> NotImplementedError."""
     if model == "m1":
-        from ml.research.m1_baseline import ModelM1, KonfigM1
+        from ml.research.m1_baseline import KonfigM1, ModelM1
 
         return ModelM1(KonfigM1(C=1.0, class_weight="balanced", ngram_range=(1, 2)), random_state=seed)
     if model == "m2":
-        from ml.research.m2_indobert import SpekM2, latih_indobert  # noqa: F401
+        from ml.research.m2_indobert import ModelM2, SpekM2
 
-        # Model nyata memerlukan torch; runner akan memanggil latih_indobert
-        # lewat `latih_dan_eval_m2`. Placeholder ini tidak dipakai langsung.
-        raise RuntimeError("Gunakan latih_dan_eval_m2 untuk model m2.")
+        # Konfigurasi dasar Tabel 4.6; penyapuan penuh dilakukan skrip terpisah.
+        return ModelM2(SpekM2(seed=seed))
     if model == "m3":
         raise NotImplementedError(
             "M3 (IndoBERTweet) bersifat opsional di proposal dan belum diimplementasikan. "
@@ -140,26 +139,55 @@ def buat_model(model: str, seed: int, groups: bool):
 
 
 # ------------------------------------------------------------- metrik & agregasi
+def proba_matriks_11(proba_raw, kelas_model) -> np.ndarray:
+    """Susun matriks probabilitas N x 11 sesuai urutan TAKSONOMI.
+
+    `proba_raw` : probabilitas dari model, kolom mengikuti `kelas_model`.
+    `kelas_model`: daftar kelas milik model (mis. `clf.classes_`).
+    Kolom tanpa kelas dapat bernilai 0 (TIDAK di-average agar tidak mengubah
+    total probabilitas; hanya dipakai untuk indeks label target & metrik).
+    """
+    matriks = np.zeros((proba_raw.shape[0], len(TAKSONOMI)), dtype=float)
+    for j, kelas in enumerate(kelas_model):
+        if kelas in TAKSONOMI:
+            matriks[:, TAKSONOMI.index(kelas)] = proba_raw[:, j]
+    return matriks
+
+
 def metrik_lengkap(
-    y_true: Sequence[str], y_pred: Sequence[str], confidence: Sequence[float]
+    y_true: Sequence[str], y_pred: Sequence[str], proba: np.ndarray
 ) -> dict[str, Any]:
-    """Metrik wajib: Macro-F1, Accuracy, ECE 15 bin, NLL, confusion matrix 11x11."""
+    """Metrik wajib: Macro-F1, Accuracy, ECE 15 bin, NLL, confusion matrix 11x11.
+
+    `proba` : matriks probabilitas N x 11 (kolom mengikuti urutan TAKSONOMI).
+    NLL dihitung SEBAGAI multi-class NLL atas probabilitas KELAS TARGET ASLI:
+        -mean( log( clip( proba[i, idx(y_true[i])], 1e-12, 1.0 ) ) )
+    (identik dengan sklearn.metrics.log_loss atas 11 kelas).
+    Prediksi salah yang yakin TINGGI menghasilkan NLL BESAR — bukan 0.
+    """
     from sklearn.metrics import accuracy_score, confusion_matrix, f1_score
 
     y_true = list(y_true)
     y_pred = list(y_pred)
     correct = [p == t for p, t in zip(y_pred, y_true)]
 
-    # NLL dari probabilitas prediksi (confidence) vs kebenaran
-    conf = np.clip(np.asarray(confidence, dtype=float), 1e-12, 1.0)
-    nll = float(-np.mean(np.log(conf) * np.asarray(correct, dtype=float)))
+    if proba.shape != (len(y_true), len(TAKSONOMI)):
+        raise ValueError(
+            f"proba harus berbentuk ({len(y_true)} x {len(TAKSONOMI)}), "
+            f"dapat {proba.shape}"
+        )
+
+    # Multi-class NLL sejati: log probabilitas kelas target masing-masing baris.
+    idx_target = np.asarray([TAKSONOMI.index(t) if t in TAKSONOMI else 0 for t in y_true])
+    p_target = np.clip(proba[np.arange(len(y_true)), idx_target], 1e-12, 1.0)
+    nll = float(-np.mean(np.log(p_target)))
 
     cm = confusion_matrix(y_true, y_pred, labels=TAKSONOMI)
     return {
         "n": len(y_true),
         "accuracy": round(float(accuracy_score(y_true, y_pred)), 6),
         "macro_f1": round(float(f1_score(y_true, y_pred, average="macro", zero_division=0)), 6),
-        "ece_15bin": expected_calibration_error(confidence, correct, n_bins=15),
+        "ece_15bin": expected_calibration_error(proba.max(axis=1), correct, n_bins=15),
         "nll": round(nll, 6),
         "confusion_matrix_11x11": {
             "labels": TAKSONOMI,
@@ -206,20 +234,74 @@ def agregasi(hasil_per_seed: Sequence[dict[str, Any]]) -> dict[str, Any]:
 
 
 # ------------------------------------------------------------------- run
+def muat_data_evaluasi(eval_target: str, skenario: str) -> list[dict[str, Any]]:
+    """Tentukan set evaluasi sesuai `--eval-target`.
+
+    `grouped_val`  : val sintetis grouped (default, selalu tersedia)
+    `primary_val`  : val manusia (butuh data primer; menolak bila belum ada)
+    `both`         : keduanya, dengan `primary_val` dilewati bila belum ada
+
+    Untuk S1 (latih sintetis), menambahkan `primary_val` adalah cara mengukur
+    RQ1 (domain shift sintetis -> nyata).
+    """
+    target = (eval_target or "grouped_val").lower()
+    if target == "auto":
+        target = "both" if ada_data_primer() else "grouped_val"
+    if target not in {"grouped_val", "primary_val", "both"}:
+        raise ValueError(
+            f"--eval-target harus grouped_val|primary_val|both, dapat '{eval_target}'"
+        )
+
+    hasil: list[dict[str, Any]] = []
+    if target in {"grouped_val", "both"}:
+        df = _muat_csv(GROUPED_VAL)
+        hasil.append(
+            {
+                "nama": "grouped_val",
+                "label": "in-distribution sintetis",
+                "df": df,
+                "sintetis": True,
+            }
+        )
+
+    if target in {"primary_val", "both"}:
+        if not ada_data_primer():
+            if target == "primary_val":
+                raise DatasetTidakTersedia(
+                    "Evaluasi pada val manusia diminta (--eval-target primary_val) tetapi "
+                    f"dataset primer belum ada di {PRIMARY_VAL.parent}/. "
+                    "Jalankan TAHAP 0 lebih dulu, atau pakai --eval-target grouped_val."
+                )
+            # target == both & data primer belum ada -> lewati dengan catatan
+            print(
+                "    [info] Val manusia belum tersedia; evaluasi domain shift dilewati. "
+                "Setelah data primer siap, jalankan ulang dengan --eval-target both."
+            )
+            return hasil
+
+        hasil.append(
+            {
+                "nama": "primary_val",
+                "label": "out-of-template manusia (domain shift)",
+                "df": _muat_csv(PRIMARY_VAL),
+                "sintetis": False,
+            }
+        )
+    return hasil
+
+
 def jalankan_seed(
     skenario: str,
     model: str,
     seed: int,
     data: dict[str, pd.DataFrame],
     pemuat_model: Callable[[int], Any] | None = None,
+    data_eval: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Latih + evaluasi satu seed. `pemuat_model` memungkinkan injeksi MockModel."""
     train = data["train"]
-    val = data["val"]
     teks_train = train["text_masked"].astype(str).tolist()
     y_train = train["target_biro"].astype(str).tolist()
-    teks_val = val["text_masked"].astype(str).tolist()
-    y_val = val["target_biro"].astype(str).tolist()
 
     groups = None
     if "family" in train.columns:
@@ -230,17 +312,60 @@ def jalankan_seed(
     else:
         clf = buat_model(model, seed, groups=groups is not None)
 
-    clf.fit(teks_train, y_train, groups=groups)
-    pred = [str(p) for p in clf.predict(teks_val)]
-    conf = [float(c) for c in clf.confidence(teks_val)]
+    # Validasi untuk early stopping: pakai val manusia bila ada, jika tidak grouped val.
+    teks_val_es, label_val_es = None, None
+    if data_eval:
+        rujukan = next((d for d in data_eval if d["nama"] == "grouped_val"), data_eval[0])
+        teks_val_es = rujukan["df"]["text_masked"].astype(str).tolist()
+        label_val_es = rujukan["df"]["target_biro"].astype(str).tolist()
 
+    try:
+        clf.fit(
+            teks_train,
+            y_train,
+            groups=groups,
+            teks_val=teks_val_es,
+            label_val=label_val_es,
+        )
+    except TypeError:
+        # Model tanpa parameter validasi (mis. ModelM1)
+        clf.fit(teks_train, y_train, groups=groups)
+
+    # Evaluasi pada setiap set yang diminta (paling sedikit grouped_val).
+    evaluasi = data_eval or [
+        {
+            "nama": "grouped_val",
+            "label": "in-distribution sintetis",
+            "df": data["val"],
+            "sintetis": True,
+        }
+    ]
+
+    per_set: dict[str, Any] = {}
+    for s in evaluasi:
+        df_eval = s["df"]
+        teks_eval = df_eval["text_masked"].astype(str).tolist()
+        y_eval = df_eval["target_biro"].astype(str).tolist()
+        pred = [str(p) for p in clf.predict(teks_eval)]
+        proba_raw = np.asarray(clf.predict_proba(teks_eval), dtype=float)
+        proba = proba_matriks_11(proba_raw, list(clf.classes_))
+        per_set[s["nama"]] = {
+            "label": s["label"],
+            "sintetis": s["sintetis"],
+            "metrik": metrik_lengkap(y_eval, pred, proba),
+            "conf_mean": round(float(proba.max(axis=1).mean()), 6),
+        }
+
+    utama = per_set.get("grouped_val") or next(iter(per_set.values()))
     return {
         "skenario": skenario,
         "model": model,
         "seed": seed,
-        "metrik": metrik_lengkap(y_val, pred, conf),
+        "metrik": utama["metrik"],  # kompatibilitas: metrik set utama
+        "evaluasi": per_set,
+        "conf_mean": utama["conf_mean"],
         "n_train": len(teks_train),
-        "n_val": len(teks_val),
+        "n_val": utama["metrik"]["n"],
         "groups_dipakai": groups is not None,
     }
 
@@ -252,6 +377,15 @@ def main(argv: list[str] | None = None, pemuat_model=None) -> int:
     ap.add_argument("--seeds", default=",".join(str(s) for s in SEED_DEFAULT))
     ap.add_argument("--out-dir", default=None, help="Default: experiments/results/research")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument(
+        "--eval-target",
+        default="auto",
+        choices=["auto", "grouped_val", "primary_val", "both"],
+        help=(
+            "Set evaluasi: grouped_val (sintetis, default bila data primer belum ada), "
+            "primary_val (manusia — untuk mengukur domain shift RQ1), both, atau auto."
+        ),
+    )
     args = ap.parse_args(argv)
 
     seeds = [int(s) for s in args.seeds.split(",") if s.strip()]
@@ -271,6 +405,14 @@ def main(argv: list[str] | None = None, pemuat_model=None) -> int:
         f"{profil_dataset(data['train'].get('source', []))}"
     )
 
+    # Bug 3: set evaluasi (grouped_val / primary_val / both) untuk domain shift.
+    try:
+        data_eval = muat_data_evaluasi(args.eval_target, args.scenario)
+    except DatasetTidakTersedia as err:
+        print(f"[GAGAL] {err}")
+        return 3
+    print("    evaluasi pada: " + ", ".join(f"{d['nama']} ({d['label']})" for d in data_eval))
+
     if args.dry_run:
         print(f"[dry-run] model={args.model} seeds={seeds} skenario={args.scenario}")
         print("    (tidak ada berkas ditulis)")
@@ -281,7 +423,14 @@ def main(argv: list[str] | None = None, pemuat_model=None) -> int:
 
     print(f"[2/4] Jalankan {len(seeds)} seed")
     for seed in seeds:
-        hasil = jalankan_seed(args.scenario, args.model, seed, data, pemuat_model=pemuat_model)
+        hasil = jalankan_seed(
+            args.scenario,
+            args.model,
+            seed,
+            data,
+            pemuat_model=pemuat_model,
+            data_eval=data_eval,
+        )
         hasil["_provenance"] = {
             "status": f"TAHAP2_{args.scenario}_{args.model}",
             "diukur": datetime.now(timezone.utc).isoformat(timespec="seconds"),
