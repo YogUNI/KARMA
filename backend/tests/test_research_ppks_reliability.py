@@ -221,6 +221,31 @@ def test_simpan_diagram_json(tmp_path):
     assert len(isi["bins"]) == 15
 
 
+def test_geometri_batang_guo_2017():
+    """Batang dipusatkan di titik tengah bin, lebar 1/n_bins, gap = |conf-acc|."""
+    bins = {
+        "n_bins": 15,
+        "bins": [
+            {"bin": 0, "lo": 0.0, "hi": 1 / 15, "count": 10, "acc": 0.9, "conf": 0.3},
+            {"bin": 1, "lo": 1 / 15, "hi": 2 / 15, "count": 0, "acc": None, "conf": None},
+            {"bin": 2, "lo": 2 / 15, "hi": 3 / 15, "count": 5, "acc": 0.2, "conf": 0.8},
+        ],
+    }
+    batang = rel.geometri_batang(bins)
+
+    assert len(batang) == 2  # bin kosong dilewati
+    lebar = 1.0 / 15
+    assert batang[0]["width"] == pytest.approx(lebar)
+    # x = titik tengah bin (lo + hi) / 2, bukan rata-rata conf bin
+    assert batang[0]["x"] == pytest.approx((0.0 + 1 / 15) / 2)
+    assert batang[1]["x"] == pytest.approx((2 / 15 + 3 / 15) / 2)
+    # gap hanya sebesar |conf - acc|, dari min ke max
+    assert batang[0]["gap_height"] == pytest.approx(abs(0.3 - 0.9))
+    assert batang[0]["gap_bottom"] == pytest.approx(0.3)
+    assert batang[1]["gap_height"] == pytest.approx(abs(0.8 - 0.2))
+    assert batang[1]["gap_bottom"] == pytest.approx(0.2)
+
+
 def test_render_png_tercipta(tmp_path):
     rng = np.random.default_rng(1)
     n = 60

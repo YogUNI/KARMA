@@ -185,6 +185,59 @@ backend/tests/test_research_s4.py      # 36 tes (unit, mini fixture, tanpa GPU, 
 `cari_temperature` + `pilih_tau` pada `primary_val` lalu bekukan ulang (jangan
 pakai angka dari run sintetis).
 
+## Revisi review 2026-12-09 (polish) — Reliability Diagram Guo et al. (2017)
+
+`render_png()` diperbaiki: batang akurasi **dipusatkan di titik tengah bin**
+`x = (lo + hi)/2` dengan lebar `1/n_bins` (sebelumnya di rata-rata `conf` dan
+lebar `0,9/n_bins`), dan batang gap digambar **hanya sebesar `|conf - acc|`**
+(dari `bottom = min(acc, conf)` ke `max(acc, conf)`), bukan sampai 1,0.
+Geometri diekstrak ke fungsi murni `geometri_batang()` agar bisa diuji tanpa
+matplotlib (`test_geometri_batang_guo_2017`).
+
+## TAHAP 0 — Pipeline Data Primer & Split Anti-Kebocoran (SELESAI)
+
+### Berkas
+```
+ml/research/pii.py                 # akses masking kanonik backend (satu sumber, via jalur berkas)
+ml/research/primary_pipeline.py    # proses_mentah, split_per_responden, tulis_split, kappa
+scripts/prepare_primary_dataset.py # CLI persiapan ekspor kuesioner -> data/primary/processed.csv
+scripts/split_by_respondent.py     # CLI split -> train/val/test_human_locked + checksum
+backend/tests/test_research_primary_pipeline.py  # 16 tes
+```
+
+### Yang dikerjakan
+- **`proses_mentah()`** menyaring `Q11` non-consent, teks kosong, dan duplikat
+  (berdasarkan teks tersamar ternormalisasi); mencatat `n_mentah`,
+  `n_non_consent_dibuang`, `n_kosong_dibuang`, `n_duplikat_dibuang`,
+  `n_sah_setelah_bersih`.
+- **Zero PII**: keluaran hanya `text_masked` (tanpa `text_raw`), identitas
+  responden diganti **hash SHA-256 hex-16** `respondent_id` (normalisasi huruf
+  kecil — email beda kapitalisasi tetap satu id); kolom identitas mentah tidak
+  pernah ditulis. `simpan_teks_mentah=True` hanya untuk alur verifikasi manual
+  (berkas harus di-gitignore).
+- **Masking kanonik**: `ml/research/pii.py` memuat
+  `backend/app/services/masking.py` lewat jalur berkas (tidak menyalin regex,
+  tidak mengubah backend) → penyamaran penelitian identik dengan aplikasi.
+- **Cohen's Kappa pra-adjudikasi** `label_anotator_1` vs `label_anotator_2`
+  (multi-kelas, `kappa = (po-pe)/(1-pe)`) + persentase kesepakatan mentah →
+  `experiments/results/research/primary_prepare_summary.json`.
+- **`split_per_responden()`**: `GroupShuffleSplit` dua tahap berbasis
+  `respondent_id` → train/val/`test_human_locked`; `verifikasi_tanpa_kebocoran()`
+  membuktikan ketiga himpunan responden SANGAT terpisah.
+- **`tulis_split()`**: menulis `checksum.sha256` (`<sha256>  test.csv`, format
+  sama dengan `test_locked`), ringkasan distribusi TANPA teks, dan **menolak
+  menimpa** `test_human_locked/test.csv` yang sudah ada kecuali `izinkan_timpa`.
+- **Gerbang verifikasi manual**: `manual_pii_checked=False` (kolom hilang di
+  treated sebagai belum) → CLI `prepare_primary_dataset.py` keluar kode 4 dan
+  split final ditolak, kecuali `--izinkan-belum-verifikasi` (uji/dummy).
+
+### Catatan
+- Ekspor XLSX ditolak dengan pesan jelas: `openpyxl` belum terpasang dan tidak
+  ditambah tanpa persetujuan (Rule #8). Ekspor CSV dari Google Sheets.
+- `data/primary/` dan `data/splits/test_human_locked/` belum ada di repo (dibuat
+  saat data Gelombang 2 selesai); CLI menulis ke path default repo.
+- `data/splits/test_locked/` TIDAK PERNAH disentuh.
+
 ## Revisi review 2026-12-09 — pengaman + TAHAP 4 & 5 (SELESAI)
 
 ### Pengaman hasil review `2e4cbfb`
@@ -253,7 +306,12 @@ backend/tests/test_research_ppks_reliability.py  # 14 tes
 
 | Tahap | Isi | Status |
 |---|---|---|
-| 0 | `prepare_primary_dataset.py`, `split_by_respondent.py` + tes dummy | ⏳ skrip boleh dibuat lebih dulu (data Gelombang 2 masih berjalan) |
+| 0 | `prepare_primary_dataset.py`, `split_by_respondent.py` + tes dummy | ✅ selesai (2026-12-09) — menunggu data Gelombang 2 untuk eksekusi nyata |
 | 3 | S4: `T*` dari val manusia, Risk–Coverage, `ABSTAIN` + `HUMAN_REVIEW_PPKS` | ✅ selesai (2026-12-07) — menunggu data primer untuk angka eksperimen |
 | 4 | McNemar + Paired Bootstrap (cluster `respondent_id`) | ✅ selesai (2026-12-09) |
 | 5 | `ppks_recall`, `ppks_false_negative`, reliability diagram 15 bin | ✅ selesai (2026-12-09) |
+
+**Kesiapan pipeline skripsi: TAHAP 0–5 SELESAI SEMUA** (kode + tes). Yang tersisa
+bukan pekerjaan kode: (a) data kuesioner Gelombang 2 + anotasi ganda, (b) eksekusi
+nyata `prepare_primary_dataset.py` → `split_by_respondent.py`, (c) pelatihan M2 di
+GPU dengan data riil, (d) kalibrasi S4 & uji statistik pada `primary_val`/test manusia.
