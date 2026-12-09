@@ -67,8 +67,19 @@ def nll_dari_logits(logits: np.ndarray, y_idx: np.ndarray, temperature: float = 
 
 
 def idx_label(y: Sequence[str]) -> np.ndarray:
-    """Indeks label pada urutan TAKSONOMI."""
-    return np.asarray([TAKSONOMI.index(str(v)) if str(v) in TAKSONOMI else 0 for v in y])
+    """Indeks label pada urutan TAKSONOMI.
+
+    Melempar `ValueError` bila ada label di luar `TAKSONOMI` — TIDAK fallback
+    diam-diam ke indeks 0 (itu akan menghitung NLL terhadap kelas yang salah,
+    mis. setiap label asing dianggap BAK).
+    """
+    y = [str(v) for v in y]
+    asing = sorted({v for v in y if v not in TAKSONOMI})
+    if asing:
+        raise ValueError(
+            f"Label di luar TAKSONOMI: {asing}. Label yang sah: {TAKSONOMI}"
+        )
+    return np.asarray([TAKSONOMI.index(v) for v in y], dtype=int)
 
 
 def cari_temperature(
@@ -268,6 +279,11 @@ def putuskan(
     tinggi tidak pernah membuat tiket PPKS dirutekan otomatis.
     """
     proba_arr = np.asarray(proba, dtype=float)
+    if proba_arr.ndim != 1 or len(proba_arr) != len(TAKSONOMI):
+        raise ValueError(
+            f"proba harus vektor 1D panjang {len(TAKSONOMI)} (urutan TAKSONOMI), "
+            f"dapat bentuk {proba_arr.shape}"
+        )
     idx = int(proba_arr.argmax())
     biro = TAKSONOMI[idx] if idx < len(TAKSONOMI) else "?"
     conf = float(proba_arr[idx])

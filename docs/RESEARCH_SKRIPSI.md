@@ -185,11 +185,75 @@ backend/tests/test_research_s4.py      # 36 tes (unit, mini fixture, tanpa GPU, 
 `cari_temperature` + `pilih_tau` pada `primary_val` lalu bekukan ulang (jangan
 pakai angka dari run sintetis).
 
+## Revisi review 2026-12-09 — pengaman + TAHAP 4 & 5 (SELESAI)
+
+### Pengaman hasil review `2e4cbfb`
+1. **`ModelM2.fit`**: direktori checkpoint kini `tempfile.mkdtemp(prefix="karma_m2_seed{seed}_")`
+   yang unik per seed dan otomatis dihapus setelah `train()` selesai (model terbaik
+   sudah ada di memori via `load_best_model_at_end`). Bisa dioverride dengan
+   parameter `dir_checkpoint` (mis. untuk menyimpan model).
+2. **`run_scenarios.jalankan_seed`**: komentar early stopping diluruskan DAN logika
+   diperbaiki — S1 memakai `grouped_val`; S2/S3 memakai `primary_val` (fallback ke
+   set evaluasi pertama bila preferensi tidak ada).
+3. **`s4_selective.idx_label()`**: label di luar `TAKSONOMI` kini melempar
+   `ValueError` (dulu diam-diam fallback ke indeks 0 = BAK — NLL salah hitung).
+4. **`s4_selective.putuskan()`**: memvalidasi `proba` = vektor 1D panjang
+   `len(TAKSONOMI)` (mencegah indeks kelas tertukar).
+
+## TAHAP 4 — Uji statistik (SELESAI)
+
+### Berkas
+```
+ml/research/stat_tests.py                # McNemar + paired bootstrap klaster respondent_id
+backend/tests/test_research_stat_tests.py  # 14 tes
+```
+
+### Yang dikunci tes
+- **McNemar** — kontingensi 2×2 (b = A benar & B salah; c = A salah & B benar):
+  - chi-square koreksi kontinuitas `(|b−c| − 1)²/(b+c)`, df = 1;
+  - exact binomial dua sisi `2·P(X ≤ min(b,c))` dengan `X ~ Binom(b+c, ½)`;
+  - otomatis exact bila `b+c ≤ 25`;
+  - verifikasi: tabel b=10, c=2 → statistik 49/12 ≈ 4,0833, p_exact ≈ 0,038574
+    (cocok hitungan manual); tanpa koreksi → 64/12; tanpa diskordan → p = 1.
+- **Paired bootstrap CLUSTER** (`respondent_id`) — sesuai desain 3.8 / Tabel 4.8:
+  - seluruh baris satu responden selalu ikut bersamaan (diuji: setiap baris
+    klaster g muncul tepat `ganda[g]` kali = frekuensi klaster terpilih);
+  - delta Macro-F1, CI 95% persentil, p dua sisi `2·min(P(δ≤0), P(δ≥0))`, α = 0,05;
+  - menolak panjang larik tidak cocok; seed identik → hasil identik.
+- **`bandingkan()`** = hasil terstruktur `{label_a, label_b, mcnemar, bootstrap}`
+  (dipakai untuk S1 vs S3, M1 vs M2, T=1.0 vs T*); `simpan_perbandingan()` ke
+  `experiments/results/research/`.
+
+## TAHAP 5 — Metrik PPKS + Reliability Diagram 15 bin (SELESAI)
+
+### Berkas
+```
+ml/research/reliability.py                    # bin JSON + render PNG hitam-putih
+ml/research/run_scenarios.py                  # metrik_ppks di metrik_lengkap + agregasi
+backend/tests/test_research_ppks_reliability.py  # 14 tes
+```
+
+### Yang dikunci tes
+- **Metrik PPKS** (masuk ke laporan tiap set evaluasi):
+  `ppks_support`, `ppks_recall` (None bila support=0 — tidak dikarang),
+  `ppks_false_negative`, `ppks_fn_rate`,
+  `ppks_high_confidence_error_gt_0_90`,
+  `ppks_misprediction_directions` (PPKS → biro lain, diurutkan menurun).
+  Model yang selalu memprediksi bukan-PPKS → `ppks_recall == 0.0`,
+  `ppks_fn_rate == 1.0`. Agregasi multi-seed menambahkan mean ± std
+  `ppks_recall`/`ppks_fn_rate` (melewati seed yang tidak punya PPKS) + total
+  `ppks_false_negative_total` & `ppks_support_total`.
+- **Reliability diagram 15 bin**: data per bin `{bin, lo, hi, count, acc, conf}`
+  + `sum_count == N` (dijamin eksplisit), ECE, disimpan ke JSON; `render_png()`
+  (matplotlib Agg, hitam-putih: batang akurasi + gap bergaris + garis kalibrasi
+  sempurna) menghasilkan PNG sah di `tmp_path`. CLI runner: `--reliability`
+  menulis PNG+JSON per seed ke `--out-dir`.
+
 ## TAHAP berikutnya (belum dikerjakan)
 
 | Tahap | Isi | Status |
 |---|---|---|
 | 0 | `prepare_primary_dataset.py`, `split_by_respondent.py` + tes dummy | ⏳ skrip boleh dibuat lebih dulu (data Gelombang 2 masih berjalan) |
 | 3 | S4: `T*` dari val manusia, Risk–Coverage, `ABSTAIN` + `HUMAN_REVIEW_PPKS` | ✅ selesai (2026-12-07) — menunggu data primer untuk angka eksperimen |
-| 4 | McNemar + Paired Bootstrap (cluster `respondent_id`) | belum |
-| 5 | `ppks_recall`, `ppks_false_negative`, reliability diagram 15 bin | belum |
+| 4 | McNemar + Paired Bootstrap (cluster `respondent_id`) | ✅ selesai (2026-12-09) |
+| 5 | `ppks_recall`, `ppks_false_negative`, reliability diagram 15 bin | ✅ selesai (2026-12-09) |

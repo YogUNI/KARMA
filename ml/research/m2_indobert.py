@@ -21,6 +21,8 @@ Desain penting untuk keterujian:
 from __future__ import annotations
 
 import hashlib
+import shutil
+import tempfile
 from dataclasses import dataclass, field
 from typing import Any, Sequence
 
@@ -234,7 +236,10 @@ class ModelM2:
         groups: Sequence[str] | None = None,
         teks_val: Sequence[str] | None = None,
         label_val: Sequence[str] | None = None,
+        dir_checkpoint: str | None = None,
     ) -> "ModelM2":
+        """Latih model. `dir_checkpoint=None` -> direktori sementara unik per seed
+        (dibuat dengan `tempfile.mkdtemp` dan dihapus setelah `train()` selesai)."""
         _ = groups  # CV berbasis kelompok tidak dipakai saat fine-tuning
         t = _import_torch_stack()
         torch = t["torch"]
@@ -286,8 +291,18 @@ class ModelM2:
             }
 
         ada_val = bool(teks_val) and bool(label_val)
+        # Bug fix review: direktori checkpoint unik per seed via TemporaryDirectory
+        # (otomatis dibersihkan setelah fit), agar tidak bertabrakan antar-seed
+        # dan tidak memenuhi SSD saat training nyata.
+        if dir_checkpoint is None:
+            tmpdir = tempfile.mkdtemp(prefix=f"karma_m2_seed{self.spek.seed}_")
+            sementara = True
+        else:
+            tmpdir = dir_checkpoint
+            sementara = False
+
         kwargs = training_arguments_kwargs(
-            self.spek, output_dir="ml/research/_tmp_m2", ada_val=ada_val
+            self.spek, output_dir=tmpdir, ada_val=ada_val
         )
         kwargs["fp16"] = bool(torch.cuda.is_available())
         args = t["TrainingArguments"](**kwargs)
@@ -305,7 +320,14 @@ class ModelM2:
             compute_metrics=_metrik,
             callbacks=callbacks,
         )
-        keluaran = self._trainer.train()
+        try:
+            keluaran = self._trainer.train()
+        finally:
+            # Bersihkan checkpoint sementara (unique per seed) agar tidak menumpuk
+            # di SSD. Model terbaik sudah dimuat ke memori (load_best_model_at_end),
+            # jadi checkpoint di disk tidak lagi dibutuhkan untuk inferensi.
+            if sementara:
+                shutil.rmtree(tmpdir, ignore_errors=True)
         self.hasil_latih = HasilLatih(
             spek=self.spek,
             train_loss_terakhir=float(keluaran.training_loss),

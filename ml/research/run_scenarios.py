@@ -154,6 +154,46 @@ def proba_matriks_11(proba_raw, kelas_model) -> np.ndarray:
     return matriks
 
 
+def metrik_ppks(
+    y_true: Sequence[str], y_pred: Sequence[str], proba: np.ndarray
+) -> dict[str, Any]:
+    """Metrik kelas PPKS (TAHAP 5 skripsi).
+
+    - ppks_support                     : jumlah baris berlabel PPKS (penyebut).
+    - ppks_recall                      : TP / support (None bila support = 0).
+    - ppks_false_negative              : jumlah PPKS yang TIDAK terdeteksi.
+    - ppks_fn_rate                     : FN / support (None bila support = 0).
+    - ppks_high_confidence_error_gt_0_90 : PPKS yang salah diprediksi dengan
+      keyakinan > 0,90 — bahaya terbesar: lolos otomatis dengan penuh keyakinan.
+    - ppks_misprediction_directions    : arah salah prediksi PPKS -> biro lain,
+      diurutkan menurun (diurutkan naik bila jumlah sama).
+    """
+    y_true = [str(t) for t in y_true]
+    y_pred = [str(x) for x in y_pred]
+    support = sum(1 for t in y_true if t == "PPKS")
+    tp = sum(1 for t, x in zip(y_true, y_pred) if t == "PPKS" and x == "PPKS")
+    fn = support - tp
+    conf = np.asarray(proba, dtype=float).max(axis=1)
+    hce = sum(
+        1
+        for t, x, c in zip(y_true, y_pred, conf)
+        if t == "PPKS" and x != "PPKS" and float(c) > 0.90
+    )
+    arah: dict[str, int] = {}
+    for t, x in zip(y_true, y_pred):
+        if t == "PPKS" and x != "PPKS":
+            arah[x] = arah.get(x, 0) + 1
+    arah = dict(sorted(arah.items(), key=lambda kv: (-kv[1], kv[0])))
+    return {
+        "ppks_support": support,
+        "ppks_recall": round(tp / support, 6) if support else None,
+        "ppks_false_negative": fn,
+        "ppks_fn_rate": round(fn / support, 6) if support else None,
+        "ppks_high_confidence_error_gt_0_90": hce,
+        "ppks_misprediction_directions": arah,
+    }
+
+
 def metrik_lengkap(
     y_true: Sequence[str], y_pred: Sequence[str], proba: np.ndarray
 ) -> dict[str, Any]:
@@ -183,7 +223,7 @@ def metrik_lengkap(
     nll = float(-np.mean(np.log(p_target)))
 
     cm = confusion_matrix(y_true, y_pred, labels=TAKSONOMI)
-    return {
+    hasil = {
         "n": len(y_true),
         "accuracy": round(float(accuracy_score(y_true, y_pred)), 6),
         "macro_f1": round(float(f1_score(y_true, y_pred, average="macro", zero_division=0)), 6),
@@ -193,7 +233,10 @@ def metrik_lengkap(
             "labels": TAKSONOMI,
             "matrix": cm.tolist(),
         },
+        # TAHAP 5: metrik kelas PPKS wajib di laporan skenario.
+        **metrik_ppks(y_true, y_pred, proba),
     }
+    return hasil
 
 
 def agregasi(hasil_per_seed: Sequence[dict[str, Any]]) -> dict[str, Any]:
@@ -215,6 +258,25 @@ def agregasi(hasil_per_seed: Sequence[dict[str, Any]]) -> dict[str, Any]:
             "min": round(float(np.min(nilai)), 6),
             "max": round(float(np.max(nilai)), 6),
         }
+
+    # TAHAP 5: metrik PPKS (recall/fn_rate bisa None bila support=0 pada satu seed).
+    for kunci in ("ppks_recall", "ppks_fn_rate"):
+        nilai_ppks = [h["metrik"].get(kunci) for h in hasil_per_seed]
+        nilai_ppks = [float(v) for v in nilai_ppks if v is not None]
+        if nilai_ppks:
+            ringkas[kunci] = {
+                "mean": round(float(np.mean(nilai_ppks)), 6),
+                "std": round(float(np.std(nilai_ppks, ddof=0)), 6),
+                "min": round(float(np.min(nilai_ppks)), 6),
+                "max": round(float(np.max(nilai_ppks)), 6),
+                "n_seed_terukur": len(nilai_ppks),
+            }
+    ringkas["ppks_false_negative_total"] = int(
+        sum(int(h["metrik"].get("ppks_false_negative") or 0) for h in hasil_per_seed)
+    )
+    ringkas["ppks_support_total"] = int(
+        sum(int(h["metrik"].get("ppks_support") or 0) for h in hasil_per_seed)
+    )
 
     # Confusion matrix: jumlahkan lintas seed (label sama) + simpan per seed.
     total_cm = np.zeros((len(TAKSONOMI), len(TAKSONOMI)), dtype=int)
@@ -297,6 +359,7 @@ def jalankan_seed(
     data: dict[str, pd.DataFrame],
     pemuat_model: Callable[[int], Any] | None = None,
     data_eval: list[dict[str, Any]] | None = None,
+    out_dir_reliability: Path | None = None,
 ) -> dict[str, Any]:
     """Latih + evaluasi satu seed. `pemuat_model` memungkinkan injeksi MockModel."""
     train = data["train"]
@@ -312,10 +375,14 @@ def jalankan_seed(
     else:
         clf = buat_model(model, seed, groups=groups is not None)
 
-    # Validasi untuk early stopping: pakai val manusia bila ada, jika tidak grouped val.
+    # Early stopping: S1 (latih sintetis) memakai grouped_val; S2/S3 (latih manusia)
+    # memakai primary_val; fallback ke set evaluasi pertama bila preferensi tak ada.
     teks_val_es, label_val_es = None, None
     if data_eval:
-        rujukan = next((d for d in data_eval if d["nama"] == "grouped_val"), data_eval[0])
+        prefer = "grouped_val" if skenario == "S1" else "primary_val"
+        rujukan = next((d for d in data_eval if d["nama"] == prefer), None)
+        if rujukan is None:
+            rujukan = data_eval[0]
         teks_val_es = rujukan["df"]["text_masked"].astype(str).tolist()
         label_val_es = rujukan["df"]["target_biro"].astype(str).tolist()
 
@@ -355,6 +422,23 @@ def jalankan_seed(
             "metrik": metrik_lengkap(y_eval, pred, proba),
             "conf_mean": round(float(proba.max(axis=1).mean()), 6),
         }
+        if out_dir_reliability is not None:
+            # TAHAP 5: reliability diagram 15 bin (JSON + PNG) per set evaluasi.
+            from ml.research.reliability import diagram_lengkap
+
+            diag = diagram_lengkap(
+                proba,
+                y_eval,
+                y_pred=pred,
+                out_dir=out_dir_reliability,
+                prefiks=f"reliability_{skenario}_{model}_seed{seed}_{s['nama']}",
+                judul=f"Reliability {skenario}/{model} seed {seed} — {s['nama']}",
+            )
+            per_set[s["nama"]]["reliability"] = {
+                "png": diag["png_path"],
+                "json": diag["json_path"],
+                "ece_15bin": diag["ece_15bin"],
+            }
 
     utama = per_set.get("grouped_val") or next(iter(per_set.values()))
     return {
@@ -377,6 +461,14 @@ def main(argv: list[str] | None = None, pemuat_model=None) -> int:
     ap.add_argument("--seeds", default=",".join(str(s) for s in SEED_DEFAULT))
     ap.add_argument("--out-dir", default=None, help="Default: experiments/results/research")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument(
+        "--reliability",
+        action="store_true",
+        help=(
+            "Tulis reliability diagram 15 bin (JSON + PNG) per seed ke --out-dir "
+            "(atau experiments/results/research/)."
+        ),
+    )
     ap.add_argument(
         "--eval-target",
         default="auto",
@@ -430,6 +522,7 @@ def main(argv: list[str] | None = None, pemuat_model=None) -> int:
             data,
             pemuat_model=pemuat_model,
             data_eval=data_eval,
+            out_dir_reliability=out_dir if args.reliability else None,
         )
         hasil["_provenance"] = {
             "status": f"TAHAP2_{args.scenario}_{args.model}",
