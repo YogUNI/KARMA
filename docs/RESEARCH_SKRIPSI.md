@@ -232,10 +232,17 @@ backend/tests/test_research_primary_pipeline.py  # 16 tes
   split final ditolak, kecuali `--izinkan-belum-verifikasi` (uji/dummy).
 
 ### Catatan
+- **Pengaman privasi (2026-12-09, revisi akhir):** `data/primary/` dan
+  `data/splits/test_human_locked/` masuk `.gitignore` (data respons asli tidak
+  pernah ikut ter-commit). `izinkan_belum_verifikasi=True` **hanya mengizinkan
+  penulisan** `processed.csv` untuk dicek manusia — kolom `manual_pii_checked`
+  tetap `False` dan split final tetap ditolak sampai kolom itu diisi eksplisit.
+  `simpan_persiapan()` default menulis ringkasan di samping berkas keluaran;
+  CLI produksi meneruskan path `experiments/results/research/`.
 - Ekspor XLSX ditolak dengan pesan jelas: `openpyxl` belum terpasang dan tidak
   ditambah tanpa persetujuan (Rule #8). Ekspor CSV dari Google Sheets.
 - `data/primary/` dan `data/splits/test_human_locked/` belum ada di repo (dibuat
-  saat data Gelombang 2 selesai); CLI menulis ke path default repo.
+  saat data Gelombang 2 selesai); CLI menulis ke path default repo (di-gitignore).
 - `data/splits/test_locked/` TIDAK PERNAH disentuh.
 
 ## Revisi review 2026-12-09 — pengaman + TAHAP 4 & 5 (SELESAI)

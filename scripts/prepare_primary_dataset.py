@@ -41,7 +41,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument(
         "--izinkan-belum-verifikasi",
         action="store_true",
-        help="(Uji/dummy) izinkan baris dengan manual_pii_checked=False.",
+        help=(
+            "(Uji/dummy) izinkan PENULISAN processed.csv walau manual_pii_checked=False. "
+            "Status kolom tetap False — flag ini TIDAK menandai data sudah terverifikasi."
+        ),
     )
     ap.add_argument(
         "--simpan-teks-mentah",
@@ -98,8 +101,23 @@ def main(argv: list[str] | None = None) -> int:
         )
         return 4
 
-    tujuan = simpan_persiapan(hasil, ringkasan, Path(args.out))
+    tujuan = simpan_persiapan(
+        hasil,
+        ringkasan,
+        Path(args.out),
+        ringkasan_out=ROOT
+        / "experiments"
+        / "results"
+        / "research"
+        / "primary_prepare_summary.json",
+    )
     print(f"[OK] ditulis: {tujuan}")
+    if ringkasan["belum_verifikasi"]:
+        print(
+            f"     CATATAN: {ringkasan['belum_verifikasi']} baris masih "
+            "`manual_pii_checked=False` — berkas ini ditulis UNTUK dicek manual; "
+            "split final tetap ditolak sampai kolom itu diisi eksplisit."
+        )
     print("     ringkasan: experiments/results/research/primary_prepare_summary.json")
     return 0
 

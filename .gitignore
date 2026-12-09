@@ -16,6 +16,9 @@ dist/
 # --- data mentah (berisi respons asli mahasiswa) ---
 data/raw/
 data/public_export/
+# TAHAP 0: data primer manusia & test manusia terkunci TIDAK boleh masuk Git
+data/primary/
+data/splits/test_human_locked/
 # data/splits/test_locked/   # putuskan bersama: boleh di Git privat, hash tercatat
 # --- bobot model deep learning (IndoBERT) ---
 ml/indobert/weights/

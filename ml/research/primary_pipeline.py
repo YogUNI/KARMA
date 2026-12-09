@@ -240,7 +240,11 @@ def proses_mentah(
             .values
         )
     else:
-        hasil["manual_pii_checked"] = bool(izinkan_belum_verifikasi)
+        # Kolom verifikasi manual tidak ada: JANGAN pernah menandai True.
+        # `izinkan_belum_verifikasi=True` hanya mengizinkan PENULISAN
+        # processed.csv agar bisa dicek manusia; status tetap False sampai
+        # kolom `manual_pii_checked` diisi eksplisit pada sumber.
+        hasil["manual_pii_checked"] = False
 
     # 9. Ringkasan pembersihan (tanpa isi teks).
     belum = int((~hasil["manual_pii_checked"].astype(bool)).sum())
@@ -443,9 +447,17 @@ def tulis_split(
 
 
 def simpan_persiapan(
-    hasil: pd.DataFrame, ringkasan: dict[str, Any], tujuan: Path
+    hasil: pd.DataFrame,
+    ringkasan: dict[str, Any],
+    tujuan: Path,
+    ringkasan_out: Path | None = None,
 ) -> Path:
-    """Tulis CSV teranotasi (zero PII) + ringkasan persiapan ke research out."""
+    """Tulis CSV teranotasi (zero PII) + ringkasan persiapan.
+
+    `ringkasan_out` default: di samping berkas keluaran (`<tujuan>/../ringkasan`),
+    sehingga pemanggilan dari tes tidak menulis apa pun ke folder repo.
+    CLI produksi meneruskan `experiments/results/research/primary_prepare_summary.json`.
+    """
     tujuan = Path(tujuan)
     tujuan.parent.mkdir(parents=True, exist_ok=True)
     hasil.to_csv(tujuan, index=False)
@@ -454,5 +466,11 @@ def simpan_persiapan(
         "berkas_output": str(tujuan),
         "checksum_output": sha256_berkas(tujuan),
     }
-    simpan_json(ringkasan, "primary_prepare_summary.json")
+    path_ringkasan = (
+        Path(ringkasan_out)
+        if ringkasan_out
+        else tujuan.parent / "primary_prepare_summary.json"
+    )
+    path_ringkasan.parent.mkdir(parents=True, exist_ok=True)
+    simpan_json(ringkasan, path_ringkasan.name, out_dir=path_ringkasan.parent)
     return tujuan

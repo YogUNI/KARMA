@@ -53,6 +53,59 @@ def _ekspor(n_responden: int = 8, per_responden: int = 3) -> pd.DataFrame:
 
 
 # ------------------------------------------------------- 1. penyaringan
+def test_izin_belum_verifikasi_tidak_menandai_true():
+    """`izinkan_belum_verifikasi` hanya mengizinkan penulisan, BUKAN verifikasi.
+
+    Kolom `manual_pii_checked` yang tidak ada di sumber wajib tetap False,
+    walau pemanggil memakai izin tulis (agar data belum terverifikasi tidak
+    pernah dianggap selesai).
+    """
+    df = pd.DataFrame(
+        [{"Q1": "UKT naik tanpa penjelasan", "Q11": "Ya", "label_final": "BAK"}]
+    )
+    hasil, ring = pp.proses_mentah(df, izinkan_belum_verifikasi=True)
+
+    assert "manual_pii_checked" in hasil.columns
+    assert hasil["manual_pii_checked"].dtype == bool
+    assert (~hasil["manual_pii_checked"]).all(), "status tidak boleh otomatis True"
+    assert ring["manual_pii_checked"] == 0
+    assert ring["belum_verifikasi"] == len(hasil)
+    assert "_peringatan" in ring
+
+    # Split final tetap ditolak tanpa izin eksplisit pada tahap split.
+    with pytest.raises(pp.SplitGagal, match="manual_pii_checked"):
+        pp.split_per_responden(hasil)
+
+
+def test_izinkan_belum_verifikasi_menulis_berkas_tanpa_menandai(tmp_path):
+    """CLI-level: berkas boleh ditulis dengan izin, isinya tetap False."""
+    df = pd.DataFrame(
+        [
+            {"Q1": "UKT naik", "Q11": "Ya", "label_final": "BAK"},
+            {"Q1": "AC mati", "Q11": "Ya", "label_final": "BSP"},
+        ]
+    )
+    hasil, ring = pp.proses_mentah(df, izinkan_belum_verifikasi=True)
+    tujuan = pp.simpan_persiapan(hasil, ring, tmp_path / "processed.csv")
+
+    dibaca = pd.read_csv(tujuan)
+    assert "manual_pii_checked" in dibaca.columns
+    assert dibaca["manual_pii_checked"].astype(str).str.lower().isin(["false", "0"]).all()
+
+
+def test_kolom_manual_pii_checked_dari_sumber_dihormati():
+    df = pd.DataFrame(
+        [
+            {"Q1": "satu", "Q11": "Ya", "label_final": "BAK", "manual_pii_checked": "Ya"},
+            {"Q1": "dua", "Q11": "Ya", "label_final": "BSP", "manual_pii_checked": "Tidak"},
+        ]
+    )
+    hasil, ring = pp.proses_mentah(df)
+    assert hasil["manual_pii_checked"].tolist() == [True, False]
+    assert ring["manual_pii_checked"] == 1
+    assert ring["belum_verifikasi"] == 1
+
+
 def test_menyaring_non_consent_duplikat_dan_kosong():
     df = pd.DataFrame(
         [
