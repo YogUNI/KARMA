@@ -56,6 +56,14 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--val-frac", type=float, default=0.15)
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument(
+        "--stratifikasi-kelas",
+        action="store_true",
+        help=(
+            "Alokasikan split per kelas dominan responden agar kelas kritis (PPKS) "
+            "tidak bersupport 0 di val/test pada N kecil (~300). Responden tetap utuh."
+        ),
+    )
+    ap.add_argument(
         "--izinkan-timpa",
         action="store_true",
         help="Izinkan menimpa test_human_locked/test.csv yang sudah ada.",
@@ -84,6 +92,7 @@ def main(argv: list[str] | None = None) -> int:
             val_frac=args.val_frac,
             seed=args.seed,
             izinkan_belum_verifikasi=args.izinkan_belum_verifikasi,
+            stratifikasi_kelas=args.stratifikasi_kelas,
         )
     except SplitGagal as err:
         print(f"[GAGAL] {err}")
@@ -96,6 +105,8 @@ def main(argv: list[str] | None = None) -> int:
             f"    {nama:5s}: {info['n']:5d} baris | {info['n_responden']:4d} responden "
             f"| kelas: {info['distribusi_kelas']}"
         )
+    for peringatan in ringkas.get("peringatan_kelas", []):
+        print(f"    [peringatan] {peringatan}")
 
     if args.dry_run:
         print("[dry-run] tidak ada berkas ditulis.")

@@ -346,3 +346,169 @@ def test_checksum_stabil_antar_penulisan_ulang(tmp_path):
     h2 = p2["checksum"].read_text(encoding="utf-8").strip()
 
     assert h1 == h2, "Data split sama -> checksum harus identik"
+
+
+# ------------------------------------------------- header Google Form penuh
+HEADER_FORM = {
+    "Timestamp": "2026-12-01 10:00:00",
+    "Apakah Anda bersedia mengikuti penelitian ini?": "Ya, saya bersedia",
+    "Apa program studi Anda?": "Teknik Informatika",
+    "Anda masuk kuliah pada tahun berapa?": "2024",
+    "Ceritakan masalah atau keluhan yang pernah Anda alami selama menjalani "
+    "kuliah atau menggunakan layanan kampus.": "UKT saya naik terus",
+    "Kapan masalah tersebut terjadi?": "Minggu terakhir",
+    "Apakah masalah tersebut masih terjadi sampai sekarang?": "Ya, masih terjadi",
+    "Seberapa besar masalah tersebut mengganggu kegiatan Anda?": "Sangat mengganggu",
+    "Apa dampak yang Anda rasakan akibat masalah tersebut?": "menghambat kuliah",
+    "Menurut Anda, seberapa perlu masalah ini segera ditangani?": "Tinggi",
+    "Menurut Anda, apakah masalah tersebut juga dialami oleh mahasiswa lain?": "Beberapa mahasiswa lain",
+    "Apakah Anda sudah mencoba menyelesaikan atau melaporkan masalah tersebut?": "Sudah, tetapi belum berhasil",
+    "Jika sudah mencoba menyelesaikannya, apa yang sudah Anda lakukan?": (
+        "saya lapor admin NIM 41524010010"
+    ),
+    "Apakah ada informasi lain yang menurut Anda penting untuk memahami masalah tersebut?": "tidak ada",
+    "Apakah Anda bersedia jika jawaban Anda digunakan sebagai bagian dari dataset "
+    "penelitian setelah dianonimkan?": "Ya, saya bersedia",
+    "Apakah Anda memiliki saran atau masukan mengenai masalah yang sering dialami "
+    "mahasiswa di kampus?": "perbaiki wifi",
+    "label_anotator_1": "BAK",
+    "label_anotator_2": "BAK",
+    "label_final": "BAK",
+}
+
+
+def _df_form(n_responden: int = 6, kelas: list[str] | None = None) -> pd.DataFrame:
+    kelas = kelas or ["BAK"] * n_responden
+    rows = []
+    for i in range(n_responden):
+        k = kelas[i % len(kelas)]
+        b = dict(HEADER_FORM)
+        b["label_anotator_1"] = k
+        b["label_anotator_2"] = k
+        b["label_final"] = k
+        b["Timestamp"] = f"2026-12-{i + 1:02d} 10:00:00"
+        b[list(HEADER_FORM)[4]] = f"keluhan {k} unik nomor {i}"
+        rows.append(b)
+    return pd.DataFrame(rows)
+
+
+def test_header_kalimat_penuh_terdeteksi_dan_metadata_dilestarikan():
+    df = _df_form(n_responden=4)
+    hasil, ring = pp.proses_mentah(df, izinkan_belum_verifikasi=True)
+
+    # Dua consent dikenali dari kalimat penuh
+    assert ring["n_non_consent_dibuang"] == 0
+    assert ring["n_sah_setelah_bersih"] == 4
+    # Metadata D2/D3 dipertahankan
+    for kolom in ("q2_waktu", "q3_masih_terjadi", "q4_gangguan", "q5_dampak",
+                  "q6_urgensi", "q7_sebaran", "q8_pelaporan"):
+        assert kolom in hasil.columns
+    # Teks bebas Q9/Q10/Q12 disamarkan (NIM di Q9 hilang)
+    assert "q9_upaya_masked" in hasil.columns
+    assert "41524010010" not in hasil.to_csv(index=False)
+    # Prodi & angkatan (non-PII) dipertahankan
+    assert hasil["prodi"].tolist()[0] == "Teknik Informatika"
+    # Zero PII tetap
+    assert ring["zero_pii"] is True
+    assert "text_raw" not in hasil.columns
+
+
+def test_dua_consent_terpisah_saringan_dan_q11():
+    df = _df_form(n_responden=6)
+    saring = list(HEADER_FORM)[1]   # "bersedia mengikuti penelitian"
+    q11 = [c for c in df.columns if "dataset" in c][0]
+    df.loc[0, saring] = "Tidak, saya tidak bersedia"   # gugur saringan
+    df.loc[1, q11] = "Tidak, saya tidak bersedia"      # gugur Q11
+    hasil, ring = pp.proses_mentah(df, izinkan_belum_verifikasi=True)
+
+    assert ring["n_non_consent_saringan"] == 1
+    assert ring["n_non_consent_q11"] == 1
+    assert ring["n_non_consent_dibuang"] == 2
+    assert ring["n_sah_setelah_bersih"] == 4
+    assert len(hasil) == 4
+
+
+def test_sumber_respondent_id_jujur():
+    # Dengan Timestamp -> klaster dari timestamp
+    _, ring_ts = pp.proses_mentah(_df_form(n_responden=4), izinkan_belum_verifikasi=True)
+    assert ring_ts["respondent_id_source"] == "timestamp"
+
+    # Tanpa identitas & timestamp -> per-baris, dengan catatan jujur
+    df = _df_form(n_responden=4).drop(columns=["Timestamp"])
+    hasil, ring_baris = pp.proses_mentah(df, izinkan_belum_verifikasi=True)
+    assert ring_baris["respondent_id_source"] == "baris"
+    assert "_catatan_responden" in ring_baris
+    # Setiap baris jadi respondennya sendiri -> klaster = baris
+    assert ring_baris["n_responden"] == len(hasil)
+
+
+# -------------------------------------------------- dukungan kelas & stratifikasi
+def _data_split(n_per_kelas: int = 3) -> pd.DataFrame:
+    kelas = ["BAK", "BAP", "BIMA", "BKP", "BPM", "BSP", "BTI", "HUMAS",
+             "PERPUS", "PPKS", "ULT"]
+    rows = []
+    for k in kelas:
+        for i in range(n_per_kelas):
+            rows.append(
+                {
+                    "respondent_id": f"resp-{k}-{i}",
+                    "target_biro": k,
+                    "manual_pii_checked": True,
+                    "text_masked": f"keluhan {k} {i}",
+                }
+            )
+    return pd.DataFrame(rows)
+
+
+def test_dukungan_kelas_memperingatkan_kelas_kritis_kosong():
+    df = pd.DataFrame(
+        {
+            "respondent_id": ["a", "a", "b", "b", "c", "c"],
+            "target_biro": ["BAK", "BAK", "BAK", "BAK", "BAP", "BAP"],
+        }
+    )
+    splits = {"train": df.iloc[:2], "val": df.iloc[2:4], "test": df.iloc[4:]}
+    hasil = pp.dukungan_kelas(splits)
+    assert hasil["per_kelas"]["PPKS"]["val"] == 0
+    assert hasil["per_kelas"]["PPKS"]["test"] == 0
+    assert any("KELAS KRITIS PPKS" in p for p in hasil["peringatan"])
+
+
+def test_stratifikasi_kelas_membuat_ppks_hadir_di_val_dan_test():
+    df = _data_split(n_per_kelas=3)  # 11 kelas x 3 responden
+    splits = pp.split_per_responden(df, stratifikasi_kelas=True)
+    for nama in ("val", "test"):
+        assert (splits[nama]["target_biro"] == "PPKS").sum() >= 1, (
+            f"PPKS harus hadir di {nama} saat stratifikasi"
+        )
+    # Tidak memecah responden
+    pp.verifikasi_tanpa_kebocoran(splits["train"], splits["val"], splits["test"])
+
+
+def test_ringkas_split_memuat_dukungan_kelas_dan_peringatan():
+    df = _data_split(n_per_kelas=3)
+    splits = pp.split_per_responden(df, stratifikasi_kelas=True)
+    ringkas = pp.ringkas_split(splits)
+    assert "dukungan_kelas" in ringkas
+    assert "peringatan_kelas" in ringkas
+    assert ringkas["peringatan_kelas"] == []  # semua kelas terwakili
+    assert "PPKS" in ringkas["dukungan_kelas"]
+
+
+def test_sel_kosong_q9_q10_q12_menjadi_string_kosong_bukan_nan():
+    """Sel kosong (NaN) dari CSV/XLSX tidak boleh menjadi string "nan"."""
+    import numpy as np
+
+    df = _df_form(n_responden=2)
+    q9 = [c for c in df.columns if c.startswith("Jika sudah")][0]
+    q10 = [c for c in df.columns if c.startswith("Apakah ada informasi")][0]
+    q12 = [c for c in df.columns if c.startswith("Apakah Anda memiliki saran")][0]
+    df[q9] = np.nan
+    df[q10] = np.nan
+    df[q12] = np.nan
+
+    hasil, _ = pp.proses_mentah(df, izinkan_belum_verifikasi=True)
+    for kolom in ("q9_upaya_masked", "q10_info_tambahan_masked", "q12_saran_masked"):
+        nilai = hasil[kolom].tolist()
+        assert nilai == ["", ""], f"{kolom} harus '' bukan 'nan', dapat {nilai}"
+        assert not any(str(v).lower() == "nan" for v in nilai)

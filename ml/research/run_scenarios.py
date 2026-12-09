@@ -21,6 +21,7 @@ ATURAN PENTING yang ditegakkan:
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -119,8 +120,12 @@ def muat_skenario(skenario: str) -> dict[str, pd.DataFrame]:
 
 
 # ------------------------------------------------------------------ model
-def buat_model(model: str, seed: int, groups: bool):
-    """Bangun model sesuai nama (m1 / m2). m3 opsional -> NotImplementedError."""
+def buat_model(model: str, seed: int, groups: bool, spek_m2=None):
+    """Bangun model sesuai nama (m1 / m2). m3 opsional -> NotImplementedError.
+
+    `spek_m2` memungkinkan runner meneruskan konfigurasi Tabel 3.9 (lr, batch,
+    max_length, epochs); bila None dipakai default SpekM2.
+    """
     if model == "m1":
         from ml.research.m1_baseline import KonfigM1, ModelM1
 
@@ -128,8 +133,8 @@ def buat_model(model: str, seed: int, groups: bool):
     if model == "m2":
         from ml.research.m2_indobert import ModelM2, SpekM2
 
-        # Konfigurasi dasar Tabel 4.6; penyapuan penuh dilakukan skrip terpisah.
-        return ModelM2(SpekM2(seed=seed))
+        spek = spek_m2 or SpekM2(seed=seed)
+        return ModelM2(spek)
     if model == "m3":
         raise NotImplementedError(
             "M3 (IndoBERTweet) bersifat opsional di proposal dan belum diimplementasikan. "
@@ -194,6 +199,33 @@ def metrik_ppks(
     }
 
 
+def metrik_per_kelas(
+    y_true: Sequence[str], y_pred: Sequence[str]
+) -> list[dict[str, Any]]:
+    """Support, Precision, Recall, F1 untuk SELURUH 11 biro (Tabel 3.10).
+
+    Diurutkan mengikuti TAKSONOMI. Kelas tanpa support tetap muncul dengan
+    support=0 (jujur), metrik 0 bila tidak ada prediksi/aktual.
+    """
+    from sklearn.metrics import precision_recall_fscore_support
+
+    y_true = [str(t) for t in y_true]
+    y_pred = [str(p) for p in y_pred]
+    p_arr, r_arr, f_arr, s_arr = precision_recall_fscore_support(
+        y_true, y_pred, labels=TAKSONOMI, average=None, zero_division=0
+    )
+    return [
+        {
+            "kelas": kelas,
+            "support": int(s_arr[i]),
+            "precision": round(float(p_arr[i]), 6),
+            "recall": round(float(r_arr[i]), 6),
+            "f1": round(float(f_arr[i]), 6),
+        }
+        for i, kelas in enumerate(TAKSONOMI)
+    ]
+
+
 def metrik_lengkap(
     y_true: Sequence[str], y_pred: Sequence[str], proba: np.ndarray
 ) -> dict[str, Any]:
@@ -235,6 +267,8 @@ def metrik_lengkap(
         },
         # TAHAP 5: metrik kelas PPKS wajib di laporan skenario.
         **metrik_ppks(y_true, y_pred, proba),
+        # Tabel 3.10: Support/P/R/F1 seluruh 11 biro.
+        "per_kelas": metrik_per_kelas(y_true, y_pred),
     }
     return hasil
 
@@ -277,6 +311,34 @@ def agregasi(hasil_per_seed: Sequence[dict[str, Any]]) -> dict[str, Any]:
     ringkas["ppks_support_total"] = int(
         sum(int(h["metrik"].get("ppks_support") or 0) for h in hasil_per_seed)
     )
+
+    # Tabel 3.10: metrik per kelas (mean ± std lintas seed) untuk 11 biro.
+    if all("per_kelas" in h["metrik"] for h in hasil_per_seed):
+        tabel_kelas: dict[str, Any] = {}
+        for kelas in TAKSONOMI:
+            p_v, r_v, f_v, s_v = [], [], [], []
+            for h in hasil_per_seed:
+                baris = next(
+                    (b for b in h["metrik"]["per_kelas"] if b["kelas"] == kelas), None
+                )
+                if baris is None:
+                    continue
+                p_v.append(float(baris["precision"]))
+                r_v.append(float(baris["recall"]))
+                f_v.append(float(baris["f1"]))
+                s_v.append(int(baris["support"]))
+            if not p_v:
+                continue
+            tabel_kelas[kelas] = {
+                "precision_mean": round(float(np.mean(p_v)), 6),
+                "precision_std": round(float(np.std(p_v, ddof=0)), 6),
+                "recall_mean": round(float(np.mean(r_v)), 6),
+                "recall_std": round(float(np.std(r_v, ddof=0)), 6),
+                "f1_mean": round(float(np.mean(f_v)), 6),
+                "f1_std": round(float(np.std(f_v, ddof=0)), 6),
+                "support_total": int(sum(s_v)),
+            }
+        ringkas["per_kelas_11"] = tabel_kelas
 
     # Confusion matrix: jumlahkan lintas seed (label sama) + simpan per seed.
     total_cm = np.zeros((len(TAKSONOMI), len(TAKSONOMI)), dtype=int)
@@ -352,6 +414,17 @@ def muat_data_evaluasi(eval_target: str, skenario: str) -> list[dict[str, Any]]:
     return hasil
 
 
+def _tulis_prediksi_per_baris(
+    rows: list[dict[str, Any]], path: Path
+) -> Path:
+    """Tulis prediksi/logits per baris sebagai JSONL (jembatan ke S4 & stat_tests)."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8") as f:
+        for baris in rows:
+            f.write(json.dumps(baris, ensure_ascii=False) + "\n")
+    return path
+
+
 def jalankan_seed(
     skenario: str,
     model: str,
@@ -360,6 +433,9 @@ def jalankan_seed(
     pemuat_model: Callable[[int], Any] | None = None,
     data_eval: list[dict[str, Any]] | None = None,
     out_dir_reliability: Path | None = None,
+    spek_m2: Any = None,
+    simpan_prediksi: bool = False,
+    out_dir_prediksi: Path | None = None,
 ) -> dict[str, Any]:
     """Latih + evaluasi satu seed. `pemuat_model` memungkinkan injeksi MockModel."""
     train = data["train"]
@@ -370,10 +446,21 @@ def jalankan_seed(
     if "family" in train.columns:
         groups = train["family"].astype(str).tolist()
 
+    if spek_m2 is not None:
+        # Seed tiap run harus mengikuti loop, bukan seed bawaan spek.
+        from dataclasses import replace as _replace
+
+        spek_m2 = _replace(spek_m2, seed=seed)
+
     if pemuat_model is not None:
-        clf = pemuat_model(seed)
+        # Teruskan spek (bila ada) agar model tiruan bisa mencerminkan konfigurasi
+        # yang benar-benar dipakai; loader lama (seed saja) tetap didukung.
+        try:
+            clf = pemuat_model(seed, spek_m2)
+        except TypeError:
+            clf = pemuat_model(seed)
     else:
-        clf = buat_model(model, seed, groups=groups is not None)
+        clf = buat_model(model, seed, groups=groups is not None, spek_m2=spek_m2)
 
     # Early stopping: S1 (latih sintetis) memakai grouped_val; S2/S3 (latih manusia)
     # memakai primary_val; fallback ke set evaluasi pertama bila preferensi tak ada.
@@ -422,6 +509,43 @@ def jalankan_seed(
             "metrik": metrik_lengkap(y_eval, pred, proba),
             "conf_mean": round(float(proba.max(axis=1).mean()), 6),
         }
+        if simpan_prediksi:
+            logits = None
+            if hasattr(clf, "predict_logits"):
+                try:
+                    logits = np.asarray(clf.predict_logits(teks_eval), dtype=float)
+                except (RuntimeError, AttributeError):
+                    logits = None
+            respondent = (
+                df_eval["respondent_id"].astype(str).tolist()
+                if "respondent_id" in df_eval.columns
+                else [None] * len(y_eval)
+            )
+            rows = []
+            for i in range(len(y_eval)):
+                rows.append(
+                    {
+                        "respondent_id": respondent[i],
+                        "y_true": y_eval[i],
+                        "y_pred": pred[i],
+                        "conf": round(float(proba[i].max()), 6),
+                        "correct": bool(pred[i] == y_eval[i]),
+                        "proba": [round(float(v), 6) for v in proba[i]],
+                        "logits": (
+                            [round(float(v), 4) for v in logits[i]]
+                            if logits is not None
+                            else None
+                        ),
+                    }
+                )
+            dasar = Path(out_dir_prediksi) if out_dir_prediksi else Path(
+                "experiments/results/research"
+            )
+            path_rows = _tulis_prediksi_per_baris(
+                rows,
+                dasar / f"{skenario}_{model}_seed{seed}_{s['nama']}.rows.jsonl",
+            )
+            per_set[s["nama"]]["prediksi_per_baris"] = str(path_rows)
         if out_dir_reliability is not None:
             # TAHAP 5: reliability diagram 15 bin (JSON + PNG) per set evaluasi.
             from ml.research.reliability import diagram_lengkap
@@ -454,6 +578,131 @@ def jalankan_seed(
     }
 
 
+def latih_eval_m2_satu(
+    spek: Any,
+    data: dict[str, pd.DataFrame],
+    data_eval: list[dict[str, Any]],
+    pemuat_model: Callable[..., Any] | None = None,
+) -> dict[str, Any]:
+    """Satu kombinasi Tabel 3.9: latih pada train, evaluasi pada set val pertama.
+
+    `pemuat_model(seed, spek)` bila ingin injeksi model tiruan (unit test);
+    tanpa itu memakai `buat_model` (torch nyata, GPU).
+    """
+    train = data["train"]
+    teks_train = train["text_masked"].astype(str).tolist()
+    y_train = train["target_biro"].astype(str).tolist()
+    groups = train["family"].astype(str).tolist() if "family" in train.columns else None
+
+    if pemuat_model is not None:
+        clf = pemuat_model(spek.seed, spek)
+    else:
+        clf = buat_model("m2", spek.seed, groups=groups is not None, spek_m2=spek)
+
+    rujukan = data_eval[0]
+    df_val = rujukan["df"]
+    teks_val = df_val["text_masked"].astype(str).tolist()
+    y_val = df_val["target_biro"].astype(str).tolist()
+
+    try:
+        clf.fit(
+            teks_train,
+            y_train,
+            groups=groups,
+            teks_val=teks_val,
+            label_val=y_val,
+        )
+    except TypeError:
+        clf.fit(teks_train, y_train, groups=groups)
+
+    pred = [str(x) for x in clf.predict(teks_val)]
+    proba = proba_matriks_11(
+        np.asarray(clf.predict_proba(teks_val), dtype=float), list(clf.classes_)
+    )
+    m = metrik_lengkap(y_val, pred, proba)
+    kunci_penuh = spek.kunci()
+    return {
+        "spek": spek.to_dict(),
+        "kunci": kunci_penuh,
+        # kunci konfigurasi TANPA seed: dasar ranking rata-rata lintas seed.
+        "kunci_konfigurasi": kunci_penuh.rsplit("|seed=", 1)[0],
+        "set_evaluasi": rujukan["nama"],
+        "macro_f1": m["macro_f1"],
+        "accuracy": m["accuracy"],
+        "ece_15bin": m["ece_15bin"],
+        "nll": m["nll"],
+    }
+
+
+def jalankan_sweep_m2(
+    skenario: str,
+    data: dict[str, pd.DataFrame],
+    data_eval: list[dict[str, Any]],
+    seeds: Sequence[int],
+    pemuat_model: Callable[..., Any] | None = None,
+    out_dir: Path | None = None,
+) -> dict[str, Any]:
+    """Sapu 8 kombinasi Tabel 3.9 (lr x batch x max_length) pada train + val.
+
+    Pemilih terbaik: Macro-F1 pada validation set tertinggi; tie-break lr
+    terkecil (paling konservatif). Hasil ditulis ke
+    `{scenario}_m2_sweep.json` — angka yang dipamerkan ke naskah WAJIB berasal
+    dari berkas ini (Aturan #7: tidak mengarang hasil).
+    """
+    from dataclasses import replace
+
+    from ml.research.m2_indobert import semua_kombinasi_spek
+
+    hasil = []
+    for seed in seeds:
+        for spek_dasar in semua_kombinasi_spek(seed=seed):
+            spek = replace(spek_dasar, seed=seed)
+            hasil.append(latih_eval_m2_satu(spek, data, data_eval, pemuat_model))
+
+    # Ranking per KONFIGURASI (bukan per seed): rata-rata Macro-F1 lintas seed
+    # agar pemenang tidak bias ke satu seed.
+    per_kunci: dict[str, list[dict[str, Any]]] = {}
+    for baris in hasil:
+        per_kunci.setdefault(baris["kunci_konfigurasi"], []).append(baris)
+
+    ranking = []
+    for kunci, daftar in per_kunci.items():
+        nilai = [float(d["macro_f1"]) for d in daftar]
+        ranking.append(
+            {
+                "kunci": kunci,
+                "spek": daftar[0]["spek"],
+                "n_seed": len(nilai),
+                "macro_f1_mean": round(float(np.mean(nilai)), 6),
+                "macro_f1_std": round(float(np.std(nilai, ddof=0)), 6),
+                "accuracy_mean": round(float(np.mean([d["accuracy"] for d in daftar])), 6),
+                "ece_15bin_mean": round(float(np.mean([d["ece_15bin"] for d in daftar])), 6),
+                "nll_mean": round(float(np.mean([d["nll"] for d in daftar])), 6),
+            }
+        )
+    ranking.sort(key=lambda r: (-r["macro_f1_mean"], r["spek"]["lr"]))
+
+    ringkas = {
+        "skenario": skenario,
+        "n_kombinasi": len(hasil),
+        "n_konfigurasi": len(ranking),
+        "terbaik": ranking[0],
+        "ranking_konfigurasi": ranking,
+        "per_kombinasi": hasil,
+        "_provenance": {
+            "status": f"SWEEP_M2_{skenario}",
+            "diukur": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "catatan": (
+                "Sapuan Tabel 3.9: 8 kombinasi lr x batch x max_length. Pemilihan "
+                "hanya pada validation set; held-out test tidak disentuh."
+            ),
+        },
+    }
+    path = simpan_json(ringkas, f"{skenario}_m2_sweep.json", out_dir=out_dir)
+    ringkas["berkas"] = str(path)
+    return ringkas
+
+
 def main(argv: list[str] | None = None, pemuat_model=None) -> int:
     ap = argparse.ArgumentParser(description="Runner skenario S1/S2/S3 multi-seed (skripsi)")
     ap.add_argument("--scenario", required=True, choices=SKENARIO_VALID)
@@ -461,6 +710,27 @@ def main(argv: list[str] | None = None, pemuat_model=None) -> int:
     ap.add_argument("--seeds", default=",".join(str(s) for s in SEED_DEFAULT))
     ap.add_argument("--out-dir", default=None, help="Default: experiments/results/research")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--lr", type=float, default=None, help="M2: learning rate Tabel 3.9 (2e-5/3e-5).")
+    ap.add_argument("--batch-size", type=int, default=None, help="M2: batch size Tabel 3.9 (16/8).")
+    ap.add_argument("--max-length", type=int, default=None, help="M2: max length Tabel 3.9 (128/256).")
+    ap.add_argument("--epochs", type=int, default=None, help="M2: epoch Tabel 3.9 (3-5).")
+    ap.add_argument(
+        "--sweep-m2",
+        action="store_true",
+        help=(
+            "Sapu 8 kombinasi Tabel 3.9 pada train+val lalu jalankan run terbaik "
+            "(khusus --model m2)."
+        ),
+    )
+    ap.add_argument(
+        "--save-predictions",
+        action="store_true",
+        help=(
+            "Simpan prediksi per baris (y_true, y_pred, proba, logits mentah, "
+            "respondent_id) sebagai JSONL per set evaluasi ke --out-dir; "
+            "jembatan resmi ke s4_selective & stat_tests."
+        ),
+    )
     ap.add_argument(
         "--reliability",
         action="store_true",
@@ -511,6 +781,72 @@ def main(argv: list[str] | None = None, pemuat_model=None) -> int:
         return 0
 
     out_dir = Path(args.out_dir) if args.out_dir else None
+
+    # Parameter M2 (Tabel 3.9) -> objek SpekM2 tervalidasi.
+    spek_m2 = None
+    if args.model == "m2":
+        from ml.research.m2_indobert import SpekM2
+
+        kwargs_spek: dict[str, Any] = {}
+        if args.lr is not None:
+            kwargs_spek["lr"] = args.lr
+        if args.batch_size is not None:
+            kwargs_spek["batch_size"] = args.batch_size
+        if args.max_length is not None:
+            kwargs_spek["max_length"] = args.max_length
+        if args.epochs is not None:
+            kwargs_spek["epochs"] = args.epochs
+        if kwargs_spek:
+            if pemuat_model is not None:
+                # Unit test dengan model tiruan: validasi saja, tidak melatih.
+                SpekM2(seed=SEED_DEFAULT[0], **kwargs_spek)
+            else:
+                spek_m2 = SpekM2(seed=SEED_DEFAULT[0], **kwargs_spek)
+
+    # Sweep 8 kombinasi Tabel 3.9 sebelum run utama.
+    if args.sweep_m2:
+        if args.model != "m2":
+            print("[GAGAL] --sweep-m2 hanya untuk --model m2.")
+            return 2
+        try:
+            ringkas_sweep = jalankan_sweep_m2(
+                args.scenario,
+                data,
+                data_eval,
+                seeds,
+                pemuat_model=pemuat_model,
+                out_dir=out_dir,
+            )
+        except Exception as err:  # pragma: no cover - depends on torch
+            print(f"[GAGAL] sweep: {err}")
+            return 5
+        print(
+            f"[sweep] {ringkas_sweep['n_kombinasi']} kombinasi "
+            f"({ringkas_sweep['n_konfigurasi']} konfigurasi) -> terbaik "
+            f"macro-F1 {ringkas_sweep['terbaik']['macro_f1_mean']:.4f} "
+            f"± {ringkas_sweep['terbaik']['macro_f1_std']:.4f} "
+            f"({ringkas_sweep['terbaik']['kunci']})"
+        )
+        # Teruskan konfigurasi pemenang ke run utama, KECUALI parameter
+        # dikunci manual lewat --lr/--batch-size/--max-length/--epochs.
+        if spek_m2 is None:
+            from ml.research.m2_indobert import SpekM2
+
+            menang = ringkas_sweep["terbaik"]["spek"]
+            spek_m2 = SpekM2(
+                lr=menang["lr"],
+                batch_size=menang["batch_size"],
+                max_length=menang["max_length"],
+                epochs=menang["epochs"],
+                seed=seeds[0],
+            )
+            print(f"    [sweep] spek_m2 pemenang dipakai: {spek_m2.kunci()}")
+        else:
+            print("    [sweep] parameter manual dikunci; pemenang sweep TIDAK dipakai")
+
+        if args.dry_run:
+            return 0
+
     hasil_per_seed: list[dict[str, Any]] = []
 
     print(f"[2/4] Jalankan {len(seeds)} seed")
@@ -523,6 +859,9 @@ def main(argv: list[str] | None = None, pemuat_model=None) -> int:
             pemuat_model=pemuat_model,
             data_eval=data_eval,
             out_dir_reliability=out_dir if args.reliability else None,
+            spek_m2=spek_m2,
+            simpan_prediksi=args.save_predictions,
+            out_dir_prediksi=out_dir,
         )
         hasil["_provenance"] = {
             "status": f"TAHAP2_{args.scenario}_{args.model}",

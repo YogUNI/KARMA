@@ -310,3 +310,161 @@ def test_runner_menolak_skenario_tidak_dikenal():
 def test_m3_menolak_dengan_pesan_jelas():
     with pytest.raises(NotImplementedError, match="IndoBERTweet"):
         rs.buat_model("m3", 42, groups=True)
+
+
+# ------------------------------------------------ Tabel 3.10 & 3.9 (v3.docx)
+TAKS_11 = ["BAK", "BAP", "BIMA", "BKP", "BPM", "BSP", "BTI", "HUMAS",
+           "PERPUS", "PPKS", "ULT"]
+
+
+def test_metrik_per_kelas_11_baris_lengkap():
+    y = TAKS_11
+    pred = TAKS_11[:10] + ["BAK"]
+    tabel = rs.metrik_per_kelas(y, pred)
+    assert len(tabel) == 11
+    assert [b["kelas"] for b in tabel] == TAKS_11
+    for baris in tabel:
+        assert set(baris) == {"kelas", "support", "precision", "recall", "f1"}
+        assert baris["support"] == 1
+    # ULT salah diprediksi sebagai BAK -> recall 0; PPKS benar -> recall 1
+    ult = next(b for b in tabel if b["kelas"] == "ULT")
+    assert ult["recall"] == 0.0
+    ppks = next(b for b in tabel if b["kelas"] == "PPKS")
+    assert ppks["recall"] == 1.0
+
+
+def test_metrik_lengkap_memuat_per_kelas():
+    y = ["BSP", "BAK"]
+    pred = ["BSP", "BAK"]
+    proba = np.zeros((2, len(TAKSONOMI)))
+    proba[0, TAKSONOMI.index("BSP")] = 1.0
+    proba[1, TAKSONOMI.index("BAK")] = 1.0
+    m = rs.metrik_lengkap(y, pred, proba)
+    assert "per_kelas" in m and len(m["per_kelas"]) == 11
+
+
+def test_agregasi_memuat_per_kelas_11():
+    def _hasil(seed, f1_ppks):
+        per = [
+            {"kelas": k, "support": 2, "precision": 1.0, "recall": f1_ppks, "f1": f1_ppks}
+            for k in TAKSONOMI
+        ]
+        return {
+            "seed": seed,
+            "metrik": {
+                "accuracy": 0.9, "macro_f1": 0.9, "ece_15bin": 0.1, "nll": 0.5,
+                "confusion_matrix_11x11": {
+                    "labels": TAKSONOMI,
+                    "matrix": np.zeros((11, 11), dtype=int).tolist(),
+                },
+                "per_kelas": per,
+            },
+        }
+
+    ringkas = rs.agregasi([_hasil(1, 1.0), _hasil(2, 0.0)])
+    assert "per_kelas_11" in ringkas["metrik"]
+    ppks = ringkas["metrik"]["per_kelas_11"]["PPKS"]
+    assert ppks["recall_mean"] == pytest.approx(0.5)
+    assert ppks["support_total"] == 4
+
+
+def _frame_11(kelas=TAKS_11, n_per_kelas=2):
+    import pandas as pd
+
+    rows = []
+    for k in kelas:
+        for i in range(n_per_kelas):
+            rows.append(
+                {
+                    "text_masked": f"keluhan {k} {i}",
+                    "target_biro": k,
+                    "source": "real",
+                    "respondent_id": f"r-{k}-{i}",
+                    "family": f"fam-{i}",
+                }
+            )
+    return pd.DataFrame(rows)
+
+
+def test_ekspor_prediksi_per_baris_memuat_logits(tmp_path):
+    from ml.research.m2_indobert import MockModelM2, SpekM2
+
+    df = _frame_11()
+    data = {"train": df, "val": df}
+    hasil = rs.jalankan_seed(
+        "S1", "m2", 42, data,
+        pemuat_model=lambda seed: MockModelM2(SpekM2(seed=seed)),
+        simpan_prediksi=True,
+        out_dir_prediksi=tmp_path,
+    )
+    path = hasil["evaluasi"]["grouped_val"]["prediksi_per_baris"]
+    import json
+    baris = [json.loads(x) for x in Path(path).read_text(encoding="utf-8").splitlines()]
+    assert len(baris) == len(df)
+    kunci = set(baris[0])
+    assert {"respondent_id", "y_true", "y_pred", "conf", "correct", "proba", "logits"} <= kunci
+    assert len(baris[0]["proba"]) == 11
+    assert len(baris[0]["logits"]) == 11
+    assert baris[0]["respondent_id"].startswith("r-")
+
+
+def test_sweep_m2_menghasilkan_8_kombinasi(tmp_path):
+    from ml.research.m2_indobert import MockModelM2, SpekM2
+
+    df = _frame_11(n_per_kelas=1)
+    data = {"train": df, "val": df}
+    data_eval = [{"nama": "grouped_val", "label": "sintetis", "df": df, "sintetis": True}]
+
+    ringkas = rs.jalankan_sweep_m2(
+        "S1", data, data_eval, [42],
+        pemuat_model=lambda seed, spek=None: MockModelM2(spek or SpekM2(seed=seed)),
+        out_dir=tmp_path,
+    )
+    assert ringkas["n_kombinasi"] == 8
+    assert "terbaik" in ringkas and "kunci" in ringkas["terbaik"]
+    assert (tmp_path / "S1_m2_sweep.json").exists()
+    # 8 kombinasi = 2 lr x 2 batch x 2 max_length
+    pasangan = {(h["spek"]["lr"], h["spek"]["batch_size"], h["spek"]["max_length"])
+                for h in ringkas["per_kombinasi"]}
+    assert len(pasangan) == 8
+
+
+def test_sweep_menghitung_mean_lintas_seed_dan_meneruskan_pemenang(monkeypatch, tmp_path):
+    """Pemenang sweep = rata-rata Macro-F1 lintas seed, dan spek itu dipakai run utama."""
+    from ml.research.m2_indobert import MockModelM2, SpekM2
+
+    df = _frame_11(n_per_kelas=1)
+    data = {"train": df, "val": df}
+    data_eval = [{"nama": "grouped_val", "label": "sintetis", "df": df, "sintetis": True}]
+    monkeypatch.setattr(rs, "muat_skenario", lambda _s: data)
+    monkeypatch.setattr(rs, "muat_data_evaluasi", lambda *_a, **_k: data_eval)
+
+    spek_terpakai = []
+
+    def pemuat(seed, spek=None):
+        spek_terpakai.append(spek)
+        return MockModelM2(spek or SpekM2(seed=seed))
+
+    rc = rs.main(
+        [
+            "--scenario", "S1", "--model", "m2", "--seeds", "42,123",
+            "--sweep-m2", "--out-dir", str(tmp_path),
+        ],
+        pemuat_model=pemuat,
+    )
+    assert rc == 0
+
+    import json
+    ringkas = json.loads((tmp_path / "S1_m2_sweep.json").read_text(encoding="utf-8"))
+    assert ringkas["n_konfigurasi"] == 8
+    assert ringkas["terbaik"]["n_seed"] == 2  # rata-rata 2 seed
+    menang = ringkas["terbaik"]["spek"]
+
+    # Panggilan pemuat terakhir = run utama; spek-nya harus spek pemenang.
+    spek_utama = spek_terpakai[-1]
+    assert spek_utama is not None
+    assert (spek_utama.lr, spek_utama.batch_size, spek_utama.max_length) == (
+        menang["lr"], menang["batch_size"], menang["max_length"]
+    )
+    # Seed run utama mengikuti loop (bukan seed bawaan spek)
+    assert spek_utama.seed in (42, 123)

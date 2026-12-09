@@ -24,6 +24,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from ml.research import stat_tests as st  # noqa: E402
+from ml.research.common import TAKSONOMI  # noqa: E402
 
 
 # ------------------------------------------------------------- McNemar 2x2
@@ -217,3 +218,119 @@ def test_simpan_perbandingan_menulis_json(tmp_path):
     assert isi["label_a"] == "T=1.0"
     assert isi["label_b"] == "T*"
     assert "mcnemar" in isi
+
+
+# ------------------------------------------------ metrik probabilitas (H1/H3)
+def _proba_yakin(idx_pred: int, conf: float, n: int) -> np.ndarray:
+    p = np.full((n, len(TAKSONOMI)), (1.0 - conf) / (len(TAKSONOMI) - 1))
+    p[:, idx_pred] = conf
+    return p
+
+
+def test_metrik_skor_ece_nll_butuh_proba():
+    y = ["BSP", "BAK"]
+    pred = ["BSP", "BSP"]
+    with pytest.raises(ValueError, match="proba"):
+        st.metrik_skor(np.array(y), np.array(pred), "ece_15bin")
+    with pytest.raises(ValueError, match="tau"):
+        st.metrik_skor(
+            np.array(y), np.array(pred), "risk",
+            proba=_proba_yakin(TAKSONOMI.index("BSP"), 0.9, 2),
+        )
+
+
+def test_metrik_skor_ece_dan_nll_nilai_masuk_akal():
+    y = np.array(["BSP", "BSP"])
+    pred = np.array(["BSP", "BSP"])
+    proba = _proba_yakin(TAKSONOMI.index("BSP"), 0.9, 2)
+    ece = st.metrik_skor(y, pred, "ece_15bin", proba=proba)
+    nll = st.metrik_skor(y, pred, "nll", proba=proba)
+    assert 0.0 <= ece <= 1.0
+    assert nll == pytest.approx(-np.log(0.9), abs=1e-6)
+
+
+def test_route_mask_mengecualikan_ppks():
+    idx_ppks = TAKSONOMI.index("PPKS")
+    idx_bsp = TAKSONOMI.index("BSP")
+    proba = np.vstack([
+        _proba_yakin(idx_ppks, 0.99, 1),   # PPKS yakin -> bukan ROUTE
+        _proba_yakin(idx_bsp, 0.90, 1),    # non-PPKS yakin -> ROUTE
+        _proba_yakin(idx_bsp, 0.40, 1),    # di bawah tau -> bukan ROUTE
+    ])
+    mask = st.route_mask(proba, tau=0.80)
+    assert mask.tolist() == [False, True, False]
+
+
+def test_mcnemar_subset_hanya_menghitung_yang_diterima():
+    idx_bsp = TAKSONOMI.index("BSP")
+    y = ["BSP"] * 6
+    a = ["BSP"] * 6          # model A selalu benar
+    b = ["BAK"] * 6          # model B selalu salah
+    proba_a = _proba_yakin(idx_bsp, 0.95, 6)
+    proba_b = _proba_yakin(idx_bsp, 0.95, 6)
+    hasil = st.mcnemar_subset_diterima(y, a, b, proba_a, proba_b, tau=0.8)
+    assert hasil["n_diterima"] == 6
+    assert hasil["b"] == 6 and hasil["c"] == 0
+    assert hasil["subset"] == "mask"
+
+
+def test_koreksi_holm_contoh_baku():
+    # p = [0.01, 0.04, 0.03] alpha=0.05 -> Holm: 0.03, 0.06, 1.0 (urut naik)
+    hasil = st.koreksi_holm({"a": 0.01, "b": 0.04, "c": 0.03}, alpha=0.05)
+    assert hasil["p_disesuaikan"]["a"] == pytest.approx(0.03)
+    assert hasil["p_disesuaikan"]["c"] == pytest.approx(0.06)
+    assert hasil["p_disesuaikan"]["b"] == pytest.approx(0.06)
+    assert hasil["tolak_h0"]["a"] is True
+    assert hasil["tolak_h0"]["b"] is False
+    assert hasil["metode"] == "holm_bonferroni"
+
+
+def test_paired_bootstrap_dengan_metrik_ece():
+    rng = np.random.default_rng(0)
+    n = 40
+    y = list(rng.choice(["BSP", "BAK"], size=n))
+    a = list(rng.choice(["BSP", "BAK"], size=n))
+    b = list(rng.choice(["BSP", "BAK"], size=n))
+    groups = [f"r{i % 8}" for i in range(n)]
+    pa = _proba_yakin(TAKSONOMI.index("BSP"), 0.8, n)
+    pb = _proba_yakin(TAKSONOMI.index("BAK"), 0.8, n)
+
+    hasil = st.paired_bootstrap_cluster(
+        y, a, b, groups, metric="ece_15bin", n_resamples=100,
+        proba_a=pa, proba_b=pb,
+    )
+    assert hasil["n_resamples_valid"] >= 50
+    assert hasil["ci_lower"] <= hasil["ci_upper"]
+    assert "p_value" in hasil
+
+
+def test_bootstrap_ci_metrik_tidak_berpasangan():
+    y = ["BSP", "BAK", "BSP", "BAK"] * 3
+    pred = ["BSP", "BAK", "BSP", "BAK"] * 3
+    groups = ["a", "b", "c", "d"] * 3
+    hasil = st.bootstrap_ci_metrik(y, pred, groups, metric="accuracy", n_resamples=100)
+    assert hasil["nilai"] == pytest.approx(1.0)
+    assert hasil["berpasangan"] is False
+
+
+def test_risk_mengecualikan_ppks_walau_conf_tinggi():
+    """Subset risk = route_mask: PPKS tidak pernah dianggap diterima."""
+    idx_ppks = TAKSONOMI.index("PPKS")
+    idx_bsp = TAKSONOMI.index("BSP")
+    y = np.array(["PPKS", "BSP", "BSP"])
+    pred = np.array(["PPKS", "BSP", "BAK"])
+    proba = np.vstack([
+        _proba_yakin(idx_ppks, 0.99, 1),   # PPKS conf 0.99 -> tetap bukan subset
+        _proba_yakin(idx_bsp, 0.95, 1),    # diterima & benar
+        _proba_yakin(idx_bsp, 0.90, 1),    # diterima & salah
+    ])
+    risk = st.metrik_skor(y, pred, "risk", proba=proba, tau=0.80)
+    # Hanya 2 baris non-PPKS diterima; 1 benar, 1 salah -> risk 0.5
+    assert risk == pytest.approx(0.5)
+
+    # Bila hanya PPKS yang yakin -> tidak ada subset diterima -> NaN
+    hanya_ppks = st.metrik_skor(
+        np.array(["PPKS"]), np.array(["PPKS"]), "risk",
+        proba=_proba_yakin(idx_ppks, 0.99, 1), tau=0.80,
+    )
+    assert np.isnan(hanya_ppks)

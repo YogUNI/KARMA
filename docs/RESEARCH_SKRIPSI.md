@@ -20,7 +20,7 @@ Klasifikasi Keluhan Mahasiswa Berbahasa Informal Menggunakan Fine-Tuned IndoBERT
 
 ## TAHAP 1 — M1 baseline (SELESAI)
 
-Sesuai proposal **Tabel 4.5** (revisi review 2026-12-06):
+Sesuai proposal **Tabel 3.8** (`v3.docx`, Bab III) — revisi review 2026-12-06:
 - TF-IDF **word n-gram (1,1) DAN (1,2)** — disapu sebagai dimensi grid
 - **LinearSVC** dengan `C ∈ {0.1, 1, 10}` × `class_weight ∈ {None, balanced}`
 - **`CalibratedClassifierCV(method="sigmoid")`** (Platt scaling)
@@ -41,14 +41,14 @@ backend/tests/test_research_m1.py  # 22 tes
 ### Perintah
 ```bash
 python -m ml.research.run_m1 --dry-run        # validasi data & grid
-python -m ml.research.run_m1                  # penuh (train 31.185 / val 6.682)
+python -m ml.research.run_m1                  # penuh (train 31.208 / val 6.669 grouped)
 python -m ml.research.run_m1 --max-baris 3000 # uji cepat
 python -m ml.research.run_m1 --out-dir /tmp/x # folder keluaran lain (dipakai tes)
 ```
 
 ### Hasil terukur (2026-12-06, `experiments/results/research/m1_gridsearch.json`)
 
-Data: `data/splits/train.csv` (31.185) + `val.csv` (6.682), **keduanya `template_generated`**.
+Data default riset: `data/splits/grouped/train.csv` (31.208) + `val.csv` (6.669), **keduanya `template_generated`** — sesuai Tabel 3.4 v3 (31.208 / 6.669 / 6.673 = 44.550). Split lama `data/splits/train.csv` (31.185) + `val.csv` (6.682) + `test_locked` (6.683) TIDAK dipakai riset ini; jangan mencampur angkanya.
 
 Konfigurasi terpilih (tie-break deterministik: ngram sempit → C kecil → cw None):
 `ngram=(1,1)`, `C=0.1`, `cw=None`. Rentang CV macro-F1 seluruh 12 kombinasi:
@@ -77,12 +77,12 @@ keluarga template yang berbeda tetap berbagi kosakata biro. Konsekuensi metodolo
 
 ### Berkas
 ```
-ml/research/m2_indobert.py    # SpekM2 (Tabel 4.6), latih_indobert(), MockModelM2
+ml/research/m2_indobert.py    # SpekM2 (Tabel 3.9), latih_indobert(), ModelM2, MockModelM2
 ml/research/run_scenarios.py  # S1/S2/S3 x seed -> JSON per seed + summary mean±std
 backend/tests/test_research_scenarios.py  # 24 tes
 ```
 
-### Spesifikasi M2 (Tabel 4.6) — ditegakkan di kode
+### Spesifikasi M2 (Tabel 3.9 v3) — ditegakkan di kode
 | Parameter | Nilai | Penegakan |
 |---|---|---|
 | Model | `indobenchmark/indobert-base-p1` | `MODEL_NAME_DEFAULT` |
@@ -275,7 +275,7 @@ backend/tests/test_research_stat_tests.py  # 14 tes
   - otomatis exact bila `b+c ≤ 25`;
   - verifikasi: tabel b=10, c=2 → statistik 49/12 ≈ 4,0833, p_exact ≈ 0,038574
     (cocok hitungan manual); tanpa koreksi → 64/12; tanpa diskordan → p = 1.
-- **Paired bootstrap CLUSTER** (`respondent_id`) — sesuai desain 3.8 / Tabel 4.8:
+- **Paired bootstrap CLUSTER** (`respondent_id`) — sesuai desain 3.7 / Tabel 3.12:
   - seluruh baris satu responden selalu ikut bersamaan (diuji: setiap baris
     klaster g muncul tepat `ganda[g]` kali = frekuensi klaster terpilih);
   - delta Macro-F1, CI 95% persentil, p dua sisi `2·min(P(δ≤0), P(δ≥0))`, α = 0,05;
@@ -322,3 +322,59 @@ backend/tests/test_research_ppks_reliability.py  # 14 tes
 bukan pekerjaan kode: (a) data kuesioner Gelombang 2 + anotasi ganda, (b) eksekusi
 nyata `prepare_primary_dataset.py` → `split_by_respondent.py`, (c) pelatihan M2 di
 GPU dengan data riil, (d) kalibrasi S4 & uji statistik pada `primary_val`/test manusia.
+
+
+## Audit sinkronisasi v3.docx (Bab III) — 2026-12-09
+
+Referensi resmi sekarang **Tabel 3.4–3.12** (`docs/PROPOSAL_SEMPRO_..._v3.docx`).
+Perubahan yang menyertainya:
+
+### 1. Ekspor Google Form Gelombang 2 (Tabel 3.5 & 3.6)
+- `_deteksi_alias()` mencocokkan **header kalimat penuh** (Lampiran 3), bukan
+  hanya `Q1`/`Q11`: Saringan Awal, Prodi, Angkatan, Q1, Q2–Q10, Q11, Q12.
+- **Dua consent** dipisah: Saringan Awal ("bersedia mengikuti penelitian") dan
+  Q11 ("dataset setelah dianonimkan"); keduanya wajib Ya. Nilai opsi penuh
+  ("Ya, saya bersedia") diterima lewat `_ya()`.
+- Metadata **D2/D3** (Tabel 3.5) dilestarikan: `q2_waktu`, `q3_masih_terjadi`,
+  `q4_gangguan`, `q5_dampak`, `q6_urgensi`, `q7_sebaran`, `q8_pelaporan`,
+  `q9_upaya_masked`, `q10_info_tambahan_masked`, `q12_saran_masked` — teks bebas
+  Q9/Q10/Q12 ikut disamarkan (zero PII: tanpa `text_raw`).
+- `respondent_id` jujur soal sumbernya: `identitas` > `timestamp` > `baris`
+  (dicatat `ringkasan["respondent_id_source"]`; mode `baris` diberi peringatan
+  karena klaster = baris).
+- Split: `stratifikasi_kelas=True` mengalokasikan per kelas dominan responden
+  sehingga PPKS tidak bersupport 0 di val/test pada N ≈ 300; `dukungan_kelas()`
+  melaporkan support 11 kelas per split + peringatan kelas kritis.
+
+### 2. M2 (Tabel 3.9) + ekspor logits
+- CLI `run_scenarios.py`: `--lr`, `--batch-size`, `--max-length`, `--epochs`
+  (divalidasi `SpekM2`), `--sweep-m2` (8 kombinasi lr × batch × max_length,
+  pemilihan pada validation set → `{scenario}_m2_sweep.json`),
+  `--save-predictions` (JSONL per baris: `y_true`, `y_pred`, `proba`,
+  `logits` mentah, `conf`, `respondent_id`) — jembatan resmi ke S4 & uji statistik.
+
+### 3. Uji H₁–H₃ (Tabel 3.12) & Tabel 3.10
+- `stat_tests.py` kini mendukung metrik probabilitas pada paired cluster
+  bootstrap: `ece_15bin`, `nll`, `risk` (+`tau`); `bootstrap_ci_metrik()` untuk
+  H₁ (himpunan berbeda → CI per himpunan, jujur `berpasangan=False`);
+  `route_mask()` + `mcnemar_subset_diterima()` untuk H₃ (McNemar pada subset
+  ROUTE); `koreksi_holm()` untuk perbandingan ganda.
+- `metrik_lengkap()` memuat **`per_kelas`** (support, precision, recall, f1)
+  untuk seluruh 11 biro (Tabel 3.10), dan `agregasi()` merangkumnya
+  (`per_kelas_11` mean ± std lintas seed).
+
+### 4. TAHAP 6 — `ml/research/run_final.py` + `error_analysis.py`
+- Menolak berjalan tanpa `--final` (`ButuhFlagFinal`); memverifikasi SHA-256
+  `test_human_locked/checksum.sha256` dan hash `s4_frozen_config.json`.
+- Evaluasi terpisah S1/S2/S3/S4 sekali pakai; mengekspor `final_{S}.json` dan
+  `final_summary.json` berisi H₁/H₂/H₃.
+- `kandidat_error_analysis()` (Tabel 3.11 #9): pasangan confusion teratas,
+  PPKS false negative, high-confidence error > 0,90, indikator multi-topik —
+  hanya teks tersamar, tanpa teks mentah.
+
+### Catatan angka split (Tabel 3.4 v3)
+| Sumber | Train | Val | Test | Dipakai riset? |
+|---|---|---|---|---|
+| Korpus sintetis `data/splits/grouped/` | 31.208 | 6.669 | 6.673 | **Ya** (S1/S3 + diagnostik) |
+| Split lama `data/splits/` | 31.185 | 6.682 | 6.683 (`test_locked`) | Tidak (dokumen lama saja) |
+| Korpus primer manusia | pasca-G2 | pasca-G2 | `test_human_locked` | Ya (S2/S3/S4 + evaluasi final) |
